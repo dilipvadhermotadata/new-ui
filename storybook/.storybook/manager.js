@@ -99,7 +99,7 @@ function DesignModeSwitch() {
 }
 
 // Scroll to continue (stories/_shared/scroll-next.js): the preview asks for the
-// next page; it is offered on docs pages and on the reading sections, not on
+// next and previous pages; offered on docs pages and on the reading sections, not on
 // single component stories, which are for trying things out.
 const READING = /^(Introduction|Design System Audit|Suggested Design System)\//
 const SCROLL_ASK = 'serviceops/scroll-next/ask'
@@ -113,24 +113,28 @@ function pages(entries) {
   return all.filter((e) => e.type === 'docs' || !withDocs.has(e.title))
 }
 
-function nextPage(api) {
+function neighbours(api) {
   const cur = api.getCurrentStoryData()
   const list = pages(api.getIndex()?.entries)
   const i = cur ? list.findIndex((e) => e.id === cur.id) : -1
   const enabled = !!cur && (cur.type === 'docs' || READING.test(cur.title || ''))
-  const next = i >= 0 ? list[i + 1] : null
-  return { enabled: enabled && !!next, next }
+  return {
+    next: enabled && i >= 0 ? list[i + 1] || null : null,
+    prev: enabled && i > 0 ? list[i - 1] : null,
+  }
 }
+
+const label = (e) =>
+  e ? `${e.title.split('/').pop()}${e.type === 'story' && e.name && !/^(docs|spec|overview|summary)$/i.test(e.name) ? ` · ${e.name}` : ''}` : ''
 
 addons.register(`${ADDON_ID}/scroll-next`, (api) => {
   api.on(SCROLL_ASK, () => {
-    const { enabled, next } = nextPage(api)
-    const label = next ? `${next.title.split('/').pop()}${next.type === 'story' && next.name && !/^(docs|spec|overview|summary)$/i.test(next.name) ? ` · ${next.name}` : ''}` : ''
-    api.emit(SCROLL_INFO, { enabled, nextTitle: label })
+    const { next, prev } = neighbours(api)
+    api.emit(SCROLL_INFO, { next: !!next, nextTitle: label(next), prev: !!prev, prevTitle: label(prev) })
   })
-  api.on(SCROLL_GO, () => {
-    const { enabled, next } = nextPage(api)
-    if (enabled && next) api.selectStory(next.id)
+  api.on(SCROLL_GO, (dir = 'next') => {
+    const target = neighbours(api)[dir === 'prev' ? 'prev' : 'next']
+    if (target) api.selectStory(target.id)
   })
 })
 
