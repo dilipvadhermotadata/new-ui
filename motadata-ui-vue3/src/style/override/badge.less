@@ -1,0 +1,22 @@
+// Shared Ant Badge skin — count badge sizing + colours driven by theme tokens.
+// Moved out of the app design layer so every Motadata app renders badges the
+// same way. App-specific badge variants (if any) stay in the consuming app.
+.@{ant-prefix}-badge {
+  &.primary-bg {
+    .@{ant-prefix}-badge-count {
+      background: var(--primary);
+    }
+  }
+  .@{ant-prefix}-badge-count {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    color: var(--page-background-color);
+    font-weight: normal;
+    font-size: 0.8rem;
+    line-height: 20px;
+    background: var(--secondary-red-dark);
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--page-background-color);
+  }
+}

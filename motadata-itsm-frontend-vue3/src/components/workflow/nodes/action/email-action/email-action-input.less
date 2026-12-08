@@ -1,0 +1,87 @@
+.email-action-input {
+  // Clip the ~6px negative-margin bleed from nested Ant rows/gutters so the
+  // drawer never scrolls horizontally. Teleported popovers are unaffected.
+  overflow-x: hidden;
+
+  // "Add email" affordance — render the add control as a subtle dashed chip rather
+  // than a solid blue square, so the empty Emails box reads calmer. Covers both the
+  // tag-picker's built-in add button and the keyword "Add placeholder" tag.
+  .add-tag-button,
+  .wf-email-placeholder-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    background: transparent !important;
+    border: 1px dashed var(--border-color) !important;
+    color: var(--primary) !important;
+    font-size: var(--wf-text-11);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--primary) !important;
+    }
+  }
+
+  // "Insert from template" reads as a text link, not an Ant button box.
+  .wf-email-template-btn.ant-btn {
+    height: auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .tag-input-container {
+    // Fill the SelectorCombo value area (it was collapsing to ~45px). Borderless:
+    // the combo group supplies the outer box and `.selector-combo-value` supplies the
+    // single left divider, so the tags box must not add its own border (that caused
+    // the doubled top/right/bottom borders on direct email/cc values).
+    flex: 1;
+    min-width: 0;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+    border: none;
+    border-radius: 0;
+
+    > div:first-child {
+      row-gap: 6px;
+      margin-block: 4px;
+    }
+
+    .ant-form-item .ant-switch {
+      margin: 0;
+    }
+
+    .add-tag-button {
+      margin-top: 2px !important;
+      margin-bottom: 0 !important;
+    }
+
+    .removable-tag {
+      margin-block: 4px !important;
+    }
+  }
+}
+
+.workflow {
+  .group-picker {
+    .trigger {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+  }
+}
+
+.workflow {
+  .selector-combo-group .dropdown-multiple-trigger {
+    .trigger {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+  }
+}

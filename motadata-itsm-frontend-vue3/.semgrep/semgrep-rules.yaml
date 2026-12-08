@@ -1,0 +1,593 @@
+rules:
+  # ============================================================
+  # Rule 1: No importing globally registered Floto components
+  # ============================================================
+  - id: no-import-floto-components
+    patterns:
+      - pattern-regex: "import\\s+Floto\\w+\\s+from\\s+['\"]"
+    message: >
+      Do NOT import Floto-prefixed components — they are globally registered.
+      Remove this import and use <Floto...> directly in your template.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 2: No importing M-prefixed UI library components
+  # ============================================================
+  - id: no-import-m-components
+    patterns:
+      - pattern-regex: "import\\s+M[A-Z]\\w+\\s+from\\s+['\"](@/ui/|\\.\\.*/ui/)"
+    message: >
+      Do NOT import M-prefixed components — they are available globally from the UI library.
+      Remove this import and use <M...> directly in your template.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 3: No old Vuex store imports
+  # ============================================================
+  - id: no-vuex-state-imports
+    patterns:
+      - pattern-regex: "from\\s+['\"]@state/modules/"
+    message: >
+      Old Vuex pattern detected. Use Pinia store helpers instead:
+      import { useXxxComputed, useXxxMethods } from '@/state/xxx/helpers'
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 4: Missing .vue extension on component imports
+  # ============================================================
+  - id: missing-vue-extension
+    patterns:
+      - pattern-regex: "import\\s+[A-Z]\\w+\\s+from\\s+['\"](\\.{1,2}/(?:[^'\"/]+/)*(?:[A-Z][^'\"/]*|[^'\"/]*-[^'\"/]*)(?<!\\.vue|\\.js|\\.json|\\.css|\\.less|\\.svg|\\.png|\\.jpg))['\"]"
+    message: >
+      Component import is missing .vue extension.
+      Always include .vue extension: import Component from './Component.vue'
+    languages: [generic]
+    severity: WARNING
+
+  # # ============================================================
+  # # Rule 5: No :visible prop (Ant Design v4 uses :open)
+  # # ============================================================
+  # - id: no-visible-prop-use-open
+  #   patterns:
+  #     - pattern-regex: ':(visible)="'
+  #   message: >
+  #     Ant Design v4 renamed :visible to :open for modals, drawers, and popovers.
+  #     Replace :visible with :open.
+  #   languages: [generic]
+  #   severity: WARNING
+
+  # ============================================================
+  # Rule 6: No tilde (~) prefix in CSS/Less imports
+  # ============================================================
+  - id: no-tilde-css-imports
+    patterns:
+      - pattern-regex: "@import\\s+['\"]~"
+    message: >
+      Remove ~ prefix from CSS/Less imports — it is a webpack convention that
+      does not work with Vite. Use the package name directly.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 7: No this.t / this.tc (use useI18n composable)
+  # ============================================================
+  - id: no-this-dollar-t
+    patterns:
+      - pattern-regex: "this\\.\\$t[c]?\\("
+    message: >
+      Do not use this.$t() or this.$tc() — use the useI18n composable instead:
+      import { useI18n } from '@/composables/useI18n'
+      const { t, tc } = useI18n()
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 8: No direct Vuex store usage (useStore)
+  # ============================================================
+  - id: no-vuex-usestore
+    patterns:
+      - pattern-regex: "import\\s+\\{[^}]*useStore[^}]*\\}\\s+from\\s+['\"]vuex['\"]"
+    message: >
+      Do not import useStore from vuex. Use Pinia stores instead:
+      import { useXxxStore } from '@/state/xxx/xxxStore'
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 9: No Vue.filter (removed in Vue 3)
+  # ============================================================
+  - id: no-vue-filter
+    patterns:
+      - pattern-regex: "Vue\\.filter\\("
+    message: >
+      Vue.filter() is removed in Vue 3. Use computed properties or
+      helper functions instead.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 10: No this.$emit in <script setup> (use defineEmits)
+  # ============================================================
+  - id: no-this-emit-in-setup
+    patterns:
+      - pattern-regex: "this\\.\\$emit\\("
+    message: >
+      Do not use this.$emit() — in <script setup>, use defineEmits:
+      const emit = defineEmits(['event-name'])
+      emit('event-name', payload)
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 11: No useTranslation (use useI18n composable)
+  # ============================================================
+  - id: no-use-translation
+    patterns:
+      - pattern-regex: "import\\s+\\{[^}]*useTranslation[^}]*\\}"
+    message: >
+      Do not use useTranslation. Use useI18n from composables:
+      import { useI18n } from '@/composables/useI18n'
+      const { t, __t, tc, __tc } = useI18n()
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 12: No $t/$tc in templates (use t/tc from useI18n)
+  # ============================================================
+  - id: no-dollar-t-in-template
+    patterns:
+      - pattern-regex: "\\{\\{[^}]*\\$t[c]?\\("
+    message: >
+      Do not use $t() or $tc() in templates. Use t/tc from useI18n:
+      const { t, tc } = useI18n()
+      Then use {{ t('key') }} in template.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 13: No storeToRefs (use store helper pattern)
+  # ============================================================
+  - id: no-store-to-refs
+    patterns:
+      - pattern-regex: "storeToRefs\\("
+    paths:
+      include:
+        - '*.vue'
+    message: >
+      Do not use storeToRefs directly in components. Use store helpers:
+      import { useXxxComputed, useXxxMethods } from '@/state/xxx/helpers'
+    languages: [generic]
+    severity: WARNING
+
+  # ============================================================
+  # Rule 14: No this.$scopedSlots (removed in Vue 3)
+  # ============================================================
+  - id: no-scoped-slots
+    patterns:
+      - pattern-regex: "this\\.\\$scopedSlots"
+    message: >
+      this.$scopedSlots is removed in Vue 3. Use useSlots() or
+      #default slot syntax instead:
+      import { useSlots } from 'vue'
+      const slots = useSlots()
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 15: No this.$router / this.$route (use composables)
+  # ============================================================
+  - id: no-this-router-route
+    patterns:
+      - pattern-regex: "this\\.\\$(router|route)\\b"
+    message: >
+      Do not use this.$router / this.$route. Use composables:
+      import { useRouter, useRoute } from 'vue-router'
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 16: No this.$store (use Pinia store helpers)
+  # ============================================================
+  - id: no-this-store
+    patterns:
+      - pattern-regex: "this\\.\\$store\\."
+    message: >
+      Do not use this.$store. Use Pinia store helpers:
+      import { useXxxComputed, useXxxMethods } from '@/state/xxx/helpers'
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 17: No this.$modules (use useModules composable)
+  # ============================================================
+  - id: no-dollar-modules
+    patterns:
+      - pattern-regex: "this\\.\\$modules\\."
+    message: >
+      Do not use this.$modules. Use the useModules composable:
+      import { useModules } from '@/composables/useModules'
+      const { getModuleRoute } = useModules()
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 18: No this.$currentModule (use composable or inject)
+  # ============================================================
+  - id: no-dollar-current-module
+    patterns:
+      - pattern-regex: "this\\.\\$currentModule\\."
+    message: >
+      Do not use this.$currentModule. Use the composable:
+      import { useCurrentModule } from '@/composables/useCurrentModule'
+      Or: const currentModule = inject('$currentModule')
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 19: No old Vuex computed helpers (FormComputed, etc.)
+  # ============================================================
+  - id: no-old-vuex-computed-helpers
+    patterns:
+      - pattern-regex: "import\\s+\\{[^}]*(?<!use)(FormComputed|PreferenceComputed|PageComputed|AuthComputed|FormMethods|PreferenceMethods|PageMethods|AuthMethods)[^}]*\\}"
+    message: >
+      Old Vuex computed/method helpers detected. Use Pinia helpers:
+      FormComputed → useFormComputed from '@/state/form/helpers'
+      PreferenceComputed → usePreferenceComputed from '@/state/preference/helpers'
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 20: No this.$set / this.$delete (removed in Vue 3)
+  # ============================================================
+  - id: no-this-set-delete
+    patterns:
+      - pattern-regex: "this\\.\\$(set|delete)\\("
+    message: >
+      this.$set() and this.$delete() are removed in Vue 3. Assign or
+      delete properties directly — Vue 3 reactivity handles it.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 21: No this.$on / this.$off / this.$once (removed)
+  # ============================================================
+  - id: no-instance-event-api
+    patterns:
+      - pattern-regex: "this\\.\\$(on|off|once)\\("
+    message: >
+      $on, $off, $once are removed in Vue 3. Use mitt or provide/inject
+      for cross-component communication.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 22: No this.$children (removed in Vue 3)
+  # ============================================================
+  - id: no-dollar-children
+    patterns:
+      - pattern-regex: "this\\.\\$children"
+    message: >
+      this.$children is removed in Vue 3. Use template refs or
+      provide/inject to access child components.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 23: No $listeners (merged into $attrs in Vue 3)
+  # ============================================================
+  - id: no-dollar-listeners
+    patterns:
+      - pattern-regex: "\\$listeners"
+    message: >
+      $listeners is removed in Vue 3 — event listeners are now part of
+      $attrs. Use v-bind="$attrs" to forward both.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 24: No this.$refs (use template refs in Composition API)
+  # ============================================================
+  - id: no-this-refs
+    patterns:
+      - pattern-regex: "this\\.\\$refs\\."
+    message: >
+      this.$refs is not available in Composition API. Use template refs:
+      const myRef = ref(null) with ref="myRef" in template.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 25: No this.$nextTick (use imported nextTick)
+  # ============================================================
+  - id: no-this-nexttick
+    patterns:
+      - pattern-regex: "this\\.\\$nextTick"
+    message: >
+      Use imported nextTick instead of this.$nextTick:
+      import { nextTick } from 'vue'; await nextTick()
+    languages: [generic]
+    severity: WARNING
+
+  # ============================================================
+  # Rule 26: No this.$forceUpdate (reactivity issue)
+  # ============================================================
+  - id: no-force-update
+    patterns:
+      - pattern-regex: "this\\.\\$forceUpdate"
+    message: >
+      Avoid $forceUpdate — it indicates a reactivity issue.
+      Ensure data is reactive using ref() or reactive().
+    languages: [generic]
+    severity: WARNING
+
+  # ============================================================
+  # Rule 27: No this.$destroy (removed in Vue 3)
+  # ============================================================
+  - id: no-dollar-destroy
+    patterns:
+      - pattern-regex: "this\\.\\$destroy\\("
+    message: >
+      this.$destroy() is removed in Vue 3. Use v-if to conditionally
+      render components instead.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 28: No .sync modifier (use v-model:propName)
+  # ============================================================
+  - id: no-sync-modifier
+    patterns:
+      - pattern-regex: "\\.sync=\""
+    message: >
+      .sync modifier is removed in Vue 3. Use v-model:propName:
+      :prop.sync="value" → v-model:prop="value"
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 29: No .native modifier (removed in Vue 3)
+  # ============================================================
+  - id: no-native-modifier
+    patterns:
+      - pattern-regex: "\\.native\""
+    message: >
+      .native modifier is removed in Vue 3. Events not in emits are
+      forwarded as native events automatically.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 30: No v-decorator (old Ant Design v1 form pattern)
+  # ============================================================
+  - id: no-v-decorator
+    patterns:
+      - pattern-regex: "v-decorator\\s*="
+    message: >
+      v-decorator is from Ant Design v1. In v4, use
+      <a-form-item name="field"> with :model and :rules on <a-form>.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 31: No :form prop on a-form (use :model in v4)
+  # ============================================================
+  - id: no-form-prop-use-model
+    patterns:
+      - pattern-regex: '<a-form[^>]+:form='
+    message: >
+      Ant Design v4 replaced :form with :model on <a-form>.
+      Use <a-form :model="formState" :rules="rules">.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 32: No callback-based form validation
+  # ============================================================
+  - id: no-callback-form-validate
+    patterns:
+      - pattern-regex: "validateFields\\s*\\(\\s*\\(\\s*(err|errors)"
+    message: >
+      Ant Design v4 uses promise-based validation, not callbacks:
+      const values = await form.validateFields()
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 33: No ant-design-vue style imports (CSS-in-JS in v4)
+  # ============================================================
+  - id: no-antd-style-imports
+    patterns:
+      - pattern-regex: "import\\s+['\"]ant-design-vue/(es|lib)/\\w+/style"
+    message: >
+      Ant Design v4 uses CSS-in-JS — individual style imports are not
+      needed. Remove this import.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 34: No require() in ES module code (Vite)
+  # ============================================================
+  - id: no-require
+    patterns:
+      - pattern-regex: "\\brequire\\s*\\(['\"]"
+    message: >
+      Use ES module import instead of require(). Vite does not
+      support CommonJS require() in ES module context.
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 35: No mixins option (use composables)
+  # ============================================================
+  - id: no-mixins-option
+    patterns:
+      - pattern-regex: "\\bmixins\\s*:\\s*\\["
+    message: >
+      Mixins are discouraged in Vue 3. Extract shared logic into
+      composables (use* functions) instead.
+    languages: [generic]
+    severity: WARNING
+
+  # ============================================================
+  # Rule 36: No mapState/mapGetters/mapActions/mapMutations
+  # ============================================================
+  - id: no-vuex-map-helpers
+    patterns:
+      - pattern-regex: "\\b(mapState|mapGetters|mapActions|mapMutations)\\s*\\("
+    message: >
+      Vuex map helpers are not available. Use Pinia store helpers:
+      import { useXxxComputed, useXxxMethods } from '@/state/xxx/helpers'
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 37: No importing from vuex package
+  # ============================================================
+  - id: no-vuex-import
+    patterns:
+      - pattern-regex: "from\\s+['\"]vuex['\"]"
+    message: >
+      Do not import from vuex. This project uses Pinia:
+      import { useXxxStore } from '@/state/xxx/xxxStore'
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 38: No @vue/composition-api (built into Vue 3)
+  # ============================================================
+  - id: no-composition-api-plugin
+    patterns:
+      - pattern-regex: "from\\s+['\"]@vue/composition-api['\"]"
+    message: >
+      @vue/composition-api is a Vue 2 backport. In Vue 3, import
+      from 'vue' directly: import { ref, computed } from 'vue'
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 39: No beforeDestroy (use onBeforeUnmount)
+  # ============================================================
+  - id: no-before-destroy
+    patterns:
+      - pattern-regex: "\\bbeforeDestroy\\s*[:(]"
+    message: >
+      beforeDestroy is renamed in Vue 3. Use onBeforeUnmount:
+      import { onBeforeUnmount } from 'vue'
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 40: No destroyed hook (use onUnmounted)
+  # ============================================================
+  - id: no-destroyed-hook
+    patterns:
+      - pattern-regex: "\\bdestroyed\\s*[:(]"
+    message: >
+      destroyed is renamed in Vue 3. Use onUnmounted:
+      import { onUnmounted } from 'vue'
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 41: No use of .value in template
+  # ============================================================
+  - id: no-value-in-template
+    patterns:
+      # The lookahead requires the same identifier to be declared as a ref
+      # later in the file, so v-for aliases like {{ row.value }} are not flagged.
+      - pattern-regex: "\\{\\{\\s*([a-zA-Z_]\\w*)\\.value\\s*\\}\\}(?=[\\s\\S]*(?:const|let|var)\\s+\\1\\s*=\\s*(?:ref|shallowRef|computed|toRef|customRef)\\s*\\()"
+    message: >
+      Do not use .value in templates. Vue automatically unwraps refs.
+      Note: This rule targets bare ref unwrapping like {{ myRef.value }}.
+      Object property access like {{ item.value }} is fine.
+    languages: [generic]
+    severity: WARNING
+
+  # ============================================================
+  # Rule 42: No hardcoded colors
+  # ============================================================
+  - id: no-hardcoded-colors
+    patterns:
+      - pattern-regex: "color:\\s*#(?:[0-9a-fA-F]{3}){1,2}\\b"
+    paths:
+      include: ['*.vue']
+      exclude: ['*.css', '*.less', '*.scss']
+    message: >
+      Avoid hardcoded hex colors. Use CSS variables from the design system
+      (e.g., var(--primary-color)) to support themes.
+    languages: [generic]
+    severity: WARNING
+
+  # ============================================================
+  # Rule 43: Use key in mapping
+  # NOTE: Disabled — Semgrep's HTML parser cannot handle Vue
+  # template directives (v-for, :key). Use ESLint
+  # vue/require-v-for-key instead.
+  # ============================================================
+  - id: v-for-missing-key
+    patterns:
+      - pattern: <$TAG v-for="..." ... />
+      - pattern-not: <$TAG v-for="..." :key="..." ... />
+      - pattern-not: <$TAG v-for="..." key="..." ... />
+    message: 'v-for directive must include a :key binding'
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 44: Must declare emit before emitting
+  # NOTE: Disabled — Semgrep generic mode matches line-by-line,
+  # so it cannot check that defineEmits() exists elsewhere in
+  # the same file. This rule produced false positives on files
+  # that already had defineEmits. Use ESLint vue/require-explicit-emits
+  # or a custom script instead.
+  # ============================================================
+  - id: enforce-define-emits
+    patterns:
+      - pattern: emit(...)
+      - pattern-inside: |
+          <script setup ...>
+          ...
+          </script>
+      - pattern-not-inside: |
+          const emit = defineEmits(...)
+          ...
+    paths:
+      include: ['*.vue']
+    message: >
+      Always declare your emits using defineEmits() before using them.
+    languages: [generic]
+    severity: WARNING
+
+  # ============================================================
+  # Rule 45: No importing useI18n from vue-i18n
+  # ============================================================
+  - id: no-vue-i18n-useI18n
+    patterns:
+      - pattern-regex: "import\\s+\\{[^}]*useI18n[^}]*\\}\\s+from\\s+['\"]vue-i18n['\"]"
+    paths:
+      exclude:
+        - '**/src/composables/useI18n.js'
+        - '*.md'
+    message: >
+      Do not import useI18n from vue-i18n. Use the project composable:
+      import { useI18n } from '@/composables/useI18n'
+    languages: [generic]
+    severity: ERROR
+
+  # ============================================================
+  # Rule 46: Cleanup timer to prevent memory leaks
+  # ============================================================
+  - id: cleanup-timers
+    patterns:
+      - pattern: (set|interval)Timeout(...)
+      - pattern-not-inside: |
+          onUnmounted(() => {
+            ...
+          })
+    message: >
+      Ensure timers are cleared on component unmount to prevent memory leaks.
+    languages: [generic]
+    severity: WARNING

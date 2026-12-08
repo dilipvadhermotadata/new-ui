@@ -1,0 +1,45 @@
+textarea {
+  resize: none;
+}
+
+// Project-wide standard field radius (4px) — inputs, number inputs, the
+// affix-wrapper, textarea and date/time pickers. Single source of truth so
+// consumers don't each override the Ant defaults.
+.@{ant-prefix}-input,
+.@{ant-prefix}-input-affix-wrapper,
+.@{ant-prefix}-input-number,
+.@{ant-prefix}-picker {
+  border-radius: 4px;
+}
+
+.@{ant-prefix}-input-number {
+  width: 100% !important;
+}
+
+.@{ant-prefix}-form-item-control {
+  .@{ant-prefix}-input-suffix {
+    opacity: 1;
+  }
+
+  &.has-error {
+    .@{ant-prefix}-input-suffix {
+      color: @secondary-red;
+    }
+  }
+}
+
+.@{ant-prefix}-input-affix-wrapper .@{ant-prefix}-input-prefix,
+.@{ant-prefix}-input-affix-wrapper .@{ant-prefix}-input-suffix {
+  color: rgba(0, 0, 0, 0.25);
+  opacity: 1 !important;
+}
+
+.@{ant-prefix}-input-disabled {
+  cursor: auto !important;
+}
+
+.@{ant-prefix}-input-number-disabled {
+  .@{ant-prefix}-input-number {
+    cursor: auto !important;
+  }
+}

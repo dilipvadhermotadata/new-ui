@@ -1,0 +1,5572 @@
+{
+  "name": "Workflow",
+  "stats": {
+    "pages": 6,
+    "features": 586,
+    "tests": 250,
+    "improvements": 57
+  },
+  "features": [
+    {
+      "id": "workflow-list",
+      "title": "Workflow List",
+      "icon": "&#128196;",
+      "group": "workflow-management",
+      "route": "/workflow",
+      "groups": [
+        {
+          "name": "Page Header & Navigation",
+          "items": [
+            {
+              "tag": "PAGE LOAD",
+              "text": "List page wrapped in AdminPage (no scroll) when standalone; flex div when embedded in Service Catalog with parentModule."
+            },
+            {
+              "tag": "NAV",
+              "text": "Sidebar entry under Automation > Workflow; requires admin.automation permission; unauthorized → 404."
+            },
+            {
+              "tag": "HEADER",
+              "text": "FlotoModuleTabs — 14 tabs: Request, Problem, Change, Release, Service Catalog, Asset, CMDB, Purchase, Contract, User, User Leave, Task, Admin, Asset Movement; selecting refetches scoped list."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Breadcrumb: Home › Automation › Workflow › [Module]."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Create Workflow primary button pinned right."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Import Workflow button — uploads a .json export file."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Export All button — downloads active workflows for the current module as .zip."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Settings icon — opens automation settings (global workflow toggles)."
+            }
+          ]
+        },
+        {
+          "name": "Search & Filter Toolbar",
+          "items": [
+            {
+              "tag": "TOOLBAR",
+              "text": "Search input (id=`search-box`) filters by name; requires Enter (noted as UX gap)."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Status filter chips — Active / Inactive / Draft; multi-select."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Type filter — Event / Periodic / Manual."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Tag filter — multi-select of saved tags."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Folder filter — tree picker of workflow folders."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Created-by filter — user picker."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Last-modified filter — date range."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Clear filters button resets everything to defaults."
+            }
+          ]
+        },
+        {
+          "name": "Table",
+          "items": [
+            {
+              "tag": "TABLE",
+              "text": "FlotoCrudContainer as-table with descending sort and drag-handle reorder; per-page hard-coded to 1000."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Name — FlotoLink `{index+1}. {item.name}` opens builder."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Asset Type (only on ASSET tab) — translated asset-type label."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Type (100px) — workflow type badge."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Module — shown when current tab is All."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Trigger Event — e.g., Create, Update, Field Change."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Nodes — count of nodes in the workflow."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Last executed at — timestamp with tooltip."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Last execution status — badge."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Created by — avatar + name."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Created time — with tooltip."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Updated time — with tooltip."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Tags — chip stack; overflow shows +N."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Enabled — inline toggle (MSwitch) flips active state without opening the workflow."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Default sort by drag-order; clicking a column header sorts by that column."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Empty state illustration with 'Create your first workflow' CTA."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Skeleton rows while support data loads."
+            }
+          ]
+        },
+        {
+          "name": "Row Actions",
+          "items": [
+            {
+              "tag": "ROW ACTION",
+              "text": "Edit icon navigates to the builder."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Duplicate icon clones the workflow as a draft with ' (copy)' suffix."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Delete icon — FlotoDeleteBtn with confirm; cascades removal of versions."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Enable/Disable toggle (mirror of column)."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Export as JSON — downloads a portable definition."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Version History — opens Version History Drawer."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Move to folder — folder picker."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Tag editor — inline chip editor."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Open Execution Log for this workflow — deep link with filter applied."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Copy link — puts builder URL in clipboard."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Audit trail — drawer showing all edits with user/timestamp."
+            }
+          ]
+        },
+        {
+          "name": "Bulk Actions",
+          "items": [
+            {
+              "tag": "BULK ACTION",
+              "text": "Bulk Enable — flips selected rows active."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Bulk Disable."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Bulk Delete — admin confirm dialog; purges versions too."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Bulk Export — zip of selected workflows."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Bulk Clone — duplicates each to drafts."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Bulk Move to folder."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Bulk Tag — add/remove tags across selection."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "create-workflow",
+      "title": "Create Workflow",
+      "icon": "&#10133;",
+      "group": "workflow-management",
+      "route": "/workflow/create",
+      "groups": [
+        {
+          "name": "Page Shell",
+          "items": [
+            {
+              "tag": "PAGE LOAD",
+              "text": "Create view wrapped in FlotoFixedView with FlotoPageHeader."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "Receives `moduleName` via router state to pre-select module when navigated from list."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "On save successful, navigates to builder at /workflow/:moduleName/:id."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Header title — 'Create Workflow'."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Back link — FlotoLink to /workflow with current module preserved."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Help icon — opens docs panel explaining workflow structure."
+            }
+          ]
+        },
+        {
+          "name": "Header & Metadata Form",
+          "items": [
+            {
+              "tag": "HEADER",
+              "text": "Form title 'Workflow Details' above the form card."
+            },
+            {
+              "tag": "FORM",
+              "text": "Module picker — required; 14 modules; dropdown with search and icons."
+            },
+            {
+              "tag": "FORM",
+              "text": "Workflow name — text input; required; unique within module; max 150 chars."
+            },
+            {
+              "tag": "FORM",
+              "text": "Description — multi-line; optional; max 500 chars."
+            },
+            {
+              "tag": "FORM",
+              "text": "Tags — chips input; autocomplete from existing tags."
+            },
+            {
+              "tag": "FORM",
+              "text": "Folder picker — tree; optional; defaults to root."
+            },
+            {
+              "tag": "FORM",
+              "text": "Trigger event dropdown — dynamic based on module."
+            },
+            {
+              "tag": "FORM",
+              "text": "Activation toggle — Active vs Draft; default Draft."
+            },
+            {
+              "tag": "FORM",
+              "text": "Schedule option — toggle that collapses event field and shows cron builder."
+            },
+            {
+              "tag": "FORM",
+              "text": "Template picker — preload a common pattern (Approval flow, Escalation, Auto-assign); optional."
+            }
+          ]
+        },
+        {
+          "name": "Action Buttons",
+          "items": [
+            {
+              "tag": "TOOLBAR",
+              "text": "Save as Draft — persists and stays on page."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Save and Activate — persists and navigates to builder with active=true."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Save and Edit — persists and navigates to builder with current state."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Cancel — FlotoLink to /workflow; warns on unsaved changes."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation banner at top — red summary of invalid fields."
+            },
+            {
+              "tag": "FORM",
+              "text": "Inline field-level error messages under each invalid field."
+            },
+            {
+              "tag": "FORM",
+              "text": "Helper text under each field explaining usage."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-workflow",
+      "title": "Edit Workflow (Builder)",
+      "icon": "&#128736;",
+      "group": "workflow-management",
+      "route": "/workflow/:moduleName/:id",
+      "groups": [
+        {
+          "name": "Edit Shell & Header",
+          "items": [
+            {
+              "tag": "PAGE LOAD",
+              "text": "Edit view wrapped in FlotoFixedView with FlotoPageHeader."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Header shows workflow name (inline editable), module badge, active/draft badge, save status."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Toolbar: Save, Publish, Test, Version History, Export, Close."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Breadcrumb: Workflow › [Module] › [Name]."
+            },
+            {
+              "tag": "HEADER",
+              "text": "User avatar stack of concurrent editors (presence indicator)."
+            }
+          ]
+        },
+        {
+          "name": "Canvas / Builder",
+          "items": [
+            {
+              "tag": "DETAIL",
+              "text": "WorkflowCanvas renders nodes on a pannable/zoomable surface with dotted-grid background."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Zoom In / Zoom Out buttons with keyboard shortcuts (Ctrl +, Ctrl -)."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Fit to Screen button centers and scales to fit all nodes."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Zoom to 100% resets zoom."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Zoom indicator displays current percentage."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Pan via drag on empty canvas or space+drag; touchpad two-finger pan supported."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Mousewheel zoom centers on cursor."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Minimap in bottom-right shows whole graph with viewport rectangle; click/drag to jump viewport."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Grid snap toggle — aligns nodes to 10px grid when on."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Auto-layout button — re-arranges nodes via dagre top-down layout."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Keyboard shortcuts: Delete/Backspace to delete selection, Ctrl+C/V copy/paste, Ctrl+Z/Y undo/redo, Ctrl+A select all, Arrow keys nudge selection."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Undo button with history stack (last 50 changes)."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Redo button."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Copy/Paste selection preserves node configuration and internal connections."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Multi-select via shift+click or lasso drag on empty canvas."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Delete-selection bulk removes nodes + associated connections with confirm."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Duplicate selected via Ctrl+D."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Node drag snapping to nearest connection handles."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Connection validation — prevents incompatible handle pairs (e.g., trigger output→trigger input) and highlights invalid drops in red."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Orphan detection — nodes with no incoming edges (except Trigger) show a warning badge."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Collapsible subflow / Loop — nested node groups render as a single folded card with expand arrow."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Dark mode toggle persists per user."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Edge styling — default curved bezier; branch edges show labels with condition summary."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Edge hover highlights and exposes a delete button at the midpoint."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Selected node pulses an accent outline; selected edge gets 2px bolder stroke."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Save button persists the workflow; shows saving spinner → saved timestamp."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Publish / Activate toggle promotes the draft to active."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Auto-save draft every 30 s when dirty (placeholder — see improvements)."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Unsaved-changes warning on route leave via vue-router beforeRouteLeave guard."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Canvas exposes onNodeClick, onEdgeClick, onPaneClick composables for Vue Flow."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Search nodes in canvas — top-bar search jumps to matching node and highlights it."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Node handle tooltip shows handle type (success / failure / timeout / default) on hover."
+            }
+          ]
+        },
+        {
+          "name": "Node Picker Drawer",
+          "items": [
+            {
+              "tag": "DRAWER",
+              "text": "Node Picker drawer slides in from the right when user drops onto an empty connector."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Search box filters the list by node name."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Category tabs: Flow Control / Actions / Integrations / People / Data."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Recent nodes section pinned at top for the current user."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Favorites — star to pin a node type."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Each tile shows icon, name, 1-line description, and 'Beta' badge where applicable."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Drag a tile onto canvas OR click to insert at the drop-target position."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Hover preview — larger popover with example config."
+            }
+          ]
+        },
+        {
+          "name": "Trigger Node",
+          "items": [
+            {
+              "tag": "DRAWER",
+              "text": "Trigger node drawer opens on node click; cannot be deleted or duplicated; exactly one Trigger per workflow."
+            },
+            {
+              "tag": "FORM",
+              "text": "Module picker — one of 11 available modules: Request, Problem, Change, Release, Asset, CMDB, User, User Leave, Task, Admin, Asset Movement; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Request module supports events: Create / Update / Field Change / Status Transition / SLA Breach / Reply Received."
+            },
+            {
+              "tag": "FORM",
+              "text": "Problem module supports events: Create / Update / Field Change / Status Transition / Root Cause Identified."
+            },
+            {
+              "tag": "FORM",
+              "text": "Change module supports events: Create / Update / Field Change / Approval Received / Implementation Scheduled / Status Transition."
+            },
+            {
+              "tag": "FORM",
+              "text": "Release module supports events: Create / Update / Field Change / Deployment Start/End / Status Transition."
+            },
+            {
+              "tag": "FORM",
+              "text": "Asset module supports events: Create / Update / Field Change / Decommissioned / Contract Expiring / Warranty Expiring."
+            },
+            {
+              "tag": "FORM",
+              "text": "CMDB module supports events: Create / Update / Relation Added/Removed."
+            },
+            {
+              "tag": "FORM",
+              "text": "User module supports events: Create / Update / Deactivated / Password Reset / Login Failed."
+            },
+            {
+              "tag": "FORM",
+              "text": "User Leave module supports events: Leave Applied / Leave Approved / Leave Rejected."
+            },
+            {
+              "tag": "FORM",
+              "text": "Task module supports events: Create / Update / Completed / Overdue."
+            },
+            {
+              "tag": "FORM",
+              "text": "Admin module supports events (Admin-scoped settings changes): SLA Changed / Business Hours Changed / Role Changed."
+            },
+            {
+              "tag": "FORM",
+              "text": "Asset Movement module supports events: Movement Requested / Movement Approved / Movement Completed."
+            },
+            {
+              "tag": "FORM",
+              "text": "Event Type dropdown — dynamic options based on selected module; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Qualification Filter builder — optional qualification (same UI as list qualification) used to gate the trigger; only matching records fire the workflow."
+            },
+            {
+              "tag": "FORM",
+              "text": "Schedule-based trigger toggle — replaces event-driven with a cron expression (every N minutes, hourly, daily at HH:MM, weekly, monthly, custom cron)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Manual trigger toggle — allows running the workflow on-demand from a record's action menu, bypassing event."
+            },
+            {
+              "tag": "FORM",
+              "text": "API-invoked trigger toggle — exposes a REST endpoint that fires the workflow with a payload (shows generated URL, auth token, sample curl)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Field-change constraints — when Event=Field Change, picker for which fields trigger (multi-select); optional old-value/new-value filters."
+            },
+            {
+              "tag": "FORM",
+              "text": "Status transition constraints — when Event=Status Transition, picker for source status and target status."
+            },
+            {
+              "tag": "FORM",
+              "text": "Test trigger button — fires a test execution with a selected sample record."
+            },
+            {
+              "tag": "FORM",
+              "text": "Trigger variables preview — shows the full variable tree available to downstream nodes based on module schema."
+            }
+          ]
+        },
+        {
+          "name": "If/Else Node",
+          "items": [
+            {
+              "tag": "DRAWER",
+              "text": "If/Else drawer opens on node click; shows Condition tab and Settings tab."
+            },
+            {
+              "tag": "FORM",
+              "text": "Condition builder — qualification-style rule builder with AND/OR groups."
+            },
+            {
+              "tag": "FORM",
+              "text": "Per-row left-operand picker — reference-field-selector spanning trigger record, referenced records, variables, and functions."
+            },
+            {
+              "tag": "FORM",
+              "text": "Per-row operator dropdown — equals/not equals/greater/less/between/contains/starts-with/ends-with/is-empty/is-not-empty/matches-regex; scoped per field type."
+            },
+            {
+              "tag": "FORM",
+              "text": "Per-row right-operand input — literal, reference, or expression; type hint shown."
+            },
+            {
+              "tag": "FORM",
+              "text": "Add/Remove group controls for nested AND/OR."
+            },
+            {
+              "tag": "FORM",
+              "text": "Drag-and-drop row reorder within a group."
+            },
+            {
+              "tag": "FORM",
+              "text": "Duplicate row button copies an existing condition row."
+            },
+            {
+              "tag": "FORM",
+              "text": "Test condition button — evaluates against a sample record and shows pass/fail."
+            },
+            {
+              "tag": "FORM",
+              "text": "Then/Else connector labels on the node body auto-show after save."
+            },
+            {
+              "tag": "FORM",
+              "text": "Per-branch note field — free-text annotation visible on canvas."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: condition required; unsupported operator for field type blocks save."
+            }
+          ]
+        },
+        {
+          "name": "Branch Node",
+          "items": [
+            {
+              "tag": "DRAWER",
+              "text": "Branch drawer opens on node click."
+            },
+            {
+              "tag": "FORM",
+              "text": "Branch list (repeater) — each branch has a label, a condition builder, and a downstream connector."
+            },
+            {
+              "tag": "FORM",
+              "text": "Add Branch button — appends a new branch row."
+            },
+            {
+              "tag": "FORM",
+              "text": "Remove Branch button per row — confirms before delete; also severs downstream connection."
+            },
+            {
+              "tag": "FORM",
+              "text": "Reorder branches via drag — evaluation order follows list order."
+            },
+            {
+              "tag": "FORM",
+              "text": "Default branch toggle — always-matches fallback; exactly one allowed."
+            },
+            {
+              "tag": "FORM",
+              "text": "Stop on first match toggle — default on; when off, all matching branches fire in parallel."
+            },
+            {
+              "tag": "FORM",
+              "text": "Branch label uniqueness validation."
+            },
+            {
+              "tag": "FORM",
+              "text": "Condition builder is the same as If/Else per-branch."
+            }
+          ]
+        },
+        {
+          "name": "Merge Node",
+          "items": [
+            {
+              "tag": "DRAWER",
+              "text": "Merge drawer opens on node click."
+            },
+            {
+              "tag": "FORM",
+              "text": "Merge mode dropdown — Wait All / Wait Any / Wait N / First-wins."
+            },
+            {
+              "tag": "FORM",
+              "text": "N value input — only visible when mode=Wait N."
+            },
+            {
+              "tag": "FORM",
+              "text": "Timeout duration — optional; if inputs don't arrive within timeout, branches to timeout connector."
+            },
+            {
+              "tag": "FORM",
+              "text": "Output variables merge strategy — Union / Override / Keep First / Keep Last."
+            },
+            {
+              "tag": "FORM",
+              "text": "Skip on upstream failure toggle — continues merge even if a branch errored."
+            },
+            {
+              "tag": "FORM",
+              "text": "Visual indicator on canvas showing how many inputs are currently connected."
+            }
+          ]
+        },
+        {
+          "name": "Wait / Wait For / Wait Until Nodes",
+          "items": [
+            {
+              "tag": "DRAWER",
+              "text": "Wait family drawer — sub-type dropdown: Wait (fixed duration), Wait For (event), Wait Until (datetime)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Wait: Duration picker — integer + unit (seconds/minutes/hours/days)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Wait: Business hours toggle — counts only within configured business hours."
+            },
+            {
+              "tag": "FORM",
+              "text": "Wait For: Event picker — a field change, a status change, an approval decision, or a comment added."
+            },
+            {
+              "tag": "FORM",
+              "text": "Wait For: Target record reference — defaults to trigger record."
+            },
+            {
+              "tag": "FORM",
+              "text": "Wait For: Timeout fallback branch — if event doesn't fire within timeout, goes to timeout connector."
+            },
+            {
+              "tag": "FORM",
+              "text": "Wait Until: Datetime expression — static datetime or ${...} token referencing a field."
+            },
+            {
+              "tag": "FORM",
+              "text": "Wait Until: Max wait — hard cap to prevent workflows waiting indefinitely."
+            },
+            {
+              "tag": "FORM",
+              "text": "All wait types: Cancelable toggle — allows manual cancel from execution log."
+            },
+            {
+              "tag": "FORM",
+              "text": "All wait types: Resume on condition — optional additional guard that must be true at resume time."
+            },
+            {
+              "tag": "FORM",
+              "text": "All wait types: Show remaining time in execution log — live countdown."
+            },
+            {
+              "tag": "FORM",
+              "text": "Execution pause state indicator visible on canvas during test runs."
+            },
+            {
+              "tag": "FORM",
+              "text": "Persistent wait storage — survives app restarts via scheduled job queue."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: duration >= 1 second; timeout >= duration; datetime must be in future at resume time."
+            },
+            {
+              "tag": "FORM",
+              "text": "Batch resume — multiple workflows waiting on the same event resume together."
+            }
+          ]
+        },
+        {
+          "name": "Expression Builder (Shared)",
+          "items": [
+            {
+              "tag": "DRAWER",
+              "text": "Expression Builder drawer opens from any ${...}-enabled field."
+            },
+            {
+              "tag": "FORM",
+              "text": "Tabbed UI: Variables / Functions / Operators / Recent."
+            },
+            {
+              "tag": "FORM",
+              "text": "Variables tab — tree of trigger record fields, referenced records, previous node outputs, and workflow-level variables."
+            },
+            {
+              "tag": "FORM",
+              "text": "Functions tab — categorized list: String, Number, Date/Time, Array, Object, Logical, Conversion, Utility."
+            },
+            {
+              "tag": "FORM",
+              "text": "String functions — concat, substring, replace, trim, split, upper, lower, contains, startsWith, endsWith, length, padStart, padEnd, repeat, matches-regex."
+            },
+            {
+              "tag": "FORM",
+              "text": "Number functions — abs, round, ceil, floor, min, max, sum, avg, random, toFixed, parseInt, parseFloat."
+            },
+            {
+              "tag": "FORM",
+              "text": "Date/Time functions — now, formatDate, parseDate, addDays/Hours/Minutes, diffDays/Hours/Minutes, dayOfWeek, isBusinessDay, startOfDay, endOfDay."
+            },
+            {
+              "tag": "FORM",
+              "text": "Array functions — length, map, filter, reduce, find, includes, join, sort, unique, first, last."
+            },
+            {
+              "tag": "FORM",
+              "text": "Object functions — keys, values, entries, get (path), has, merge."
+            },
+            {
+              "tag": "FORM",
+              "text": "Logical operators — &&, ||, !, ternary (? :)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Comparison operators — ==, !=, >, <, >=, <=."
+            },
+            {
+              "tag": "FORM",
+              "text": "Arithmetic operators — +, -, *, /, %, **."
+            },
+            {
+              "tag": "FORM",
+              "text": "Input modes — free-form code editor (Monaco-style) vs guided picker that builds the expression."
+            },
+            {
+              "tag": "FORM",
+              "text": "Token autocomplete — typing `${` shows inline variable picker."
+            },
+            {
+              "tag": "FORM",
+              "text": "Nested expressions supported with matched-bracket highlighting."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation panel — live syntax check + type inference; shows the expected output type."
+            },
+            {
+              "tag": "FORM",
+              "text": "Datetime arithmetic — `addDays(${created_at}, 7)` style; timezone-aware."
+            },
+            {
+              "tag": "FORM",
+              "text": "String interpolation shortcut — `\"Hello ${requester.name}\"` without wrapping."
+            },
+            {
+              "tag": "FORM",
+              "text": "Sample value evaluator — shows the resolved value using the current test record."
+            },
+            {
+              "tag": "FORM",
+              "text": "Save as Formula — store a named reusable expression for later nodes."
+            }
+          ]
+        },
+        {
+          "name": "Action — Email",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure the Email action's `From` field — technician-picker with 'Default System From' as fallback; optional."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Recipients (To) field — multi-select picker supporting static emails, requester, technician, group, approver, creator references; required; validates at least one entry."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure CC and BCC fields — same picker as To; optional; values persist across save."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Subject field — single-line text input with expression builder ${...} token insertion; required; max 255 chars."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Body field — rich text editor (TinyMCE-style) with expression builder token insertion, image upload, table, link, and variable menu; required; saved as HTML."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Attachment field — file picker supporting static file upload and reference to attachments from previous step (AttachmentField token); max 10 files, 10MB each."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Reply-To field — technician-picker with sender fallback; optional."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Send as HTML toggle — when off the body is stripped to plain text; default on."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Priority dropdown — Normal / High / Low; default Normal."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Template picker — loads saved email templates from `NotificationTemplate` module and hydrates subject+body."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: Subject and Body are mandatory; save button disabled until both populated."
+            },
+            {
+              "tag": "FORM",
+              "text": "Preview area renders the resolved subject + body with sample variable substitution."
+            }
+          ]
+        },
+        {
+          "name": "Action — SMS",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure the SMS action's Recipient field — multi-select picker of requester/technician/group/static numbers with ${...} token support; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Provider field — dropdown of configured SMS gateways (Twilio, Kaleyra, AWS SNS, custom); required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Message body — multi-line textarea with expression builder; shows live character count (GSM-7 vs UCS-2 awareness); required; max 1600 chars."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Sender ID field — string shown to recipient; optional; format validated against provider rules."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Template picker — hydrates message body from saved SMS templates."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Schedule toggle — send immediately vs send at specific time; when scheduled shows datetime picker."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: Recipient and Message required; preview shows resolved message with sample values."
+            }
+          ]
+        },
+        {
+          "name": "Action — Note",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Note Text field — rich text editor with expression builder token insertion; required; min 3 chars."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Visibility toggle — Public (visible to requester) vs Private (technician-only); default Private."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Attachment field — file picker with multi-file support; max 10MB per file."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Pin toggle — pinned notes appear at the top of the note list."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Mention field — @-mention picker that tags technicians/groups; each mention sends in-app notification on execution."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Source field — hidden field defaulting to 'Workflow'; used in audit trail."
+            }
+          ]
+        },
+        {
+          "name": "Action — Announcement",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Title field — single-line text with expression builder; required; max 150 chars. [synthesized]"
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Body — rich text editor; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Audience picker — All Users / Technicians / Specific Groups / Department; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Start Date and End Date — datetime pickers; End must be after Start; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Priority — Low / Medium / High / Critical color-coded."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Acknowledgement Required toggle — forces users to acknowledge before dismissing."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Pinned to top toggle — appears in global banner during validity."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Channel — In-app / Email / Both."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: title, body, audience, end date mandatory."
+            }
+          ]
+        },
+        {
+          "name": "Action — Conversation",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Participants field — multi-select of technicians/requesters; at least one required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Message body — rich text editor with expression builder, file attachments, and @-mention support."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Channel dropdown — Internal chat / Email thread / Teams / WhatsApp; default Internal."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Subject — single-line text (shown as Email subject when channel=Email)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Visibility toggle — Public vs Private."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Attachment field — multi-file picker."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: participants and message required."
+            }
+          ]
+        },
+        {
+          "name": "Action — Reply to Requester",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Reply Body — rich text editor with ${...} tokens; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Send Copy To — CC picker for additional recipients."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Include original message toggle — embeds the last requester message as quoted block."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Template picker — loads saved reply templates."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Attachment field — file picker; max 10 files."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Change status on reply dropdown — optional; if set transitions the ticket status after reply is sent."
+            }
+          ]
+        },
+        {
+          "name": "Action — Watcher",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Watchers field — multi-select picker of technicians/groups; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Operation dropdown — Add / Remove / Replace list; default Add."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Notify on add toggle — sends email to newly added watcher(s)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Scope — applies to the trigger record only (default) vs a referenced record via expression."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: at least one watcher when Operation is Add or Replace."
+            },
+            {
+              "tag": "FORM",
+              "text": "Shows a live chip-list of resolved watchers as you build the list."
+            }
+          ]
+        },
+        {
+          "name": "Action — Ask for Approval",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Approval Name — label shown in approval inbox; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Stages repeater — add/remove stages; each stage has name, approvers, rule, and timeout."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Stage Approvers field — multi-select of technician/group/manager/custom-expression; required per stage."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Stage Rule — 'Any one' / 'All must approve' / 'Majority' / 'Percentage ≥ N%'."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Stage Timeout — duration picker (hours/days) with escalation action on timeout."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Approval Comment Required toggle — forces approver to leave a comment."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Notification template picker — hydrates approval email subject+body."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure On Reject action — Stop workflow / Continue to next stage / Skip / Custom branch."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure On Approve action — Continue workflow / Move to status / Custom."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Attachment allowed toggle — lets approvers attach docs."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Reorder stages — drag handles reorder stages (execution is sequential)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Delegate allowed toggle — approvers can delegate to another user."
+            }
+          ]
+        },
+        {
+          "name": "Action — Request Signature",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Signers field — ordered list picker; each signer has name, email, role; at least one required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Document field — file picker (PDF only); required; max 25MB."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Signature fields repeater — define x/y/page coordinates per signer; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Subject / Message to signer — rich text; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Expiry — datetime picker; defaults +7 days."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Reminder cadence — Daily / Every 3 days / Weekly."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Provider dropdown — DocuSign / Adobe Sign / BoldSign; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Callback workflow — optional downstream workflow fired on completion."
+            }
+          ]
+        },
+        {
+          "name": "Action — Auto Assignment",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Assignment Group field — technician group picker; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Strategy dropdown — Round Robin / Load-based / Skill-based / Availability-based; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Fallback technician — picker used when strategy finds no match."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Include on-leave technicians toggle — when off, users with active User Leave are skipped."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Max Tickets per technician — integer; 0 = unlimited."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Skill filter — multi-select of skills required for this ticket."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Shift filter — only assign to technicians whose active shift overlaps current time."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Notify assignee toggle — sends email on assignment."
+            }
+          ]
+        },
+        {
+          "name": "Action — Set Technician From",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Source Field picker — reference-field-selector to read a technician-typed field from the trigger record or a referenced record."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Target dropdown — Technician / Group / Both."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Notify toggle — sends notification on change."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Fallback — if source is empty, use a static technician or skip."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: source field must be of type technician/group."
+            }
+          ]
+        },
+        {
+          "name": "Action — User Action",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure User Target field — user picker (requester/technician/referenced); required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Operation dropdown — Enable / Disable / Unlock / Reset Password / Update Profile / Deactivate."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Profile field mapping — when Operation=Update, shows key/value mapping of User fields."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Send notification toggle — informs user of the change."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Audit reason — free-text; required if Operation is destructive."
+            }
+          ]
+        },
+        {
+          "name": "Action — Task Action",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Task Reference — selector-combo pointing to an existing task (referenced or by ID)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Operation dropdown — Start / Complete / Cancel / Reassign / Update Status."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Comment — rich text shown in task timeline."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure New Assignee — picker, only visible when Operation=Reassign."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure New Status — dropdown, only visible when Operation=Update Status."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: Task Reference required."
+            }
+          ]
+        },
+        {
+          "name": "Action — Add Task",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Task Name — text with expression builder; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Description — rich text."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Assignee picker — technician/group; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Due in — duration picker relative to execution time."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Priority dropdown."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Task Type dropdown — Approval / Work / Review / Custom."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Parent ticket reference — auto-populated from trigger record."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Dependencies — selector-combo for predecessor tasks."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Checklist repeater — add checklist items."
+            }
+          ]
+        },
+        {
+          "name": "Action — Ticket Work",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Work Type dropdown — Start Work / Stop Work / Add Work Log / Update Work Log."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Duration field — duration picker; required for Add/Update."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Description — rich text."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Billable toggle — flags the work log for billing."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Work Date — datetime picker; defaults to now."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Technician picker — defaults to current assignee."
+            }
+          ]
+        },
+        {
+          "name": "Action — Create Ticket",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Module dropdown — Request / Incident / Problem / Change / Release; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Subject field — text + expression builder; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Description — rich text with tokens."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Requester picker — technician/requester/custom; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Priority, Urgency, Impact dropdowns."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Category / Subcategory / Item cascading pickers."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Technician / Group assignment fields."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Custom Fields — dynamic renderer based on module's form schema; each field uses reference-field-selector or literal input."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Attachment field — multi-file picker with token support."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Due by — datetime or SLA-based."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Tags — chips input."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Link to source toggle — links the new ticket back to the trigger record via Module Relation."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: module, subject, requester required; mandatory custom fields enforced."
+            }
+          ]
+        },
+        {
+          "name": "Action — Create Service Request",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Service Catalog picker — searchable tree of catalog items; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Requester picker — required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Form field mapping — dynamic fields derived from selected catalog item's form schema."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Approval handling toggle — auto-approve on behalf of workflow."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Attachment field."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Priority / Urgency."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Notes to Technician — text."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Link back to trigger record."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: catalog item and requester required."
+            }
+          ]
+        },
+        {
+          "name": "Action — Create Record",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Module picker — any record-type module (Asset, CMDB, User, Contract, Purchase, etc.); required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Field mapping repeater — key/value rows mapping destination fields to literals or ${...} tokens."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Reference lookups — for foreign-key fields, use reference-field-selector."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Skip validation toggle — bypasses non-mandatory form rules."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Return variable name — stores the new record ID/data for downstream nodes."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: mandatory fields for the selected module must be mapped."
+            }
+          ]
+        },
+        {
+          "name": "Action — Get Record",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Module picker — required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Record ID source — literal ID or ${...} reference to a prior node's output."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Fields to fetch — multi-select limiting payload size; default all."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Error behavior dropdown — Fail workflow / Continue with null / Branch to error."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Return variable name — stores result for downstream access."
+            }
+          ]
+        },
+        {
+          "name": "Action — Get Records",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Module picker — required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Filter Criteria — qualification-builder allowing multi-line AND/OR groups of field comparisons."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Sort field and direction."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Limit — integer, default 100, max 1000."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Page size — for pagination support."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Fields to fetch — multi-select."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Return variable name — stores array for downstream loop/iteration."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Empty result behavior — Fail / Continue with empty array / Branch."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: module required, filter builder validates operator-value compatibility per field type."
+            }
+          ]
+        },
+        {
+          "name": "Action — Update Action",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Target Record — reference-field-selector pointing to trigger record or a variable."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Update list (repeater) — one row per field: field picker + operator (Set/Append/Increment/Clear) + value input (literal, reference, or expression)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Conditional update toggle — each row can have a per-row if-condition."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Source-field vs Literal toggle per row."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Skip if unchanged toggle — avoids audit noise."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Bulk update mode — when target is a query, applies updates to all matching records."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Max records safeguard — limit bulk update scope."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: target required; each row must have field + value; type compatibility enforced."
+            }
+          ]
+        },
+        {
+          "name": "Action — Archive Action",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Target Record — reference picker; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Retention dropdown — Permanent / 30 days / 90 days / 1 year / Custom."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Reason field — text; optional."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Notify owner toggle — informs record owner."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Cascade toggle — archives child/linked records."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: target must be archivable by module permissions."
+            }
+          ]
+        },
+        {
+          "name": "Action — Module Relation",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Source Record — reference picker; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Target Record — reference picker; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Relation Type dropdown — Parent-Child / Peer / Caused-By / Depends-On / Duplicate-Of / Custom."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Operation — Add / Remove / Replace."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Bidirectional toggle — creates reciprocal relation."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Note — optional explanation shown in relation timeline."
+            }
+          ]
+        },
+        {
+          "name": "Action — Cross Module",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Source Module dropdown — required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Target Module dropdown — required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Field mapping repeater — map source fields to target fields."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Operation — Copy / Move / Link."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Delete source after move toggle."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Return variable — stores new target-record ID."
+            }
+          ]
+        },
+        {
+          "name": "Action — API Action",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Request Method dropdown — GET / POST / PUT / PATCH / DELETE / HEAD / OPTIONS; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure URL field — text input with ${...} token support and inline validation for valid URL format; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Query Parameters repeater — key/value rows with per-row enable toggle and expression token support."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Headers (api-headers component) — key/value rows with 'Add Auth Header' shortcut and common-header suggestions (Content-Type, Authorization, Accept)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Authentication dropdown — None / Basic / Bearer Token / API Key / OAuth2; shows credential fields per choice."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Request Body — tabbed editor (raw JSON / form-url-encoded / multipart / XML) with syntax highlighting and token insertion."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Timeout (seconds) — integer, default 30, max 300."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Retry Policy — retry count (0-5), backoff strategy (fixed/exponential), retry on status codes list."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Success Criteria — HTTP status code ranges (default 2xx) and optional JSONPath assertion."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Output Mapping (api-output-mapping) — repeater binding response JSONPath → variable name for downstream consumption."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Error Handling — On failure: fail workflow / branch to error / continue with fallback payload."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure SSL Verification toggle — allow insecure connections; default on."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Proxy settings — optional HTTP proxy URL with auth."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Field Details panel (api-field-details) — shows inferred schema of response for mapping assistance."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Test Request button — inline sends the configured request with a sample payload and displays status, headers, body."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: URL required; method required; malformed JSON in body blocks save."
+            }
+          ]
+        },
+        {
+          "name": "Action — Plugin Action",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Plugin picker — searchable list of installed plugins; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Plugin Action picker — dropdown of actions exposed by the selected plugin."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Input Mapping (input-mapping component) — dynamic form fields derived from plugin action's declared schema."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Output Mapping (output-mapping component) — map plugin response fields to workflow variables."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Timeout override."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Retry on failure toggle."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: plugin installed and enabled; all required input fields mapped."
+            }
+          ]
+        },
+        {
+          "name": "Action — Integration Plugin",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Integration picker — searchable list of configured integrations (Jira, ServiceNow, GitHub, Slack, etc.); required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Integration Action picker — dropdown scoped to the chosen integration."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Input fields — dynamically generated from integration's action manifest."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Output Mapping — map response to workflow variables."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Correlation ID — for two-way sync integrations."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Async toggle — fire-and-forget vs wait-for-completion."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: integration must be active and authenticated."
+            }
+          ]
+        },
+        {
+          "name": "Action — App Action",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure App picker — Slack / Google Chat / Microsoft Teams / WhatsApp / Telegram / Custom webhook; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Channel / Room / Conversation picker — loaded from app's API post authentication."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Message body — rich text with app-specific markdown support and ${...} tokens."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Attachment/Card builder — for apps supporting rich cards (Teams AdaptiveCard, Slack Block Kit, Google Chat Card)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Sender identity override — when app supports bots with multiple identities."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure WhatsApp-specific: Template selector + parameters (whatsapp-action-input)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Google Chat-specific: Space/Thread selector and card builder (google-chat-action-input)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Teams-specific: Team/Channel picker and connector selector (team-action-input)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure @-mention picker — resolves app-user IDs from ITSM users."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: authenticated app connection required; template parameter count must match template definition."
+            }
+          ]
+        },
+        {
+          "name": "Action — Deploy Package",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Package picker — from Remote Deployment packages list; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Target Assets — picker (single/multi), supports static list and reference from trigger record/group."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Schedule toggle — Immediate / At specific time / Recurring."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Execution window — time range during which the deploy is allowed."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Credentials — per-target credential store picker."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Notify on completion toggle."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Rollback on failure toggle — reverts via the package's rollback script."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Return variable — stores deploy job ID."
+            }
+          ]
+        },
+        {
+          "name": "Action — Warranty Sync",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Target Asset(s) — picker; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Vendor dropdown — Dell / HP / Lenovo / Cisco / Custom; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Credential selector — API key/token store entry."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Fields to update — multi-select of warranty fields (start date, end date, service level, contract number)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Error handling — skip asset / fail workflow / log and continue."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: vendor credential must be configured in Admin → Integrations."
+            }
+          ]
+        },
+        {
+          "name": "Action — Smart Field",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Configure Field picker — selects a Smart Field definition; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Input source mapping — map smart-field inputs to trigger-record fields or variables."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Target field — record field to write the computed value to."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Recompute on toggle — single run vs re-run on source change."
+            },
+            {
+              "tag": "FORM",
+              "text": "Configure Cache result toggle — avoids recomputation within TTL."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validation: target field type compatible with smart-field output type."
+            }
+          ]
+        },
+        {
+          "name": "Action — No Input",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "No-input action node renders a minimal configuration form — only the node name and description are editable."
+            },
+            {
+              "tag": "FORM",
+              "text": "Used for action types with deterministic behavior requiring no user parameters (e.g., simple status marker)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Shows a non-editable summary of what the action does at runtime."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Execution always succeeds unless upstream variables are missing; logs a single-line execution trace."
+            }
+          ]
+        },
+        {
+          "name": "Node Action Menu",
+          "items": [
+            {
+              "tag": "ROW ACTION",
+              "text": "Edit — opens the node's drawer."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Duplicate — clones the node with ' copy' suffix and connects it after the source."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Delete — removes the node and its connections; asks to confirm if it has children."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Copy — puts node definition on clipboard."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Cut — copy + delete."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Paste Above / Paste Below — inserts clipboard node with re-wired connections."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Disable Node — marks node skipped at runtime; renders greyed on canvas."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "View as JSON — read-only JSON viewer of node definition."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Test just this node — runs with mock inputs tailored to this node."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "View execution history for this node — opens log filtered to this node."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Convert to Template — saves node config as a reusable template."
+            }
+          ]
+        },
+        {
+          "name": "Loop & Nested Workflows",
+          "items": [
+            {
+              "tag": "DETAIL",
+              "text": "Loop node iterates over an array produced by Get Records or Get API output."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Loop body is a collapsible subflow; children inherit loop variables."
+            },
+            {
+              "tag": "FORM",
+              "text": "Loop: Source — reference to an array; required."
+            },
+            {
+              "tag": "FORM",
+              "text": "Loop: Item variable name — identifier for the current iteration; default `item`."
+            },
+            {
+              "tag": "FORM",
+              "text": "Loop: Index variable name — default `idx`."
+            },
+            {
+              "tag": "FORM",
+              "text": "Loop: Max iterations safeguard — default 1000."
+            },
+            {
+              "tag": "FORM",
+              "text": "Loop: Parallel mode — sequential vs parallel with concurrency limit."
+            },
+            {
+              "tag": "FORM",
+              "text": "Loop: Continue on error — skip failed iteration vs abort whole loop."
+            },
+            {
+              "tag": "FORM",
+              "text": "Loop: Break condition — optional qualification that exits the loop early."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Nested workflow node — invokes another workflow as a subroutine; passes inputs and reads outputs."
+            },
+            {
+              "tag": "FORM",
+              "text": "Nested: Target workflow picker."
+            },
+            {
+              "tag": "FORM",
+              "text": "Nested: Input mapping repeater."
+            },
+            {
+              "tag": "FORM",
+              "text": "Nested: Output mapping repeater."
+            },
+            {
+              "tag": "FORM",
+              "text": "Nested: Wait for completion vs fire-and-forget."
+            }
+          ]
+        },
+        {
+          "name": "Version History Drawer",
+          "items": [
+            {
+              "tag": "DRAWER",
+              "text": "Version History drawer opens from Row Actions or builder toolbar."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Versions list — numbered (v1, v2, ...) with date, author, comment."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Current-version highlight — pinned at top with 'Current' badge."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Version click shows a read-only preview in the main canvas with a 'Viewing historical version' banner."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Diff view — side-by-side tree/JSON comparison between any two versions with added/removed/changed highlights."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Restore button per version — replaces current with the selected version after confirm."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Compare with current button — launches diff against the live version."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Delete version button — admin-only; confirms."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Export version button — downloads that version's JSON."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Version note — editable text shown in audit trail."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Version search — filters list by author or comment."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Pagination — loads more when scrolled near bottom."
+            }
+          ]
+        },
+        {
+          "name": "Validation & Error Handling",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Pre-save validator — unreachable nodes, orphan branches, invalid handle pairs, missing required fields, cycles."
+            },
+            {
+              "tag": "FORM",
+              "text": "Error banner at top of canvas listing all issues with deep-link to the offending node."
+            },
+            {
+              "tag": "FORM",
+              "text": "Per-node error badge with tooltip."
+            },
+            {
+              "tag": "FORM",
+              "text": "Publish blocked until all critical errors resolved (warnings allowed)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Runtime error handlers — per-node: Retry N times / Branch to error / Stop workflow / Continue with fallback."
+            },
+            {
+              "tag": "FORM",
+              "text": "Global timeout guard — workflow aborts if overall runtime exceeds configured limit."
+            },
+            {
+              "tag": "FORM",
+              "text": "Dead-letter queue — failed executions can be re-queued from admin panel."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workflow-test-view",
+      "title": "Workflow Test View",
+      "icon": "&#9654;",
+      "group": "execution-testing",
+      "route": "/workflow/:moduleName/:id/test",
+      "groups": [
+        {
+          "name": "Test Runner",
+          "items": [
+            {
+              "tag": "PAGE LOAD",
+              "text": "Test view opens in a right-side drawer overlaying the builder; retains canvas state."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Header shows workflow name, module, and a 'Test Run' title with close button."
+            },
+            {
+              "tag": "FORM",
+              "text": "Module selector — dropdown of modules matching the workflow's Trigger module; read-only when single-module."
+            },
+            {
+              "tag": "FORM",
+              "text": "Event type picker — dropdown scoped to trigger module; defaults to current trigger config."
+            },
+            {
+              "tag": "FORM",
+              "text": "Trigger record picker — searchable list fetches 20 most-recent records of the chosen module; allows override."
+            },
+            {
+              "tag": "FORM",
+              "text": "Mock Input JSON editor — full-featured editor with syntax highlighting and 'Load from record' button."
+            },
+            {
+              "tag": "FORM",
+              "text": "Format JSON button pretty-prints the mock input."
+            },
+            {
+              "tag": "FORM",
+              "text": "Validate JSON button runs a syntax + schema check against module definition."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Run Test button (primary) — kicks off execution; disabled while running."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Cancel button — aborts in-progress test and clears running state."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Clear Output button — resets the result panel."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Re-run with same input button — repeats last test run."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Running state shows a progress indicator with 'Executing node X of N'."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Step-by-step output panel lists every node in execution order with status icons (success, fail, skip, timeout)."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Per-node input viewer — JSON tree of inputs passed to the node."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Per-node output viewer — JSON tree of produced output."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Per-node duration display in ms."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Per-node log snippet — collapsible console output from node execution."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Error panel — when a node fails, shows error message, stack trace (if available), and upstream context."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Variable inspector — cumulative variable tree after each step; shows additions/changes between steps."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Execution log link — button to open the corresponding entry in the Execution Log page."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Timeout control — override max execution time for this test."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Export result button — downloads the full test result as JSON file."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Execution summary strip at top — total duration, nodes run, success/fail counts."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Highlight-on-canvas — current executing node pulses; failed node shows red outline."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Test-with-sample quick action — uses a server-generated fake record."
+            },
+            {
+              "tag": "FORM",
+              "text": "Save test case button — persists the current mock input as a named saved test case for replay."
+            },
+            {
+              "tag": "FORM",
+              "text": "Saved test cases picker — load any saved input into the editor."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Diff panel — optional comparison between last two test runs (highlighted in improvements as gap)."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Keyboard shortcut Ctrl+Enter runs the test."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Close warning if there are unsaved test case changes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workflow-execution-log",
+      "title": "Workflow Execution Log",
+      "icon": "&#128220;",
+      "group": "execution-testing",
+      "route": "/workflow/execution-log",
+      "groups": [
+        {
+          "name": "Execution Log — List",
+          "items": [
+            {
+              "tag": "HEADER",
+              "text": "Execution Log page header — 'Workflow Execution Log' title, breadcrumb, refresh button."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Module filter dropdown — scopes logs to a single module or All."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Status filter — Success / Failed / Running / Waiting / Timed Out / Cancelled; multi-select chips."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Date range filter — presets (Today / Last 24h / Last 7d / Last 30d) + custom range."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Trigger type filter — Event / Schedule / Manual / API."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Triggered-by filter — user picker."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Workflow name filter — autocomplete picker."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "FlotoSearchBar with qualification support — backend-driven search."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Refresh button manually re-queries."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Auto-refresh toggle — polls every 30 s when on."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Export CSV button — downloads current filter as CSV."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Export JSON button — downloads full details per row."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Column selector — toggle visible columns."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Execution ID — unique identifier, monospace, copyable."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Workflow Name — clickable link to the workflow builder."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Module — module label."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Trigger — badge (Event / Schedule / Manual / API)."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Status — color-coded badge."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Duration — formatted ms/s/m/h."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Started at — datetime with tooltip showing UTC and timezone."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Completed at — datetime; empty for running/waiting."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Started by — user name + avatar."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Column: Trigger Record — link to the source record."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Row click → Execution Log Detail drawer/page."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Retry action — re-runs the workflow with the same input; disabled while running."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "View Input action — opens JSON viewer for the original trigger payload."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Cancel action — available only on Running/Waiting executions."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Copy Execution ID."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Pagination — page size selector (25/50/100/200), prev/next, page number input, total count."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Per-column sort indicators."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Bulk retry — re-runs selected rows with their original inputs."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Bulk delete — admin only; confirms before purge."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Bulk export — download selected rows as JSON or CSV."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Empty state — friendly illustration and 'No executions yet' message."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Row background shading for Failed (light red) and Waiting (light amber)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "execution-log-detail",
+      "title": "Execution Log Detail",
+      "icon": "&#128269;",
+      "group": "execution-testing",
+      "route": "/workflow/execution-log/:id",
+      "groups": [
+        {
+          "name": "Execution Log — Detail",
+          "items": [
+            {
+              "tag": "HEADER",
+              "text": "Detail view header — workflow name, status badge, execution ID, breadcrumb back to list."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Retry from start, Cancel (if running), Close buttons."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Summary strip — total duration, node count, success/fail/skip counts, triggered-by, trigger type, started/completed timestamps."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Recursive step timeline — nested tree of nodes with connectors showing parent-child execution."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Per-step status icon — green check / red X / gray skip / blue pause / amber timeout."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Expand/Collapse step — shows/hides input, output, and log details."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Input JSON viewer (view-input-output-data) — syntax-highlighted tree with search."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Output JSON viewer — same component."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Error panel — red banner with message, code, and stack trace when present."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Copy JSON button on input and output panels."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Download JSON button downloads as a single file."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Retry from this step button — re-runs the workflow starting at the selected node."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Variable snapshot panel — full variable state at the moment of node execution."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Timing breakdown chart — waterfall of step durations."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Loop iteration navigator — when inside a loop, prev/next/jump-to iteration controls."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Nested subflow drill-down — click into a child execution's timeline."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Log tab — raw backend log with filter by level (info/warn/error)."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Link back to workflow — opens the builder at the corresponding node highlighted."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Trigger payload panel — original event body that started the execution."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Output of API/plugin actions — shows HTTP status, response headers, response body."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Retry history strip — lists previous retries with links."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Share link button — copies a deep link that preserves current filters/open step."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Compare with previous execution button (improvement gap, shown as aspirational)."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Keyboard navigation — arrow keys to walk the step tree."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Breadcrumb path visible on deeply nested loop iterations."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Approval decisions inline — shows approver, decision, and comment for Ask-for-Approval steps."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "SLA/Business-hours annotation when Wait steps span outside hours."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Cost/Usage stats — rows per plugin call counted against integration limits, when applicable."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "pg": [
+    {
+      "id": "workflow-management",
+      "name": "Workflow Management",
+      "icon": "&#128451;",
+      "color": "var(--ac)"
+    },
+    {
+      "id": "execution-testing",
+      "name": "Execution & Testing",
+      "icon": "&#9881;",
+      "color": "var(--warning-light)"
+    }
+  ],
+  "arch": [
+    {
+      "id": "workflow-management",
+      "name": "Workflow Management",
+      "icon": "&#128451;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "Workflow List",
+          "route": "/workflow",
+          "features": 51,
+          "sections": [
+            {
+              "name": "Page Header & Navigation",
+              "count": 8,
+              "tags": "PAGE LOAD:1, NAV:1, HEADER:6"
+            },
+            {
+              "name": "Search & Filter Toolbar",
+              "count": 8,
+              "tags": "TOOLBAR:8"
+            },
+            {
+              "name": "Table",
+              "count": 17,
+              "tags": "TABLE:17"
+            },
+            {
+              "name": "Row Actions",
+              "count": 11,
+              "tags": "ROW ACTION:11"
+            },
+            {
+              "name": "Bulk Actions",
+              "count": 7,
+              "tags": "BULK ACTION:7"
+            }
+          ],
+          "icon": "&#128196;",
+          "color": "var(--ac)"
+        },
+        {
+          "name": "Create Workflow",
+          "route": "/workflow/create",
+          "features": 23,
+          "sections": [
+            {
+              "name": "Page Shell",
+              "count": 6,
+              "tags": "PAGE LOAD:3, HEADER:3"
+            },
+            {
+              "name": "Header & Metadata Form",
+              "count": 10,
+              "tags": "HEADER:1, FORM:9"
+            },
+            {
+              "name": "Action Buttons",
+              "count": 7,
+              "tags": "TOOLBAR:4, FORM:3"
+            }
+          ],
+          "icon": "&#10133;",
+          "color": "var(--ac)"
+        },
+        {
+          "name": "Edit Workflow (Builder)",
+          "route": "/workflow/:moduleName/:id",
+          "features": 418,
+          "sections": [
+            {
+              "name": "Edit Shell & Header",
+              "count": 5,
+              "tags": "PAGE LOAD:1, HEADER:4"
+            },
+            {
+              "name": "Canvas / Builder",
+              "count": 32,
+              "tags": "DETAIL:19, TOOLBAR:13"
+            },
+            {
+              "name": "Node Picker Drawer",
+              "count": 8,
+              "tags": "DRAWER:8"
+            },
+            {
+              "name": "Trigger Node",
+              "count": 22,
+              "tags": "DRAWER:1, FORM:21"
+            },
+            {
+              "name": "If/Else Node",
+              "count": 12,
+              "tags": "DRAWER:1, FORM:11"
+            },
+            {
+              "name": "Branch Node",
+              "count": 9,
+              "tags": "DRAWER:1, FORM:8"
+            },
+            {
+              "name": "Merge Node",
+              "count": 7,
+              "tags": "DRAWER:1, FORM:6"
+            },
+            {
+              "name": "Wait / Wait For / Wait Until Nodes",
+              "count": 15,
+              "tags": "DRAWER:1, FORM:14"
+            },
+            {
+              "name": "Expression Builder (Shared)",
+              "count": 20,
+              "tags": "DRAWER:1, FORM:19"
+            },
+            {
+              "name": "Action — Email",
+              "count": 12,
+              "tags": "FORM:12"
+            },
+            {
+              "name": "Action — SMS",
+              "count": 7,
+              "tags": "FORM:7"
+            },
+            {
+              "name": "Action — Note",
+              "count": 6,
+              "tags": "FORM:6"
+            },
+            {
+              "name": "Action — Announcement",
+              "count": 9,
+              "tags": "FORM:9"
+            },
+            {
+              "name": "Action — Conversation",
+              "count": 7,
+              "tags": "FORM:7"
+            },
+            {
+              "name": "Action — Reply to Requester",
+              "count": 6,
+              "tags": "FORM:6"
+            },
+            {
+              "name": "Action — Watcher",
+              "count": 6,
+              "tags": "FORM:6"
+            },
+            {
+              "name": "Action — Ask for Approval",
+              "count": 12,
+              "tags": "FORM:12"
+            },
+            {
+              "name": "Action — Request Signature",
+              "count": 8,
+              "tags": "FORM:8"
+            },
+            {
+              "name": "Action — Auto Assignment",
+              "count": 8,
+              "tags": "FORM:8"
+            },
+            {
+              "name": "Action — Set Technician From",
+              "count": 5,
+              "tags": "FORM:5"
+            },
+            {
+              "name": "Action — User Action",
+              "count": 5,
+              "tags": "FORM:5"
+            },
+            {
+              "name": "Action — Task Action",
+              "count": 6,
+              "tags": "FORM:6"
+            },
+            {
+              "name": "Action — Add Task",
+              "count": 9,
+              "tags": "FORM:9"
+            },
+            {
+              "name": "Action — Ticket Work",
+              "count": 6,
+              "tags": "FORM:6"
+            },
+            {
+              "name": "Action — Create Ticket",
+              "count": 13,
+              "tags": "FORM:13"
+            },
+            {
+              "name": "Action — Create Service Request",
+              "count": 9,
+              "tags": "FORM:9"
+            },
+            {
+              "name": "Action — Create Record",
+              "count": 6,
+              "tags": "FORM:6"
+            },
+            {
+              "name": "Action — Get Record",
+              "count": 5,
+              "tags": "FORM:5"
+            },
+            {
+              "name": "Action — Get Records",
+              "count": 9,
+              "tags": "FORM:9"
+            },
+            {
+              "name": "Action — Update Action",
+              "count": 8,
+              "tags": "FORM:8"
+            },
+            {
+              "name": "Action — Archive Action",
+              "count": 6,
+              "tags": "FORM:6"
+            },
+            {
+              "name": "Action — Module Relation",
+              "count": 6,
+              "tags": "FORM:6"
+            },
+            {
+              "name": "Action — Cross Module",
+              "count": 6,
+              "tags": "FORM:6"
+            },
+            {
+              "name": "Action — API Action",
+              "count": 16,
+              "tags": "FORM:16"
+            },
+            {
+              "name": "Action — Plugin Action",
+              "count": 7,
+              "tags": "FORM:7"
+            },
+            {
+              "name": "Action — Integration Plugin",
+              "count": 7,
+              "tags": "FORM:7"
+            },
+            {
+              "name": "Action — App Action",
+              "count": 10,
+              "tags": "FORM:10"
+            },
+            {
+              "name": "Action — Deploy Package",
+              "count": 8,
+              "tags": "FORM:8"
+            },
+            {
+              "name": "Action — Warranty Sync",
+              "count": 6,
+              "tags": "FORM:6"
+            },
+            {
+              "name": "Action — Smart Field",
+              "count": 6,
+              "tags": "FORM:6"
+            },
+            {
+              "name": "Action — No Input",
+              "count": 4,
+              "tags": "FORM:3, DETAIL:1"
+            },
+            {
+              "name": "Node Action Menu",
+              "count": 11,
+              "tags": "ROW ACTION:11"
+            },
+            {
+              "name": "Loop & Nested Workflows",
+              "count": 14,
+              "tags": "DETAIL:3, FORM:11"
+            },
+            {
+              "name": "Version History Drawer",
+              "count": 12,
+              "tags": "DRAWER:12"
+            },
+            {
+              "name": "Validation & Error Handling",
+              "count": 7,
+              "tags": "FORM:7"
+            }
+          ],
+          "icon": "&#128736;",
+          "color": "var(--ac)"
+        }
+      ]
+    },
+    {
+      "id": "execution-testing",
+      "name": "Execution & Testing",
+      "icon": "&#9881;",
+      "color": "var(--warning-light)",
+      "pages": [
+        {
+          "name": "Workflow Test View",
+          "route": "/workflow/:moduleName/:id/test",
+          "features": 31,
+          "sections": [
+            {
+              "name": "Test Runner",
+              "count": 31,
+              "tags": "PAGE LOAD:1, HEADER:1, FORM:8, TOOLBAR:5, DETAIL:16"
+            }
+          ],
+          "icon": "&#9654;",
+          "color": "var(--warning-light)"
+        },
+        {
+          "name": "Workflow Execution Log",
+          "route": "/workflow/execution-log",
+          "features": 35,
+          "sections": [
+            {
+              "name": "Execution Log — List",
+              "count": 35,
+              "tags": "HEADER:1, TOOLBAR:12, TABLE:12, ROW ACTION:5, BULK ACTION:3, DETAIL:2"
+            }
+          ],
+          "icon": "&#128220;",
+          "color": "var(--warning-light)"
+        },
+        {
+          "name": "Execution Log Detail",
+          "route": "/workflow/execution-log/:id",
+          "features": 28,
+          "sections": [
+            {
+              "name": "Execution Log — Detail",
+              "count": 28,
+              "tags": "HEADER:2, DETAIL:26"
+            }
+          ],
+          "icon": "&#128269;",
+          "color": "var(--warning-light)"
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "S1",
+      "name": "Navigate to Workflow via sidebar",
+      "steps": "Login as admin → click Automation > Workflow",
+      "expected": "URL is /workflow; AdminPage renders",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S2",
+      "name": "Module tabs render",
+      "steps": "Load /workflow",
+      "expected": "All 14 module tabs visible in FlotoModuleTabs",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S3",
+      "name": "Workflow list loads",
+      "steps": "Observe table after page load",
+      "expected": "FlotoCrudContainer fetches and renders rows or empty state",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S4",
+      "name": "Click Create Workflow button",
+      "steps": "Click #create-workflow-btn",
+      "expected": "Router navigates to /workflow/create",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S5",
+      "name": "Create form skeleton shows",
+      "steps": "Observe create page mount",
+      "expected": "FlotoContentLoader workflow skeleton visible then replaced",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S6",
+      "name": "Fill name and save",
+      "steps": "Enter name Smoke WF, pick Request module, click Create Workflow",
+      "expected": "API POST succeeds; redirect to /workflow/REQUEST/:id",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S7",
+      "name": "Builder renders with trigger node",
+      "steps": "Observe builder post-save",
+      "expected": "Trigger node exists at (100,100); toolbar shows zoom 100%",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S8",
+      "name": "Drop an Action node from picker",
+      "steps": "Click + handle → search Email → drag onto canvas",
+      "expected": "New node appears; NodeEditDrawer opens",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S9",
+      "name": "Configure the Email node",
+      "steps": "Fill title/description/email fields → Submit",
+      "expected": "Node marked configured; drawer closes",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S10",
+      "name": "Connect trigger to Email node",
+      "steps": "Drag connection handle",
+      "expected": "WorkflowConnections renders SVG edge",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S11",
+      "name": "Save workflow",
+      "steps": "Click Update Workflow",
+      "expected": "API PUT succeeds; success notification",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S12",
+      "name": "Publish draft",
+      "steps": "Click Publish",
+      "expected": "Published version created; status tag becomes Published",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S13",
+      "name": "Toggle enabled off from list",
+      "steps": "Back to list; click MSwitch in Enabled column",
+      "expected": "API updates disabled=true",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S14",
+      "name": "Open Version History",
+      "steps": "In builder, click history icon",
+      "expected": "Drawer opens with version card",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S15",
+      "name": "Open Test View",
+      "steps": "Navigate to /workflow/workflow-test",
+      "expected": "Builder canvas renders empty with toolbar",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S16",
+      "name": "Open Execution Log list",
+      "steps": "Navigate to /workflow/REQUEST/execution-log",
+      "expected": "Log table renders with FlotoSearchBar",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S17",
+      "name": "Refresh execution log",
+      "steps": "Click #refresh-btn",
+      "expected": "List refetches; loading indicator shown",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S18",
+      "name": "Open execution log detail",
+      "steps": "Click Execution ID link",
+      "expected": "Detail page renders summary strip + timeline",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S19",
+      "name": "Expand timeline node",
+      "steps": "Click a node panel",
+      "expected": "Input/Output tabs visible; JSON rendered",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S20",
+      "name": "Delete the smoke workflow",
+      "steps": "Back to list; click trash icon on row → confirm",
+      "expected": "Workflow removed from list",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.1",
+      "name": "AdminPage wrapper renders standalone",
+      "steps": "Navigate to /workflow",
+      "expected": "AdminPage with remove-scroll; module-tabs bar visible",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.2",
+      "name": "Embedded mode hides AdminPage",
+      "steps": "Open Service Catalog edit > Workflow tab",
+      "expected": "Flex div wrapper; no tabs bar",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.3",
+      "name": "Permission guard blocks non-admin",
+      "steps": "Login as requester → visit /workflow",
+      "expected": "Redirect to 404 route",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.4",
+      "name": "Service catalog sub-workflow permission",
+      "steps": "Technician without admin.service_catalog tries nested view",
+      "expected": "Access denied",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.5",
+      "name": "Switch module tab refetches",
+      "steps": "Click Problem tab",
+      "expected": "List refetches with moduleName=PROBLEM",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.6",
+      "name": "Search triggers on Enter",
+      "steps": "Type text → press Enter",
+      "expected": "Search fires with query",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.7",
+      "name": "Search does not fire live",
+      "steps": "Type text and wait 2s",
+      "expected": "No API call until Enter",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.8",
+      "name": "AutomationFilterPicker filters",
+      "steps": "Select Standard",
+      "expected": "filterType=standard sent; list updates",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.9",
+      "name": "Drag handle disabled with filter",
+      "steps": "Apply filter",
+      "expected": "Drag icon column hidden/disabled",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.10",
+      "name": "Create button preselects module",
+      "steps": "On Asset tab → click Create",
+      "expected": "Create form lands with Asset pre-selected",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.11",
+      "name": "Name column navigation",
+      "steps": "Click row name",
+      "expected": "Navigates to edit route",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.12",
+      "name": "Asset Type column only on Asset",
+      "steps": "Switch to Asset tab",
+      "expected": "moduleName column appears",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.13",
+      "name": "Enabled switch toggles workflow",
+      "steps": "Click switch",
+      "expected": "API PATCH disabled flips",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.14",
+      "name": "Duplicate creates clone draft",
+      "steps": "Click copy icon",
+      "expected": "Navigates to /workflow/create?_clone=<id>",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.15",
+      "name": "Edit icon opens builder",
+      "steps": "Click pencil",
+      "expected": "Navigates to /workflow/:moduleName/:id",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.16",
+      "name": "Delete confirms then removes",
+      "steps": "Click trash → confirm",
+      "expected": "API DELETE; row removed",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.17",
+      "name": "Drag reorder persists",
+      "steps": "Drag row 3 to row 1",
+      "expected": "bulkUpdateWorkflowApi saves new order",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.18",
+      "name": "Per-page is 1000",
+      "steps": "Inspect FlotoCrudContainer props",
+      "expected": "perPage=1000",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.19",
+      "name": "Created time tooltip",
+      "steps": "Hover Created Time cell",
+      "expected": "Tooltip shows description",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "1.20",
+      "name": "Bulk enable/disable",
+      "steps": "Select multi rows → bulk action",
+      "expected": "All flip state",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.21",
+      "name": "Empty state render",
+      "steps": "Empty DB",
+      "expected": "Table shows no-data placeholder",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.1",
+      "name": "Skeleton while support data loads",
+      "steps": "Slow network, visit Create",
+      "expected": "FlotoContentLoader workflow skeleton",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.2",
+      "name": "Default trigger seed non-admin",
+      "steps": "Visit with module=Request",
+      "expected": "Event trigger at (100,100), GUID set",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.3",
+      "name": "Default trigger seed admin",
+      "steps": "Switch to Admin module",
+      "expected": "Periodic trigger seeded",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.4",
+      "name": "Clone flow via _clone query",
+      "steps": "Visit /workflow/create?_clone=<id>",
+      "expected": "Fetches original; id/version stripped",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.5",
+      "name": "Name required",
+      "steps": "Submit empty name",
+      "expected": "Validation error short_text required",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.6",
+      "name": "Name length boundary",
+      "steps": "250 vs 251 chars",
+      "expected": "250 accepted; 251 rejected",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.7",
+      "name": "Module selector required",
+      "steps": "Leave module empty",
+      "expected": "Validation error",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.8",
+      "name": "Module change confirm dialog",
+      "steps": "Change module post-edit",
+      "expected": "Confirm modal before reset",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.9",
+      "name": "Module change wipes non-trigger",
+      "steps": "Confirm module change",
+      "expected": "Only trigger remains",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.10",
+      "name": "Workflow Type hidden unsupported",
+      "steps": "periodicSupported=false",
+      "expected": "Radio group not rendered",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.11",
+      "name": "Workflow Type hidden for Admin",
+      "steps": "Select Admin module",
+      "expected": "Radio not rendered",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.12",
+      "name": "Asset Type appears for Asset",
+      "steps": "Select Asset module",
+      "expected": "Asset Type selector renders",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.13",
+      "name": "Save validates nodes",
+      "steps": "Drop unconfigured node → Save",
+      "expected": "Notification Cannot save workflow",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.14",
+      "name": "Cancel navigates to backRoute",
+      "steps": "Click Cancel link",
+      "expected": "Routes to list",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.15",
+      "name": "Publish hidden when new",
+      "steps": "Fresh Create view",
+      "expected": "No Publish button",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.1",
+      "name": "Workflow loads via three APIs",
+      "steps": "Observe network",
+      "expected": "All three APIs fire",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.2",
+      "name": "Skeleton covers async window",
+      "steps": "Throttle network",
+      "expected": "Skeleton visible until all resolve",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.3",
+      "name": "Back-link to SC when parentId",
+      "steps": "Visit from SC edit",
+      "expected": "Back link returns to SC edit",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.4",
+      "name": "Back-link default to list",
+      "steps": "Visit standalone",
+      "expected": "Back link to /workflow",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.5",
+      "name": "Canvas pans on empty drag",
+      "steps": "Drag empty canvas",
+      "expected": "canvasPosition updates",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.6",
+      "name": "Click node selects",
+      "steps": "Click node",
+      "expected": "Node shows selected state",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.7",
+      "name": "Click empty area clears selection",
+      "steps": "Click background",
+      "expected": "Selection cleared",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.8",
+      "name": "Zoom In increments",
+      "steps": "Click Zoom In",
+      "expected": "Zoom increases; label updates",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.9",
+      "name": "Zoom Out decrements",
+      "steps": "Click Zoom Out",
+      "expected": "Zoom decreases",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.10",
+      "name": "Fit Screen resets",
+      "steps": "Click reset-zoom",
+      "expected": "Zoom back to default",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.11",
+      "name": "Undo Ctrl+Z",
+      "steps": "Add node → Ctrl+Z",
+      "expected": "Node removed",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.12",
+      "name": "Redo Ctrl+Y",
+      "steps": "Undo then Ctrl+Y",
+      "expected": "Node restored",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.13",
+      "name": "Drag-drop translates by zoom",
+      "steps": "Zoom 50%, drop",
+      "expected": "Drop coord correctly mapped",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.14",
+      "name": "Node picker opens from + handle",
+      "steps": "Click + handle",
+      "expected": "Drawer opens with focus on search",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.15",
+      "name": "License-gated categories filtered",
+      "steps": "Disable license",
+      "expected": "Gated category hidden",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.16",
+      "name": "Multi-word AND search in picker",
+      "steps": "Type email approval",
+      "expected": "Only matching items shown",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.17",
+      "name": "NodeEditDrawer validates title/desc",
+      "steps": "Submit empty",
+      "expected": "Errors on Title + Description",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.18",
+      "name": "Description auto-populates",
+      "steps": "Drop node pristine",
+      "expected": "Description prefilled",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.19",
+      "name": "Loop node shows reference selector",
+      "steps": "Open Loop node edit",
+      "expected": "Selector required",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.20",
+      "name": "Node type-specific body renders",
+      "steps": "Open various node types",
+      "expected": "Correct sub-component renders",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.21",
+      "name": "Node action menu View in view mode",
+      "steps": "View historic version → click ellipsis",
+      "expected": "Only View option",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.22",
+      "name": "Delete hidden when canDelete=false",
+      "steps": "Trigger node menu",
+      "expected": "Delete not shown",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.23",
+      "name": "Loop expand/collapse chevron",
+      "steps": "Expand Loop",
+      "expected": "Inner canvas reveals",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.24",
+      "name": "Nested undo/redo independent",
+      "steps": "Undo inside nested canvas",
+      "expected": "Only nested history pops",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.25",
+      "name": "Version history drawer opens",
+      "steps": "Click history icon",
+      "expected": "Drawer titled Workflow Version History",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.26",
+      "name": "Draft shows Delete action",
+      "steps": "Locate Draft card",
+      "expected": "FlotoDeleteBtn Delete shown",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.27",
+      "name": "Published shows View + Restore",
+      "steps": "Locate Published card",
+      "expected": "Both actions shown",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.28",
+      "name": "Restore confirm modal",
+      "steps": "Click Restore",
+      "expected": "Confirm modal appears",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.29",
+      "name": "Restore refreshes builder",
+      "steps": "Confirm restore",
+      "expected": "Builder reloads with historic graph",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.30",
+      "name": "View version enters read-only",
+      "steps": "Click View",
+      "expected": "Title Viewing version N; buttons hidden",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.31",
+      "name": "Publish disabled with invalid nodes",
+      "steps": "Leave node unconfigured",
+      "expected": "Publish button disabled",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.32",
+      "name": "Unconfigured node visual flag",
+      "steps": "Unconfigured node",
+      "expected": "Has is-unconfigured class",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.1",
+      "name": "Route renders sandbox builder",
+      "steps": "Visit /workflow/workflow-test",
+      "expected": "Canvas + toolbar render",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.2",
+      "name": "No save/publish button",
+      "steps": "Observe toolbar",
+      "expected": "Save/Publish absent",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.3",
+      "name": "Toolbar zoom+undo+redo work",
+      "steps": "Exercise each",
+      "expected": "Each responds",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.4",
+      "name": "State is ephemeral",
+      "steps": "Drop node → navigate away → back",
+      "expected": "Canvas resets",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.5",
+      "name": "Permission-gated",
+      "steps": "Requester user visit",
+      "expected": "Redirect to 404",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.6",
+      "name": "Actions strip is empty",
+      "steps": "Inspect DOM",
+      "expected": ".actions strip has no visible children",
+      "priority": "P3",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.1",
+      "name": "Header title correct",
+      "steps": "Visit execution log",
+      "expected": "Header Workflow Execution Log",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.2",
+      "name": "Back-link to list",
+      "steps": "Click back link",
+      "expected": "Goes to /workflow",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.3",
+      "name": "FlotoSearchBar configured",
+      "steps": "Inspect props",
+      "expected": "module=WORKFLOW_EXECUTION_LOG",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.4",
+      "name": "Qualification filter applies",
+      "steps": "Build filter → apply",
+      "expected": "API receives qualification payload",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.5",
+      "name": "Refresh manually reloads",
+      "steps": "Click #refresh-btn",
+      "expected": "refreshList triggers",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.6",
+      "name": "Name opens detail",
+      "steps": "Click row link",
+      "expected": "Detail page opens",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.7",
+      "name": "Start/End Time formatted",
+      "steps": "Observe columns",
+      "expected": "Formatted date-time",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.8",
+      "name": "End Time shows --- when running",
+      "steps": "Running instance",
+      "expected": "End Time cell ---",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.9",
+      "name": "Duration uses formatDuration",
+      "steps": "Observe cell",
+      "expected": "Humanized string",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.10",
+      "name": "Status MTag colors",
+      "steps": "Rows of each status",
+      "expected": "Tag style matches status key",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.11",
+      "name": "Sortable on name",
+      "steps": "Click header",
+      "expected": "Toggles asc/desc",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.12",
+      "name": "Source shows target name",
+      "steps": "Each row",
+      "expected": "Target ticket/asset name",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "6.1",
+      "name": "Back button returns to list",
+      "steps": "Click #back-btn",
+      "expected": "Navigates to list",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "6.2",
+      "name": "Title shows instance name",
+      "steps": "Open detail",
+      "expected": "Instance name or ---",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "6.3",
+      "name": "Summary strip four tiles",
+      "steps": "Observe",
+      "expected": "Start/End/Duration/Status render",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "6.4",
+      "name": "Tiles show --- when null",
+      "steps": "Instance with missing data",
+      "expected": "--- rendered",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "6.5",
+      "name": "Timeline MCollapse panels",
+      "steps": "Observe",
+      "expected": "One panel per top-level node",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "6.6",
+      "name": "Input/Output tabs render",
+      "steps": "Expand panel",
+      "expected": "MTab with Input/Output panes",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "6.7",
+      "name": "JSON block styled",
+      "steps": "Observe",
+      "expected": ".json-block bg-neutral-lightest",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "6.8",
+      "name": "Error tab conditional",
+      "steps": "Failed node",
+      "expected": "Error tab visible with red icon",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "6.9",
+      "name": "Loop node shows recursive",
+      "steps": "Expand loop panel",
+      "expected": "Nested MCollapse appears",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "6.10",
+      "name": "Lazy loads iterations",
+      "steps": "Expand nested",
+      "expected": "API fetches by parentHistoryId",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "6.11",
+      "name": "Iteration label Iteration N",
+      "steps": "Observe",
+      "expected": "Label format correct",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL1",
+      "name": "Trigger: Request module wires",
+      "steps": "Create workflow module=Request → open Trigger",
+      "expected": "Module dropdown shows Request; event triggers for Request load",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL2",
+      "name": "Trigger: Problem module wires",
+      "steps": "module=Problem",
+      "expected": "Problem-specific triggers load (status, priority, category)",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL3",
+      "name": "Trigger: Change module wires",
+      "steps": "module=Change",
+      "expected": "Change-specific trigger options visible",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL4",
+      "name": "Trigger: Release module wires",
+      "steps": "module=Release",
+      "expected": "Release triggers load",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL5",
+      "name": "Trigger: Asset module shows Asset Model",
+      "steps": "module=Asset",
+      "expected": "Asset Model selector appears and is required",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL6",
+      "name": "Trigger: CMDB shows CI Type picker",
+      "steps": "module=CMDB",
+      "expected": "FlotoCITypePicker required",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL7",
+      "name": "Trigger: User module wires",
+      "steps": "module=User",
+      "expected": "User lifecycle triggers load",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL8",
+      "name": "Trigger: User Leave module wires",
+      "steps": "module=User Leave",
+      "expected": "Leave triggers include leaveType field with any/available options",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL9",
+      "name": "Trigger: Task module wires",
+      "steps": "module=Task",
+      "expected": "Task triggers load",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL10",
+      "name": "Trigger: Admin seeds periodic",
+      "steps": "module=Admin",
+      "expected": "Workflow type auto-periodic; periodic scheduler renders",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL11",
+      "name": "Trigger: Asset Movement module wires",
+      "steps": "module=Asset Movement",
+      "expected": "Movement-specific triggers load",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL12",
+      "name": "If/Else: add branch",
+      "steps": "Open If/Else → Add condition row",
+      "expected": "New row appends with qualification + operator + value",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL13",
+      "name": "If/Else: reorder branches",
+      "steps": "Drag row 2 above row 1",
+      "expected": "Order persists; description-change re-emits",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL14",
+      "name": "If/Else: delete branch",
+      "steps": "Click − on row",
+      "expected": "Row removed; if last & required — validation error",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL15",
+      "name": "If/Else: switch to Expression",
+      "steps": "Click Expression radio",
+      "expected": "ExpressionBuilder loads; qualification list cleared",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL16",
+      "name": "Branch: add/delete branches",
+      "steps": "Add 3 branches, delete middle",
+      "expected": "List re-renders; names stay unique",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL17",
+      "name": "Branch: default toggle",
+      "steps": "Toggle last branch as default",
+      "expected": "Condition builder disabled on that branch",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL18",
+      "name": "Merge: Wait for all vs any",
+      "steps": "Select each radio",
+      "expected": "Summary description updates accordingly",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL19",
+      "name": "Merge: max-wait timer",
+      "steps": "Enter 30m timeout",
+      "expected": "Validation passes; description reflects timer",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL20",
+      "name": "Loop: nested canvas executes",
+      "steps": "Open Loop → add Email inside → save",
+      "expected": "Nested canvas persists; child isNestedNode=true",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL21",
+      "name": "Loop: reference selector required",
+      "steps": "Open Loop edit → leave selector empty → save",
+      "expected": "Validation error on LoopExecutionReferenceSelector",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL22",
+      "name": "Wait For: fixed duration",
+      "steps": "Type=time, 15 minutes",
+      "expected": "Saved with unit=minutes; description `Wait for 15 minutes`",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL23",
+      "name": "Wait For: business hours",
+      "steps": "Execute On=Business Hours → pick schedule",
+      "expected": "Schedule saved on node",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL24",
+      "name": "Wait Until: field becomes value",
+      "steps": "Left ref=$.ticket.status, Operator=equals, Value=Resolved",
+      "expected": "Configuration saved; description reflects field transition",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL25",
+      "name": "Wait Until: timeout branch",
+      "steps": "Set max-wait 2h, onTimeout=Fail",
+      "expected": "Timeout config persists",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL26",
+      "name": "Expression Builder: Functions tab loads",
+      "steps": "Open any expression field",
+      "expected": "Functions categories render; API or fallback data visible",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL27",
+      "name": "Expression Builder: Operators tab loads",
+      "steps": "Switch to Operators",
+      "expected": "Comparison/Arithmetic/Logical groups render",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL28",
+      "name": "Expression Builder: validation",
+      "steps": "Enter `((1+2)`",
+      "expected": "Apply disabled; unbalanced parens error",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL29",
+      "name": "API Action: headers add/remove",
+      "steps": "Add 2 header rows; remove 1",
+      "expected": "Rows manage correctly; values saved",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL30",
+      "name": "API Action: output mapping",
+      "steps": "Map $.data[0].id → ticketId",
+      "expected": "Variable ticketId referenceable downstream",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL31",
+      "name": "API Action: test request",
+      "steps": "Click Test Request",
+      "expected": "Response status + JSON preview shown; bad paths flagged",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL32",
+      "name": "Ask for Approval: multi-stage",
+      "steps": "Add 2 stages with different approvers",
+      "expected": "Stages save with stage numbers 1 and 2",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL33",
+      "name": "Ask for Approval: approvers required",
+      "steps": "Leave stage with 0 approvers → save",
+      "expected": "Validation blocks save",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL34",
+      "name": "Email Action: recipient + expression",
+      "steps": "Recipient=expression `$.ticket.requester.email`, Subject `Update`, Body rich text → save",
+      "expected": "Node marked configured; attached-from-ticket list visible",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "NL35",
+      "name": "Category smoke: each action group adds cleanly",
+      "steps": "From picker add 1 node per category (Ticket, Communication, Approval, Assignment, Task, Integration, Asset) → configure → save",
+      "expected": "All 7 category nodes persist on canvas with isConfigured=true",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S153",
+      "name": "Email action",
+      "steps": "Drop Email node, fill To + Subject + Body, Save",
+      "expected": "Node saves; validation passes",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S154",
+      "name": "SMS action",
+      "steps": "Drop SMS node, fill Recipient + Provider + Message, Save",
+      "expected": "Node saves; char count shown",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S155",
+      "name": "Note action",
+      "steps": "Drop Note node, enter text, Save",
+      "expected": "Node saves with Private default",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S156",
+      "name": "Announcement action",
+      "steps": "Drop Announcement, fill Title/Body/Audience/Dates, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S157",
+      "name": "Conversation action",
+      "steps": "Drop Conversation, fill Participants + Message, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S158",
+      "name": "Reply to Requester action",
+      "steps": "Drop Reply node inside Update Action, fill body, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S159",
+      "name": "Watcher action",
+      "steps": "Drop Watcher, pick watchers, Save",
+      "expected": "Node saves; chips show resolved",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S160",
+      "name": "Ask for Approval action",
+      "steps": "Drop Approval, add 2 stages with approvers, Save",
+      "expected": "Node saves; stages sequential",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S161",
+      "name": "Request Signature action",
+      "steps": "Drop Signature, pick doc + signers, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S162",
+      "name": "Auto Assignment action",
+      "steps": "Drop Auto Assignment, pick group + strategy, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S163",
+      "name": "Set Technician From action",
+      "steps": "Drop Set Technician From, pick source, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S164",
+      "name": "User action",
+      "steps": "Drop User Action, pick user + operation, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S165",
+      "name": "Task action",
+      "steps": "Drop Task Action, reference task + operation, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S166",
+      "name": "Add Task action",
+      "steps": "Drop Add Task, fill name + assignee + due, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S167",
+      "name": "Ticket Work action",
+      "steps": "Drop Ticket Work, pick type + duration, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S168",
+      "name": "Create Ticket action",
+      "steps": "Drop Create Ticket, fill subject + requester, Save",
+      "expected": "Node saves; mandatory custom fields enforced",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S169",
+      "name": "Create Service Request action",
+      "steps": "Drop Create SR, pick catalog item + requester, Save",
+      "expected": "Node saves; form rendered dynamically",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S170",
+      "name": "Create Record action",
+      "steps": "Drop Create Record, map mandatory fields, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S171",
+      "name": "Get Record action",
+      "steps": "Drop Get Record, supply ID, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S172",
+      "name": "Get Records action",
+      "steps": "Drop Get Records, build filter, set limit, Save",
+      "expected": "Node saves; limit <= 1000",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S173",
+      "name": "Update Action",
+      "steps": "Drop Update Action, add 2 field rows, Save",
+      "expected": "Node saves; per-row type check passes",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S174",
+      "name": "Archive action",
+      "steps": "Drop Archive, pick target + retention, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S175",
+      "name": "Module Relation action",
+      "steps": "Drop Module Relation, pick source/target/type, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S176",
+      "name": "Cross Module action",
+      "steps": "Drop Cross Module, map fields, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S177",
+      "name": "API Action",
+      "steps": "Drop API action, configure POST + URL + JSON body, Save",
+      "expected": "Node saves; JSON syntax validated",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S178",
+      "name": "Plugin action",
+      "steps": "Drop Plugin, pick plugin + action, map inputs, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S179",
+      "name": "Integration Plugin action",
+      "steps": "Drop Integration Plugin, pick integration + action, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S180",
+      "name": "App action - Slack",
+      "steps": "Drop App Action, pick Slack + channel, compose message, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S181",
+      "name": "App action - Teams",
+      "steps": "Pick Teams variant, configure team/channel/card, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S182",
+      "name": "App action - WhatsApp",
+      "steps": "Pick WhatsApp variant, pick template, fill params, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S183",
+      "name": "App action - Google Chat",
+      "steps": "Pick Google Chat variant, pick space + card, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S184",
+      "name": "Deploy Package action",
+      "steps": "Drop Deploy Package, pick package + targets, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S185",
+      "name": "Warranty Sync action",
+      "steps": "Drop Warranty Sync, pick vendor + credential, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S186",
+      "name": "Smart Field action",
+      "steps": "Drop Smart Field, pick field + inputs, Save",
+      "expected": "Node saves",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S187",
+      "name": "No Input action",
+      "steps": "Drop No-Input node, Save",
+      "expected": "Node saves; only name/description editable",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S188",
+      "name": "Trigger Module: Request",
+      "steps": "Open Trigger, pick Request + Create, Save",
+      "expected": "Events available as documented",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S189",
+      "name": "Trigger Module: Problem",
+      "steps": "Trigger → Problem + Status Transition",
+      "expected": "Event types dynamic",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S190",
+      "name": "Trigger Module: Change",
+      "steps": "Trigger → Change + Approval Received",
+      "expected": "Event types dynamic",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S191",
+      "name": "Trigger Module: Asset",
+      "steps": "Trigger → Asset + Warranty Expiring",
+      "expected": "Event types dynamic",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S192",
+      "name": "Trigger Schedule",
+      "steps": "Trigger toggle Schedule; enter cron; Save",
+      "expected": "Cron validated",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S193",
+      "name": "Trigger API-invoked",
+      "steps": "Trigger toggle API; copy generated URL",
+      "expected": "URL exposed with auth token",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S194",
+      "name": "If/Else qualification builder",
+      "steps": "Add 2 AND rows + 1 OR group, Save",
+      "expected": "Saves; test condition shows pass/fail",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S195",
+      "name": "Branch default branch",
+      "steps": "Add 3 branches + default; reorder; Save",
+      "expected": "Saves; default fires when none match",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S196",
+      "name": "Merge Wait All",
+      "steps": "Drop Merge with 3 inputs, Wait All, Save",
+      "expected": "Waits for all 3 upstream",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S197",
+      "name": "Wait duration",
+      "steps": "Drop Wait node, 5 min duration, Save; run test",
+      "expected": "Resumes after 5 min (simulated)",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S198",
+      "name": "Wait For event",
+      "steps": "Drop Wait For, field change on Priority, Save",
+      "expected": "Resumes when field matches",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S199",
+      "name": "Expression Builder datetime",
+      "steps": "Build addDays(${created_at},7), save inline",
+      "expected": "Returns future date",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S200",
+      "name": "Expression Builder string",
+      "steps": "concat + substring example, preview",
+      "expected": "Preview shows resolved value",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S201",
+      "name": "Canvas zoom/pan",
+      "steps": "Mousewheel zoom in+out; space+drag pan",
+      "expected": "Viewport updates smoothly",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S202",
+      "name": "Canvas undo/redo",
+      "steps": "Delete node, Ctrl+Z, Ctrl+Y",
+      "expected": "Node removed/restored correctly",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S203",
+      "name": "Canvas copy/paste",
+      "steps": "Ctrl+C on selection, Ctrl+V",
+      "expected": "New copies with wired connections",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S204",
+      "name": "Canvas minimap drag",
+      "steps": "Drag viewport rect in minimap",
+      "expected": "Main viewport jumps",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S205",
+      "name": "Canvas auto-layout",
+      "steps": "Click Auto-layout",
+      "expected": "Nodes align in dagre order",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S206",
+      "name": "Canvas connection validation",
+      "steps": "Try connect trigger input to output",
+      "expected": "Drop rejected with red highlight",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "S207",
+      "name": "API Action — timeout",
+      "steps": "Configure API with 1s timeout on 5s endpoint; run",
+      "expected": "Workflow retries per policy then fails with timeout error",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S208",
+      "name": "API Action — malformed JSON body",
+      "steps": "Put invalid JSON in body, try save",
+      "expected": "Save blocked; inline error",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S209",
+      "name": "Ask for Approval — rejection",
+      "steps": "Stage 1 rejects",
+      "expected": "OnReject path executed; workflow stops per setting",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S210",
+      "name": "Ask for Approval — timeout",
+      "steps": "Stage timer expires",
+      "expected": "Escalation action fires",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S211",
+      "name": "Create Ticket — missing mandatory custom field",
+      "steps": "Omit a required custom field",
+      "expected": "Save blocked with field error",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S212",
+      "name": "Create Ticket — link to source off",
+      "steps": "Link-back toggle off",
+      "expected": "No Module Relation created",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S213",
+      "name": "Loop — continue on error",
+      "steps": "Run loop with one failing iteration, Continue-on-error on",
+      "expected": "Other iterations complete; error logged",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S214",
+      "name": "Loop — break condition",
+      "steps": "Set break condition true on 3rd iter",
+      "expected": "Loop exits early; downstream continues",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S215",
+      "name": "Update Action — bulk mode",
+      "steps": "Target query returns 100 records",
+      "expected": "All updated; audit trail per record",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S216",
+      "name": "Update Action — skip if unchanged",
+      "steps": "Update same value",
+      "expected": "No write; audit entry skipped",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S217",
+      "name": "Get Records — limit cap",
+      "steps": "Set limit=2000",
+      "expected": "Save blocked: exceeds max 1000",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S218",
+      "name": "Get Records — empty result branch",
+      "steps": "Filter matches zero records, Branch-on-empty set",
+      "expected": "Branch edge taken",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S219",
+      "name": "Deploy Package — rollback",
+      "steps": "Deploy fails on 1 of 3 targets; rollback on",
+      "expected": "Rollback executed on failed target only",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S220",
+      "name": "Deploy Package — window",
+      "steps": "Run outside execution window",
+      "expected": "Deploy queued to window start",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S221",
+      "name": "Wait For — timeout branch",
+      "steps": "Wait For Field Change + 1 min timeout; no change",
+      "expected": "Timeout connector path taken",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S222",
+      "name": "Wait For — cancel from log",
+      "steps": "Cancel wait from execution-log drawer",
+      "expected": "State moves to Cancelled",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S223",
+      "name": "Expression — divide by zero",
+      "steps": "Build `${a}/${b}` with b=0",
+      "expected": "Runtime error captured; per-node error handler fires",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S224",
+      "name": "Expression — null reference",
+      "steps": "Reference missing field",
+      "expected": "Null-safe operator returns null; does not throw",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S225",
+      "name": "Branch — parallel mode",
+      "steps": "Stop-on-first off; two matching branches",
+      "expected": "Both fire in parallel",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S226",
+      "name": "Branch — no match + no default",
+      "steps": "No branch matches; default absent",
+      "expected": "Workflow stops with warning",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S227",
+      "name": "Test View — JSON editor format",
+      "steps": "Click Format JSON with valid input",
+      "expected": "Indented JSON renders",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S228",
+      "name": "Test View — JSON editor validate",
+      "steps": "Click Validate with schema-violating input",
+      "expected": "Error list shown",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S229",
+      "name": "Test View — save test case",
+      "steps": "Save current input as \"case A\"",
+      "expected": "Appears in saved cases picker",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S230",
+      "name": "Test View — re-run",
+      "steps": "Run then Re-run button",
+      "expected": "Same input replayed; new entry appears",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S231",
+      "name": "Test View — cancel running",
+      "steps": "Start run, click Cancel",
+      "expected": "State clears; execution marked Cancelled",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S232",
+      "name": "Test View — export result",
+      "steps": "Click Export Result",
+      "expected": "JSON file downloaded",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S233",
+      "name": "Test View — Ctrl+Enter",
+      "steps": "Press Ctrl+Enter",
+      "expected": "Run triggers",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S234",
+      "name": "Execution Log — module filter",
+      "steps": "Pick module=Asset",
+      "expected": "Only Asset rows shown",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S235",
+      "name": "Execution Log — status filter",
+      "steps": "Pick Failed",
+      "expected": "Only Failed rows",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S236",
+      "name": "Execution Log — date range",
+      "steps": "Last 7 days",
+      "expected": "Rows within range",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S237",
+      "name": "Execution Log — retry",
+      "steps": "Click Retry on a failed row",
+      "expected": "New execution appears; status Running then Success",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S238",
+      "name": "Execution Log — bulk retry",
+      "steps": "Select 5 failed; Bulk Retry",
+      "expected": "5 new executions appear",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S239",
+      "name": "Execution Log — cancel running",
+      "steps": "Click Cancel on running row",
+      "expected": "Status → Cancelled",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S240",
+      "name": "Execution Log — export CSV",
+      "steps": "Click Export CSV with filters",
+      "expected": "CSV downloads with same filter set",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S241",
+      "name": "Execution Log — column selector",
+      "steps": "Toggle Duration off",
+      "expected": "Column hidden; persists on revisit (after improvement)",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S242",
+      "name": "Log Detail — expand step",
+      "steps": "Click caret on step",
+      "expected": "Input/Output/Log expand",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S243",
+      "name": "Log Detail — copy JSON",
+      "steps": "Copy JSON on output",
+      "expected": "Clipboard holds payload",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S244",
+      "name": "Log Detail — retry from step",
+      "steps": "Click Retry-from-step",
+      "expected": "New execution starts at selected node",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S245",
+      "name": "Log Detail — nested subflow drill",
+      "steps": "Click into nested workflow",
+      "expected": "Child timeline opens with breadcrumb",
+      "priority": "P1",
+      "auto": "Manual"
+    },
+    {
+      "id": "S246",
+      "name": "Version History — open drawer",
+      "steps": "Click Version History on a workflow",
+      "expected": "List renders with v1 current",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S247",
+      "name": "Version History — diff",
+      "steps": "Select v2 + current, click Compare",
+      "expected": "Diff highlights adds/removes/changes",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S248",
+      "name": "Version History — restore",
+      "steps": "Click Restore on v2",
+      "expected": "Canvas loads v2; banner warns editing historical",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S249",
+      "name": "Version History — delete version",
+      "steps": "Admin deletes v1",
+      "expected": "v1 gone; list refreshes",
+      "priority": "P2",
+      "auto": "Manual"
+    },
+    {
+      "id": "S250",
+      "name": "Version History — export version",
+      "steps": "Click Export on v3",
+      "expected": "JSON file downloads",
+      "priority": "P2",
+      "auto": "Manual"
+    }
+  ],
+  "improvements": [
+    {
+      "id": "C1",
+      "category": "UX",
+      "issue": "Search requires Enter key",
+      "where": "src/modules/advanced-workflow/views/list.vue (search-box MInput @enterKey)",
+      "suggestion": "Replace raw MInput with FlotoSearchBar (backend is available — used in execution-log) or add a debounced @input handler that calls refreshList.",
+      "impact": "Users expect live filtering; current behavior feels broken on first use.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C2",
+      "category": "Performance",
+      "issue": "per-page hard-coded to 1000",
+      "where": "list.vue FlotoCrudContainer :per-page=\"1000\"",
+      "suggestion": "Switch to true pagination (per-page 25/50/100) or virtual scrolling to avoid large initial payloads and DOM bloat in tenants with many workflows.",
+      "impact": "Large customers load and render 1000 rows at once — memory and TTI suffer.",
+      "severity": "critical"
+    },
+    {
+      "id": "C3",
+      "category": "UX",
+      "issue": "No loading skeleton for list",
+      "where": "list.vue",
+      "suggestion": "Add a skeleton/spinner while FlotoCrudContainer fetches to match the create/edit pages that use FlotoContentLoader.",
+      "impact": "Perceived latency during first paint.",
+      "severity": "optional"
+    },
+    {
+      "id": "C4",
+      "category": "A11Y",
+      "issue": "Action icon buttons lack aria-labels",
+      "where": "list.vue #actions template (arrows/copy/pencil); NodeActionMenu MButton",
+      "suggestion": "Add :aria-label=\"t('drag')\", t('duplicate'), t('edit'), t('node_menu') to each icon-only MButton.",
+      "impact": "Screen readers announce unlabeled buttons.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C5",
+      "category": "A11Y",
+      "issue": "Canvas pan/zoom not keyboard-accessible",
+      "where": "WorkflowCanvas.vue, WorkflowToolbar.vue",
+      "suggestion": "Add keyboard arrow-key panning, +/- for zoom, and focusable nodes with role=treeitem or role=button plus visible focus rings.",
+      "impact": "Keyboard-only users cannot operate the builder.",
+      "severity": "critical"
+    },
+    {
+      "id": "C6",
+      "category": "UX",
+      "issue": "Module change confirmation wipes work silently",
+      "where": "workflow-form.vue resetFormData()",
+      "suggestion": "Keep the confirm flag on FlotoModuleSelector, but show a warning that all non-trigger nodes will be discarded and offer Undo after the reset.",
+      "impact": "User loses trigger+nodes on accidental module change.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C7",
+      "category": "Code Quality",
+      "issue": "Typo in i18n key advance-workflow-module",
+      "where": "config.js translationKey",
+      "suggestion": "Rename to advanced-workflow-module across config and locale files via gitnexus_rename.",
+      "impact": "Inconsistent terminology between config and UI.",
+      "severity": "optional"
+    },
+    {
+      "id": "C8",
+      "category": "Code Quality",
+      "issue": "Typo handleFilteTypeChange",
+      "where": "list.vue",
+      "suggestion": "Rename to handleFilterTypeChange via gitnexus_rename (zero-risk, used in 2 places).",
+      "impact": "Developer friction.",
+      "severity": "optional"
+    },
+    {
+      "id": "C9",
+      "category": "UX",
+      "issue": "Test View has no Run button",
+      "where": "views/WorkflowTestViewInner.vue",
+      "suggestion": "Restore the removed demo/run button or add an input JSON panel + Run + Result panel to make the route actually testable end-to-end.",
+      "impact": "Route exists but has no functional value beyond rendering the builder.",
+      "severity": "critical"
+    },
+    {
+      "id": "C10",
+      "category": "UX",
+      "issue": "No drag-handle cursor/affordance on node picker cards",
+      "where": "WorkflowNodePicker.vue",
+      "suggestion": "Add cursor:grab and a drag icon on hover; show a hint tooltip Drag to canvas.",
+      "impact": "Users don't discover drag-drop.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C11",
+      "category": "Performance",
+      "issue": "Undo/redo stores deep JSON snapshots",
+      "where": "NestedWorkflowProvider.vue saveToHistory",
+      "suggestion": "Use structural sharing or an immer-style patch log to avoid O(n) memory growth per edit on large workflows.",
+      "impact": "Large workflows exhaust memory after many edits.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C12",
+      "category": "UX",
+      "issue": "Version history drawer has no date/user metadata",
+      "where": "version-history-drawer.vue list-items",
+      "suggestion": "Surface version.createdAt (formatDateTime) and version.createdBy user avatar on each card under the status tag.",
+      "impact": "Users cannot tell who published which version or when.",
+      "severity": "critical"
+    },
+    {
+      "id": "C13",
+      "category": "UX",
+      "issue": "Draft version shows Delete but not View",
+      "where": "version-history-drawer.vue template",
+      "suggestion": "Allow viewing draft versions in read-only mode too, or explain why draft view is disallowed.",
+      "impact": "Inconsistent UX — user must restore draft to inspect.",
+      "severity": "optional"
+    },
+    {
+      "id": "C14",
+      "category": "UX",
+      "issue": "Execution log refresh is manual only",
+      "where": "execution-log/list.vue",
+      "suggestion": "Add auto-refresh toggle (5s/10s/30s) for in-progress instances so users watching a long-running workflow don't keep clicking refresh.",
+      "impact": "Poor live-monitoring UX.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C15",
+      "category": "UX",
+      "issue": "Log JSON has no copy button or syntax highlight",
+      "where": "execution-log/view-input-output-data.vue .json-block pre",
+      "suggestion": "Add a copy-to-clipboard icon and a lightweight JSON highlighter.",
+      "impact": "Debugging workflows requires manual copy-paste.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C16",
+      "category": "UX",
+      "issue": "Loop iteration list is lazy but not paginated",
+      "where": "execution-log/execution-log-recursive.vue loadChildItems",
+      "suggestion": "Fetch iterations in chunks (limit/offset) and render show-more to avoid 10k-iteration explosions.",
+      "impact": "Loops over large collections crash the detail page.",
+      "severity": "critical"
+    },
+    {
+      "id": "C17",
+      "category": "A11Y",
+      "issue": "Node action menu dropdown uses icon-only trigger",
+      "where": "NodeActionMenu.vue",
+      "suggestion": "Add aria-haspopup=menu and aria-label=Node actions on MButton.",
+      "impact": "Screen readers announce only ellipsis icon.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C18",
+      "category": "UX",
+      "issue": "Publish button disabled state lacks explanation",
+      "where": "workflow-form.vue publishButtonDisabled",
+      "suggestion": "When disabled, wrap in MTooltip explaining which nodes are missing configuration.",
+      "impact": "Users see greyed button with no why.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C19",
+      "category": "Security",
+      "issue": "Permissions check in main.vue is string array include",
+      "where": "views/main.vue hasPermission",
+      "suggestion": "Use usePreferenceComputed().hasPermission(code) helper consistently so role changes propagate reactively.",
+      "impact": "Stale permission on mount when user role changes mid-session.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C20",
+      "category": "Code Quality",
+      "issue": "WorkflowTestView duplicates builder initialization",
+      "where": "views/WorkflowTestView.vue + WorkflowTestViewInner.vue",
+      "suggestion": "Fold Inner into View (only adds a wrapper) or justify the split via prop pass-through docs.",
+      "impact": "Extra file, extra import without purpose.",
+      "severity": "optional"
+    },
+    {
+      "id": "C21",
+      "category": "UX",
+      "issue": "No empty-state illustration on list",
+      "where": "list.vue FlotoCrudContainer",
+      "suggestion": "Provide show-no-data slot with an illustration and a Create your first workflow CTA.",
+      "impact": "Cold-start experience is sparse.",
+      "severity": "optional"
+    },
+    {
+      "id": "C22",
+      "category": "UX",
+      "issue": "Module tabs can wrap awkwardly on narrow screens",
+      "where": "list.vue FlotoModuleTabs",
+      "suggestion": "Switch to a scrollable tab strip or a dropdown on <1280px widths.",
+      "impact": "Tabs reflow and cover the search row on laptops.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C23",
+      "category": "Performance",
+      "issue": "Node picker re-filters on every keystroke without debounce",
+      "where": "WorkflowNodePicker.vue categories/actions computed",
+      "suggestion": "Debounce searchTerm by 120ms before recomputing filtered categories.",
+      "impact": "Typing lag on slower devices.",
+      "severity": "optional"
+    },
+    {
+      "id": "C24",
+      "category": "A11Y",
+      "issue": "FlotoConfirmModal restore has generic icon-only heading",
+      "where": "version-history-drawer.vue FlotoConfirmModal",
+      "suggestion": "Add an explicit heading Restore version {N}? so screen readers hear which version is being affected.",
+      "impact": "Ambiguous confirmation.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C25",
+      "category": "UX",
+      "issue": "Duplicate/clone action unclear",
+      "where": "list.vue #actions copy icon",
+      "suggestion": "Change icon to clone and tooltip to Duplicate Workflow, and prompt for a new name before navigating.",
+      "impact": "Users expect copy paths vs open-in-new confusion.",
+      "severity": "optional"
+    },
+    {
+      "id": "C26",
+      "category": "Performance",
+      "issue": "FlotoContentLoader skeleton re-runs on every key=renderCount bump",
+      "where": "views/create.vue :key=renderCount",
+      "suggestion": "Replace key-based remount with explicit reset in canvasContext to avoid heavy tree teardown on module change.",
+      "impact": "Full builder tears down and rebuilds on every module switch.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C27",
+      "category": "Code Quality",
+      "issue": "Hardcoded setTimeout 400ms in version history trigger",
+      "where": "version-history-drawer.vue triggerConfiguration",
+      "suggestion": "Drive drawer open state off an emitted ready signal rather than a timeout race.",
+      "impact": "Drawer can open before data is ready on slow backends.",
+      "severity": "optional"
+    },
+    {
+      "id": "C28",
+      "category": "Builder UX",
+      "issue": "No keyboard-shortcut hints panel",
+      "where": "src/components/workflow/WorkflowCanvas.vue",
+      "suggestion": "Add a \"?\" help popover listing all shortcuts (Ctrl+Z, Ctrl+C, Delete, Arrow nudge).",
+      "impact": "Users cannot discover shortcuts; productivity suffers.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C29",
+      "category": "Builder UX",
+      "issue": "Undo/Redo not visible in toolbar",
+      "where": "WorkflowToolbar.vue",
+      "suggestion": "Add explicit Undo/Redo icon buttons with disabled state when stack empty.",
+      "impact": "Keyboard-only discovery of Ctrl+Z penalizes casual users.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C30",
+      "category": "Builder UX",
+      "issue": "No auto-save draft indicator",
+      "where": "WorkflowBuilder.vue",
+      "suggestion": "Add a status pill: \"Saving…\" / \"Saved 5s ago\" / \"Unsaved changes\".",
+      "impact": "Users do not trust that their changes are persisted.",
+      "severity": "critical"
+    },
+    {
+      "id": "C31",
+      "category": "Builder UX",
+      "issue": "No unsaved-changes warning on route leave",
+      "where": "WorkflowBuilder.vue",
+      "suggestion": "Add beforeRouteLeave guard with confirmation when dirty.",
+      "impact": "Accidental navigation loses minutes of work.",
+      "severity": "critical"
+    },
+    {
+      "id": "C32",
+      "category": "Builder UX",
+      "issue": "Node picker lacks Recent / Favorites sections",
+      "where": "WorkflowNodesContainer.vue",
+      "suggestion": "Add a Recent list (last 5 used) and starred Favorites pinned to top.",
+      "impact": "Users repeatedly scroll for the same few nodes.",
+      "severity": "optional"
+    },
+    {
+      "id": "C33",
+      "category": "Test UX",
+      "issue": "Test view has limited sample input generation",
+      "where": "views/WorkflowTestView.vue",
+      "suggestion": "Add \"Generate sample from schema\" using faker + module form definitions.",
+      "impact": "Testers hand-craft JSON for every run.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C34",
+      "category": "Test UX",
+      "issue": "No diff between expected and actual output",
+      "where": "views/WorkflowTestView.vue",
+      "suggestion": "Render a side-by-side JSON diff panel after run; allow pinning expected.",
+      "impact": "No quick regression signal for testers.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C35",
+      "category": "Test UX",
+      "issue": "No ability to replay from execution log",
+      "where": "components/execution-log/view.vue",
+      "suggestion": "Add \"Replay in Test View\" button that pre-fills the mock input.",
+      "impact": "Reproducing bugs requires manual JSON copy.",
+      "severity": "critical"
+    },
+    {
+      "id": "C36",
+      "category": "Performance",
+      "issue": "Recursive execution log will jank with 1000+ nodes",
+      "where": "components/execution-log/execution-log-recursive.vue",
+      "suggestion": "Virtualize the tree with vue-virtual-scroller; lazy-expand nested steps.",
+      "impact": "Large-workflow teams cannot open the log detail.",
+      "severity": "critical"
+    },
+    {
+      "id": "C37",
+      "category": "Action Forms",
+      "issue": "Email and SMS body lack character counter",
+      "where": "email-action/email-action-input.vue, sms-action/sms-action-input.vue",
+      "suggestion": "Show live counter with GSM-7/UCS-2 segment count for SMS.",
+      "impact": "Users unaware of carrier message-segment limits.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C38",
+      "category": "Action Forms",
+      "issue": "API Action lacks request preview",
+      "where": "api-action/api-action-node.vue",
+      "suggestion": "Add a \"Preview Request\" panel that resolves tokens and shows final URL + headers + body.",
+      "impact": "Hard to debug integrations before first run.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C39",
+      "category": "Action Forms",
+      "issue": "Ask for Approval lacks stage reorder UX hints",
+      "where": "ask-for-approval-action/ask-for-approval-stages.vue",
+      "suggestion": "Add drag-handles with keyboard (Alt+Up/Down) reorder + visual insertion indicator.",
+      "impact": "Reordering requires mouse; keyboard users blocked.",
+      "severity": "optional"
+    },
+    {
+      "id": "C40",
+      "category": "Accessibility",
+      "issue": "Canvas is drag-only, not keyboard-navigable",
+      "where": "WorkflowCanvas.vue",
+      "suggestion": "Add Tab navigation across nodes + Arrow-key movement + Enter to open drawer.",
+      "impact": "Violates WCAG 2.1.1 (Keyboard) — critical blocker for gov/enterprise.",
+      "severity": "critical"
+    },
+    {
+      "id": "C41",
+      "category": "Accessibility",
+      "issue": "Screen-reader labels missing on node handles",
+      "where": "WorkflowConnections.vue",
+      "suggestion": "Add aria-label on each handle (\"Output: success\", \"Input: main\") and role=\"button\".",
+      "impact": "SR users cannot determine handle function.",
+      "severity": "critical"
+    },
+    {
+      "id": "C42",
+      "category": "Accessibility",
+      "issue": "Color-only status indicators",
+      "where": "components/execution-log/list.vue",
+      "suggestion": "Add shape/icon + text alongside color for status badges.",
+      "impact": "Colorblind users cannot distinguish success/failure.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C43",
+      "category": "Security",
+      "issue": "API action URL not sanitized",
+      "where": "api-action/api-action-node.vue",
+      "suggestion": "Validate against allowlist + block localhost/169.254/file:// schemes server-side.",
+      "impact": "SSRF risk via malicious workflow definitions.",
+      "severity": "critical"
+    },
+    {
+      "id": "C44",
+      "category": "Security",
+      "issue": "Expression builder allows arbitrary formula",
+      "where": "composables/useExpression.js",
+      "suggestion": "Enforce server-side whitelist of functions; sandbox evaluation; audit log.",
+      "impact": "Potential formula injection / DoS from untrusted author.",
+      "severity": "critical"
+    },
+    {
+      "id": "C45",
+      "category": "Security",
+      "issue": "Workflow JSON export can leak credentials in headers",
+      "where": "views/list.vue export action",
+      "suggestion": "Strip Authorization / X-Api-Key headers and inline secrets on export; warn user.",
+      "impact": "Credentials leak to file system / email.",
+      "severity": "critical"
+    },
+    {
+      "id": "C46",
+      "category": "i18n",
+      "issue": "Placeholder strings hard-coded in English in several action-input files",
+      "where": "various *-action-input.vue",
+      "suggestion": "Replace string literals with t(\"aw.field.xxx\") keys; add to locale bundle.",
+      "impact": "Non-English tenants see mixed languages.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C47",
+      "category": "Validation",
+      "issue": "No cycle detection on connections",
+      "where": "WorkflowConnections.vue",
+      "suggestion": "Run graph-cycle check on save; highlight offending edges.",
+      "impact": "Infinite execution loops at runtime.",
+      "severity": "critical"
+    },
+    {
+      "id": "C48",
+      "category": "Validation",
+      "issue": "No reachability check for nodes",
+      "where": "WorkflowBuilder.vue save handler",
+      "suggestion": "Warn on nodes with no path from Trigger; optionally auto-remove.",
+      "impact": "Silent dead code confuses maintenance.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C49",
+      "category": "Validation",
+      "issue": "No warning for disconnected branches",
+      "where": "WorkflowConnections.vue",
+      "suggestion": "Highlight branch outputs with no downstream node; block publish.",
+      "impact": "Silent \"nothing happens\" behavior at runtime.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C50",
+      "category": "Performance",
+      "issue": "Canvas re-renders on every single-node edit",
+      "where": "WorkflowCanvas.vue",
+      "suggestion": "Use Vue Flow v-memo / node-level reactivity isolation; only repaint changed node.",
+      "impact": "Large workflows lag on every keystroke in a form field.",
+      "severity": "critical"
+    },
+    {
+      "id": "C51",
+      "category": "Performance",
+      "issue": "selector-combo lacks async pagination for 500+ options",
+      "where": "components/selector-combo.vue",
+      "suggestion": "Swap for virtualized select with server-side search + pagination.",
+      "impact": "UI stalls on tenants with thousands of reference options.",
+      "severity": "critical"
+    },
+    {
+      "id": "C52",
+      "category": "Versioning",
+      "issue": "No automatic version on save",
+      "where": "server-side workflow save",
+      "suggestion": "Snapshot on every Publish automatically; user can add note.",
+      "impact": "Users lose rollback capability.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C53",
+      "category": "Versioning",
+      "issue": "No branching / merge-conflict handling for concurrent edit",
+      "where": "WorkflowBuilder.vue",
+      "suggestion": "Show presence indicators; last-write-wins with conflict dialog on stale save.",
+      "impact": "Two admins silently overwrite each other.",
+      "severity": "critical"
+    },
+    {
+      "id": "C54",
+      "category": "Permissions",
+      "issue": "No per-node visibility based on role",
+      "where": "WorkflowNodesContainer.vue",
+      "suggestion": "Filter node picker list by user role; hide admin-only nodes for Approver-scoped editors.",
+      "impact": "Role boundaries bypassed via workflow editor.",
+      "severity": "critical"
+    },
+    {
+      "id": "C55",
+      "category": "Export/Import",
+      "issue": "Workflow export omits referenced plugin versions",
+      "where": "views/list.vue export",
+      "suggestion": "Include `requires` block in export with plugin IDs + versions; validate on import.",
+      "impact": "Imported workflows silently fail when plugin missing.",
+      "severity": "critical"
+    },
+    {
+      "id": "C56",
+      "category": "Export/Import",
+      "issue": "Import can silently fail on missing plugin",
+      "where": "views/list.vue import",
+      "suggestion": "Show pre-import validation report listing missing plugins/integrations.",
+      "impact": "Users wonder why their workflow does nothing.",
+      "severity": "recommended"
+    },
+    {
+      "id": "C57",
+      "category": "Execution Log UX",
+      "issue": "No column selector persistence",
+      "where": "components/execution-log/list.vue",
+      "suggestion": "Persist column choices per user via user-preference store.",
+      "impact": "Users re-configure columns every visit.",
+      "severity": "optional"
+    }
+  ]
+}

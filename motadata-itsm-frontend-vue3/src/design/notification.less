@@ -1,0 +1,59 @@
+// Ant notification + message skin moved to the shared UI library
+// (ui/style/override/notification.less). Only the app-specific counter chip
+// below stays here.
+
+.rounded-counter {
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  font-weight: normal;
+  line-height: 30px;
+  text-align: center;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+
+  &.warning {
+    border-color: var(--secondary-orange);
+  }
+
+  &.success {
+    border-color: var(--secondary-green);
+  }
+
+  &.error {
+    border-color: var(--secondary-red);
+  }
+
+  &.neutral-lighter {
+    border-color: var(--neutral-lighter);
+  }
+
+  &.info {
+    border-color: var(--secondary-orange);
+  }
+
+  &.fill {
+    background-color: var(--primary);
+    color: var(--primary-contrast-text, var(--page-background-color));
+
+    &.warning {
+      background-color: var(--secondary-orange);
+    }
+
+    &.success {
+      background-color: var(--secondary-green);
+    }
+
+    &.error {
+      background-color: var(--secondary-red);
+    }
+
+    .info {
+      background: @warning-color;
+    }
+
+    &.neutral-lighter {
+      border-color: bg-neutral-lighter;
+    }
+  }
+}

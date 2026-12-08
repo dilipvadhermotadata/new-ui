@@ -1,0 +1,93 @@
+.@{ant-prefix}-switch {
+  border: 1px solid @neutral-light;
+  background-color: var(--page-background-color) !important;
+
+.@{ant-prefix}-switch:focus-visible{
+  outline: none !important;
+}
+
+  .@{ant-prefix}-switch-handle {
+    top: 1px !important;
+  }
+
+  .@{ant-prefix}-switch-handle::before {
+    background-color: @neutral-light;
+  }
+
+  &.@{ant-prefix}-switch-checked {
+    background-color: var(--page-background-color) !important;
+    .@{ant-prefix}-switch-handle::before {
+      background-color: @secondary-green;
+    }
+  }
+
+  .@{ant-prefix}-switch-inner {
+    color: @neutral-light;
+    font-size: @font-size-base;
+  }
+
+  &.@{ant-prefix}-switch-checked:hover {
+    background-color: var(--page-background-color) !important;
+  }
+
+  &.@{ant-prefix}-switch-unchecked,
+  &.@{ant-prefix}-switch-unchecked:hover {
+    background-color: var(--page-background-color) !important;
+  }
+
+  // Neither on nor off: dashed track, light grey handle centred (18px / 12px small pin).
+  // The app's track border (--neutral-lighter) vanishes once dashed, so it is mixed darker.
+  &.switch-indeterminate {
+    border-style: dashed;
+    border-color: color-mix(in srgb, @neutral-light 50%, var(--page-background-color));
+
+    .@{ant-prefix}-switch-handle {
+      inset-inline-start: calc(50% - 9px);
+
+      &::before {
+        background-color: @neutral-lighter;
+        border: 1px solid @neutral-lighter;
+        // Ant's 2px drop shadow makes a flat grey knob look sunk below the track's centre.
+        box-shadow: none;
+      }
+    }
+
+    &.@{ant-prefix}-switch-small .@{ant-prefix}-switch-handle {
+      inset-inline-start: calc(50% - 6px);
+    }
+
+    // Faded knob on the side a click would set, driven by the hovered half.
+    &::after {
+      position: absolute;
+      top: 1px;
+      width: 18px;
+      height: 18px;
+      content: '';
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.1s;
+    }
+
+    &.switch-preview-off::after {
+      inset-inline-start: 2px;
+      background-color: @neutral-light;
+      opacity: 0.55;
+    }
+
+    &.switch-preview-on::after {
+      inset-inline-start: calc(100% - 20px);
+      background-color: @secondary-green;
+      opacity: 0.55;
+    }
+
+    &.@{ant-prefix}-switch-small::after {
+      width: 12px;
+      height: 12px;
+    }
+
+    &.@{ant-prefix}-switch-small.switch-preview-on::after {
+      inset-inline-start: calc(100% - 14px);
+    }
+  }
+}

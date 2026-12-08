@@ -1,0 +1,250 @@
+.trigger-input-container {
+  border-radius: 8px;
+  padding: 0 0.5rem;
+  gap: 8px;
+  // Soft grey card, no border (per target image 2) — the combined box inside keeps
+  // its own white fill + border so it reads as one control on the grey card.
+  background: var(--neutral-lightest-fade);
+  border: none;
+}
+
+// ONE combined white box (per target image 2): the attribute picker on top, a
+// horizontal divider, then the From/To row below (split by a vertical divider).
+// Inner controls are borderless so only the outer box + dividers show.
+.trigger-combined-box {
+  // Match update-action-input's row height (30px) so the trigger section box is the
+  // same, less-tall height as image 2 (the target).
+  --trigger-row-h: 30px;
+
+  background: var(--page-background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  // One horizontal row: Attribute | From | To — the attribute cell and the two
+  // transition-value cells sit side by side, separated by vertical dividers.
+  display: flex;
+  align-items: stretch;
+  // NOTE: no `overflow: hidden` — it clips the dropdown popup when a select opens
+  // inline. Inner inputs are borderless + transparent so they don't bleed past the
+  // rounded corners anyway.
+
+  // ── Strip every inner control's own chrome so only the outer box + dividers read.
+  :deep(.ant-form-item) {
+    margin-bottom: 0 !important;
+  }
+
+  // When a field fails validation, Ant renders an `.ant-form-item-explain` message
+  // area under the control — even with `hide-message` it can reserve height, which
+  // made the From/To row grow taller when the error fired. Collapse it to zero so
+  // the row height stays constant whether or not the validation message shows (the
+  // combined message renders separately below the box).
+  :deep(.ant-form-item-explain),
+  :deep(.ant-form-item-margin-offset) {
+    display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+  }
+
+  // The error state also toggles `.ant-form-item-has-error` which can add its own
+  // control margin — keep the control input flush at the fixed row height.
+  :deep(.ant-form-item-control-input) {
+    min-height: 0 !important;
+    margin: 0 !important;
+  }
+
+  :deep(.ant-input-affix-wrapper),
+  :deep(.ant-select-selector),
+  :deep(.ant-select),
+  :deep(input),
+  :deep(.dropdown-trigger),
+  :deep(.dropdown-trigger-input),
+  :deep(.m-select) {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  // ── Height: pin the row containers AND their inner controls to one row height so
+  //    the attribute row and the From/To halves read the same tight height (image 2).
+  //    The pickers' inner inputs otherwise keep their own default (~32-36px) height.
+  .trigger-attr-row,
+  .trigger-transition-half {
+    display: flex;
+    align-items: center;
+    min-height: var(--trigger-row-h);
+    min-width: 0;
+  }
+  // Attribute takes twice the width of each From/To value cell. !important + basis 0
+  // so the From/To cells don't keep their intrinsic (auto) width and starve the
+  // attribute cell to 0.
+  .trigger-attr-row {
+    flex: 2 1 0 !important;
+  }
+  .trigger-transition-half {
+    flex: 1 1 0 !important;
+  }
+
+  :deep(.ant-input-affix-wrapper),
+  :deep(.ant-input),
+  :deep(.ant-select-selector),
+  :deep(.dropdown-trigger-input) {
+    height: var(--trigger-row-h) !important;
+    min-height: var(--trigger-row-h) !important;
+    line-height: var(--trigger-row-h) !important;
+  }
+
+  :deep(.ant-select-selection-item),
+  :deep(.ant-select-selection-placeholder),
+  :deep(.ant-select-selection-search-input) {
+    height: calc(var(--trigger-row-h) - 2px) !important;
+    line-height: calc(var(--trigger-row-h) - 2px) !important;
+  }
+
+  // ── Width: stretch the picker chain to fill its row so a dropdown's chevron suffix
+  //    lands at the RIGHT edge. The picker nests inline-block/unclassed wrappers that
+  //    would otherwise shrink-wrap to the text and pull the caret in. This chain also
+  //    covers the From/To halves' form-item wrappers (so both halves fill their cell).
+  :deep(.ant-form-item),
+  :deep(.ant-form-item-row),
+  :deep(.ant-form-item-control),
+  :deep(.ant-form-item-control-input),
+  :deep(.ant-form-item-control-input-content),
+  :deep(.ant-popover),
+  :deep(.dropdown-trigger),
+  :deep(.dropdown-trigger-input),
+  :deep(.ant-input-affix-wrapper),
+  .trigger-attr-row > :deep(div),
+  .trigger-transition-half > :deep(div),
+  :deep(.ant-form-item-control-input-content > div) {
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  // The MInput's INTERNAL parts keep natural width so its flex layout positions the
+  // value left + chevron suffix right (don't stretch the suffix/prefix/icons).
+  :deep(.ant-input-prefix),
+  :deep(.ant-input-suffix),
+  :deep(.ant-input-suffix *) {
+    width: auto !important;
+    flex: none;
+  }
+
+  // ── Horizontal inset: 11px on the OUTER container only (image 2's text inset). The
+  //    dropdown-trigger-input IS an affix wrapper wrapping an inner .ant-input, so
+  //    insetting both stacked to ~22px and pushed the placeholder in too far — zero
+  //    the nested .ant-input so the wrapper is the single source of the inset.
+  :deep(.ant-input-affix-wrapper),
+  :deep(.ant-select-selector),
+  :deep(.dropdown-trigger-input) {
+    padding-left: 11px !important;
+    padding-right: 11px !important;
+  }
+
+  :deep(.ant-input-affix-wrapper .ant-input) {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  // ── Vertical centring of the row content: the affix wrapper is a flex row; centre
+  //    the value text, the prefix dot (● before "Any") and the suffix chevron so they
+  //    sit on one line. Without this the dot/chevron ride off-centre and the two
+  //    From/To halves look misaligned against each other.
+  :deep(.ant-input-affix-wrapper),
+  .trigger-transition-half :deep(.ant-form-item-control-input),
+  .trigger-transition-half :deep(.ant-form-item-control-input-content) {
+    display: flex;
+    align-items: center;
+  }
+
+  :deep(.ant-input-prefix) {
+    margin-right: 6px;
+    display: flex;
+    align-items: center;
+    line-height: 1;
+  }
+
+  :deep(.ant-input-suffix) {
+    margin-left: 4px;
+    display: flex;
+    align-items: center;
+    line-height: 1;
+    // Solid cell-coloured background so a long value's text never shows under the
+    // chevron — the "…" reads cleanly before it (same as the condition box).
+    flex: 0 0 auto !important;
+    padding-left: 6px;
+    background: var(--page-background-color);
+    z-index: 1;
+  }
+
+  // ── Long selected values (e.g. "Emergency Change Advisory Board") truncate with a
+  //    visible "…" before the chevron; full name shows via the tooltip on hover.
+  //    Every flex ancestor needs min-width:0 so the input SHRINKS and truncates
+  //    instead of forcing the box wider than the card.
+  :deep(.ant-form-item),
+  :deep(.ant-form-item-control),
+  :deep(.ant-form-item-control-input),
+  :deep(.ant-form-item-control-input-content),
+  :deep(.ant-input-affix-wrapper),
+  :deep(.dropdown-trigger-input) {
+    min-width: 0 !important;
+  }
+
+  :deep(.ant-input-affix-wrapper .ant-input),
+  :deep(.dropdown-trigger-input .ant-input) {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :deep(.ant-select-selection-item) {
+    min-width: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 20px !important;
+  }
+
+  :deep(.ant-select-arrow) {
+    right: 8px;
+  }
+
+  // ── BOOLEAN attributes render an MSwitch (No/Yes) instead of a dropdown — keep it
+  //    natural size so it reads as a clean toggle, not a stretched full-row bar. Inset
+  //    it 11px from the left AND give it top/bottom breathing room so the boolean row
+  //    matches the dropdown rows' height instead of hugging the switch tightly.
+  :deep(.ant-switch) {
+    width: auto !important;
+    min-width: 44px;
+    flex: none !important;
+    margin: 6px 11px !important;
+  }
+
+  // ── Dividers.
+  .trigger-combined-hr {
+    height: 1px;
+    background: var(--border-color);
+  }
+
+  .trigger-transition-divider {
+    flex: 0 0 1px;
+    align-self: stretch;
+    background: var(--border-color);
+  }
+}
+
+// Keep the "Select Attribute" label flush above the combined box.
+.trigger-attr-label :deep(.ant-form-item-label) {
+  margin-bottom: 4px;
+}
+
+// ONE common validation message below the combined box (mirrors condition-input's
+// .wf-cond-error) — the per-field inline messages are hidden via `hide-message`.
+.trigger-cond-error {
+  margin-top: 4px;
+  color: var(--error-color, #ff4d4f);
+  font-size: var(--wf-text-11, 11px);
+  line-height: 1.4;
+}

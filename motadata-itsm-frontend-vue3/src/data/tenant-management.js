@@ -1,0 +1,103 @@
+export function transformTenant(tenant) {
+  return {
+    id: tenant.id,
+    userFullName: tenant.userFullName,
+    userEmail: tenant.userEmail,
+    companyName: tenant.companyName,
+    contantNumber: tenant.contantNumber,
+    tenantIdentifier: tenant.tenantIdentifier,
+    location: tenant.location,
+    registrationDate: tenant.registrationDate,
+    activationDate: tenant.activationDate,
+    expiryDate: tenant.expiryDate,
+    statusChangeDate: tenant.statusChangeDate,
+    enabled: !tenant.disabled,
+    timezone: tenant.timezone,
+    lastActiveDate: tenant.lastActiveDate,
+    isDefault: tenant.isDefault,
+    namedTechnicianCount: tenant.namedTechnicianCount,
+    hardwareAssetCount: tenant.hwAssetCount,
+    otherAssetCount: tenant.otherAssetCount,
+    endPointScopeCount: tenant.endpointScopeCount,
+    subdomain: tenant.subdomain,
+    usedNamedTechnicianCount: tenant.usedNamedTechnicianCount,
+    usedHardwareAssetCount: tenant.usedHardwareAssetCount,
+    usedOtherAssetCount: tenant.usedOtherAssetCount,
+    usedEndpointScopeCount: tenant.usedEndpointScopeCount,
+    password: tenant.password,
+    preferredUrl: tenant.preferredUrl,
+    ciCount: tenant.ciCount,
+    usedCiCount: tenant.usedCiCount,
+    usedConcurrentTechnicianCount: tenant.usedConcurrentTechnicianCount,
+    maxConcurrentTechnicianCount: tenant.maxConcurrentTechnicianCount,
+    concurrentTechnicianCount: tenant.concurrentTechnicianCount,
+    usedVulnEndPoints: tenant.usedVulnEndPoints,
+  }
+}
+
+export function transformTenantForCreate(tenant) {
+  return {
+    userFullName: tenant.userFullName,
+    userEmail: tenant.userEmail,
+    companyName: tenant.companyName,
+    contantNumber: tenant.contantNumber,
+    tenantIdentifier: tenant.tenantIdentifier,
+    location: tenant.location,
+    registrationDate: tenant.registrationDate,
+    activationDate: tenant.activationDate,
+    expiryDate: tenant.expiryDate,
+    statusChangeDate: tenant.statusChangeDate,
+    timezone: tenant.timezone,
+    lastActiveDate: tenant.lastActiveDate,
+    isDefault: tenant.isDefault,
+    namedTechnicianCount: tenant.namedTechnicianCount,
+    hwAssetCount: tenant.hardwareAssetCount,
+    otherAssetCount: tenant.otherAssetCount,
+    endpointScopeCount: tenant.endPointScopeCount,
+    subdomain: tenant.subdomain,
+    usedNamedTechnicianCount: tenant.usedNamedTechnicianCount,
+    usedHardwareAssetCount: tenant.usedHardwareAssetCount,
+    usedOtherAssetCount: tenant.usedOtherAssetCount,
+    usedEndpointScopeCount: tenant.usedEndpointScopeCount,
+    password: tenant.password,
+    preferredUrl: tenant.preferredUrl,
+    ciCount: tenant.ciCount,
+    concurrentTechnicianCount: tenant.concurrentTechnicianCount,
+    maxConcurrentTechnicianCount: tenant.maxConcurrentTechnicianCount,
+    usedVulnEndPoints: tenant.usedVulnEndPoints,
+  }
+}
+
+export function transformTenantForUpdate(tenant) {
+  return {
+    namedTechnicianCount: tenant.namedTechnicianCount,
+    concurrentTechnicianCount: tenant.concurrentTechnicianCount,
+    hwAssetCount: tenant.hardwareAssetCount,
+    otherAssetCount: tenant.otherAssetCount,
+    endpointScopeCount: tenant.endPointScopeCount,
+    preferredUrl: tenant.preferredUrl,
+    ciCount: tenant.ciCount,
+    maxConcurrentTechnicianCount: tenant.maxConcurrentTechnicianCount,
+  }
+}
+
+export function transformCount(data) {
+  return {
+    totalNamedTechnicianCount: data.totalNamedTechnicianCount,
+    availableNamedTechnicianCount: data.availableNamedTechnicianCount,
+    availableConcurrentTechnicianCount: data.availableConcurrentTechnicianCount,
+    totalConcurrentTechnicianCount: data.totalConcurrentTechnicianCount,
+    totalHwAssetCount: data.totalHwAssetCount,
+    availableHwAssetCount: data.availableHwAssetCount,
+    totalOtherAssetCount: data.totalOtherAssetCount,
+    availableOtherAssetCount: data.availableOtherAssetCount,
+    totalEndpointScopeCount: data.totalEndpointScopeCount,
+    availableEndpointScopeCount: data.availableEndpointScopeCount,
+    totalCiCount: data.totalCiCount,
+    availableCiCount: data.availableCiCount,
+    totalMaxConcurrentTechnicianCount: data.totalMaxConcurrentTechnicianCount,
+    availableMaxConcurrentTechnicianCount: data.availableMaxConcurrentTechnicianCount,
+    availableVulnEndpointCount: data.availableVulnEndpointCount,
+    totalVulnEndpointCount: data.totalVulnEndpointCount,
+  }
+}

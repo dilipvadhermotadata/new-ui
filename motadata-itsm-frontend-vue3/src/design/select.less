@@ -1,0 +1,242 @@
+// Ant Design v4 Select Component Styling
+
+// Base Select styling
+.@{ant-prefix}-select {
+  &:not(.@{ant-prefix}-select-customize-input) {
+    .@{ant-prefix}-select-selector {
+      background-color: transparent !important; /* fallback for IE11 */
+      border: 1px solid var(--border-color) !important; /* fallback for IE11 */
+      // border-radius: 8px !important;
+      min-height: 32px;
+
+      // hover styles intentionally handled elsewhere
+    }
+  }
+
+  &-focused {
+    .@{ant-prefix}-select-selector {
+      // border-color: #07101f !important; /* fallback for IE11 */
+      border-color: var(--primary-alt) !important;
+      box-shadow: none !important;
+    }
+  }
+
+  &-disabled {
+    .@{ant-prefix}-select-selector {
+      background: var(--page-background-color) !important; /* fallback for IE11 */
+      color: var(--page-text-color) !important;
+      cursor: not-allowed;
+    }
+  }
+
+  // Single select
+  &-single {
+    .@{ant-prefix}-select-selector {
+      height: 32px;
+      padding: 0 11px;
+
+      .@{ant-prefix}-select-selection-item,
+      .@{ant-prefix}-select-selection-search {
+        line-height: 30px;
+      }
+
+      .@{ant-prefix}-select-selection-placeholder {
+        color: var(--page-text-color) !important;
+        color: var(--neutral-light);
+      }
+    }
+  }
+
+  // Multiple select
+  &-multiple {
+    .@{ant-prefix}-select-selector {
+      min-height: 32px;
+      padding: 2px 4px;
+
+      .@{ant-prefix}-select-selection-item {
+        background: var(--page-background-color);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        margin: 2px;
+        padding: 0 8px;
+        height: 24px;
+        line-height: 22px;
+
+        .@{ant-prefix}-select-selection-item-remove {
+          color: var(--page-text-color);
+          margin-left: 4px;
+
+          &:hover {
+            color: var(--error-color);
+          }
+        }
+      }
+    }
+  }
+
+  // Clear icon
+  &-clear {
+    background: var(--page-background-color);
+    color: var(--page-text-color);
+    color: var(--neutral-light);
+
+    &:hover {
+      color: @neutral-regular;
+    }
+  }
+
+  // Arrow icon
+  &-arrow {
+    color: var(--page-text-color);
+    color: var(--neutral-light);
+
+    .@{ant-prefix}-select:hover & {
+      color: @neutral-regular;
+    }
+  }
+}
+
+// Select dropdown
+.@{ant-prefix}-select-dropdown {
+  background: @white;
+  border: 1px solid var(--border-color);
+  color: var(--page-text-color) !important;
+  /* border-radius now in the UI library (select.less). */
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+
+  .@{ant-prefix}-select-item {
+    padding: 5px 12px;
+    font-size: @font-size-base;
+    color: var(--page-text-color) !important;
+
+    &-option-active:not(.@{ant-prefix}-select-item-option-disabled) {
+      background: var(--neutral-lightest) !important;
+    }
+
+    &-option-selected:not(.@{ant-prefix}-select-item-option-disabled) {
+      background: var(--neutral-lightest) !important;
+      font-weight: 500;
+
+      .@{ant-prefix}-select-item-option-state {
+        color: @primary-color;
+      }
+    }
+
+    &-option-disabled {
+      color: var(--neutral-light);
+      cursor: not-allowed;
+    }
+  }
+
+  // Empty state
+  .@{ant-prefix}-empty {
+    margin: 12px;
+    color: var(--neutral-light);
+  }
+}
+
+// AutoComplete specific
+.@{ant-prefix}-select-auto-complete {
+  .@{ant-prefix}-select-selector {
+    .@{ant-prefix}-select-selection-search {
+      width: 100%;
+    }
+  }
+}
+
+// TreeSelect specific
+.@{ant-prefix}-select-tree {
+  .@{ant-prefix}-select-tree-node-content-wrapper {
+    &:hover {
+      background: @neutral-lightest;
+    }
+
+    &.@{ant-prefix}-select-tree-node-selected {
+      background: var(--list-menu-hover);
+    }
+  }
+}
+
+// Cascader specific (if using Ant Cascader)
+.@{ant-prefix}-cascader {
+  .@{ant-prefix}-cascader-input {
+    border: 1px solid var(--neutral-lighter) !important;
+    border-radius: 4px;
+
+    &:hover {
+      border-color: var(--primary-alt) !important;
+    }
+
+    &.@{ant-prefix}-cascader-input-focused {
+      border-color: var(--primary-alt) !important;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-alt) 20%, transparent) !important;
+    }
+  }
+}
+
+.@{ant-prefix}-cascader-dropdown {
+  .@{ant-prefix}-cascader-menu-item {
+    &:hover {
+      background: @neutral-lightest;
+    }
+
+    &-active {
+      background: var(--list-menu-hover);
+      font-weight: 500;
+    }
+  }
+}
+
+// Size variations
+.@{ant-prefix}-select-lg {
+  .@{ant-prefix}-select-selector {
+    min-height: 40px;
+  }
+
+  &.@{ant-prefix}-select-single {
+    .@{ant-prefix}-select-selector {
+      height: 40px;
+
+      .@{ant-prefix}-select-selection-item,
+      .@{ant-prefix}-select-selection-search {
+        line-height: 38px;
+      }
+    }
+  }
+}
+
+.@{ant-prefix}-select-sm {
+  .@{ant-prefix}-select-selector {
+    min-height: 24px;
+  }
+
+  &.@{ant-prefix}-select-single {
+    .@{ant-prefix}-select-selector {
+      height: 24px;
+      // padding: 0 7px;
+
+      .@{ant-prefix}-select-selection-item,
+      .@{ant-prefix}-select-selection-search {
+        line-height: 22px;
+      }
+    }
+  }
+
+  &.@{ant-prefix}-select-multiple {
+    .@{ant-prefix}-select-selector {
+      padding: 1px 4px;
+
+      .@{ant-prefix}-select-selection-item {
+        height: 18px;
+        line-height: 16px;
+        padding: 0 4px;
+        font-size: 12px;
+      }
+    }
+  }
+}
+.@{ant-prefix}-select-selection-item {
+  color: var(--page-text-color);
+}

@@ -1,0 +1,154 @@
+// Global overlay styling for the Node Selection MPopover layers.
+// Non-scoped on purpose (Ant renders popovers in a body portal); every rule is
+// nested under its overlay-class-name parent so nothing leaks.
+
+// Colourful info card — strip Ant's popover chrome so only the dark card shows.
+.wf-info-overlay {
+  .ant-popover-inner,
+  .ant-popover-inner-content {
+    padding: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .ant-popover-arrow {
+    display: none;
+  }
+}
+
+// Module flyout — match the base FlotoDropdownPicker (.picker-overlay) chrome:
+// same surface (--dropdown-background), border (--field-border-color), radius
+// (0.75rem) and inner padding (0.375rem) so it reads as a standard dropdown menu.
+.wf-flyout-overlay {
+  .ant-popover-inner {
+    overflow: hidden;
+    // Ant's default `.ant-popover-inner` carries 12px padding, which stacked on
+    // top of the inner-content padding below and read as a thick gutter around
+    // the flyout rows. Zero it so only the tight 4px content gutter applies.
+    padding: 0 !important;
+    background: var(--dropdown-background);
+    border: 1px solid var(--field-border-color);
+    border-radius: 0.75rem;
+  }
+
+  // Tight padding around the flyout content — force it over Ant's default
+  // popover padding (which otherwise leaks through and reads as "extra padding").
+  .ant-popover-inner-content {
+    padding: 4px !important;
+  }
+
+  // Inner action rows — decreased horizontal padding so rows aren't double-inset
+  // (popover padding + row padding) against the popup edge.
+  .wf-flyout-row {
+    min-height: 32px;
+    padding: 6px 10px;
+    line-height: 20px;
+    border-radius: 0.375rem;
+    // The action label sits directly on the MButton, so Ant's button colour lightened
+    // it — force the standard primary text colour back.
+    color: var(--text-color-common-primery) !important;
+  }
+
+  .wf-flyout-row:hover {
+    background-color: var(--neutral-lightest-fade) !important;
+  }
+}
+
+// Visible keyboard-focus indicator for the picker rows (leaf node, module flyout
+// trigger, inner action rows) — all real <button>s now. Non-scoped so it also
+// reaches the action rows rendered inside the body-portal flyout overlay.
+.wf-picker-row:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+// Force the exact same hover background colour for opened rows, overriding MButton transparent
+.wf-picker-row:hover,
+.wf-picker-row.is-open {
+  background-color: var(--neutral-lightest-fade) !important;
+}
+
+// These rows are MButtons (project rule: no raw <button>). Ant's `.ant-btn` forces
+// `display: inline-block` + a fixed height, which overrides the row's `flex` utility
+// and collapses the icon + title/description onto one line. Restore the intended
+// layout: the button is a left-aligned, auto-height flex row (its `w-full`,
+// `items-start`, `gap-3`, `flex-col` utilities then apply to the icon/text columns).
+.wf-picker-row.ant-btn {
+  display: flex !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  height: auto !important;
+  white-space: normal;
+  align-items: flex-start;
+}
+
+// Ant also forces `.ant-btn > span` to inline-block, which flattens the text column
+// (title + description) onto one line. Restore each column span's own flex display
+// (the icon span stays centered; the text span keeps its `flex-col` stack).
+.wf-picker-row.ant-btn > span {
+  display: flex;
+}
+
+// The search FlotoFormItem carries a grey fill and is a few px taller than the
+// white bordered input inside it, so a strip of grey peeks out below the field and
+// reads as a shadow. Drop the wrapper fill — the bordered input is the field.
+// Also give the field consistent breathing room below it so the subtitle/tabs
+// don't crowd the input.
+.wf-picker__search.ant-form-item {
+  background-color: transparent !important;
+  margin-bottom: 0.75rem !important;
+}
+
+// Remove the divider/border line that the drawer header draws between the search
+// box and the one-liner subtitle above it — align the spacing instead.
+.wf-side-pane .ant-drawer-header,
+.wf-side-pane .ant-drawer-header-title {
+  // border-bottom: 0 !important;
+}
+
+.wf-side-pane {
+  .ant-drawer-content .ant-drawer-header {
+    padding: 12px 12px 16px 12px !important;
+    border-bottom: 1px solid var(--border-color);
+  }
+}
+
+// The picker tab bar overflows horizontally (last tab is clipped), so Ant adds
+// inset "ping" scroll-shadows at the nav-wrap edges. Strip them — they read as a
+// stray shadow under the search bar. Also tidy the tab bar: thinner ink bar, no
+// heavy bottom rule, consistent gap below it before the grouped list.
+.wf-picker__tabs .ant-tabs-nav-wrap::before,
+.wf-picker__tabs .ant-tabs-nav-wrap::after {
+  box-shadow: none !important;
+}
+
+.wf-picker__tabs .ant-tabs-nav {
+  margin-bottom: 0 !important;
+}
+
+.wf-picker__tabs .ant-tabs-nav::before {
+  border-bottom-color: var(--divider-color, var(--border-color)) !important;
+}
+
+.wf-picker__tabs .ant-tabs-tab {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+
+// Module rows show their module glyph by default and swap to a back chevron on
+// hover / while the flyout is open (it opens to the left). Driven by real CSS so
+// it overrides MIcon's own display rules (Tailwind's `hidden` did not stick).
+.wf-module-back {
+  display: none !important;
+  color: var(--page-text-color);
+}
+
+.wf-picker-row:hover .wf-module-glyph,
+.wf-picker-row[aria-expanded='true'] .wf-module-glyph {
+  display: none !important;
+}
+
+.wf-picker-row:hover .wf-module-back,
+.wf-picker-row[aria-expanded='true'] .wf-module-back {
+  display: inline-block !important;
+}

@@ -1,0 +1,109 @@
+.work-conversation {
+  .@{ant-prefix}-comment-avatar {
+    display: none;
+    cursor: default !important;
+  }
+
+  // Ant's default 16px block padding stacks into a 32px gap between cards
+  .@{ant-prefix}-comment-inner {
+    padding: 4px 0;
+  }
+}
+
+.conversaton-container {
+  background-color: var(--page-background-color);
+
+  & .conversaton-container-header {
+    background-color: var(--page-background-color);
+  }
+  .outgoing-mail-picker {
+    .@{ant-prefix}-input {
+      border: none !important;
+    }
+  }
+  .@{ant-prefix}-input {
+    height: 30px !important;
+  }
+  .@{ant-prefix}-comment {
+    & .@{ant-prefix}-comment-inner {
+      & .@{ant-prefix}-comment-content-detail {
+        & .box-container {
+          //border: none;
+          padding: 0;
+
+          // & button.close-icon {
+          //   position: relative;
+          //   top: 0;
+          //   right: 0;
+          // }
+
+          // & .private-lock {
+          //   position: absolute;
+          //   top: 2px;
+          //   right: 18px;
+          // }
+          & .@{ant-prefix}-form-item-control-wrapper {
+            & .@{ant-prefix}-form-item-control {
+              & .flex.flex-col.editor-container {
+                border: 0;
+
+                & .editor-menu-bar {
+                  box-shadow: none;
+                }
+              }
+            }
+          }
+
+          & .items-start {
+            // padding: 10px 15px 0 25px;
+
+            & > div {
+              & > div > a {
+                float: left;
+                padding-left: 10px;
+                margin: 10px 0;
+              }
+            }
+          }
+          & .@{ant-prefix}-row-flex {
+            & .fixed-size {
+              padding: 0 15px 0 25px;
+              margin-top: 0;
+            }
+          }
+
+          & .editor-row {
+            // padding-bottom: 8px;
+            // margin-bottom: 5px;
+            & .@{ant-prefix}-form-item-with-help {
+              min-width: 100%;
+            }
+            & .@{ant-prefix}-btn.@{ant-prefix}-btn-primary.@{ant-prefix}-btn-circle {
+              // position: absolute;
+              // right: 15px;
+              width: 24px !important;
+              min-width: 24px !important;
+              height: 24px !important;
+              padding: 0;
+              & i {
+                // font-size: 15px;
+              }
+            }
+            & .@{ant-prefix}-form-explain {
+              padding: 0 10px;
+            }
+
+            & .@{ant-prefix}-form-item-explain-error {
+              margin-left: 4px !important;
+            }
+          }
+
+          & i.text-neutral.absolute {
+            margin-top: 5px;
+            margin-left: 5px;
+          }
+        }
+      }
+    }
+  }
+}

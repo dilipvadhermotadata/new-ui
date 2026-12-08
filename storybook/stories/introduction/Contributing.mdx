@@ -1,0 +1,125 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { DocTable, CheckList, Callout } from '../_docs/DocTable'
+
+<Meta title="Introduction/Contributing" />
+
+# Contributing
+
+The full engineering guide is `stories/_shared/AUTHORING.md`. This page is the short version, plus the checklist
+designers use to review a story.
+
+## Ground rules
+
+1. **Render the real component.** Import it from the product or the library — never re-implement or copy it into
+   the story.
+2. **Never call a real backend.** Use the shared fixtures or `parameters.mockApi`.
+3. **Don't change global setup** (`.storybook/`, the product or the UI library) to make a story work. If a
+   component can't render without a global change, report it instead.
+
+## Where files go
+
+<DocTable rows={[
+  ["What","Path","Title"],
+  ["UI library component","`stories/components/<group>/<Name>.stories.js`","`Components/<Name>` (layout primitives: `Layout/<Name>`)"],
+  ["Product component","`stories/product/<group>/<Name>.stories.js`","`App Components/<Group>/<Name>`"],
+  ["Foundations page","`stories/foundations/*.mdx` (+ `*.stories.js` for live parts)","`Foundation/<Page>`"],
+  ["Pattern","`stories/patterns/*.stories.js` / `*.mdx`","`Patterns/<Name>`"]
+]} />
+
+The sidebar follows the reference design system: *Components* is one flat A–Z list, *Layout* holds Grid, Layout, Affix and Divider. Every component has an **All variants** story built with `allVariants()` from `stories/_shared/VariantSheet.js`, which shows how often the product uses each value (run `node scripts/usage-scan.mjs` to refresh the counts).
+
+<DocTable rows={[
+  ["Import","From"],
+  ["`M*`","`@ui/components/<Folder>/<File>.vue` — e.g. `@ui/components/Button/Button.vue`"],
+  ["`Floto*`","`@components/_base-<name>.vue`, `@components/data-picker/_base-<name>.vue`"],
+  ["Toast / notification / confirm","`@ui/services` (`successToast`, `errorNotification`, `confirm` …)"],
+  ["Fixtures","`@sb/fixtures` (`PRIORITIES`, `STATUSES`, `USERS` …); new area fixtures in `stories/_shared/fixtures/<area>.js`"],
+  ["Test helpers","`storybook/test` → `fn`, `expect`, `userEvent`, `within`, `waitFor`"]
+]} />
+
+## What every component story file needs
+
+1. **JSDoc on `meta`** — what it is, when to use it, when *not* to (and the alternative). It becomes the Docs intro.
+2. **`argTypes` for every public prop** — read `defineProps` / `defineEmits` / slots in the source and document
+   what is really there, with the real defaults. Events and slots go in `table: { category: 'Events' | 'Slots' }`.
+3. **`Playground`** — an args-driven story wired to every control.
+4. **One story per meaningful variant** — sizes, states (disabled, loading, error, read-only, empty),
+   with/without icons, long content, RTL-sensitive layouts. Use the `.sb-row` / `.sb-col` / `.sb-label` /
+   `.sb-frame` helpers for grids.
+5. **A behaviour story with `play`** — click, type, select, open/close or validate, then assert the visible result
+   or a `fn()` spy. Popups render in `document.body`.
+6. **Working `v-model`** — keep a local `ref` in `setup()` and follow the product's binding rules
+   (`MInput v-model`, `MSelect v-model:value`, `MTab v-model:activeKey`, `MCheckbox :checked + @change`).
+
+```js
+import { fn, expect, userEvent, within } from 'storybook/test'
+import MButton from '@ui/components/Button/Button.vue'
+
+/** Buttons start an action. Use one primary button per view; secondary actions use `default` or `text`. */
+export default {
+  title: 'Components/Button',
+  component: MButton,
+  args: { default: 'Create Request', variant: 'primary', onClick: fn() },
+  render: (args) => ({
+    components: { MButton },
+    setup: () => ({ args }),
+    template: '<MButton v-bind="args">{{ args.default }}</MButton>',
+  }),
+}
+export const Playground = {}
+export const Clicks = {
+  play: async ({ canvasElement, args }) => {
+    await userEvent.click(within(canvasElement).getByRole('button'))
+    await expect(args.onClick).toHaveBeenCalled()
+  },
+}
+```
+
+## Before you open a pull request
+
+- Content is **realistic ITSM** data (ticket subjects, technicians, departments) — never lorem ipsum.
+- Checked in **Light and Dark**, and in **RTL** where layout matters.
+- `node scripts/smoke-test.mjs --filter=<story-id-fragment> --shots` passes, and you opened a few screenshots in
+  `smoke-shots/` to confirm the story *looks* right, not just that it rendered.
+- No new console errors.
+
+## Designer review checklist
+
+Use this when reviewing a component or pattern story.
+
+**Visual**
+<CheckList items={[
+  "Colours come from tokens — matches *Foundation / Colors*; nothing looks \"almost\" the brand colour.",
+  "Type sizes are on the scale (*Foundation / Typography*); labels 500, titles 600.",
+  "Spacing follows the 4px rhythm; alignment is consistent with neighbouring components.",
+  "Radius and elevation match *Foundation / Elevation & Radius* (flat surfaces, shadows only on floating UI).",
+  "Icons are from the registered set, sized `md` by default, coloured through text colour."
+]} />
+
+**States**
+<CheckList items={[
+  "Default, hover, focus (visible focus ring), active, disabled.",
+  "Loading, empty, error and read-only states exist where the component can be in them.",
+  "Long content: very long subjects, names and numbers truncate or wrap gracefully; tooltips show the full text.",
+  "Validation messages are specific and appear next to the field."
+]} />
+
+**Themes & locales**
+<CheckList items={[
+  "Dark theme: no white boxes, borders still visible, text legible.",
+  "RTL: layout mirrors, directional icons flip, text aligns to the start.",
+  "Labels come from i18n keys (in Storybook they appear humanised, e.g. *Due By*)."
+]} />
+
+**Accessibility**
+<CheckList items={[
+  "Accessibility panel has no violations (or they are understood and tracked).",
+  "Keyboard: everything reachable with Tab, operable with Enter/Space/Arrow keys, Esc closes popups.",
+  "Icon-only buttons have a tooltip and accessible name; status is never conveyed by colour alone."
+]} />
+
+**Behaviour**
+<CheckList items={[
+  "The Interactions panel shows the `play` test passing.",
+  "Role-dependent UI checked with the **User** toolbar (Technician / Requester)."
+]} />

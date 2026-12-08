@@ -1,0 +1,327 @@
+.expr-fn-panel {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* LEFT column */
+.expr-fn-left {
+  display: flex;
+  flex-direction: column;
+  width: 42%;
+  min-width: 0;
+  border-right: 1px solid var(--border-color);
+  padding: 12px;
+}
+
+.expr-fn-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+
+  &__icon {
+    position: absolute;
+    left: 10px;
+    color: var(--neutral-regular);
+  }
+
+  &__input {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px 0 30px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--page-background-color);
+    font-size: var(--text-sm);
+    color: var(--page-text-color);
+    outline: none;
+
+    &::placeholder {
+      color: var(--neutral-regular);
+    }
+
+    &:focus {
+      border-color: var(--primary);
+    }
+  }
+}
+
+.expr-fn-tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 6px;
+}
+
+.expr-fn-tab,
+.expr-fn-tab.ant-btn {
+  position: relative;
+  height: auto;
+  min-width: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  // Horizontal padding gives the hover/active states a padded, clearly-visible
+  // hit area (previously the tab hugged its text, so hover had nothing to fill).
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--neutral-regular);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+
+  // Flatten Ant's > span wrapper so the underline ::after spans the label.
+  > span {
+    display: contents;
+  }
+
+  // Hover: a soft neutral fill within the padded box + darker text, so inactive
+  // tabs give clear feedback.
+  &:hover:not(.is-active) {
+    color: var(--text-color-common-primery);
+    background: var(--neutral-lightest);
+  }
+
+  &.is-active {
+    color: var(--primary);
+
+    // Underline sits under the text (inset by the horizontal padding) so it tracks
+    // the label rather than the full padded box.
+    &::after {
+      content: '';
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: -1px;
+      height: 2px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+  }
+}
+
+.expr-fn-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+// Flatten MCollapse (Ant) to match the dense function list — no card borders/bg,
+// compact header padding, grey 600 category label, and zero content padding so the
+// item rows keep their own tight spacing.
+.expr-fn-collapse,
+.expr-fn-collapse :deep(.ant-collapse-item) {
+  // Ant draws a border-bottom on each item (visible under the last category). Kill it.
+  border: none !important;
+}
+
+.expr-fn-collapse {
+  // Compact header, left-aligned with the item rows (8px), arrow pushed to the far
+  // right via expand-icon-position="end". Grey category label (same as before the
+  // accordion re-skin).
+  // !important beats Ant's more-specific default header colour so the category label
+  // keeps the previous grey (--neutral-regular), not Ant's black.
+  :deep(.ant-collapse-header) {
+    align-items: center;
+    padding: 4px 8px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--neutral-regular) !important;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+
+    // Same dropdown-item hover as the list rows below.
+    &:hover {
+      background: var(--dropdown-hover-bg);
+    }
+  }
+
+  :deep(.ant-collapse-header-text) {
+    color: var(--neutral-regular) !important;
+  }
+
+  // No extra gap above the first category — sit flush under the tabs.
+  :deep(.ant-collapse-item:first-child .ant-collapse-header) {
+    padding-top: 0;
+  }
+
+  :deep(.ant-collapse-expand-icon) {
+    color: var(--neutral-regular);
+    padding-inline-start: 8px;
+    // Small chevron (Ant's default caret reads oversized against the compact rows).
+    font-size: 11px;
+
+    svg {
+      width: 11px;
+      height: 11px;
+    }
+  }
+
+  // Kill Ant's default 16px content padding so items sit right under the header.
+  :deep(.ant-collapse-content-box) {
+    padding: 0 !important;
+  }
+}
+
+.expr-fn-item,
+.expr-fn-item.ant-btn {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  text-align: left;
+  padding: 4px 8px;
+  // Small gap between adjacent rows (dropdown-like separation, was flush).
+  margin-bottom: 3px;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  border-radius: 6px;
+  line-height: 1.3;
+  font-size: var(--wf-text-13);
+  // Default theme text colour so the function/operator list reads dark (was
+  // showing Ant's light/link button colour). !important + targeting the inner
+  // span beats MButton's own colour.
+  color: var(--text-color-common-primery) !important;
+  cursor: pointer;
+
+  // Flatten Ant's > span so the item label keeps left-aligned block flow, and
+  // inherit the default text colour (MButton's span otherwise kept its own).
+  > span {
+    display: contents;
+    color: var(--text-color-common-primery) !important;
+  }
+
+  // Match the app's standard dropdown/menu item hover (was --neutral-lightest).
+  &:hover,
+  &.is-active {
+    background: var(--dropdown-hover-bg);
+  }
+}
+
+/* RIGHT column — detail */
+.expr-fn-detail {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  overflow-y: auto;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    // The Insert button is taller than the title text, so without this the button's
+    // bottom edge almost touches the description below.
+    margin-bottom: 10px;
+  }
+
+  &__name {
+    font-size: var(--wf-text-15);
+    font-weight: 600;
+    color: var(--page-text-color);
+  }
+
+  &__desc {
+    margin: 0 0 14px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--neutral-regular);
+  }
+
+  &__label {
+    margin-bottom: 6px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--page-text-color);
+  }
+
+  &__syntax {
+    margin-bottom: 16px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--neutral-lightest);
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: var(--text-sm);
+    color: var(--page-text-color);
+  }
+
+  // Example boxes reuse &__syntax's look; tighten the gap between stacked examples
+  // (a function with 2 examples shows 2 boxes) and restore the 16px section gap after
+  // the last one. Declared AFTER &__syntax so the margin override wins.
+  &__example {
+    margin-bottom: 8px;
+
+    &:last-child {
+      margin-bottom: 16px;
+    }
+  }
+
+  &__ex-arrow {
+    padding: 0 6px;
+    color: var(--neutral-light);
+  }
+
+  &__params {
+    // Same 16px section gap the syntax/output-type boxes have, so a following section
+    // (Examples) doesn't hug the table.
+    margin-bottom: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  &__prow {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.6fr;
+    gap: 8px;
+    padding: 8px 10px;
+    font-size: var(--text-sm);
+    border-top: 1px solid var(--border-color);
+
+    &:first-child {
+      border-top: none;
+    }
+
+    &--head {
+      background: var(--neutral-lightest);
+      font-weight: 500;
+      color: var(--neutral-regular);
+    }
+  }
+
+  &__pname {
+    color: var(--page-text-color);
+  }
+
+  &__ptype {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--neutral-lightest);
+    color: var(--neutral-regular);
+  }
+
+  &__pdesc {
+    color: var(--neutral-regular);
+  }
+
+  &__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-size: var(--text-sm);
+    color: var(--neutral-regular);
+    text-align: center;
+  }
+}

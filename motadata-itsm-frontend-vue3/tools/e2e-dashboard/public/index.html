@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>E2E Dashboard</title>
+    <!-- Apply saved theme before paint to avoid a flash -->
+    <script>document.documentElement.dataset.theme = localStorage.getItem('e2e-theme') || 'dark'</script>
+    <style>
+      /* Motadata-branded palette — coral accent (#f9583e), near-black text, light/dark themes */
+      :root, html[data-theme="dark"] {
+        --bg: #14171d; --panel: #1b1f27; --panel2: #252a33; --border: #2f3540;
+        --text: #e6e8ec; --muted: #8b909c; --accent: #f9583e; --accent-text: #fff;
+        --green: #36b37e; --red: #ef4d4d; --amber: #f5a623;
+        --log-bg: #0b0e12; --log-text: #c7d0db;
+      }
+      html[data-theme="light"] {
+        --bg: #f4f6f9; --panel: #ffffff; --panel2: #eef1f5; --border: #e0e4ea;
+        --text: #1a1d23; --muted: #6b7280; --accent: #f9583e; --accent-text: #fff;
+        --green: #1a9e63; --red: #dc3a3a; --amber: #c47d00;
+        --log-bg: #1b1f27; --log-text: #d7dee8;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg); color: var(--text); }
+      header { padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; gap: 14px; }
+      header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+      header h1 .brand-dot { color: var(--accent); }
+      header .pill { font-size: 11px; color: var(--muted); background: var(--panel2);
+        border: 1px solid var(--border); padding: 2px 8px; border-radius: 10px; }
+      header .icon-btn { margin-left: auto; width: 30px; height: 30px; border-radius: 6px; padding: 0;
+        font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+      .layout { display: grid; grid-template-columns: 380px 1fr; height: calc(100vh - 51px); }
+      .left { border-right: 1px solid var(--border); overflow-y: auto; padding: 16px; }
+      .right { display: flex; flex-direction: column; overflow: hidden; }
+      .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+      .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 10px;
+        display: flex; align-items: center; gap: 8px; }
+      label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+      input, select { width: 100%; padding: 8px 10px; background: var(--panel2); color: var(--text);
+        border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+      input:focus, select:focus { outline: none; border-color: var(--accent); }
+      button { cursor: pointer; border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+        padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 500; }
+      button:hover { border-color: var(--accent); }
+      button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      button.danger { background: var(--red); border-color: var(--red); color: #fff; }
+      button:disabled { opacity: .5; cursor: not-allowed; }
+      .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .status { font-size: 12px; padding: 6px 10px; border-radius: 6px; margin-top: 8px; display: none; }
+      .status.ok { background: rgba(54,179,126,.15); color: var(--green); display: block; }
+      .status.err { background: rgba(255,86,48,.15); color: var(--red); display: block; }
+      .status.info { background: rgba(76,154,255,.12); color: var(--accent); display: block; }
+      .hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+      .link { font-size: 11px; color: var(--accent); cursor: pointer; }
+      /* repo management */
+      .manage { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 10px; }
+      .repo-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 12.5px; }
+      .repo-item .rname { flex: 1; }
+      .repo-item .rpath { color: var(--muted); font-size: 11px; }
+      .repo-item .rm { color: var(--muted); cursor: pointer; padding: 0 4px; }
+      .repo-item .rm:hover { color: var(--red); }
+      .badge { font-size: 10px; padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
+      .badge.ok { background: rgba(54,179,126,.15); color: var(--green); }
+      .badge.bad { background: rgba(255,86,48,.15); color: var(--red); }
+      /* run-mode segmented control */
+      .seg { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border: 1px solid var(--border);
+        border-radius: 6px; cursor: pointer; color: var(--muted); font-size: 12.5px; user-select: none; }
+      .seg input { display: none; }
+      .seg:has(input:checked) { border-color: var(--accent); color: var(--text); background: var(--panel2); }
+      .divider { width: 1px; height: 22px; background: var(--border); }
+      /* play buttons */
+      .play { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+        border-radius: 50%; border: 1px solid var(--border); background: var(--panel2); color: var(--green);
+        cursor: pointer; font-size: 10px; flex: 0 0 auto; }
+      .play:hover { border-color: var(--green); background: rgba(54,179,126,.12); }
+      .play.disabled { opacity: .4; pointer-events: none; }
+      /* test tree */
+      .tree-toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+      .tree-toolbar input { flex: 1; }
+      .module { margin-bottom: 2px; }
+      .module-head, .file-head { display: flex; align-items: center; gap: 8px; padding: 5px 4px; border-radius: 4px; }
+      .module-head:hover, .file-head:hover { background: var(--panel2); }
+      .caret { color: var(--muted); width: 12px; cursor: pointer; user-select: none; flex: 0 0 auto; }
+      .module-head .name { font-weight: 600; flex: 1; cursor: pointer; }
+      .file-head .name { flex: 1; cursor: pointer; font-size: 12.5px; word-break: break-all; }
+      .count { font-size: 11px; color: var(--muted); }
+      .files { margin-left: 14px; display: none; }
+      .files.open { display: block; }
+      .tests { margin-left: 30px; display: none; }
+      .tests.open { display: block; }
+      .test-row { display: flex; align-items: center; gap: 8px; padding: 3px 4px; font-size: 12px; }
+      .test-row:hover { background: var(--panel2); }
+      .test-row .ttitle { flex: 1; color: var(--muted); word-break: break-word; }
+      /* run bar */
+      .runbar { padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--panel);
+        display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+      .runbar .spacer { flex: 1; }
+      .runbar .mini { width: 64px; }
+      /* progress + summary */
+      .runhead { padding: 10px 16px; border-bottom: 1px solid var(--border); display: none; gap: 14px; align-items: center; }
+      .runhead .scope { font-weight: 600; }
+      .runhead .spin { width: 13px; height: 13px; border: 2px solid var(--border); border-top-color: var(--amber);
+        border-radius: 50%; animation: spin .8s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .chip-count { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--border); }
+      .chip-count.green { color: var(--green); } .chip-count.red { color: var(--red); }
+      .chip-count.amber { color: var(--amber); } .chip-count.muted { color: var(--muted); }
+      .progress { flex: 1; height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; min-width: 120px; }
+      .progress > i { display: block; height: 100%; width: 0; background: var(--green); transition: width .2s; }
+      /* results */
+      .results { flex: 1; overflow-y: auto; padding: 8px 16px; }
+      .res-empty { color: var(--muted); font-size: 13px; padding: 20px 0; }
+      .res-file { margin-bottom: 6px; }
+      .res-file-head { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600;
+        padding: 5px 4px; position: sticky; top: 0; background: var(--bg); }
+      .res-file-head .res-mini { font-weight: 400; font-size: 11px; color: var(--muted); }
+      .res-row { display: flex; align-items: center; gap: 9px; padding: 3px 4px 3px 18px; font-size: 12px; }
+      .res-title { flex: 1; word-break: break-word; }
+      .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; border: 1px solid transparent; }
+      .dot.pending { background: transparent; border-color: var(--muted); }
+      .dot.running { background: var(--amber); box-shadow: 0 0 0 3px rgba(255,171,0,.18); }
+      .dot.passed { background: var(--green); }
+      .dot.failed { background: var(--red); box-shadow: 0 0 0 3px rgba(255,86,48,.18); }
+      .dot.skipped { background: var(--muted); opacity: .5; }
+      .res-row.failed .res-title { color: var(--red); }
+      .res-row.passed .res-title { color: var(--text); }
+      /* log */
+      .logwrap { border-top: 1px solid var(--border); display: flex; flex-direction: column; max-height: 38%; }
+      .logbar { padding: 6px 16px; font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 10px;
+        cursor: pointer; background: var(--panel); user-select: none; }
+      .log { overflow-y: auto; padding: 10px 16px; margin: 0; flex: 1;
+        font: 11.5px/1.5 "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+        white-space: pre-wrap; word-break: break-word; background: var(--log-bg); color: var(--log-text); }
+      .log.collapsed { display: none; }
+      .log .pass { color: var(--green); } .log .fail { color: var(--red); }
+      /* embedded report / trace viewer */
+      .reportpanel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+      .reportbar { padding: 8px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 10px;
+        align-items: center; font-size: 12px; color: var(--muted); background: var(--panel); }
+      .reportbar .spacer { flex: 1; }
+      #reportframe { flex: 1; border: 0; width: 100%; background: #fff; }
+      /* embedded live view (CDP screencast) */
+      .livepanel { flex: 1; display: flex; flex-direction: column; min-height: 0; background: #000; }
+      #liveframe { flex: 1; width: 100%; min-height: 0; object-fit: contain; background: #000; }
+      #live-dot { color: var(--muted); }
+      #live-dot.on { color: var(--green); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>E2E Dashboard<span class="brand-dot">.</span></h1>
+      <span class="pill" id="repo-pill">—</span>
+      <span class="pill">Developer · local</span>
+      <button class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">☀️</button>
+    </header>
+
+    <div class="layout">
+      <!-- LEFT: target config + test tree -->
+      <div class="left">
+        <div class="card">
+          <h2>1 · Target</h2>
+          <label>Repository</label>
+          <select id="repo"></select>
+          <div class="row" style="justify-content: space-between; margin-top: 6px">
+            <span id="repo-validity" class="hint"></span>
+            <span class="link" id="manage-toggle">Manage repos ⚙</span>
+          </div>
+          <div id="manage" class="manage" style="display: none">
+            <div id="repo-list"></div>
+            <label>Add repo — display name</label>
+            <input id="new-name" placeholder="My Product (staging)" autocomplete="off" />
+            <label>Add repo — absolute path</label>
+            <input id="new-path" placeholder="/abs/path/to/repo" autocomplete="off" />
+            <div class="row" style="margin-top: 8px">
+              <button id="check-path">Check path</button>
+              <button class="primary" id="add-repo">Add repo</button>
+            </div>
+            <div class="status" id="add-status"></div>
+          </div>
+          <label>Live server URL</label>
+          <input id="baseUrl" placeholder="https://172.16.13.46" />
+          <label>Username</label>
+          <input id="username" placeholder="user@example.com" autocomplete="off" />
+          <label>Password</label>
+          <input id="password" type="password" placeholder="••••••••" autocomplete="off" />
+          <div class="row" style="margin-top: 12px">
+            <button class="primary" id="save-verify">Save &amp; Verify login</button>
+          </div>
+          <div class="status" id="cfg-status"></div>
+        </div>
+
+        <div class="card">
+          <h2>
+            2 · Tests
+            <span class="play" id="run-all" title="Run all tests" style="margin-left:auto">▶</span>
+          </h2>
+          <div class="tree-toolbar">
+            <input id="search" placeholder="filter files…" />
+            <button id="reload-tests" title="Reload list">↻</button>
+          </div>
+          <div id="tree"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: run controls + live results -->
+      <div class="right">
+        <div class="runbar">
+          <button class="danger" id="cancel" disabled>■ Stop</button>
+          <label class="seg"><input type="radio" name="runmode" value="0" checked /> ⚡ Headless</label>
+          <label class="seg" id="seg-show-browser"><input type="radio" name="runmode" value="1" /> 🖥 Show browser</label>
+          <label class="seg" id="seg-live"><input type="radio" name="runmode" value="live" /> 📺 Live view</label>
+          <span class="divider"></span>
+          <label class="seg"><input type="radio" name="sandbox" value="local" checked /> 💻 Local</label>
+          <label class="seg" id="seg-docker"><input type="radio" name="sandbox" value="docker" /> 📦 Docker</label>
+          <label class="row" style="margin:0;gap:6px;color:var(--text)">
+            workers <input class="mini" id="workers" type="number" min="1" max="10" value="3" />
+          </label>
+          <label class="row" id="slowmo-wrap" style="margin:0;gap:6px;color:var(--text);display:none">
+            slow-mo <input class="mini" id="slowmo" type="number" min="0" max="2000" step="50" value="350" />ms
+          </label>
+          <div class="spacer"></div>
+          <button id="toggle-report">🎞 Report &amp; Traces</button>
+        </div>
+
+        <div class="runhead" id="runhead">
+          <span class="spin" id="runspin" style="display:none"></span>
+          <span class="scope" id="run-scope">—</span>
+          <span class="chip-count green" id="c-passed">✓ 0</span>
+          <span class="chip-count red" id="c-failed">✘ 0</span>
+          <span class="chip-count muted" id="c-rest">○ 0</span>
+          <div class="progress"><i id="progbar"></i></div>
+          <span class="count" id="prog-text"></span>
+        </div>
+
+        <div class="results" id="results">
+          <div class="res-empty">Pick a target above, then press ▶ on a module, a file, a single test, or <b>Run all</b>. Results appear here live.</div>
+        </div>
+
+        <div class="logwrap">
+          <div class="logbar" id="logbar">▾ Console log <span id="log-hint" style="margin-left:auto"></span></div>
+          <pre class="log" id="log"></pre>
+        </div>
+
+        <div class="reportpanel" id="reportpanel" style="display:none">
+          <div class="reportbar">
+            <span>📺 Report &amp; Traces — open a test's <b>trace</b> (the ⦿ icon next to a test) to watch the browser step-by-step</span>
+            <span class="spacer"></span>
+            <button id="report-open-tab">↗ New tab</button>
+            <button id="report-close">✕ Close</button>
+          </div>
+          <iframe id="reportframe" src="about:blank"></iframe>
+        </div>
+
+        <div class="livepanel" id="livepanel" style="display:none">
+          <div class="reportbar">
+            <span><span id="live-dot">●</span> Live view — real-time frames from the test browser (headless · 1 worker). Follows the active page.</span>
+            <span class="spacer"></span>
+            <span id="live-status" style="color:var(--muted)"></span>
+            <button id="live-close">✕ Close</button>
+          </div>
+          <img id="liveframe" alt="waiting for first frame…" />
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id)
+      let TREE = null
+      let REPOS = []
+      let evtSource = null
+      let stoppedByUser = false
+      let isRunning = false
+      let RESULTS = new Map() // key "file:line" -> {file,line,title,status}
+      let ROWEL = new Map()   // key -> { dot, row }
+
+      function setStatus(el, kind, msg) { el.className = 'status ' + kind; el.textContent = msg }
+      function shortName(f) { return f.replace(/^.*\/e2e\//, '').replace(/\.spec\.js$/, '') }
+
+      // ── log ──────────────────────────────────────────────────────────────
+      function logLine(text) {
+        const log = $('log')
+        const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 20
+        const span = document.createElement('span')
+        if (/✓|passed/.test(text)) span.className = 'pass'
+        else if (/✘|✗|failed|Error/.test(text)) span.className = 'fail'
+        span.textContent = text
+        log.appendChild(span)
+        if (atBottom) log.scrollTop = log.scrollHeight
+      }
+      function clearLog() { $('log').textContent = '' }
+
+      // ── repos / config (unchanged behaviour) ───────────────────────────────
+      async function loadRepos(selectId) {
+        REPOS = await fetch('/api/repos').then((r) => r.json())
+        const sel = $('repo')
+        const prev = selectId || sel.value
+        sel.innerHTML = ''
+        REPOS.forEach((r) => {
+          const o = document.createElement('option')
+          o.value = r.id
+          o.textContent = r.name + (r.valid ? '' : '  ⚠')
+          sel.appendChild(o)
+        })
+        if (prev && REPOS.some((r) => r.id === prev)) sel.value = prev
+        renderRepoList()
+        if (REPOS.length) await onRepoChange()
+      }
+      function renderRepoList() {
+        const wrap = $('repo-list')
+        wrap.innerHTML = ''
+        REPOS.forEach((r) => {
+          const row = document.createElement('div')
+          row.className = 'repo-item'
+          const badge = r.valid
+            ? '<span class="badge ok">ready</span>'
+            : '<span class="badge bad" title="' + (r.reasons || []).join('; ') + '">invalid</span>'
+          row.innerHTML = badge +
+            '<span class="rname">' + r.name + '<br><span class="rpath">' + r.path + '</span></span>' +
+            '<span class="rm" title="Unregister">✕</span>'
+          row.querySelector('.rm').onclick = () => removeRepo(r.id, r.name)
+          wrap.appendChild(row)
+        })
+        if (!REPOS.length) wrap.innerHTML = '<div class="hint">No repos registered. Add one below.</div>'
+      }
+      async function onRepoChange() {
+        const repo = $('repo').value
+        $('repo-pill').textContent = repo
+        const meta = REPOS.find((r) => r.id === repo)
+        const invalid = meta && !meta.valid
+        $('repo-validity').innerHTML = invalid
+          ? '<span style="color:var(--red)">⚠ ' + (meta.reasons || []).join('; ') + '</span>' : ''
+        if (invalid) {
+          $('tree').innerHTML = '<div class="status err" style="display:block">Repo not runnable — fix the issue above, then ↻.</div>'
+          return
+        }
+        const cfg = await fetch('/api/config?repo=' + repo).then((r) => r.json())
+        $('baseUrl').value = cfg.baseUrl || ''
+        $('username').value = cfg.username || ''
+        $('password').value = ''
+        if (cfg.hasPassword) $('password').placeholder = '•••••• (saved)'
+        await loadTests()
+      }
+      async function checkPath() {
+        const p = $('new-path').value.trim()
+        if (!p) return setStatus($('add-status'), 'err', 'Enter a path first.')
+        const v = await fetch('/api/repos/validate?path=' + encodeURIComponent(p)).then((r) => r.json())
+        if (v.valid) setStatus($('add-status'), 'ok', '✓ Valid Playwright repo.')
+        else setStatus($('add-status'), 'err', '✗ ' + v.reasons.join('; '))
+      }
+      async function addRepo() {
+        const name = $('new-name').value.trim()
+        const path = $('new-path').value.trim()
+        if (!name || !path) return setStatus($('add-status'), 'err', 'Name and path are required.')
+        const res = await fetch('/api/repos', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, path }),
+        }).then((r) => r.json())
+        if (res.error) return setStatus($('add-status'), 'err', res.error)
+        setStatus($('add-status'), 'ok', '✓ Added.')
+        $('new-name').value = ''; $('new-path').value = ''
+        await loadRepos(res.id)
+      }
+      async function removeRepo(id, name) {
+        if (!confirm('Unregister "' + name + '"? (the repo on disk is not touched)')) return
+        await fetch('/api/repos?id=' + encodeURIComponent(id), { method: 'DELETE' })
+        await loadRepos()
+      }
+      async function saveVerify() {
+        const repo = $('repo').value
+        const body = { repo, baseUrl: $('baseUrl').value, username: $('username').value, password: $('password').value }
+        setStatus($('cfg-status'), 'info', 'Saving config…')
+        const save = await fetch('/api/config', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        }).then((r) => r.json())
+        if (save.error) return setStatus($('cfg-status'), 'err', save.error)
+        setStatus($('cfg-status'), 'info', 'Verifying login against ' + body.baseUrl + ' …')
+        clearLog()
+        const es = new EventSource('/api/verify?repo=' + repo)
+        es.addEventListener('log', (e) => logLine(JSON.parse(e.data)))
+        es.addEventListener('done', (e) => {
+          es.close()
+          const d = JSON.parse(e.data)
+          if (d.ok) setStatus($('cfg-status'), 'ok', '✓ Login verified — ready to run.')
+          else setStatus($('cfg-status'), 'err', '✗ Login failed — check URL / credentials.')
+        })
+      }
+
+      // ── test tree (play icons, no checkboxes) ───────────────────────────────
+      async function loadTests() {
+        const repo = $('repo').value
+        $('tree').innerHTML = '<div class="hint">loading test list…</div>'
+        try {
+          TREE = await fetch('/api/tests?repo=' + repo).then((r) => r.json())
+          if (TREE.error) throw new Error(TREE.error)
+          renderTree()
+        } catch (e) {
+          $('tree').innerHTML = '<div class="status err" style="display:block">' + e.message + '</div>'
+        }
+      }
+      function playBtn(title, onClick) {
+        const b = document.createElement('span')
+        b.className = 'play'; b.textContent = '▶'; b.title = title
+        b.onclick = (ev) => { ev.stopPropagation(); onClick() }
+        return b
+      }
+      function renderTree() {
+        const filter = $('search').value.toLowerCase()
+        const wrap = document.createElement('div')
+        TREE.modules.forEach((mod) => {
+          const files = mod.files.filter((f) => f.file.toLowerCase().includes(filter))
+          if (!files.length) return
+          const m = document.createElement('div')
+          m.className = 'module'
+          const head = document.createElement('div')
+          head.className = 'module-head'
+          const caret = document.createElement('span')
+          caret.className = 'caret'; caret.textContent = filter ? '▾' : '▸'
+          const name = document.createElement('span')
+          name.className = 'name'; name.textContent = mod.module
+          const count = document.createElement('span')
+          count.className = 'count'; count.textContent = files.length + 'f · ' + mod.testCount + 't'
+          const filesEl = document.createElement('div')
+          filesEl.className = 'files' + (filter ? ' open' : '')
+          const toggleM = () => {
+            filesEl.classList.toggle('open')
+            caret.textContent = filesEl.classList.contains('open') ? '▾' : '▸'
+          }
+          caret.onclick = toggleM; name.onclick = toggleM
+          head.append(caret, name, count,
+            playBtn('Run module: ' + mod.module, () => runModule(mod)))
+          m.appendChild(head)
+
+          files.forEach((f) => {
+            const fh = document.createElement('div')
+            fh.className = 'file-head'
+            const fcaret = document.createElement('span')
+            fcaret.className = 'caret'; fcaret.textContent = '▸'
+            const fname = document.createElement('span')
+            fname.className = 'name'; fname.textContent = shortName(f.file)
+            fname.title = f.file
+            const fcount = document.createElement('span')
+            fcount.className = 'count'; fcount.textContent = f.testCount
+            const testsEl = document.createElement('div')
+            testsEl.className = 'tests'
+            const toggleF = () => {
+              testsEl.classList.toggle('open')
+              fcaret.textContent = testsEl.classList.contains('open') ? '▾' : '▸'
+            }
+            fcaret.onclick = toggleF; fname.onclick = toggleF
+            fh.append(fcaret, fname, fcount,
+              playBtn('Run file: ' + shortName(f.file), () => runFile(f)))
+            ;(f.tests || []).forEach((t) => {
+              const tr = document.createElement('div')
+              tr.className = 'test-row'
+              const tt = document.createElement('span')
+              tt.className = 'ttitle'; tt.textContent = t.title
+              tr.append(playBtn('Run this test', () => runTest(f.file, t)), tt)
+              testsEl.appendChild(tr)
+            })
+            filesEl.append(fh, testsEl)
+          })
+          m.appendChild(filesEl)
+          wrap.appendChild(m)
+        })
+        $('tree').innerHTML = ''
+        $('tree').appendChild(wrap)
+      }
+
+      function allFiles() { return TREE ? TREE.modules.flatMap((m) => m.files) : [] }
+      function testsOf(files) {
+        const out = []
+        files.forEach((f) => (f.tests || []).forEach((t) => out.push({ file: f.file, line: t.line, title: t.title })))
+        return out
+      }
+
+      // ── run triggers ────────────────────────────────────────────────────────
+      function runAll() { run(allFiles().map((f) => f.file), testsOf(allFiles()), 'All tests') }
+      function runModule(mod) { run(mod.files.map((f) => f.file), testsOf(mod.files), 'Module: ' + mod.module) }
+      function runFile(f) { run([f.file], testsOf([f]), shortName(f.file)) }
+      function runTest(file, t) { run([file + ':' + t.line], [{ file, line: t.line, title: t.title }], t.title) }
+
+      // ── results model ─────────────────────────────────────────────────────
+      function initResults(scope, label) {
+        RESULTS = new Map(); ROWEL = new Map()
+        scope.forEach((t) => RESULTS.set(t.file + ':' + t.line, { ...t, status: 'pending' }))
+        $('run-scope').textContent = label
+        renderResults()
+        updateProgress()
+      }
+      function renderResults() {
+        const wrap = $('results'); wrap.innerHTML = ''
+        if (!RESULTS.size) { wrap.innerHTML = '<div class="res-empty">No tests in scope.</div>'; return }
+        const byFile = new Map()
+        for (const t of RESULTS.values()) {
+          if (!byFile.has(t.file)) byFile.set(t.file, [])
+          byFile.get(t.file).push(t)
+        }
+        byFile.forEach((tests, file) => {
+          const fd = document.createElement('div'); fd.className = 'res-file'
+          const head = document.createElement('div'); head.className = 'res-file-head'
+          head.innerHTML = shortName(file) + ' <span class="res-mini">(' + tests.length + ')</span>'
+          fd.appendChild(head)
+          tests.forEach((t) => {
+            const row = document.createElement('div'); row.className = 'res-row ' + t.status
+            const dot = document.createElement('span'); dot.className = 'dot ' + t.status
+            const title = document.createElement('span'); title.className = 'res-title'; title.textContent = t.title
+            row.append(dot, title)
+            fd.appendChild(row)
+            ROWEL.set(t.file + ':' + t.line, { dot, row })
+          })
+          wrap.appendChild(fd)
+        })
+      }
+      function setResult(key, status) {
+        const r = RESULTS.get(key); if (!r) return
+        r.status = status
+        const el = ROWEL.get(key)
+        if (el) { el.dot.className = 'dot ' + status; el.row.className = 'res-row ' + status }
+        updateProgress()
+      }
+      function markAll(status) {
+        for (const [k, r] of RESULTS) { r.status = status; const el = ROWEL.get(k); if (el) { el.dot.className = 'dot ' + status; el.row.className = 'res-row ' + status } }
+        updateProgress()
+      }
+      function updateProgress() {
+        let passed = 0, failed = 0, done = 0
+        const total = RESULTS.size
+        for (const r of RESULTS.values()) {
+          if (r.status === 'passed') { passed++; done++ }
+          else if (r.status === 'failed') { failed++; done++ }
+          else if (r.status === 'skipped') { done++ }
+        }
+        $('c-passed').textContent = '✓ ' + passed
+        $('c-failed').textContent = '✘ ' + failed
+        $('c-rest').textContent = '○ ' + (total - done)
+        $('progbar').style.width = total ? Math.round((done / total) * 100) + '%' : '0%'
+        $('progbar').style.background = failed ? 'var(--red)' : 'var(--green)'
+        $('prog-text').textContent = done + ' / ' + total
+      }
+
+      // list reporter line → result.  ✓ pass · ✘ fail · - skip
+      const RESULT_RE = /^\s*(✓|✘|-)\s+\d+\s+\[[^\]]+\]\s+›\s+(.+?\.spec\.js):(\d+):\d+\s+›/
+      function parseResultLine(line) {
+        const m = line.match(RESULT_RE)
+        if (!m) return
+        const status = m[1] === '✓' ? 'passed' : m[1] === '✘' ? 'failed' : 'skipped'
+        setResult(m[2] + ':' + m[3], status)
+      }
+
+      // ── run (SSE) ───────────────────────────────────────────────────────────
+      let dockerAvailable = false
+      function sandboxValue() { return document.querySelector('input[name="sandbox"]:checked').value }
+      function runmodeValue() { return document.querySelector('input[name="runmode"]:checked').value }
+
+      // Single source of truth for which run-options are enabled. Locks them all
+      // while a run is active (so changing them mid-run can't mislead), and keeps
+      // the Docker/Show-browser gating consistent.
+      function applyControlState() {
+        const running = isRunning
+        const live = runmodeValue() === 'live'
+        // Live view requires local + a single worker → force them.
+        if (live) document.querySelector('input[name="sandbox"][value="local"]').checked = true
+        $('slowmo-wrap').style.display = live ? 'flex' : 'none' // slow-mo only matters for Live
+        const docker = sandboxValue() === 'docker'
+        if (docker) document.querySelector('input[name="runmode"][value="0"]').checked = true // container = headless
+        if (live) $('workers').value = '1'
+        $('workers').disabled = running || live
+        document.querySelector('input[name="sandbox"][value="local"]').disabled = running || live
+        document.querySelector('input[name="sandbox"][value="docker"]').disabled = running || !dockerAvailable || live
+        document.querySelector('input[name="runmode"][value="0"]').disabled = running
+        document.querySelector('input[name="runmode"][value="1"]').disabled = running || docker
+        document.querySelector('input[name="runmode"][value="live"]').disabled = running || docker
+        $('seg-docker').style.opacity = !dockerAvailable || running || live ? '.5' : ''
+        $('seg-show-browser').style.opacity = docker || running ? '.5' : ''
+        $('seg-live').style.opacity = docker || running ? '.5' : ''
+        $('run-all').classList.toggle('disabled', running)
+      }
+
+      async function initEnv() {
+        let env = { docker: false }
+        try { env = await fetch('/api/env').then((r) => r.json()) } catch {}
+        dockerAvailable = !!env.docker
+        if (!dockerAvailable) $('seg-docker').title = 'Docker daemon not detected on this host'
+        $('seg-show-browser').title =
+          'Opens a separate browser window on the machine running the dashboard (needs a display). ' +
+          'It does NOT appear inside this page — to watch a run here, use “Report & Traces”. Set this BEFORE pressing ▶.'
+        document
+          .querySelectorAll('input[name="sandbox"], input[name="runmode"]')
+          .forEach((r) => r.addEventListener('change', applyControlState))
+        applyControlState()
+      }
+
+      // ── live view (CDP screencast) ─────────────────────────────────────────
+      let screenSource = null
+      let pendingFrame = null
+      let rafScheduled = false
+      function showLive(show) {
+        $('livepanel').style.display = show ? 'flex' : 'none'
+        $('results').style.display = show ? 'none' : ''
+        document.querySelector('.logwrap').style.display = show ? 'none' : ''
+        // runhead (progress) stays visible above the live view
+      }
+      function startLiveView() {
+        $('liveframe').removeAttribute('src')
+        $('live-status').textContent = 'connecting…'
+        $('live-dot').classList.remove('on')
+        pendingFrame = null
+        showReport(false)
+        showLive(true)
+        screenSource = new EventSource('/api/run/screen')
+        screenSource.addEventListener('frame', (e) => {
+          // Keep only the LATEST frame and paint at most once per animation frame —
+          // drops stale frames so the feed stays live (no backlog) and smooth.
+          pendingFrame = JSON.parse(e.data)
+          $('live-status').textContent = 'live'
+          $('live-dot').classList.add('on')
+          if (!rafScheduled) {
+            rafScheduled = true
+            requestAnimationFrame(() => {
+              rafScheduled = false
+              if (pendingFrame != null) { $('liveframe').src = 'data:image/jpeg;base64,' + pendingFrame; pendingFrame = null }
+            })
+          }
+        })
+        screenSource.addEventListener('idle', () => { $('live-status').textContent = '(no live stream)' })
+      }
+      function stopLiveView() {
+        if (screenSource) { screenSource.close(); screenSource = null }
+        $('live-dot').classList.remove('on')
+        if ($('livepanel').style.display !== 'none') $('live-status').textContent = 'ended'
+      }
+
+      function setRunningUI(on) {
+        isRunning = on
+        $('cancel').disabled = !on
+        $('runhead').style.display = 'flex'
+        $('runspin').style.display = on ? 'inline-block' : 'none'
+        applyControlState()
+      }
+
+      async function run(targets, scope, label) {
+        if (isRunning) return setStatus($('cfg-status'), 'err', 'A run is already in progress.')
+        if (!targets.length) return
+        const meta = REPOS.find((r) => r.id === $('repo').value)
+        if (meta && !meta.valid) return setStatus($('cfg-status'), 'err', 'Repo not runnable.')
+        const repo = $('repo').value
+        const live = runmodeValue() === 'live'
+        const sandbox = live ? 'local' : sandboxValue()
+        const headed = live || sandbox === 'docker' ? '0' : runmodeValue()
+        const workers = live ? '1' : $('workers').value || '3'
+        stoppedByUser = false
+
+        // 1) START the run (POST). A 409 here means another run is active — show
+        //    a clear message instead of a confusing "disconnected".
+        const qs = new URLSearchParams({
+          repo, headed, workers, sandbox, live: live ? '1' : '0',
+          slowMo: live ? $('slowmo').value || '350' : '0',
+          files: targets.join(','),
+        })
+        let start
+        try {
+          start = await fetch('/api/run?' + qs.toString(), { method: 'POST' }).then((r) => r.json())
+        } catch (e) {
+          return setStatus($('cfg-status'), 'err', 'Could not reach the server.')
+        }
+        if (start.error) return setStatus($('cfg-status'), 'err', start.error)
+
+        // 2) Set up UI and ATTACH to the stream (reconnect-safe — it replays the
+        //    server-side buffer, so a dropped connection can never restart the run).
+        initResults(scope, label)
+        markAll('running')
+        setRunningUI(true)
+        clearLog()
+        const startedAt = Date.now()
+        evtSource = new EventSource('/api/run/stream')
+        evtSource.addEventListener('log', (e) => {
+          const text = JSON.parse(e.data)
+          logLine(text)
+          text.split('\n').forEach(parseResultLine)
+        })
+        evtSource.addEventListener('done', (e) => finishRun(startedAt, JSON.parse(e.data)))
+        // Intentionally no fatal onerror: EventSource auto-reconnects to the
+        // stream and replays the buffer. We close it ourselves in finishRun.
+
+        if (live) startLiveView() // open the embedded screencast feed
+      }
+
+      function finishRun(startedAt, d) {
+        if (evtSource) { evtSource.close(); evtSource = null }
+        stopLiveView()
+        setRunningUI(false)
+        // Anything still "running" never reported a result line → leave as skipped.
+        for (const [k, r] of RESULTS) if (r.status === 'running') setResult(k, 'skipped')
+        const dur = ((Date.now() - startedAt) / 1000).toFixed(1)
+        const state = stoppedByUser || d.stopped ? '■ Stopped by user' : d.ok ? 'PASSED' : 'FAILED'
+        $('run-scope').textContent = $('run-scope').textContent.replace(/ — .*/, '') + ' — ' + state + ' (' + dur + 's)'
+      }
+
+      // ── wire up ─────────────────────────────────────────────────────────────
+      $('repo').onchange = onRepoChange
+      $('manage-toggle').onclick = () => { const m = $('manage'); m.style.display = m.style.display === 'none' ? 'block' : 'none' }
+      $('check-path').onclick = checkPath
+      $('add-repo').onclick = addRepo
+      $('reload-tests').onclick = loadTests
+      $('search').oninput = renderTree
+      $('save-verify').onclick = saveVerify
+      $('run-all').onclick = () => { if (!isRunning) runAll() }
+      $('cancel').onclick = () => {
+        if (!isRunning) return
+        stoppedByUser = true
+        $('cancel').disabled = true
+        logLine('\n■ Stop requested by user — terminating run…\n')
+        fetch('/api/cancel', { method: 'POST' })
+      }
+      function showReport(show) {
+        $('reportpanel').style.display = show ? 'flex' : 'none'
+        $('results').style.display = show ? 'none' : ''
+        document.querySelector('.logwrap').style.display = show ? 'none' : ''
+        $('runhead').style.display = show ? 'none' : (RESULTS.size || isRunning ? 'flex' : 'none')
+        if (show) $('reportframe').src = '/report/' + $('repo').value + '/index.html?ts=' + Date.now()
+      }
+      $('toggle-report').onclick = () => showReport($('reportpanel').style.display === 'none')
+      $('report-close').onclick = () => showReport(false)
+      $('live-close').onclick = () => showLive(false)
+      $('report-open-tab').onclick = () => window.open('/report/' + $('repo').value + '/index.html', '_blank')
+      $('logbar').onclick = () => {
+        const log = $('log'); log.classList.toggle('collapsed')
+        $('logbar').firstChild.textContent = log.classList.contains('collapsed') ? '▸ Console log ' : '▾ Console log '
+      }
+
+      // theme toggle (persisted; applied pre-paint by the inline <head> script)
+      function applyTheme(t) {
+        document.documentElement.dataset.theme = t
+        localStorage.setItem('e2e-theme', t)
+        $('theme-toggle').textContent = t === 'light' ? '🌙' : '☀️'
+      }
+      $('theme-toggle').onclick = () =>
+        applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')
+      applyTheme(document.documentElement.dataset.theme || 'dark')
+
+      initEnv()
+      loadRepos()
+    </script>
+  </body>
+</html>

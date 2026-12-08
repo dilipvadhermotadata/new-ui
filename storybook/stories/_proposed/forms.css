@@ -1,0 +1,145 @@
+/*
+ * Shared look for the proposed form controls (Suggested Design System).
+ * One control box for TextField, Select and DatePicker, one menu surface,
+ * one chip. Re-based on the product's own controls (measured in Storybook,
+ * design/input.less, select.less): 32px high, 4px radius, #e3e8f2 border,
+ * 0.8rem text, blue (#3279be) border on hover and focus, no glow.
+ * Only consistency fixes: Select uses the same 0.8rem text as Input and
+ * DatePicker (today 14px), and keyboard focus is visible.
+ */
+.ds-control {
+  --ds-h: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: var(--ds-h);
+  padding: 0 11px;
+  box-sizing: border-box;
+  background: var(--page-background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  line-height: 20px;
+  color: var(--input-text-color);
+  cursor: text;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  text-align: left;
+}
+.ds-control--sm { --ds-h: 28px; padding: 0 8px; }
+.ds-control:hover:not(.ds-control--disabled):not(.ds-control--readonly),
+.ds-control[data-state='hover'] { border-color: var(--border-color-input-hover); }
+.ds-control:focus-within:not(.ds-control--readonly),
+.ds-control[data-state='focus'],
+.ds-control--open {
+  border-color: var(--border-color-input-hover);
+}
+.ds-control--invalid,
+.ds-control--invalid:hover:not(.ds-control--disabled) {
+  border-color: var(--secondary-red);
+}
+.ds-control--disabled {
+  background: var(--bg-disabled);
+  color: var(--button-disabled-text);
+  cursor: not-allowed;
+}
+.ds-control--disabled * { cursor: not-allowed; }
+.ds-control--readonly { background: var(--neutral-lightest); border-color: transparent; cursor: default; }
+.ds-control--multiline { align-items: flex-start; padding-top: 5px; padding-bottom: 5px; }
+.ds-control input,
+.ds-control textarea {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--ds-h) - 2px);
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+.ds-control textarea { height: auto; resize: vertical; }
+.ds-control input::placeholder,
+.ds-control textarea::placeholder,
+.ds-control__placeholder { color: var(--input-placeholder-color); }
+.ds-control__affix { display: inline-flex; align-items: center; color: var(--neutral-regular); flex: none; font-size: 0.8rem; }
+.ds-control__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-control__chips { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; overflow: hidden; gap: 4px; padding: 3px 0; }
+.ds-control__clear {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--neutral-regular); cursor: pointer; flex: none;
+}
+.ds-control__clear:hover { background: var(--neutral-lighter); color: var(--page-text-color); }
+.ds-control__clear:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.ds-svg { width: 16px; height: 16px; flex: none; }
+.ds-svg--sm { width: 12px; height: 12px; }
+
+/* Chip (selected value in a multi select) */
+.ds-chip {
+  display: inline-flex; align-items: center; gap: 2px;
+  height: 22px; padding: 0 2px 0 8px; border-radius: 4px; box-sizing: border-box;
+  /* The product's chip: white with a light border (select.less). */
+  background: var(--page-background-color); border: 1px solid var(--border-color); color: var(--page-text-color);
+  font-size: 12px; line-height: 20px; white-space: nowrap;
+}
+.ds-chip--count { padding: 0 6px; }
+.ds-chip button { display: inline-flex; padding: 2px; border: 0; background: transparent; color: var(--neutral-regular); cursor: pointer; border-radius: 2px; }
+.ds-chip button:hover { color: var(--page-text-color); background: var(--neutral-lightest); }
+
+/* Menu surface (select list, calendar) */
+.ds-menu {
+  box-sizing: border-box;
+  min-width: 200px;
+  padding: 4px;
+  background: var(--page-background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  box-shadow: var(--shadow-card);
+  font-size: 0.8rem;
+  color: var(--page-text-color);
+}
+.ds-menu__search { margin: 0 0 4px; }
+.ds-menu__group { padding: 6px 8px 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--neutral-regular); }
+.ds-menu__item {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 32px; padding: 0 8px; border-radius: 4px;
+  cursor: pointer; line-height: 18px;
+}
+.ds-menu__item:hover,
+.ds-menu__item--active { background: var(--neutral-lightest); }
+.ds-menu__item--selected { color: var(--primary); font-weight: 500; }
+.ds-menu__item--disabled { color: var(--button-disabled-text); cursor: not-allowed; }
+.ds-menu__item-text { flex: 1; min-width: 0; }
+.ds-menu__item-desc { display: block; font-size: 12px; font-weight: 400; color: var(--neutral-regular); }
+.ds-menu__check { width: 16px; flex: none; color: var(--primary); }
+.ds-menu__empty { padding: 16px 8px; text-align: center; font-size: 13px; color: var(--neutral-regular); }
+
+/* Spinner */
+.ds-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ds-spin 0.7s linear infinite; flex: none; }
+@keyframes ds-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ds-spinner { animation-duration: 2s; } }
+
+/* Shared selection-control label (checkbox, radio, switch) */
+.ds-choice { display: inline-flex; align-items: flex-start; gap: 8px; font-size: 0.8rem; line-height: 20px; color: var(--page-text-color); cursor: pointer; }
+.ds-choice--disabled { color: var(--button-disabled-text); cursor: not-allowed; }
+.ds-choice__text { display: flex; flex-direction: column; }
+.ds-choice__desc { font-size: 12px; line-height: 16px; color: var(--neutral-regular); }
+.ds-choice input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+/* Chips shrink and truncate so the "+N" count always stays visible. */
+.ds-control__chips .ds-chip { min-width: 0; flex-shrink: 1; }
+.ds-chip__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-chip button,
+.ds-control__chips .ds-chip--count { flex: none; }
+
+/* Group of checkboxes (MCheckboxGroup): one row that wraps, like the product. */
+.ds-check-group { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+
+/* Controls side by side (MInputGroup). compact joins them edge to edge. */
+.ds-input-group { display: flex; align-items: stretch; gap: 8px; width: 100%; }
+.ds-input-group > * { min-width: 0; }
+.ds-input-group--compact { gap: 0; }
+.ds-input-group--compact > * + * { margin-left: -1px; }
+.ds-input-group--compact > *:not(:first-child) .ds-control { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.ds-input-group--compact > *:not(:last-child) .ds-control { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.ds-input-group--compact > * .ds-control:focus-within { position: relative; z-index: 1; }

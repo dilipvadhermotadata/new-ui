@@ -1,0 +1,232 @@
+.header-user-dropmenu {
+  top: 59px !important;
+  width: @header-drop-width;
+  padding: 0;
+
+  & .@{ant-prefix}-popover-content {
+    & .@{ant-prefix}-popover-arrow {
+      display: none;
+    }
+
+    & .@{ant-prefix}-popover-inner {
+      border: none;
+      border-radius: 0;
+
+      & .@{ant-prefix}-popover-inner-content {
+        padding: 0;
+
+        & .drop-wrap-box {
+          float: left;
+          width: 100%;
+          padding: 1rem;
+          background: var(--page-background-color);
+          border: solid 1px var(--border-color);
+
+          & .avatar-photo-box {
+            float: left;
+            width: @user-drop-icon-wh !important;
+            height: @user-drop-icon-wh !important;
+
+            & i {
+              width: @user-drop-icon-wh !important;
+              height: @user-drop-icon-wh !important;
+            }
+
+            & img {
+              width: @user-drop-icon-wh !important;
+              height: @user-drop-icon-wh !important;
+            }
+          }
+
+          & .user-name-title {
+            font-size: 1.2rem;
+            color: var(--primary-alt);
+          }
+
+          & .user-name-sub-title {
+            font-size: var(--text-sm);
+            color: var(--neutral-regular);
+          }
+
+          & .header-set {
+            float: right;
+            width: 40px;
+            height: 40px;
+            margin-top: 17px;
+            line-height: 40px;
+            color: var(--user-dropdown-button-text);
+            text-align: center;
+            background: var(--user-dropdown-button-bg);
+            border-radius: 100px;
+
+            & i {
+              font-size: 1rem;
+              color: var(--user-dropdown-button-text);
+            }
+
+            &:hover {
+              background: var(--primary);
+
+              & i {
+                color: var(--active-text-color);
+              }
+            }
+          }
+        }
+
+        & .drop-wrap-bottom-box {
+          float: left;
+          width: 100%;
+
+          & .btn-stye-box {
+            & a {
+              float: left;
+              width: 100%;
+              height: 55px;
+              font-size: var(--text-sm);
+              line-height: 55px;
+              color: var(--user-dropdown-button-bg);
+              background: var(--user-dropdown-button-text);
+
+              &:hover {
+                color: var(--user-dropdown-button-hover-text);
+                background: var(--user-dropdown-button-hover-bg);
+              }
+            }
+
+            & button.log-out {
+              float: left;
+              width: 100%;
+              height: 55px;
+              background: var(--secondary-red);
+              border-color: transparent;
+              border-radius: 0;
+
+              &:hover {
+                background: var(--secondary-red);
+                box-shadow: none;
+              }
+            }
+
+            & .help-support {
+              font-size: var(--text-sm);
+              color: var(--page-text-color);
+              background: var(--user-dropdown-button-bg);
+
+              & i {
+                margin-right: 5px;
+                color: var(--page-text-color);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.picker-action-dropdown {
+  .@{ant-prefix}-popover-arrow {
+    display: none;
+  }
+  .@{ant-prefix}-popover-inner {
+    position: relative;
+    top: -40px;
+
+    box-shadow:
+      0 10px 15px -3px rgba(0, 0, 0, 0.1),
+      0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  }
+  .@{ant-prefix}-popover-inner-content {
+    padding: 0;
+  }
+
+  & ul.action-dropdown {
+    right: 0;
+    padding: 30px 0 5px;
+    background: var(--action-dropdown-backgroud);
+    border: solid 1px var(--border-color);
+    & li.@{ant-prefix}-dropdown-menu-item {
+      height: unset;
+      padding: @droplist-padd;
+      margin: 0;
+      line-height: 22px;
+      color: var(--action-dropdown-text);
+      background: var(--action-dropdown-backgroud);
+
+      a {
+        color: var(--action-dropdown-text);
+        background: var(--action-dropdown-backgroud);
+
+        &::before,
+        &::after {
+          display: none;
+        }
+      }
+
+      &::after {
+        display: none;
+      }
+
+      &:hover {
+        color: var(--action-dropdown-text);
+        background: var(--action-dropdown-hover-bg);
+
+        a {
+          color: var(--action-dropdown-text);
+          background: var(--action-dropdown-hover-bg);
+        }
+      }
+
+      &-divider {
+        background: var(--action-dropdown-divider);
+      }
+    }
+
+    &::after {
+      position: absolute;
+      top: 9px;
+      right: 8px;
+      width: 5px;
+      height: 20px;
+      content: url("data:image/svg+xml,%3Csvg aria-hidden='true' focusable='false' data-prefix='fas' fill='currentColor' data-icon='ellipsis-v' role='img' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 512' class='svg-inline--fa fa-ellipsis-v fa-w-6'%3E%3Cpath d='M96 184c39.8 0 72 32.2 72 72s-32.2 72-72 72-72-32.2-72-72 32.2-72 72-72zM24 80c0 39.8 32.2 72 72 72s72-32.2 72-72S135.8 8 96 8 24 40.2 24 80zm0 352c0 39.8 32.2 72 72 72s72-32.2 72-72-32.2-72-72-72-72 32.2-72 72z' class=''%3E%3C/path%3E%3C/svg%3E%0A");
+      background-repeat: no-repeat;
+      opacity: 0.3;
+    }
+  }
+
+  &.@{ant-prefix}-popover-placement-topRight {
+    padding: 0;
+    .@{ant-prefix}-popover-inner {
+      top: unset;
+      bottom: -50px;
+    }
+
+    & ul.action-dropdown {
+      padding: 5px 0 30px;
+
+      &::after {
+        top: unset;
+        bottom: 9px;
+      }
+    }
+  }
+}
+
+[data-theme='dark-theme'] {
+  .picker-action-dropdown {
+    & ul.action-dropdown {
+      &::after {
+        content: url("data:image/svg+xml,%3Csvg aria-hidden='true' focusable='false' data-prefix='fas' data-icon='ellipsis-v' role='img' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 512' class='svg-inline--fa fa-ellipsis-v fa-w-6'%3E%3Cpath d='M96 184c39.8 0 72 32.2 72 72s-32.2 72-72 72-72-32.2-72-72 32.2-72 72-72zM24 80c0 39.8 32.2 72 72 72s72-32.2 72-72S135.8 8 96 8 24 40.2 24 80zm0 352c0 39.8 32.2 72 72 72s72-32.2 72-72-32.2-72-72-72-72 32.2-72 72z' fill='white' class=''%3E%3C/path%3E%3C/svg%3E%0A");
+        opacity: 0.7;
+      }
+    }
+  }
+}
+
+.@{ant-prefix}-dropdown-menu-item {
+  margin: 2px;
+  &.ant-dropdown-menu-item-selected {
+    background: var(--dropdown-hover-bg);
+  }
+}

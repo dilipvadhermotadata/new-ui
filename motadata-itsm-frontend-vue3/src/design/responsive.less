@@ -1,0 +1,88 @@
+@media only screen and (min-device-width: 320px) and (max-device-width: 480px) {
+  & .mainLayoutContent {
+    width: 100%;
+    max-width: 100%;
+
+    & h2 {
+      font-size: 1rem;
+    }
+
+    & .header-selector {
+      font-size: var(--text-sm);
+    }
+  }
+
+  & .mainAppHeader {
+    & .box {
+      padding-right: 0.7rem !important;
+      padding-left: 0.7rem !important;
+    }
+  }
+
+  & .m-hide {
+    display: none !important;
+  }
+
+  & .title-header {
+    margin-left: 10px;
+    font-size: 0.9rem;
+  }
+
+  & .header-btn-hide-text {
+    & .@{ant-prefix}-btn {
+      & span {
+        display: none;
+      }
+
+      & .anticon {
+        margin: 0;
+      }
+    }
+  }
+
+  & .request-inner-flex {
+    & .header-section-m {
+      display: contents;
+
+      & .head-title-m {
+        margin-bottom: 5px;
+      }
+
+      & > span.flex {
+        float: left;
+      }
+    }
+
+    & > .flex {
+      float: left;
+    }
+  }
+
+  & .mobile-tab-panel {
+    & .master-in-box {
+      display: contents;
+    }
+
+    & .overflow-x-hidden.overflow-y-hidden {
+      overflow-y: auto;
+    }
+  }
+  //& .form-scroller-auto {
+  //  & .__panel.__hidebar {
+  //    overflow: auto !important;
+  //  }
+  //}
+  & .@{ant-prefix}-layout-sider-collapsed {
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    overflow: hidden;
+  }
+
+  & .flex-normal-m {
+    flex-flow: column;
+  }
+  & .@{ant-prefix}-drawer-content-wrapper {
+    width: 100% !important;
+  }
+}

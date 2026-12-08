@@ -1,0 +1,60 @@
+// stylelint-disable-next-line
+@panel-side-box-shadow: -1px 6px 6px 0 rgba(0, 0, 0, 0.2);
+
+.text-inherit {
+  color: inherit;
+}
+
+// Phone numbers, IDs and other locale-independent values must stay LTR: under RTL
+// the bidi algorithm moves neutrals (+, -, (), spaces) to the wrong end of the digits.
+.ltr-field {
+  input {
+    direction: ltr;
+  }
+}
+
+// Only the character order is wrong under RTL — the field still belongs to the RTL
+// form, so restore the right edge that `direction: ltr` would otherwise flip to left.
+body.rtl .ltr-field input {
+  text-align: right;
+}
+
+// Read-only counterpart: isolate keeps the value a single LTR run without
+// dragging the surrounding RTL layout to the left.
+.ltr-value {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.blank-avatar {
+  background-color: var(--primary) !important; /* bg-primary */
+  display: flex !important; /* flex */
+  align-items: center !important; /* items-center */
+}
+
+.disabled {
+  cursor: not-allowed;
+}
+
+.left-shadow-only {
+  box-shadow: @panel-side-box-shadow;
+
+  position: relative; /* relative */
+
+  &::after {
+    position: absolute;
+    right: 0;
+    bottom: -15px;
+    left: 0;
+    height: 15px;
+    content: ' ';
+    background-color: var(--page-background-color);
+  }
+}
+
+.used-count-pill {
+  line-height: @tag-height;
+  color: var(--primary);
+  background-color: rgba(9, 157, 217, 0.3);
+  border: none;
+}

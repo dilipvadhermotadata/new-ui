@@ -1,0 +1,71 @@
+import { Meta, Canvas, Story } from '@storybook/addon-docs/blocks'
+import { DocTable, Callout } from '../_docs/DocTable'
+import * as StateStories from './States.stories'
+
+<Meta of={StateStories} />
+
+# Empty, Loading & Error States
+
+Any region that fetches data can be **loading**, **loaded**, **empty** or **failed**. Design all four — a screen
+that only has the "loaded" design will ship with a blank box in the other three.
+
+<Canvas of={StateStories.Lifecycle} sourceState="none" />
+
+```vue
+<FlotoContentLoader :loading="loading" skeleton="table">
+  <FlotoLoadError v-if="error" :message="error">
+    <MButton variant="default" @click="load">Try again</MButton>
+  </FlotoLoadError>
+  <FlotoNoData v-else-if="!rows.length">
+    <template #message>No requests match your filters</template>
+    <template #action><MButton @click="clearFilters">Clear filters</MButton></template>
+  </FlotoNoData>
+  <RequestTable v-else :rows="rows" />
+</FlotoContentLoader>
+```
+
+## Loading — `FlotoContentLoader`
+
+Wrap the region and pass `:loading`. While loading it renders a **skeleton shaped like the content**, then fades
+the content in. Loaders register in a shared loading store, so a page can tell when everything has settled.
+
+<Story of={StateStories.Skeletons} />
+
+<DocTable rows={[
+  ['`skeleton`', 'Use for'],
+  ['`table`', 'Grids and list pages (fills the available height).'],
+  ['`list`', 'Settings lists, toggles, simple rows.'],
+  ['`form`', 'Create / edit pages (`show-right-panel` via `skeleton-props`).'],
+  ['`card` / `card-list`', 'Card grids / stacked cards (tasks, relations).'],
+  ['`detail` / `detail-v2`', 'Ticket detail pages.'],
+  ['`chart`, `kpi`, `graph`, `workflow`, `audit`, `overview`, `ai`, `admin-shell`', 'Their matching widgets / screens.'],
+  ['(none)', 'Generic default skeleton.'],
+]} />
+
+- Prefer skeletons to spinners for anything that takes the full region. Use `MButton :loading` for actions and
+  `loadingToast` only for long background work.
+- Don't show a skeleton for less than ~300ms of work if you can avoid it — it flickers. Do keep the previous data
+  visible while **re**-loading a list (refresh, paging) instead of flashing the skeleton.
+
+## Empty — `FlotoNoData`
+
+<Story of={StateStories.EmptyStates} />
+
+- Say **what** is empty and, when useful, **why** ("No requests match your filters" vs "No requests yet").
+- Offer the next step in the `#action` slot: *Create*, *Clear filters*, *Import*. One primary action at most.
+- `size="small"` inside panels and widgets; the default (`h4`) for full pages. `type="image"` (any value other
+  than the default `flotomate`) shows the `MNoData` illustration for large, first-run empty states.
+
+## Error — `FlotoLoadError`
+
+The component is registered as **`FlotoLoadError`** (file `_base-loading-error.vue`).
+
+<Story of={StateStories.ErrorStates} />
+
+- Put a **retry** in the default slot for transient failures. It is hidden automatically for
+  `authorization-error` — retrying won't grant permission.
+- Pass the server's `userMessage` as `message` when it is understandable; otherwise use the default text.
+- Errors of a **user action** (save, delete) are not load errors: show a notification and keep the form — see
+  *Confirmation & Feedback*.
+
+<Callout tone="info" title="Storybook tip:">Reproduce slow and failing responses with `parameters.mockApi` — `delay: 1500` for the skeleton, `status: 500` for the error state.</Callout>

@@ -1,0 +1,126 @@
+@import 'vendor.less';
+@import 'animations.less';
+@import 'common.less';
+@import 'buttons.less';
+@import 'fonts.less';
+@import 'utils.less';
+@import 'text.less';
+@import 'scrollbar.less';
+@import 'dnd.less';
+@import 'drawer.less';
+@import 'dropdown.less';
+@import 'cascader.less';
+@import 'input.less';
+@import 'select.less';
+@import 'rich-text.less';
+@import 'upload.less';
+@import 'conversation.less';
+@import 'table.less';
+@import 'highlight.less';
+@import 'hierarchy.less';
+@import 'general.less';
+@import 'layout.less';
+@import 'popover.less';
+@import 'steps.less';
+@import 'print.less';
+@import 'pagination.less';
+@import 'nav.less';
+@import 'header.less';
+@import 'drop-menu.less';
+@import 'left-list.less';
+@import 'content-bar.less';
+@import 'form.less';
+@import 'modal.less';
+@import 'widget.less';
+@import 'side-bar.less';
+@import 'widget-chart.less';
+@import 'notification.less';
+@import 'discovery-boat.less';
+@import 'tabs.less';
+@import 'checkbox.less';
+@import 'radio.less';
+@import 'tags.less';
+// badge.less moved to the shared UI library (ui/style/override/badge.less)
+@import 'loader.less';
+// menu.less moved to the shared UI library (ui/style/override/menu.less)
+@import 'dashboard.less';
+@import 'float-button.less';
+// @import 'topology.less';
+@import 'severity.less';
+@import 'chat.less';
+// Split out of one 600-line detail-layout.less — order matters:
+// detail-text.less first (--detail-gutter, .detail-count-badge mixin, the
+// type ramps) since the shell/sidebar files below use them.
+@import 'detail-text.less';
+@import 'detail-v2-shell.less';
+@import 'detail-v2-sidebar-shell.less';
+@import 'detail-v2-sidebar-panel.less';
+@import 'variable.less';
+@import 'canvas-layout.less';
+@import 'pan.less';
+// @import 'audio-player.less';
+@import 'responsive.less';
+@import 'workflow.less';
+@import 'markdown.less';
+@import 'ai-chatbot.less';
+@import 'slider.less';
+@import 'admin-ui.less';
+@import 'auth-rebrand.less';
+@import 'asset-overview.less';
+
+// stylelint-disable-next-line
+body {
+  overflow: hidden;
+}
+
+// Ensure Ant Design components inherit the same font as Vue 2
+html,
+body,
+.@{ant-prefix},
+.@{ant-prefix}-layout,
+.@{ant-prefix}-typography,
+.@{ant-prefix}-btn,
+.@{ant-prefix}-input,
+.@{ant-prefix}-select,
+.@{ant-prefix}-table,
+.@{ant-prefix}-form,
+.@{ant-prefix}-modal,
+.@{ant-prefix}-drawer,
+.@{ant-prefix}-menu,
+.@{ant-prefix}-tabs,
+.@{ant-prefix}-tooltip,
+.@{ant-prefix}-popover,
+.@{ant-prefix}-pagination {
+  font-family: @font-family !important;
+  // color: var(--page-text-color) !important;
+}
+
+// Normalize native form controls too
+input,
+button,
+select,
+textarea {
+  font-family: @font-family !important;
+}
+
+// Clean, stable override for all Ant components
+// Prefer generic ant-* selectors over dev-only hashed wrappers
+[class^='ant-'],
+[class*=' ant-'] {
+  font-family: @font-family !important;
+}
+
+:root:not([data-theme='dark-theme']) {
+  .@{ant-prefix}-tooltip-inner {
+    background: var(--wf-node-info-bg) !important;
+    color: var(--wf-node-info-title) !important;
+  }
+
+  .@{ant-prefix}-tooltip-arrow {
+    --antd-arrow-background-color: var(--wf-node-info-bg);
+
+    &::before {
+      background: var(--wf-node-info-bg) !important;
+    }
+  }
+}

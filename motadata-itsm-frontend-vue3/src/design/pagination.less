@@ -1,0 +1,179 @@
+.@{ant-prefix}-pagination {
+  .@{ant-prefix}-pagination-item a {
+    color: var(--page-text-color);
+  }
+  text-align: left;
+  display: flex; // keep total and controls on one line
+  align-items: center;
+  // flex-wrap: nowrap;
+  font-size: 0.8rem;
+  justify-content: space-between; // Space out elements
+  &.pagination-bar {
+    .@{ant-prefix}-select {
+      .@{ant-prefix}-select-arrow {
+        color: var(--neutral-light) !important;
+      }
+    }
+  }
+
+  &.mini {
+    .@{ant-prefix}-pagination-item,
+    .@{ant-prefix}-pagination-prev,
+    .@{ant-prefix}-pagination-next {
+      margin-right: 4px;
+    }
+  }
+
+  & li {
+    width: auto;
+    min-width: 30px !important;
+    height: 32px !important;
+    padding: 0 5px !important;
+    margin-right: 10px !important;
+    line-height: 30px !important;
+    border-radius: 4px !important;
+    & .@{ant-prefix}-select-dropdown {
+      .@{ant-prefix}-select-item {
+        margin-right: 0 !important;
+      }
+    }
+
+    & a {
+      font-weight: normal;
+    }
+
+    &:hover {
+      color: var(--page-text-color) !important;
+      background: var(--neutral-lightest) !important;
+      box-shadow: none !important;
+
+      & a {
+        font-weight: normal;
+        color: var(--page-text-color) !important;
+      }
+    }
+    &.@{ant-prefix}-pagination-item-active {
+      color: var(--neutral-regular) !important;
+      background: var(--neutral-lightest) !important;
+      box-shadow: none !important;
+
+      & a {
+        font-size: var(--text-sm);
+        font-weight: normal;
+        color: var(--page-text-color) !important;
+      }
+
+      &:hover {
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  }
+  & .@{ant-prefix}-pagination-item-ellipsis {
+    position: relative;
+    display: inline-block;
+    color: var(--neutral-light) !important;
+    vertical-align: middle;
+  }
+  & li.@{ant-prefix}-pagination-total-text {
+    // float: right;
+    width: auto;
+    height: auto;
+    margin-right: 0;
+    font-size: var(--text-sm);
+    color: var(--neutral-light);
+    order: 3; // Move to right side
+    display: flex;
+    justify-content: end;
+
+    &:hover {
+      color: var(--neutral-light);
+      background: none !important;
+    }
+  }
+  & li.@{ant-prefix}-pagination-prev,
+  li.@{ant-prefix}-pagination-next {
+    padding: 0 !important;
+
+    & a {
+      color: var(--page-text-color) !important;
+      border-radius: 4px !important;
+
+      &:hover {
+        color: var(--page-text-color) !important;
+        background: var(--action-dropdown-hover-bg) !important;
+      }
+    }
+  }
+  & li.@{ant-prefix}-pagination-options {
+    padding: 0 !important;
+    margin: 0.5rem !important;
+    order: 1; // Move to left side
+    & .@{ant-prefix}-select {
+      padding: 0;
+      margin: 0;
+      width: auto !important;
+      min-width: 60px !important;
+      & .@{ant-prefix}-select-selector {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 32px !important;
+        padding: 0 8px !important;
+        background: var(--neutral-lightest) !important;
+        border: transparent !important;
+        border-radius: 4px !important;
+        .@{ant-prefix}-select-arrow .@{ant-prefix}icon {
+          color: var(--neutral-light) !important;
+        }
+
+        font-size: var(--text-sm);
+        line-height: 30px;
+      }
+    }
+  }
+}
+
+// Ant Design Vue v4 renders arrow icons using .anticon (svg). Hide them
+.@{ant-prefix}-pagination-prev .@{ant-prefix}-pagination-item-link .anticon,
+.@{ant-prefix}-pagination-next .@{ant-prefix}-pagination-item-link .anticon {
+  display: none !important;
+}
+
+.@{ant-prefix}-pagination-prev .@{ant-prefix}-pagination-item-link {
+  position: relative;
+
+  &::before {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+    content: '';
+    background: url('/public/images/pagination-left.public.svg') no-repeat center center;
+    background-size: contain;
+  }
+
+  &:hover {
+    background: var(--neutral-lightest) !important;
+    box-shadow: none !important;
+  }
+}
+
+.@{ant-prefix}-pagination-next .@{ant-prefix}-pagination-item-link {
+  position: relative;
+
+  &::before {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+    content: '';
+    background: url('/public/images/pagination-right.public.svg') no-repeat center center;
+    background-size: contain;
+  }
+
+  &:hover {
+    background: var(--neutral-lightest) !important;
+    box-shadow: none !important;
+  }
+}

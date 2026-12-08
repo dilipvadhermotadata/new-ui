@@ -1,0 +1,2529 @@
+{
+  "name": "Patch (Main)",
+  "stats": {
+    "pages": 5,
+    "features": 212,
+    "tests": 128,
+    "improvements": 33
+  },
+  "pg": [
+    {
+      "id": "patch-catalog",
+      "name": "Patch Catalog",
+      "icon": "&#128451;",
+      "color": "var(--ac)"
+    },
+    {
+      "id": "patch-automation",
+      "name": "Automated Workflows",
+      "icon": "&#128260;",
+      "color": "var(--ac)"
+    }
+  ],
+  "features": [
+    {
+      "id": "patch-list",
+      "title": "Patch List",
+      "icon": "&#128451;",
+      "group": "patch-catalog",
+      "route": "/patch",
+      "groups": [
+        {
+          "name": "List View & Table",
+          "items": [
+            {
+              "tag": "PAGE LOAD",
+              "text": "Load the patch catalog page with a paginated table fetching all patches via searchPatchApi. The route /patch renders inside FlotoCrudContainer with keyboard navigation enabled and the patch module name."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "Auto-load the previously selected search/qualification from the page store so that if a user had filtered to \"declined patches\" earlier, the same filter re-applies on re-entry."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "Restore the last-viewed page number from the page-store patchPageData.current so pagination position is preserved across navigation."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "Restore the user's column preferences via preferenceComputed.defaultListingColumns('patch') — if a user previously hid kbId and added patchType, those choices persist."
+            },
+            {
+              "tag": "HEADER",
+              "text": "See the page title \"Patches\" pluralized via tc('patch', 2) in the page header, with an optional back-link when embedded in dashboards."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Click the Search Selector chip dropdown (FlotoSearchSelector) to switch between saved system searches (e.g., All Patches, Declined Patches, Missing Patches), allow-pin, persist across sessions."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Type into the FlotoSearchBar qualification builder to add filter criteria by any patch attribute — category equals X, severity equals critical, release date after Y, etc. Keywords disabled; criteria persisted per user."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "The search bar is hidden (invisible class) when the currently active search is a Spam or Archived qualification — spam/archived views don't support extra filtering."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Click the Export icon (file-export) to open the ExportDrawer — hidden when no items exist or when the archived qualification is active."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Click the Download (excel/csv) icon to open ExportButton dropdown offering Excel or CSV. Default format is Excel. Applies password if attachmentPassword preference is set."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Click the Refresh icon (sync) to re-fetch the list from the server. The spinner shows briefly; no confirmation."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Click the Download Patch icon (download-patch-btn) to trigger downloadAllPatchApi for the currently filtered patches — shows a spinning spinner-third while processing. Hidden when archived qualification active or no items."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Click the Column Selector icon to open a popover listing all available columns — toggle checkboxes to show/hide columns, drag to reorder. Changes persist via updateModulePreference."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Click the \"Create Patch\" link/button in the top-right to navigate to /patch/create, pre-setting configType route param to patch."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Table shows 25 available columns (defined in helpers/table-columns.js), defaults enabled: Patch ID (name, 150px, sortable, locked-visible), Name/Title (title, 300px, sortable, locked), Patch Category (category, 160px), Severity (severity, 160px, sortable, shows color pill), Release Date (releaseDate, 150px, sortable), Bulletin ID (bulletinId, 150px, sortable), Approval Status (patchApprovalStatus, 150px), Missing Systems (missingSystems, 150px, numeric), Installed Systems (installedSystems, 150px, numeric)."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Additional optional columns available via column selector: Download Status, Download Size (bytes-formatted), Approved On (datetime), Reboot Required, Support Uninstallation (yes/no), Description, Test Status, Tags, Patch Status (draft/published), Patch Source (patch_scanning/manual), Upload Status, UUID, Patch Type (os_patch/third_party), Created By (user avatar), Last Updated Date, Last Updated By."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Click the Patch ID cell to open the patch in a new tab or inline — renders via ResourceListTitle with an external link icon."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Severity cell displays a colored pill via PatchSeverityPicker (disabled mode): Critical=red, Important=orange, Moderate=brown, Low=dark, Unspecified=grey."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Approval Status cell displays via PatchApprovalStatusPicker: Not Approved (yellow), Approved (green), Declined (red) pill."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Download Status cell displays via PatchDownloadStatusPicker: Pending, Pending on DMZ, In Progress, Success, Failed."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Download Size column shows human-readable bytes (e.g., 12.4 MB) using the bytes filter."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Reboot Required column shows translated yes / no / may_be from the reboot-behaviour options map."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Tags column shows tags joined by commas with the full list shown as the cell's title tooltip; renders --- when empty."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Click any sortable column header (Patch ID, Name, Severity, Release Date, Bulletin ID, Download Size, Approved On, Last Updated Date, Last Updated By, Created By) to sort ascending/descending."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Click a table row to navigate to /patch/:id — calls handleItemSelected which uses modulesStore.getModuleRoute('patch','view',...)."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Select one or multiple rows via checkboxes to activate the bulk-action toolbar. The header checkbox toggles all on current page."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Keyboard navigation is enabled (allow-keyboard-navigation) — up/down arrows move the cursor row, Enter activates the focused row."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Infinite scroll / page-size pagination via FlotoCrudContainer — page change emits pageChange which clears bulkUpdateErrors."
+            }
+          ]
+        },
+        {
+          "name": "Bulk Actions",
+          "items": [
+            {
+              "tag": "BULK ACTION",
+              "text": "Select multiple patches to see the bulk action menu with three default actions in list mode: Download to File Server, Approve, Decline."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Click Download to File Server to open a confirmation modal \"Confirm download of N patches?\" — confirms with spinner, calls downloadPatchApi, refreshes list on success."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Click Approve to open a confirm modal \"Confirm approve patch/patches?\" with a green checkmark icon — confirms and calls bulkApprovePatchApi."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Click Decline to open a confirm modal \"Confirm decline patch/patches?\" with a red X icon — confirms and calls bulkDeclinePatchApi. The button label says \"Ignore\" instead of \"Decline\" when in computer-scoped view (computerId present)."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Decline button is hidden when the current saved-search is \"declined patches\" (already declined — no sense declining again)."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "In missing mode (e.g., patches missing on a computer), bulk actions are replaced with \"Install Patch\" and optionally \"Decline\" (if computerId present)."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "In installed mode, the only bulk action is \"Uninstall Patch\"."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "In deployment mode, the bulk action is \"Delete\"."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Install Patch / Uninstall Patch opens a confirmation modal \"Confirm deploy patch?\" with a warning icon — confirming navigates to the remote-deployment create page with patchIds and action (install/uninstall) passed via router state."
+            }
+          ]
+        },
+        {
+          "name": "Export Flow",
+          "items": [
+            {
+              "tag": "DRAWER",
+              "text": "Open the Export Drawer to configure export — supports picking columns from a checklist of all available columns, format (excel/csv), and optional password-protected attachment."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Export honors the current qualification filter — if a saved search is applied, only matching patches are exported."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "The export password field uses getEncryptedPassword — either the per-export password or the user's default attachmentPassword preference is used when the enabled toggle is on."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Click the Download button to trigger downloadApi('patch', requestData) — returns a file download. Honors default selected columns of the current column preference."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "patch-create",
+      "title": "Create Manual Patch",
+      "icon": "&#128221;",
+      "group": "patch-catalog",
+      "route": "/patch/create",
+      "groups": [
+        {
+          "name": "Header",
+          "items": [
+            {
+              "tag": "HEADER",
+              "text": "See the page title \"Create Manual Patch\" set via create_manual_patch translation key, with a back-link to /patch."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Click the Create button (create-btn) to submit the manual patch form — shows spinner via processing state."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Click Cancel (cancel-btn) to navigate back to /patch without saving."
+            }
+          ]
+        },
+        {
+          "name": "Manual Patch Form",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Fill in Title (required, short_text validation, auto-focus) — the patch's user-facing name. Max short_text length applies; validation runs on submit."
+            },
+            {
+              "tag": "FORM",
+              "text": "Fill in Description (textarea, 2 rows, optional) — no strict validation, supports multi-line text."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Patch Category (required) via PatchCategoryPicker — options: Tools, Feature Packs, Service Packs, Update Rollups, Definition Updates, Critical Updates, Updates, Hotfix, Security Updates."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Severity (required) via PatchSeverityPicker — options: Critical (red), Important (orange), Moderate (brown), Low (dark), Unspecified (grey)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Fill in Bulletin ID (optional text field) — free-form string for vendor bulletin references."
+            },
+            {
+              "tag": "FORM",
+              "text": "Fill in KB Number (optional text field) — free-form string for Microsoft KB numbers."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Release Date (required, nonzero) via FlotoDatePicker with time — restricted to dates on or before today (max-date: Moment().valueOf())."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Reboot Required (required) via FlotoDropdownPicker — options: Yes, No, May be."
+            },
+            {
+              "tag": "FORM",
+              "text": "Toggle Support Uninstallation (MSwitch) — boolean: when ON, indicates the manual patch can be uninstalled post-deployment."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Architecture (required) via FlotoDropdownPicker — options: 32 BIT, 64 BIT."
+            },
+            {
+              "tag": "FORM",
+              "text": "Fill in Reference URL (optional, ip_or_host validation) — URL or hostname where the patch documentation lives."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Applications via the OsApplicationSelectionComponent (Windows platform, manual-patch mode, allow-product-type-filter) — scrollable table of OS applications whose height auto-calculates from selection count."
+            },
+            {
+              "tag": "FORM",
+              "text": "On submit, manualpatchcreateApi creates the patch; on success, the user is redirected to /patch/:id for the newly created manual patch."
+            },
+            {
+              "tag": "FORM",
+              "text": "Default platform for manual patches is windows and cannot be changed (manual patches are Windows-only)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "patch-detail",
+      "title": "Patch Detail / View",
+      "icon": "&#128269;",
+      "group": "patch-catalog",
+      "route": "/patch/:id",
+      "groups": [
+        {
+          "name": "Header & Navigation",
+          "items": [
+            {
+              "tag": "HEADER",
+              "text": "See the patch's display name as the page title via FlotoPageHeader, with a resource-name-pill showing the shield-alt icon and the patch's internal name/ID."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Click the back button (FlotoBackButton) to return to the patch list."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Click Previous (previous-btn) to navigate to the prior patch in the current filtered list (uses patchPreviousItemId getter). Button hidden when there's no previous."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Click Next (next-btn) to navigate to the next patch in the list. Button hidden at the end of the list. Keyboard shortcuts previous-page and next-page on the global bus also trigger these."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Click the Refresh icon to re-fetch the patch (getApi(resourceId)) and re-render the active tab (if reRenderTabs matches)."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Click the Edit icon (pencil) next to the title to open the FlotoDrawerForm for editing the subject — visible only when patch status is NOT published."
+            },
+            {
+              "tag": "HEADER",
+              "text": "If patch status is draft, see a Publish button (publish-btn) — clicking opens the ConfirmPublishPatchModal with a green check icon and message \"Are you sure you want to publish this patch?\"."
+            },
+            {
+              "tag": "HEADER",
+              "text": "For non-definition-update patches with approval status not_approved or declined, see an Approve button (green tint, check icon) — opens a confirmation modal \"Confirm approve patch?\" and calls bulkApprovePatchApi([id])."
+            },
+            {
+              "tag": "HEADER",
+              "text": "For non-definition-update patches with approval status not_approved or approved, see a Decline button (red tint, times icon) — opens confirmation \"Confirm decline patch?\" and calls bulkDeclinePatchApi([id])."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Approve and Decline buttons are HIDDEN for patches in category definition_updates (definition updates are auto-approved)."
+            },
+            {
+              "tag": "MODAL",
+              "text": "The Confirm Publish modal cannot be dismissed by clicking outside (prevent-auto-close-on-confirm). Confirming calls update({status: 'published'}, true)."
+            }
+          ]
+        },
+        {
+          "name": "Primary Row (inline fields)",
+          "items": [
+            {
+              "tag": "DETAIL",
+              "text": "See Patch Category field via PatchCategoryPicker — editable ONLY when source is manual AND status is not published; otherwise disabled/read-only."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "See Severity field via PatchSeverityPicker — always disabled/read-only regardless of source."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "See Approval Status via PatchApprovalStatusPicker — always disabled. Shows colored pill (yellow/green/red)."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "See Test Status via PatchTestStatusPicker — always disabled. Options: Not Tested, In Testing, Success, Failed."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "See Release Date read-only — formatted via datetime filter without time portion. Shows --- when null."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "See KB Number read-only — shown ONLY when resource.platform === 'windows'. Shows --- when null."
+            }
+          ]
+        },
+        {
+          "name": "Secondary Row (inline fields)",
+          "items": [
+            {
+              "tag": "DETAIL",
+              "text": "See Superseded Status read-only (yes/no) — shown ONLY when platform is windows AND source is NOT manual."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "See Bulletin ID read-only — shows --- when null."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "See Reference URL read-only as a clickable <a target=\"_blank\"> link when present, otherwise ---."
+            }
+          ]
+        },
+        {
+          "name": "Tags Row",
+          "items": [
+            {
+              "tag": "DETAIL",
+              "text": "Edit tags via FlotoTagsPicker (variant neutral-lighter) — confirm-before-remove behavior. Changes are saved via updateApi with the tags array. Disabled when the whole view is disabled."
+            }
+          ]
+        },
+        {
+          "name": "Sidebar (read-only Other Info)",
+          "items": [
+            {
+              "tag": "SIDEBAR",
+              "text": "See the heading \"Other Info\" in the sidebar, pinned at the top via MAffix, with a divider below."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See UUID field — shows the patch's internal UUID or ---."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Architecture field via FlotoDropdownPicker (disabled, read-only style) — options: 32 BIT, 64 BIT."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Source field via FlotoDropdownPicker (disabled) — options: Patch Scanning, Manual."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Status field via FlotoDropdownPicker (disabled) — options: Draft, Published."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Upload Status field — shown ONLY when source === 'manual'. Options: Yet to Upload, Success."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Download Status via PatchDownloadStatusPicker (disabled) — Pending, Pending on DMZ, In Progress, Success, Failed."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Download On field — formatted datetime or ---."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Download Size field — human-readable bytes (e.g., 45.2 MB)."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Reboot Required field via RebootBehaviourPicker (disabled, text-only)."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Support Uninstallation field — shows yes/no translated."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Approved By field — renders FlotoUserDrawer with the approver's user ID. Shows --- when not approved."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Approved On field — formatted datetime or ---."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Patch Type field — shown only when patchType is set. Translated label (os_patch/third_party)."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Created Time field with absolute datetime and time-ago (e.g., 2 days ago) in parentheses."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Last Updated Date with absolute datetime and time-ago."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Created By field — FlotoUserDrawer with the creator's user ID (clickable to open the user profile drawer)."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Last Updated By field — FlotoUserDrawer with user data. Disabled for portal-login users."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "Toggle the sidebar open/closed via a chevron button (right/left). Sidebar toggle is HIDDEN when isAdditionalInfoExpanded is true."
+            }
+          ]
+        },
+        {
+          "name": "Action Menu (ellipsis)",
+          "items": [
+            {
+              "tag": "ROW ACTION",
+              "text": "Click the ellipsis (action-btn) in the header actions to open the action dropdown MDropdown — visible only when allowActionMenu computed returns true (approval/deployment/source rules)."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "See \"Deploy Patch\" menu item when approval status is approved and (source is NOT manual AND missingSystems > 0) OR (source is manual AND status is published). Opens FlotoConfirmModal \"Confirm deploy patch\" then navigates to remote-deployment/create with the patchId in state."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "See \"Download to File Server\" menu item when downloadStatus !== 'success' AND source is NOT manual. Opens a confirmation modal with a download icon and message \"Confirm download patch?\", triggers downloadPatchApi."
+            }
+          ]
+        },
+        {
+          "name": "Edit Subject Drawer",
+          "items": [
+            {
+              "tag": "DRAWER",
+              "text": "Open the Edit Subject drawer (triggered by the pencil icon next to the title) — renders FlotoDrawerForm with header \"Edit: {patch.name}\"."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Edit Title (required, short_text) in the drawer."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Edit Description (rich text editor via FlotoRichEditor, affix-toolbar disabled)."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Edit Bulletin ID (text)."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Edit KB Number (text)."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Edit Release Date via FlotoDatePicker (required, nonzero, max-date = now, show-time)."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Edit Reference URL (optional, ip_or_host validation)."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Click Update (update-btn, shows spinner) to persist via updateApi. Click Cancel (cancel-btn) to close without saving."
+            }
+          ]
+        },
+        {
+          "name": "Tab: Computers",
+          "items": [
+            {
+              "tag": "TAB",
+              "text": "See the Computers tab (icon from getIcon('computers')) — active by default on page load."
+            },
+            {
+              "tag": "TAB",
+              "text": "Inside Computers tab, see 3 vertical sub-tabs via MTab position=\"left\": Missing, Installed, Ignored."
+            },
+            {
+              "tag": "TAB",
+              "text": "Missing sub-tab — lists computers where the patch is missing via searchComputerBasedOnPatchApi(resourceId, 'missing', ...). Uses FlotoComputerList with selectable rows, searchable, bulk actions allowed. Hidden column: patchEnabled."
+            },
+            {
+              "tag": "TAB",
+              "text": "Installed sub-tab — same list component showing computers where the patch is successfully installed."
+            },
+            {
+              "tag": "TAB",
+              "text": "Ignored sub-tab — shows computers that have declined/ignored the patch."
+            },
+            {
+              "tag": "TAB",
+              "text": "When source is manual, the Missing Computer drawer (MissingComputerDrawer) is available in add-controls — click to add new target computers to the manual patch."
+            },
+            {
+              "tag": "TAB",
+              "text": "Missing Computer drawer fetches computers via searchComputerApi with excludedIds = already-added items. Submit calls createComputerApi(resourceId, data) to map them to the patch."
+            },
+            {
+              "tag": "TAB",
+              "text": "Each row has a delete action (trash icon) with confirmation \"Confirm delete computer?\" — calls manualpatchDeleteApi(resourceId, [item.id])."
+            },
+            {
+              "tag": "TAB",
+              "text": "Action column is DISABLED when route.meta.moduleName === 'patch' AND resource.source === 'patch_scanning' — scanned patches don't allow manual computer management."
+            },
+            {
+              "tag": "TAB",
+              "text": "Bulk delete selected computers via handleBulkDelete — calls manualpatchDeleteApi(resourceId, ids) and refreshes."
+            }
+          ]
+        },
+        {
+          "name": "Tab: Affected Products",
+          "items": [
+            {
+              "tag": "TAB",
+              "text": "See the Affected Products tab — shows a header row listing Supported Languages (comma-separated translated names via languageMap fetched from getAllLanguagesApi)."
+            },
+            {
+              "tag": "TAB",
+              "text": "Below the languages header, OsApplicationList displays affected OS applications filtered by the patch's affectedProducts IDs and platform (windows/mac/linux variants). Hidden columns: servicePack, vendorName."
+            }
+          ]
+        },
+        {
+          "name": "Tab: File Details (Download URL)",
+          "items": [
+            {
+              "tag": "TAB",
+              "text": "See the File Details tab — shows a table of download files via FlotoCrudContainer (as-table, per-page:1000). Loading skeleton while getLanguageMap fetches."
+            },
+            {
+              "tag": "TAB",
+              "text": "Table columns always visible: Sr No (70px), File Name, Size (180px, bytes-formatted), Language."
+            },
+            {
+              "tag": "TAB",
+              "text": "Platform-conditional columns — OS Version and Architecture appear ONLY when platform is one of: mac, unix_ubuntu, unix_mint, unix_centos, unix_red_hat, unix_open_suse, unix_suse, unix_debian, unix_pardus, unix_oracle_linux, unix_rocky_linux, unix_alma_linux."
+            },
+            {
+              "tag": "TAB",
+              "text": "Click Copy URL icon (copy) in the Actions column — copies the file's download URL to clipboard. Tooltip switches from \"Copy URL\" to \"URL Copied!\" during hover after copy. Shown only when source is NOT manual."
+            },
+            {
+              "tag": "TAB",
+              "text": "For manual source patches, each file row shows a FlotoDownloadLink icon — downloads the file directly via download/file/{refFileName} with a loading state."
+            },
+            {
+              "tag": "TAB",
+              "text": "For non-manual patches on non-Unix/Red-Hat platforms, each row has a direct <a target=_blank> anchor with the file's URL and a download icon tooltip."
+            },
+            {
+              "tag": "TAB",
+              "text": "For manual source patches, each row has a FlotoDeleteBtn — confirmation message \"Confirm delete file?\"; deleting calls updateApi with filtered downloadFileDetails. Disabled when status is published."
+            },
+            {
+              "tag": "TAB",
+              "text": "Click Upload File button (PatchFileUploadBtn, shown only when status is draft AND source is manual) to open a popover with a file upload form."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Upload File popover contains a title \"Upload File\" and a FlotoForm with FlotoAttachment — allowed extensions: cab, msi, exe, msu, msp. Upload API is /api/upload/bigdeliverable?type=patches."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Click Upload submit button to call uploadPatchFileDetailsApi(resourceId, [...newFiles, ...defaultFileData]); closes popover and refreshes the list on success. Cancel closes without saving."
+            }
+          ]
+        },
+        {
+          "name": "Tab: Installation & Audit",
+          "items": [
+            {
+              "tag": "TAB",
+              "text": "See the Installation tab — renders InstallationCommandList (from item-selection-list/command-list) with type=patch, configType=PATCH_REMOTE_DEPLOYMENT, searchable, hidden column result. Lists all remote-deployment commands for this patch."
+            },
+            {
+              "tag": "TAB",
+              "text": "See the Audit Trail tab — renders AuditContainer showing chronological changes to the patch (who approved, who published, field modifications, etc.)."
+            }
+          ]
+        },
+        {
+          "name": "Tab: Superseded (Windows only)",
+          "items": [
+            {
+              "tag": "TAB",
+              "text": "Superseded tab is VISIBLE ONLY when patch.platform === 'windows'."
+            },
+            {
+              "tag": "TAB",
+              "text": "Inside Superseded tab, see 2 vertical sub-tabs: Superseded, Superseded By."
+            },
+            {
+              "tag": "TAB",
+              "text": "Superseded sub-tab fetches via getSupersededApi(uuid) — renders a hierarchical tree of patches that this patch supersedes. Each node shows KB ID (bold) and title."
+            },
+            {
+              "tag": "TAB",
+              "text": "Click the chevron-right icon on any tree node to expand — fetches getSupersededByApi or getSupersededApi child items based on the active type."
+            },
+            {
+              "tag": "TAB",
+              "text": "Click chevron-down on an expanded node to collapse. Expansion state tracked via expandedItemsUuids array."
+            },
+            {
+              "tag": "TAB",
+              "text": "If an expanded node has no children, an empty \"No Data\" state is shown inside the node."
+            },
+            {
+              "tag": "TAB",
+              "text": "Superseded By sub-tab — reverse direction — lists patches that supersede THIS patch."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "auto-patch-test",
+      "title": "Auto Patch Test",
+      "icon": "&#129514;",
+      "group": "patch-automation",
+      "route": "/patch/auto-patch-test",
+      "groups": [
+        {
+          "name": "List Table & Header",
+          "items": [
+            {
+              "tag": "PAGE LOAD",
+              "text": "Load auto-patch-test configurations via getApi(limit, offset) in FlotoCrudContainer (as-table, form-width 60%)."
+            },
+            {
+              "tag": "HEADER",
+              "text": "See the page title \"Auto Patch Tests\" via tc('auto_patch_test', 2) and a Create button (create-btn, primary variant) on the right."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Columns: ID (id), Name (displayName), Total Tests (totalTests), Pending Tests (pendingTests), Completed Tests (completedTests), Last Execution Time (lastRunTime, datetime), Next Execution Time (nextRunTime, datetime), Enable (switch, 70px), Actions."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Rows where numeric counts are null show ---; lastRunTime/nextRunTime when 0 or null also show ---."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Enable column shows MSwitch (small, pre-checked based on item.enabled) — toggling calls toggleEnableApi(id, {disabled: !$event}) then refreshes the list."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Click the pencil (edit) icon to open the inline CRUD form drawer with the row's data loaded."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Click the FlotoDeleteBtn (trash icon) — confirmation \"Confirm remove auto_patch_test?\" — calls deleteApi(item)."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Click the eye (view) icon to open the Deployments Drawer — 400ms delay for dropdown hide animation before opening."
+            }
+          ]
+        },
+        {
+          "name": "Create / Edit Form",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Fill in Name (required, short_text) — display-name-input."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Patch Categories (required, multiple) via PatchCategoryPicker — multi-select from 9 categories."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Patch Severities (optional, multiple) via PatchSeverityPicker — default selection: critical, important, moderate, low, unspecified."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select OS Platform (required) via OsPlatformPicker — disabled when editing (patch.id set), preventing platform changes on existing configs."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Application Selection Type via MRadioGroup (as-button) — options: All Application, Include Application, Exclude Application. Default: all_application."
+            },
+            {
+              "tag": "FORM",
+              "text": "When appSelectionType is NOT all_application, show the OsApplicationSelectionComponent — scrollable table of OS applications filtered by platform. Height auto-calculates based on selection count."
+            },
+            {
+              "tag": "FORM",
+              "text": "Changing platform resets osApplicationIds to [] and refreshes the selection component (watch on patch.platform)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Changing appSelectionType also resets osApplicationIds and refreshes the component."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Computer Group (required) via ComputerGroupPicker with admincall:false param."
+            },
+            {
+              "tag": "FORM",
+              "text": "Under \"Configuration Setting\" section (with divider), select Deployment Policy (required) via PatchDeploymentPicker (searchable, as-input)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Notify To technicians (multiple) via FlotoTechnicianPicker."
+            },
+            {
+              "tag": "FORM",
+              "text": "Set Expires After via FlotoEstimatedTimePicker — allowed units: hours, days. Validation: min_value:0|max_value."
+            },
+            {
+              "tag": "FORM",
+              "text": "Fill in Auto Approve After Days (required, min_value:0|max_value:100) via MInputNumber with day(s) suffix."
+            },
+            {
+              "tag": "FORM",
+              "text": "Toggle Retry Failed Configuration (MSwitch) — when ON, reveals the Retry Count field."
+            },
+            {
+              "tag": "FORM",
+              "text": "Fill in Retry Count (required, type=number, precision=0, min_value:0|max_value:5) — visible only when retry switch is ON."
+            },
+            {
+              "tag": "FORM",
+              "text": "Click Update/Create (update-create-btn, shows spinner) to submit via createApi or updateApi. Click Cancel to discard."
+            }
+          ]
+        },
+        {
+          "name": "Deployments Drawer",
+          "items": [
+            {
+              "tag": "DRAWER",
+              "text": "Drawer opens at 55% width with title \"{name}: {displayName}\" of the patch test."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Drawer contains 2 top-level tabs: Patch Deployment, Analytics."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "In Patch Deployment tab, see a search input (MInput with search icon) that filters deployments by name; refresh triggered on update."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Click the Filter dropdown (MDropdown with filter icon) to switch between filter states: All, Pending, Completed. Pending maps to ['pending','under_observation']; Completed maps to ['success','failed']."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Deployments table columns: ID (name, clickable link opens remote-deployment view in new tab), Name (displayName), Status (remoteDeployStage, text-only via remoteDeployStageOptions map), Test Status (testStatus, text-only via testStatusOptions map), Created Time (createdTime, datetime), Observation Start Time (observationStartTime, datetime), Remaining Approval Time (remainingApprovalTime, datetime), Actions."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Row Action: Mark as Failed icon (times, red) — disabled when testStatus !== 'under_observation'. Calls markDeploymentAsFailedApi(item.id) on click, then refreshes."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Analytics tab shows 6 summary metric cards: Patches Tested (count), Successfully Tested (green), Failed Tests (red), In Progress Tests (blue), Auto Approved (percentage, green), Active Tests (blue)."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Analytics tab shows a time filter dropdown (top-right): Today, Last 7 Days (default), Last 15 Days, Last 30 Days, This Week, This Month — refetches analytics on change."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Analytics tab shows Test Status pie/chart via AutomaticPatchTestStatus with 7 states: Draft, Ready to Deploy, In Progress, Completed, Expired, Cancelled, Partial Completed (color-coded)."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Analytics tab shows Patch Test Severity Distribution chart — Critical (red), Important (orange), Moderate (yellow), Low (green), Unspecified (grey)."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Analytics tab shows Patch Test Results Over Time chart grouped by Remote Office — each office shows success, fail, inProgress, other counts."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Close drawer via the Done button (done-btn, default variant) — triggers drawer hide with a 200ms delay reset of filterType back to pending."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "auto-patch-deployment",
+      "title": "Automatic Patch Deployment",
+      "icon": "&#128260;",
+      "group": "patch-automation",
+      "route": "/patch/automatic-patch-deployment",
+      "groups": [
+        {
+          "name": "List Table & Header",
+          "items": [
+            {
+              "tag": "PAGE LOAD",
+              "text": "Load automatic patch deployment configs via getAutomaticPatchDeploymentsApi in a 65%-form-width FlotoCrudContainer."
+            },
+            {
+              "tag": "HEADER",
+              "text": "See the page title \"Automatic Patch Deployments\" and a primary \"Create Automatic Patch Deployment\" button (create-auto-patch-deploy-btn)."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Columns: ID (name), Name (displayName), Last Execution Time (lastRunTime, datetime, --- when 0), Next Execution Time (nextRunTime, datetime, --- when 0), Enable (switch), Actions."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Enable switch (MSwitch, size small) — toggling calls toggleEnablePatchDeploymentApi({id, disabled}) and refreshes. checked = !item.disabled."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Click the pencil icon to edit in the drawer form."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Click the FlotoDeleteBtn (trash) with confirmation \"Confirm delete automatic_patch_deployment?\" — calls deleteAutomaticPatchDeploymentApi(id)."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Click the eye icon to open the Deployments Drawer after a 400ms delay."
+            }
+          ]
+        },
+        {
+          "name": "Create / Edit Form",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Fill in Name (required, short_text) via disply-name-input."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Patch Categories (required) via PatchCategoryPicker (patch-update-categories-picker, multiple, as-input) — validation label: Patch Category."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Patch Severities (optional) via PatchSeverityPicker (multiple). Default: [critical, important, moderate, low, unspecified]."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select OS Platform (required) via OsPlatformPicker — disabled when editing (formData.id set)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Application Type via MRadioGroup (as-button): All Application, Include Application, Exclude Application. Default: all_application."
+            },
+            {
+              "tag": "FORM",
+              "text": "When appSelectionType is NOT all_application, show OsApplicationSelectionComponent — scrollable table sized by selection count."
+            },
+            {
+              "tag": "FORM",
+              "text": "Changing platform OR appSelectionType resets osApplicationIds and agentIds to []."
+            },
+            {
+              "tag": "FORM",
+              "text": "Under \"Target Computer\" section with divider, select Remote Office(s) (dynamically required — required ONLY when no direct computers are selected) via DeploymentTargetComponent."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Computer(s) (dynamically required — required ONLY when no remote offices are selected) via ComputerSelectionComponent filtered by platform."
+            },
+            {
+              "tag": "FORM",
+              "text": "Under \"Configuration Setting\" section, select Deployment Policy (required) via DeploymentPolicyPicker (as-input)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Notify To technicians (multiple) via FlotoTechnicianPicker (as-input)."
+            },
+            {
+              "tag": "FORM",
+              "text": "Set Expires After via FlotoEstimatedTimePicker — allowed units: hours, days; validation min_value:0|max_value."
+            },
+            {
+              "tag": "FORM",
+              "text": "Fill in Deploy After Approval (days) via MInputNumber — precision=0, min=0, max=100; validation max_value:100|min_value:0. Shows day(s) suffix via MInputGroup."
+            },
+            {
+              "tag": "FORM",
+              "text": "Select Schedule Type (required) via FlotoDropdownPicker — options: Once, Daily, Weekly, Monthly, Interval."
+            },
+            {
+              "tag": "FORM",
+              "text": "When Schedule Type is Once, render OnceInput — one-time schedule picker with date/time."
+            },
+            {
+              "tag": "FORM",
+              "text": "When Schedule Type is Daily, render DailyInput — daily schedule with time and weekday selection."
+            },
+            {
+              "tag": "FORM",
+              "text": "When Schedule Type is Weekly, render WeeklyInput — weekly recurrence with day-of-week picker."
+            },
+            {
+              "tag": "FORM",
+              "text": "When Schedule Type is Monthly, render MonthlyInput — monthly recurrence with day-of-month/week picker."
+            },
+            {
+              "tag": "FORM",
+              "text": "When Schedule Type is Interval, render IntervalInput — repeat-every-N-hours/days pattern."
+            },
+            {
+              "tag": "FORM",
+              "text": "Toggle Retry Failed Configuration (MSwitch) — when ON, reveals Retry Count field."
+            },
+            {
+              "tag": "FORM",
+              "text": "Fill in Retry Count (required, type=number, precision=0, min_value:0|max_value:5) — visible only when retry is ON."
+            },
+            {
+              "tag": "FORM",
+              "text": "Click Update/Create (update-create-btn, shows spinner) to submit via createAutomaticPatchDeploymentApi or updateAutomaticPatchDeploymentApi. Click Cancel to discard."
+            }
+          ]
+        },
+        {
+          "name": "Deployments Drawer",
+          "items": [
+            {
+              "tag": "DRAWER",
+              "text": "Drawer opens at 55% width with title \"{name}: {displayName}\". Has 2 tabs: Patch Deployment, Analytics."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Patch Deployment tab lists remote deployments with parent=patchDeployment.id and origin=auto_patch_deploy_task via searchRemoteDeploymentApi."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Deployment table columns: ID (name, clickable link opens in new tab), Name (displayName), Status (remoteDeployStage pill via DeploymentStagePicker, 120px), Deployment Policy (deploymentPolicyId pill via DeploymentPolicyPicker), Total Installation (totalInstallations), Created Time, Updated Time."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Analytics tab shows 6 summary metric cards: Patch Success Rate (% green), Patches Deployed (count), Devices Patched (count), Pending Patches (warning yellow), Failed Patch Installations (red), Expired Patch Installations (secondary)."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Analytics tab shows Overall Deployment Status chart — 7 stages: Draft, Ready to Deploy, In Progress, Completed, Expired, Cancelled, Partial Completed."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Analytics tab shows Patches by Severity chart — Critical, Important, Moderate, Low, Unspecified."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Analytics tab shows Patch Status by Remote Office chart — per-office breakdown of success / fail / inProgress / other counts. Office names fetched via getRemoteOfficesApi. Close drawer via Cancel (cancel-btn)."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "arch": [
+    {
+      "name": "Patch Catalog",
+      "icon": "&#128451;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "Patch List",
+          "route": "/patch",
+          "icon": "&#128451;",
+          "features": 41,
+          "sections": [
+            {
+              "name": "List View & Table",
+              "count": 28,
+              "tags": "PAGE LOAD:4, HEADER:2, TOOLBAR:8, TABLE:14"
+            },
+            {
+              "name": "Bulk Actions",
+              "count": 9,
+              "tags": "BULK ACTION:9"
+            },
+            {
+              "name": "Export Flow",
+              "count": 4,
+              "tags": "DRAWER:4"
+            }
+          ]
+        },
+        {
+          "name": "Create Manual Patch",
+          "route": "/patch/create",
+          "icon": "&#128221;",
+          "features": 17,
+          "sections": [
+            {
+              "name": "Header",
+              "count": 3,
+              "tags": "HEADER:3"
+            },
+            {
+              "name": "Manual Patch Form",
+              "count": 14,
+              "tags": "FORM:14"
+            }
+          ]
+        },
+        {
+          "name": "Patch Detail / View",
+          "route": "/patch/:id",
+          "icon": "&#128269;",
+          "features": 82,
+          "sections": [
+            {
+              "name": "Header & Navigation",
+              "count": 11,
+              "tags": "HEADER:10, MODAL:1"
+            },
+            {
+              "name": "Primary Row",
+              "count": 6,
+              "tags": "DETAIL:6"
+            },
+            {
+              "name": "Secondary Row",
+              "count": 3,
+              "tags": "DETAIL:3"
+            },
+            {
+              "name": "Tags Row",
+              "count": 1,
+              "tags": "DETAIL:1"
+            },
+            {
+              "name": "Sidebar",
+              "count": 19,
+              "tags": "SIDEBAR:19"
+            },
+            {
+              "name": "Action Menu",
+              "count": 3,
+              "tags": "ROW ACTION:3"
+            },
+            {
+              "name": "Edit Subject Drawer",
+              "count": 8,
+              "tags": "DRAWER:8"
+            },
+            {
+              "name": "Tab: Computers",
+              "count": 10,
+              "tags": "TAB:10"
+            },
+            {
+              "name": "Tab: Affected Products",
+              "count": 2,
+              "tags": "TAB:2"
+            },
+            {
+              "name": "Tab: File Details",
+              "count": 10,
+              "tags": "TAB:8, DRAWER:2"
+            },
+            {
+              "name": "Tab: Installation & Audit",
+              "count": 2,
+              "tags": "TAB:2"
+            },
+            {
+              "name": "Tab: Superseded",
+              "count": 7,
+              "tags": "TAB:7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Automated Workflows",
+      "icon": "&#128260;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "Auto Patch Test",
+          "route": "/patch/auto-patch-test",
+          "icon": "&#129514;",
+          "features": 36,
+          "sections": [
+            {
+              "name": "List Table & Header",
+              "count": 8,
+              "tags": "PAGE LOAD:1, HEADER:1, TABLE:3, ROW ACTION:3"
+            },
+            {
+              "name": "Create / Edit Form",
+              "count": 16,
+              "tags": "FORM:16"
+            },
+            {
+              "name": "Deployments Drawer",
+              "count": 12,
+              "tags": "DRAWER:12"
+            }
+          ]
+        },
+        {
+          "name": "Automatic Patch Deployment",
+          "route": "/patch/automatic-patch-deployment",
+          "icon": "&#128260;",
+          "features": 36,
+          "sections": [
+            {
+              "name": "List Table & Header",
+              "count": 7,
+              "tags": "PAGE LOAD:1, HEADER:1, TABLE:2, ROW ACTION:3"
+            },
+            {
+              "name": "Create / Edit Form",
+              "count": 22,
+              "tags": "FORM:22"
+            },
+            {
+              "name": "Deployments Drawer",
+              "count": 7,
+              "tags": "DRAWER:7"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "S1",
+      "name": "Navigate to /patch and load list",
+      "steps": "Navigate to /patch after login",
+      "expected": "List loads with default columns; title Patches in header; search bar visible",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S2",
+      "name": "Open a patch detail view via row click",
+      "steps": "Click any row",
+      "expected": "Navigates to /patch/:id with detail loaded",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S3",
+      "name": "Filter list via saved search selector",
+      "steps": "Pick Declined Patches search",
+      "expected": "List filtered; search persists on refresh",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S4",
+      "name": "Refresh list via toolbar refresh icon",
+      "steps": "Click sync icon",
+      "expected": "List re-fetched",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S5",
+      "name": "Change column visibility via column selector and persist",
+      "steps": "Toggle kbId off; refresh",
+      "expected": "Column remains hidden after reload",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S6",
+      "name": "Sort by Release Date column",
+      "steps": "Click Release Date header twice",
+      "expected": "Rows sort desc; then asc",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S7",
+      "name": "Select 2+ rows and run bulk Approve",
+      "steps": "Select 3 rows; click Approve; confirm",
+      "expected": "bulkApprovePatchApi called; rows show approved",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S8",
+      "name": "Select 2+ rows and run bulk Decline",
+      "steps": "Select 3 rows; click Decline; confirm",
+      "expected": "bulkDeclinePatchApi called; rows show declined",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S9",
+      "name": "Create a Manual Patch with all required fields",
+      "steps": "Fill all required; click Create",
+      "expected": "manualpatchcreateApi called; redirects to /patch/:id",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S10",
+      "name": "Publish a draft Manual Patch via Publish button",
+      "steps": "Open draft manual patch; click Publish; confirm",
+      "expected": "status becomes published",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S11",
+      "name": "Open patch detail: verify sidebar loads all fields",
+      "steps": "Open detail",
+      "expected": "All 16 sidebar fields render",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S12",
+      "name": "Switch between tabs: Computers, Affected Products, File Details, Audit, Superseded",
+      "steps": "Click each tab",
+      "expected": "Each tab component renders correct content",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S13",
+      "name": "Approve a patch from detail header",
+      "steps": "Open not_approved patch; click Approve; confirm",
+      "expected": "approvalStatus becomes approved",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S14",
+      "name": "Navigate to Auto Patch Test list",
+      "steps": "Go to /patch/auto-patch-test",
+      "expected": "List loads; Create button visible",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S15",
+      "name": "Create an Auto Patch Test config",
+      "steps": "Fill name, categories, platform, computer group, deployment policy, auto approve days; submit",
+      "expected": "createApi called; row appears in list",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S16",
+      "name": "Navigate to Automatic Patch Deployment list",
+      "steps": "Go to /patch/automatic-patch-deployment",
+      "expected": "List loads; Create button visible",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S17",
+      "name": "Create an Automatic Patch Deployment with Once schedule",
+      "steps": "Fill required + Once schedule; submit",
+      "expected": "createAutomaticPatchDeploymentApi called; row appears",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S18",
+      "name": "Export patch list to Excel via ExportDrawer",
+      "steps": "Open Export Drawer; pick Excel; submit",
+      "expected": "exportDataApi called; file downloads",
+      "priority": "P0",
+      "auto": "Semi"
+    },
+    {
+      "id": "1.1",
+      "name": "Load /patch as admin",
+      "steps": "Navigate to /patch after login",
+      "expected": "List loads with default columns; title Patches in header; search bar visible",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.2",
+      "name": "Load /patch without patch license",
+      "steps": "Disable patch in availableModules; navigate",
+      "expected": "Redirected to upgrade-plan route",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.3",
+      "name": "Load /patch without myAllowedModules entry",
+      "steps": "Remove patch from myAllowedModules; navigate",
+      "expected": "Redirected to 404 route",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.4",
+      "name": "Preserve page number on return",
+      "steps": "Go to page 3, open patch, back",
+      "expected": "List returns to page 3",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.5",
+      "name": "Preserve selected saved-search",
+      "steps": "Select Declined Patches; refresh",
+      "expected": "Same search re-selects",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.6",
+      "name": "Preserve column prefs",
+      "steps": "Hide kbId, show patchType; refresh",
+      "expected": "Columns persist via preferences",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.9",
+      "name": "Build qualification filter",
+      "steps": "Add condition severity=Critical",
+      "expected": "List filters; params persist across refresh",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.12",
+      "name": "Refresh list",
+      "steps": "Click sync icon",
+      "expected": "List re-fetches",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.14",
+      "name": "Download Patch (all) flow",
+      "steps": "Click download-patch-btn",
+      "expected": "downloadAllPatchApi called; spinner shows; file downloads",
+      "priority": "P1",
+      "auto": "Semi"
+    },
+    {
+      "id": "1.15",
+      "name": "Column selector toggle",
+      "steps": "Toggle kbId off",
+      "expected": "Column hides; preference updates",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.17",
+      "name": "Create button navigation",
+      "steps": "Click Create Patch",
+      "expected": "Navigates to /patch/create",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.18",
+      "name": "Default columns render",
+      "steps": "Load list",
+      "expected": "9 default columns visible",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.19",
+      "name": "Severity pill colors",
+      "steps": "Load list with all severities",
+      "expected": "Critical=red etc.",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.21",
+      "name": "Sort by Release Date desc",
+      "steps": "Click header twice",
+      "expected": "Rows sort desc",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.26",
+      "name": "Select all on page",
+      "steps": "Click header checkbox",
+      "expected": "All visible rows selected",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.27",
+      "name": "Bulk Approve",
+      "steps": "Select 3 patches; Approve; confirm",
+      "expected": "bulkApprovePatchApi called; list refreshes",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.28",
+      "name": "Bulk Decline",
+      "steps": "Select 3; Decline; confirm",
+      "expected": "bulkDeclinePatchApi called",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.29",
+      "name": "Bulk Download to File Server",
+      "steps": "Select 2; Download",
+      "expected": "Modal confirms; downloadPatchApi called",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.33",
+      "name": "Install Patch navigates with state",
+      "steps": "Select missing patches; Install; confirm",
+      "expected": "router.push to remote-deployment/create with patchIds + install",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.34",
+      "name": "Open Export Drawer",
+      "steps": "Click export icon",
+      "expected": "Drawer shows column list + format + password option",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.35",
+      "name": "Excel export with default columns",
+      "steps": "Submit defaults",
+      "expected": "exportDataApi called with PatchReportDetailRest",
+      "priority": "P1",
+      "auto": "Semi"
+    },
+    {
+      "id": "1.37",
+      "name": "Password-protected export",
+      "steps": "Enable password; submit",
+      "expected": "attachmentPassword encrypted and included",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.1",
+      "name": "Navigate to create form",
+      "steps": "Click Create on list",
+      "expected": "Form loads with Title auto-focused; platform=windows",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.2",
+      "name": "Submit empty form",
+      "steps": "Click Create empty",
+      "expected": "Required errors on Title/Category/Severity/Release Date/Reboot/Architecture",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.3",
+      "name": "Title short_text validation",
+      "steps": "Enter long title",
+      "expected": "Inline validation error",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.4",
+      "name": "Release Date future blocked",
+      "steps": "Pick tomorrow",
+      "expected": "max-date prevents selection",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.5",
+      "name": "Reference URL validates ip_or_host",
+      "steps": "Enter bad url",
+      "expected": "Validation error",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.6",
+      "name": "Patch Category dropdown options",
+      "steps": "Open dropdown",
+      "expected": "Lists 9 options",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.11",
+      "name": "Affected Products selection",
+      "steps": "Open OS application selector",
+      "expected": "Selectable table renders with auto height",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.12",
+      "name": "Submit valid form",
+      "steps": "Fill all required; submit",
+      "expected": "manualpatchcreateApi called; redirects to /patch/:newId",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.13",
+      "name": "Cancel returns to list",
+      "steps": "Click cancel-btn",
+      "expected": "Navigates to /patch",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.14",
+      "name": "Processing state prevents double-submit",
+      "steps": "Click Create twice fast",
+      "expected": "Second click ignored",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.1",
+      "name": "Load patch detail",
+      "steps": "Navigate to /patch/:id",
+      "expected": "Title, resource pill, sidebar, tabs render",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.2",
+      "name": "Previous button in middle of list",
+      "steps": "Load 2nd patch",
+      "expected": "Prev btn visible; click goes to 1st",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.7",
+      "name": "Edit pencil hidden when published",
+      "steps": "Load published patch",
+      "expected": "Pencil not rendered",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.8",
+      "name": "Publish button for draft",
+      "steps": "Open draft patch",
+      "expected": "Publish button rendered",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.9",
+      "name": "Publish opens confirm modal",
+      "steps": "Click Publish",
+      "expected": "Modal with green check; forceUpdate on confirm",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.10",
+      "name": "Approve/Decline for definition_updates hidden",
+      "steps": "Open definition_updates patch",
+      "expected": "Buttons not rendered",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.13",
+      "name": "403 on getApi navigates back",
+      "steps": "Mock 403",
+      "expected": "router.replace to /patch; FlotoLoadError shown",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.14",
+      "name": "Edit Patch Category (manual + draft)",
+      "steps": "Change category",
+      "expected": "updateApi called",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.15",
+      "name": "Edit Patch Category blocked when published",
+      "steps": "Load published manual",
+      "expected": "Category disabled",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.17",
+      "name": "KB Number shown only for windows",
+      "steps": "Load Linux patch",
+      "expected": "KB field not rendered",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.21",
+      "name": "All sidebar fields render",
+      "steps": "Load patch",
+      "expected": "16 fields render",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.24",
+      "name": "Toggle sidebar collapse",
+      "steps": "Click chevron",
+      "expected": "Sidebar hides; chevron flips",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.26",
+      "name": "Open edit drawer",
+      "steps": "Click pencil",
+      "expected": "FlotoDrawerForm opens prefilled",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.28",
+      "name": "Update drawer",
+      "steps": "Modify title; Update",
+      "expected": "updateApi called",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.32",
+      "name": "Deploy Patch item visible (approved, scanned, missing>0)",
+      "steps": "Load approved scanned patch missingSystems=5",
+      "expected": "Deploy visible",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.34",
+      "name": "Deploy Patch flow",
+      "steps": "Click Deploy; confirm",
+      "expected": "Navigates to remote-deployment/create with state",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.35",
+      "name": "Download to File Server item",
+      "steps": "downloadStatus=pending source!=manual",
+      "expected": "Menu item visible; triggers downloadPatchApi",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.37",
+      "name": "Sub-tab Missing/Installed/Ignored render",
+      "steps": "Click each sub-tab",
+      "expected": "FlotoComputerList re-renders per mode",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.39",
+      "name": "Actions disabled for scanned source",
+      "steps": "Load patch_scanning",
+      "expected": "allowActions=false",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.40",
+      "name": "Add missing computer drawer (manual only)",
+      "steps": "Open drawer on manual patch",
+      "expected": "Drawer shows NOT already added",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.42",
+      "name": "File Details columns windows",
+      "steps": "Load windows patch",
+      "expected": "Cols: Sr No/File Name/Size/Language/Actions",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.43",
+      "name": "File Details columns linux variants",
+      "steps": "Load unix_ubuntu patch",
+      "expected": "Extra: OS Version + Architecture",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.47",
+      "name": "Upload File popover (draft + manual only)",
+      "steps": "Load draft manual patch",
+      "expected": "Upload button visible; popover opens",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.48",
+      "name": "Upload file extension restriction",
+      "steps": "Try .txt upload",
+      "expected": "Blocked by allowedExtensions",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.49",
+      "name": "Upload submit",
+      "steps": "Submit valid file",
+      "expected": "uploadPatchFileDetailsApi called; popover closes",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.52",
+      "name": "Superseded tab hidden non-windows",
+      "steps": "Load Linux patch",
+      "expected": "Tab missing",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.54",
+      "name": "Superseded sub-tab tree",
+      "steps": "Click Superseded",
+      "expected": "Tree via getSupersededApi",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.56",
+      "name": "Expand tree node",
+      "steps": "Click chevron-right",
+      "expected": "Children fetched; chevron flips",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "3.58",
+      "name": "Affected Products tab languages",
+      "steps": "Load patch with languageSupported",
+      "expected": "Comma-joined translated names",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.1",
+      "name": "Navigate to Auto Patch Test",
+      "steps": "Go to /patch/auto-patch-test",
+      "expected": "List + Create visible",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.2",
+      "name": "All 9 columns render",
+      "steps": "Load list",
+      "expected": "ID/Name/Counts/Times/Enable/Actions",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.5",
+      "name": "Toggle Enable switch",
+      "steps": "Toggle row",
+      "expected": "toggleEnableApi called; list refreshes",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.7",
+      "name": "Delete button",
+      "steps": "Trash; confirm",
+      "expected": "deleteApi called",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.9",
+      "name": "Submit empty form",
+      "steps": "Click Create",
+      "expected": "Required errors on Name/Categories/Platform/Group/Policy/Days",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.10",
+      "name": "Platform disabled in edit",
+      "steps": "Open edit",
+      "expected": "OsPlatformPicker disabled",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.11",
+      "name": "App selection type reset on platform change",
+      "steps": "Change platform",
+      "expected": "osApplicationIds reset to []",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.14",
+      "name": "Auto Approve Days boundary",
+      "steps": "Enter 101",
+      "expected": "Validation fails (max 100)",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.15",
+      "name": "Retry Count visible only when switch ON",
+      "steps": "Toggle retry ON",
+      "expected": "Retry Count field appears required",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.17",
+      "name": "Create flow",
+      "steps": "Fill all; Create",
+      "expected": "createApi called; form closes",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.19",
+      "name": "Drawer opens with title",
+      "steps": "Click eye",
+      "expected": "Drawer 55% width; title shows name+displayName",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.22",
+      "name": "Filter All/Pending/Completed",
+      "steps": "Pick filter option",
+      "expected": "Filter values apply correctly",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.25",
+      "name": "Mark as Failed action",
+      "steps": "Click red X on under_observation row",
+      "expected": "markDeploymentAsFailedApi called",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.26",
+      "name": "Mark as Failed disabled otherwise",
+      "steps": "Other testStatus",
+      "expected": "Icon disabled",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.27",
+      "name": "Analytics tab metrics",
+      "steps": "Switch to Analytics",
+      "expected": "6 cards render",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "4.28",
+      "name": "Analytics time filter",
+      "steps": "Change to Last 30 Days",
+      "expected": "fetchAnalytics re-called with LAST_30_DAYS",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.1",
+      "name": "Navigate to Automatic Patch Deployment list",
+      "steps": "Go to route",
+      "expected": "List + Create visible",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.3",
+      "name": "Toggle Enable switch",
+      "steps": "Toggle row",
+      "expected": "toggleEnablePatchDeploymentApi called",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.7",
+      "name": "Submit empty",
+      "steps": "Click Create",
+      "expected": "Required errors on Name/Categories/Platform/Policy/Schedule and dynamic target",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.8",
+      "name": "Dynamic required: Remote Office required if no computers",
+      "steps": "No computers; empty remote office",
+      "expected": "Remote Office required",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.9",
+      "name": "Dynamic required: Computer required if no remote offices",
+      "steps": "No remote; empty computers",
+      "expected": "Computers required",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.12",
+      "name": "Platform change resets targets",
+      "steps": "Change platform",
+      "expected": "osApplicationIds and agentIds reset",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.13",
+      "name": "Schedule Type once",
+      "steps": "Select Once",
+      "expected": "OnceInput renders",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.14",
+      "name": "Schedule Type daily",
+      "steps": "Select Daily",
+      "expected": "DailyInput renders",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.15",
+      "name": "Schedule Type weekly",
+      "steps": "Select Weekly",
+      "expected": "WeeklyInput renders",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.16",
+      "name": "Schedule Type monthly",
+      "steps": "Select Monthly",
+      "expected": "MonthlyInput renders",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.17",
+      "name": "Schedule Type interval",
+      "steps": "Select Interval",
+      "expected": "IntervalInput renders",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.18",
+      "name": "Deploy After Approval days bounds",
+      "steps": "Enter 101",
+      "expected": "Validation fails",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.21",
+      "name": "Create flow",
+      "steps": "Fill all; Create",
+      "expected": "createAutomaticPatchDeploymentApi called",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.23",
+      "name": "Deployment drawer columns",
+      "steps": "Open drawer",
+      "expected": "ID/Name/Status/Policy/Total/Created/Updated",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.24",
+      "name": "Deployment fetch query",
+      "steps": "Open drawer",
+      "expected": "searchRemoteDeploymentApi with parentId+origin",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.25",
+      "name": "Analytics metrics",
+      "steps": "Analytics tab",
+      "expected": "6 summary cards",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "5.27",
+      "name": "Remote office names fetched",
+      "steps": "Data with office IDs",
+      "expected": "getRemoteOfficesApi called; names shown",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "N.1",
+      "name": "Title over short_text max",
+      "steps": "Enter very long title",
+      "expected": "Validation error",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "N.3",
+      "name": "Negative Auto Approve Days",
+      "steps": "Enter -1",
+      "expected": "Fails min_value:0",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "N.8",
+      "name": "Delete patch while on detail",
+      "steps": "Delete from other session; refresh",
+      "expected": "403/404 → detail navigates back",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "N.9",
+      "name": "10,000+ patches load",
+      "steps": "Seed large data",
+      "expected": "Loads < 3s; scroll smooth",
+      "priority": "P1",
+      "auto": "Semi"
+    },
+    {
+      "id": "N.12",
+      "name": "API 500 on list fetch",
+      "steps": "Mock 500",
+      "expected": "Error banner; retry works",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "N.13",
+      "name": "Network drop during upload",
+      "steps": "Drop network mid-upload",
+      "expected": "Upload fails; allows retry",
+      "priority": "P1",
+      "auto": "Semi"
+    },
+    {
+      "id": "R.1",
+      "name": "Admin full CRUD",
+      "steps": "All actions",
+      "expected": "Available",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "R.4",
+      "name": "Technician without patch module",
+      "steps": "Remove from myAllowedModules",
+      "expected": "Redirect to 404",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "R.7",
+      "name": "Portal user on patch list",
+      "steps": "Navigate /patch",
+      "expected": "Module not in availableModules; upgrade-plan/404",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "SEC.1",
+      "name": "XSS in Title",
+      "steps": "Create patch with <script>",
+      "expected": "Rendered escaped; no alert",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "SEC.2",
+      "name": "XSS in Description (rich editor)",
+      "steps": "Paste script tag",
+      "expected": "Sanitized on save/render",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "SEC.3",
+      "name": "XSS in Tags",
+      "steps": "Add tag with payload",
+      "expected": "Escaped in display/tooltip",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "SEC.4",
+      "name": "IDOR on /patch/:id",
+      "steps": "Try id outside scope",
+      "expected": "Server 403; UI navigates back",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "SEC.6",
+      "name": "XSS in Reference URL",
+      "steps": "Enter javascript:alert(1)",
+      "expected": "Validation blocks or sanitized",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "SEC.7",
+      "name": "File upload XSS",
+      "steps": "Upload .svg/.html",
+      "expected": "Only cab/msi/exe/msu/msp allowed",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "SEC.8",
+      "name": "Export attachment password leakage",
+      "steps": "Export with password",
+      "expected": "Encrypted via getEncryptedPassword",
+      "priority": "P0",
+      "auto": "Auto"
+    }
+  ],
+  "improvements": [
+    {
+      "id": "C1",
+      "category": "Security",
+      "issue": "File upload extension allowlist enforced client-side only",
+      "where": "components/patch-file-upload-btn.vue:29",
+      "suggestion": "Enforce server-side MIME + extension validation; the allowedExtensions prop only filters the picker UI but a tampered request could upload other types",
+      "impact": "Malicious files could reach file server if API doesn't validate",
+      "severity": "critical"
+    },
+    {
+      "id": "C2",
+      "category": "Security",
+      "issue": "Reference URL accepts javascript: scheme in detail secondary row",
+      "where": "components/detail/secondary-row.vue:17",
+      "suggestion": "Sanitize or restrict protocol to http/https before rendering the anchor; ip_or_host validation on input doesn't guarantee output safety for stored URLs",
+      "impact": "XSS via crafted supportUrl for users who view older patches",
+      "severity": "critical"
+    },
+    {
+      "id": "C3",
+      "category": "UX",
+      "issue": "No empty state in Patch List",
+      "where": "views/list.vue",
+      "suggestion": "Add empty state illustration + actionable CTA like Create your first manual patch or Clear filters",
+      "impact": "First-time users see blank screen with no direction",
+      "severity": "critical"
+    },
+    {
+      "id": "C4",
+      "category": "UX",
+      "issue": "Silent failure on downloadAllPatchApi when no accessToken",
+      "where": "views/list.vue:441",
+      "suggestion": "Surface toast error Session expired. Please log in again instead of silently returning undefined",
+      "impact": "Users click Download Patch and get no feedback",
+      "severity": "critical"
+    },
+    {
+      "id": "C5",
+      "category": "A11y",
+      "issue": "Icon-only buttons lack proper aria-labels in many places",
+      "where": "views/list.vue and detail.vue icons",
+      "suggestion": "Add explicit aria-label; tooltip alone isn't enough for screen readers",
+      "impact": "Screen-reader users cannot identify icon-only actions",
+      "severity": "critical"
+    },
+    {
+      "id": "C6",
+      "category": "Security",
+      "issue": "Publish bypass via forceUpdate=true allows skipping modal guard",
+      "where": "components/detail.vue:286-289",
+      "suggestion": "Re-validate server-side publish permission and add loading state to prevent double-click",
+      "impact": "User could double-click and trigger duplicate publish calls",
+      "severity": "critical"
+    },
+    {
+      "id": "C7",
+      "category": "Performance",
+      "issue": "downloadUrlTab uses per-page:1000 without virtualization",
+      "where": "components/download-url-tab.vue:8",
+      "suggestion": "Switch to virtualized list or paginate properly for patches with many files",
+      "impact": "Browser freezes on patches with many file details",
+      "severity": "critical"
+    },
+    {
+      "id": "C8",
+      "category": "UX",
+      "issue": "Mark as Failed has no confirmation dialog",
+      "where": "components/auto-patch-test/auto-patch-test-deployments-drawer.vue:111-118",
+      "suggestion": "Add FlotoConfirmModal before calling markDeploymentAsFailedApi",
+      "impact": "Accidental test-failure marking with no undo",
+      "severity": "critical"
+    },
+    {
+      "id": "R1",
+      "category": "UX",
+      "issue": "Create Patch form has no unsaved-changes warning",
+      "where": "views/create.vue",
+      "suggestion": "Add beforeRouteLeave guard warning when form dirty",
+      "impact": "Users accidentally lose 10+ fields of entered data",
+      "severity": "recommended"
+    },
+    {
+      "id": "R2",
+      "category": "UX",
+      "issue": "No loading skeleton on action menu",
+      "where": "components/action-menu.vue",
+      "suggestion": "Add fade transition when menu re-renders after patch state changes",
+      "impact": "Menu feels jumpy during updates",
+      "severity": "recommended"
+    },
+    {
+      "id": "R3",
+      "category": "UX",
+      "issue": "Computer sub-tabs have no counts",
+      "where": "components/computer-tab.vue:72-77",
+      "suggestion": "Append count badges Missing (12), Installed (34), Ignored (3)",
+      "impact": "Users can't see at a glance where attention is needed",
+      "severity": "recommended"
+    },
+    {
+      "id": "R4",
+      "category": "UX",
+      "issue": "Superseded tree doesn't indicate deep chains",
+      "where": "components/superseded/superseded-list-item.vue",
+      "suggestion": "Add chain depth indicator or expand-all option",
+      "impact": "Users click level-by-level for long chains",
+      "severity": "recommended"
+    },
+    {
+      "id": "R5",
+      "category": "UX",
+      "issue": "Schedule picker lacks a preview",
+      "where": "views/automatic-patch-deployment/automatic-patch-deployment-form.vue:233-257",
+      "suggestion": "Show Next run: 2026-04-22 10:00 AM, then weekly preview under form",
+      "impact": "Users submit schedules they can't mentally verify",
+      "severity": "recommended"
+    },
+    {
+      "id": "R6",
+      "category": "A11y",
+      "issue": "Focus trap missing in Edit Subject drawer",
+      "where": "components/detail/detail.vue:103-167",
+      "suggestion": "FlotoDrawerForm should trap focus when open; verify Esc closes reliably",
+      "impact": "Keyboard users can tab out to background UI",
+      "severity": "recommended"
+    },
+    {
+      "id": "R7",
+      "category": "Performance",
+      "issue": "Column preferences re-compute on every preferences change",
+      "where": "views/list.vue:515-521",
+      "suggestion": "Narrow the watch to defaultListingColumns specifically",
+      "impact": "Unnecessary reflows on unrelated preference updates",
+      "severity": "recommended"
+    },
+    {
+      "id": "R8",
+      "category": "Performance",
+      "issue": "setTimeout(400ms) before opening drawer/modal in 6 places",
+      "where": "multiple action-menu-items + drawer openers",
+      "suggestion": "Replace with after-hide event callback from MDropdown",
+      "impact": "400ms is arbitrary; feels sluggish",
+      "severity": "recommended"
+    },
+    {
+      "id": "R9",
+      "category": "UX",
+      "issue": "File Details column visibility only depends on platform",
+      "where": "components/download-url-tab.vue:157-207",
+      "suggestion": "Make columns user-configurable via column selector",
+      "impact": "Inflexible for advanced users",
+      "severity": "recommended"
+    },
+    {
+      "id": "R10",
+      "category": "Code Quality",
+      "issue": "Auto Patch Test and Automatic Patch Deployment forms share 80% of fields",
+      "where": "components/auto-patch-test/auto-patch-test-form.vue + views/automatic-patch-deployment/automatic-patch-deployment-form.vue",
+      "suggestion": "Extract shared Patch Target Configuration sub-component",
+      "impact": "Bug fixes must be duplicated across both files",
+      "severity": "recommended"
+    },
+    {
+      "id": "R11",
+      "category": "UX",
+      "issue": "Bulk Approve shows no summary of affected items",
+      "where": "components/action-menu-items/patch-approve-btn.vue",
+      "suggestion": "Show preview Approving 5 patches including 2 critical, 3 important",
+      "impact": "Prevents accidental mass-approval",
+      "severity": "recommended"
+    },
+    {
+      "id": "R12",
+      "category": "Code Quality",
+      "issue": "PreviousBtn/NextBtn have inline conditional border-radius hack",
+      "where": "views/view.vue:28-56",
+      "suggestion": "Move style logic to computed property or CSS :has() selector",
+      "impact": "Hard-to-read inline style strings",
+      "severity": "optional"
+    },
+    {
+      "id": "R13",
+      "category": "UX",
+      "issue": "No bulk Export from list — only filter-based",
+      "where": "views/list.vue",
+      "suggestion": "Allow selecting N rows and exporting only those",
+      "impact": "Users must craft qualification to target specific patches",
+      "severity": "recommended"
+    },
+    {
+      "id": "O1",
+      "category": "Translation",
+      "issue": "Support Uninstallation label is awkward",
+      "where": "components/manual-patch-form.vue:133",
+      "suggestion": "Rename i18n key to Allow Uninstall After Deploy",
+      "impact": "Unclear what toggle actually does",
+      "severity": "optional"
+    },
+    {
+      "id": "O2",
+      "category": "UX",
+      "issue": "Severity color for Low is almost black (#14212D)",
+      "where": "helpers/options-map.js:32",
+      "suggestion": "Use softer grey/green to distinguish from Unspecified (#242527)",
+      "impact": "Visually indistinguishable from Unspecified",
+      "severity": "optional"
+    },
+    {
+      "id": "O3",
+      "category": "Code Quality",
+      "issue": "Dead code: patchCategoryOptions repeat keys/values verbatim",
+      "where": "helpers/options-map.js:5-27",
+      "suggestion": "DRY via loop with $tc translation",
+      "impact": "Maintenance overhead",
+      "severity": "optional"
+    },
+    {
+      "id": "O4",
+      "category": "UX",
+      "issue": "URL Copied tooltip only on hover-after-click",
+      "where": "components/download-url-tab.vue:65-74",
+      "suggestion": "Replace with a transient toast",
+      "impact": "Users miss the feedback",
+      "severity": "optional"
+    },
+    {
+      "id": "O5",
+      "category": "UX",
+      "issue": "Inconsistent datetime format between list cells and sidebar",
+      "where": "various",
+      "suggestion": "Standardize format",
+      "impact": "Inconsistent feel",
+      "severity": "optional"
+    },
+    {
+      "id": "O6",
+      "category": "Code Quality",
+      "issue": "Magic numbers in form widths (50%, 55%, 60%, 65%)",
+      "where": "scattered across drawer openings",
+      "suggestion": "Extract to constants like DRAWER_WIDTH_FORM",
+      "impact": "Consistency across modules",
+      "severity": "optional"
+    },
+    {
+      "id": "O7",
+      "category": "Code Quality",
+      "issue": "Secondary Row has unused handleChange",
+      "where": "components/detail/secondary-row.vue:46-48",
+      "suggestion": "Delete dead handler and emit",
+      "impact": "Noise in code",
+      "severity": "optional"
+    },
+    {
+      "id": "O8",
+      "category": "Code Quality",
+      "issue": "handleassetDeleted misnamed on a patch view",
+      "where": "views/view.vue:101",
+      "suggestion": "Rename to handlePatchDeleted",
+      "impact": "Confusing for future maintainers",
+      "severity": "optional"
+    },
+    {
+      "id": "O9",
+      "category": "Performance",
+      "issue": "tabComponentProps compute re-runs on every re-render",
+      "where": "components/detail.vue:211-214",
+      "suggestion": "Memoize by activeTabKey only (shallowRef)",
+      "impact": "Tiny waste but measurable on slower machines",
+      "severity": "optional"
+    },
+    {
+      "id": "O10",
+      "category": "Code Quality",
+      "issue": "allowActionMenu logic is hard to read",
+      "where": "components/detail.vue:198-206",
+      "suggestion": "Extract to helpers with descriptive names isDeployable/isDownloadable",
+      "impact": "Maintenance confusion",
+      "severity": "optional"
+    },
+    {
+      "id": "ROLE1",
+      "category": "UX",
+      "issue": "No read-only view for users without publish permission",
+      "where": "components/detail.vue publish button",
+      "suggestion": "Hide Publish button client-side when user lacks perm; don't rely only on server 403",
+      "impact": "Users see a button that always fails",
+      "severity": "recommended"
+    },
+    {
+      "id": "ROLE2",
+      "category": "UX",
+      "issue": "Portal users navigating to /patch see generic 404",
+      "where": "views/main.vue:48",
+      "suggestion": "Show Patch management is not part of your plan upgrade nudge",
+      "impact": "Confusing for non-admin users",
+      "severity": "recommended"
+    }
+  ]
+}

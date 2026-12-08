@@ -1,0 +1,148 @@
+/* stylelint-disable */
+@neutral-darkest: #000000;
+@neutral-darker: #14212d;
+@neutral-dark: #364658;
+@neutral-regular: #7b8fa5;
+@neutral-light: #a5bad0;
+@neutral-lighter: #dee5ed;
+@neutral-lightest: #eef2f6;
+@secondary-green: #89c540;
+@secondary-yellow: #f5bc18;
+@secondary-orange: #f58518;
+@secondary-red: #f04e3e;
+@secondary-red-dark: #c84235;
+@primary: #07101f; // Updated to match actual primary color
+@primary-color: #07101f; // Add this for compatibility
+@primary-gradient: linear-gradient(to left, #89c540 0%, #07101f 100%);
+@primary-alt: #1d2a3e;
+@info-color: #1d2a3e; // Add missing variable
+@success-color: #89c540; // Add missing variable
+@error-color: #f04e3e; // Add missing variable
+@warning-color: #f58518; // Add missing variable
+@white: #ffffff; // Add missing variable
+
+// Dark variants for hover states
+@primary-dark: #07101f;
+@warning-dark: #b45c07;
+@success-dark: #608c2a;
+@error-dark: #c84235;
+/* stylelint-enable */
+
+// ant specific variables override
+@ant-prefix: ant; // Define ant prefix for Ant Design components
+// --app-font-family is set at runtime by applyFontFamily() (@utils/font-family-map);
+// the fallback is the zero-config default (Inter, bundled locally).
+@font-family: var(--app-font-family, 'Inter', sans-serif);
+@text-lg: 1.5rem;
+@text-regular: 1rem;
+@text-sm: 0.8rem;
+@text-xs: 0.6rem;
+@font-size-base: @text-sm; // Base font size for components
+
+// Header Css
+@menu-highlight-color: var(--primary-alt);
+@menu-item-active-bg: var(--white-regular);
+@menu-item-active-border-width: 3px;
+@menu-collapsed-width: 50px;
+@main-header-height: unset;
+@layout-header-padding: 0 12px;
+@layout-header-height: 50px;
+@menu-item-active-border-width: 0;
+
+@text-color: var(--neutral-dark);
+
+// custom variables
+@picker-popover-max-height: 65vh;
+@picker-popover-max-width: 35vw;
+@header-height: 30px;
+@text-neutral-light: #7b8fa5;
+
+// Nav Bar Setting
+@navbar-height: 50px;
+@nav-icon-width: @navbar-height;
+@nav-icon-height: 40px;
+@nav-icon-line-height: 40px;
+@nav-icon-size: 1rem;
+@nav-menu-height: 30px;
+
+// Header Bar
+@header-height: 30px;
+@user-icon-wh: 30px;
+@user-drop-icon-wh: 70px;
+@header-drop-width: 320px;
+
+// Content Part
+@text-lg: 1.5rem;
+@text-regular: 1rem;
+@text-sm: 0.8rem;
+@text-xs: 0.6rem;
+@font-size-base: @text-sm;
+@font-size-lg: @text-regular;
+@font-size-sm: @text-sm;
+
+// Button Setting
+@btn-radius: 8px;
+@btn-raidus-full: 150px;
+@btn-height: 30px;
+
+// Search Bar
+@search-height: 36px;
+@search-width: 18rem;
+
+@body-background: var(--page-background-color);
+// // Base background color for most components
+@component-background: var(--page-background-color);
+
+@text-color: var(--page-text-color);
+
+//Table Grid
+@user-count-height: 23px;
+
+//Tag Style
+@tag-pad: 0 0.6rem 0 0.6rem;
+@tag-mar: 0 3px 3px 0;
+@tag-height: 24px;
+@close-tag-padd: 0 0.9rem 0 1.5rem 0 0.9rem 0 0.9rem;
+
+//Drop Menu
+@droplist-padd: 0.3rem 1.3rem 0.3rem 0.9rem;
+
+// custom variables
+// @picker-popover-max-height: 35vh;
+// @picker-popover-max-width: 20vw;
+
+//Pop Up
+@overlay-border-color: var(--primary);
+@overlay-border-radius: 20px;
+@overlay-border-width: 3px;
+@popup-title: 1.1rem;
+@pop-header-padd: 15px 0;
+@pop-header-mar: 0 15px;
+@pop-closse-arrow: 1.1rem;
+@pop-footer-height: 75px;
+@font-size-10: 10px;
+@common-padd-space: 15px;
+
+//Chat Boat
+@chat-width: 50vw;
+@chat-height: 400px;
+@chat-title: 0.8rem;
+@chat-title-arrow: 0.7rem;
+
+// progress
+@progress-default-color: var(--primary);
+
+// tabs
+@tabs-highlight-color: var(--primary-alt);
+@tabs-hover-color: var(--primary-alt);
+@tabs-active-color: var(--primary-alt);
+@tabs-ink-bar-color: var(--primary-alt);
+
+// tags
+@tag-default-bg: var(--neutral-lighter);
+
+//icons
+@icon-size-xs: 20px;
+@icon-size-sm: 24px;
+@icon-size-md: 26px;
+@icon-size-lg: 30px;

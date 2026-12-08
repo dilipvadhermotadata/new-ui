@@ -1,0 +1,480 @@
+.workflow-node {
+  position: relative;
+  width: 250px;
+  user-select: none;
+  background: var(--page-background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  // NOTE: no `will-change: transform` here. It promoted each node to its own GPU layer
+  // that Vue Flow's zoom transform then SCALED (rasterized once, blurry on zoom) — a
+  // repaint (e.g. selecting the node) re-rasterized it crisp, hence "blurry until
+  // clicked". Vue Flow already positions nodes via a transform on their wrapper, so the
+  // node itself needs no layer promotion; letting it paint normally keeps it sharp at
+  // every zoom level.
+
+  .wf-node-pill {
+    position: absolute;
+    // Pill is 22px tall; lift it a further 6px so its bottom clears the card top
+    // edge instead of sitting flush against it.
+    top: -28px;
+    left: 0;
+    z-index: 2;
+  }
+
+  .wf-node-badge {
+    position: absolute;
+    top: -28px;
+    right: 0;
+    z-index: 2;
+  }
+
+  .wf-validation-badge {
+    background: color-mix(in srgb, var(--secondary-red) 12%, transparent);
+  }
+
+  &:not(.is-dragging) {
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  &.is-selected {
+    z-index: 1;
+    // Softer than the near-black --primary (#07101f) — reads as selected without
+    // the harsh black border.
+    border-color: var(--neutral-regular);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+
+    .connection-point {
+      background: var(--primary);
+    }
+
+    .node-actions {
+      pointer-events: auto;
+      opacity: 1;
+    }
+  }
+
+  &.error-hovered {
+    .node-actions {
+      pointer-events: auto;
+      opacity: 1;
+    }
+  }
+
+  &.is-unconfigured {
+    z-index: 1;
+    border: 1px solid var(--secondary-red) !important;
+    box-shadow: 0 0 0 2px var(--secondary-red-faded);
+  }
+
+  // Warning validation state — solid amber border (matches the amber badge).
+  &.is-warning {
+    z-index: 1;
+    border: 1px solid var(--secondary-yellow) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--secondary-yellow) 12%, transparent);
+  }
+
+  &.is-hovered {
+    z-index: 1;
+    border-color: var(--neutral-regular);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+
+    .connection-point {
+      background: var(--primary);
+    }
+
+    .node-actions {
+      pointer-events: auto;
+      opacity: 1;
+    }
+  }
+
+  &.is-dragging {
+    z-index: 10;
+    cursor: grabbing;
+    opacity: 0.9;
+    transform: scale(1.02);
+
+    .connection-point {
+      transform: scale(1);
+    }
+  }
+
+  &[data-node-type='trigger'] {
+    .connection-point.input {
+      display: none;
+    }
+  }
+}
+
+.node-description {
+  box-sizing: border-box;
+  max-width: 210px;
+  min-height: 18px;
+  overflow: hidden;
+  padding: 0 8px 8px;
+  font-size: var(--wf-text-10);
+  line-height: 1.5em;
+  color: var(--page-text-color);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &--empty {
+    color: var(--neutral-regular);
+  }
+}
+
+.node-chip-body--ports-only {
+  padding: 0;
+}
+
+.node-chip-group--port-only {
+  position: absolute;
+  right: 8px;
+  left: 8px;
+  min-height: 0;
+}
+
+.node-chip-group--port-only .wf-path-port {
+  top: 50% !important;
+}
+
+// Per-path output port: a plain hollow circle anchored to the card's right
+// border, centred on its row. Branch ports are neutral; if_else ports take the
+// edge-label colour (green / red). Unconnected ports are clickable to add a node.
+.wf-path-port {
+  position: absolute !important;
+  // Align the port with the chip LABEL (pill) row, not the whole group. The label
+  // is a fixed 20px tall (14px line-height + 4px padding + 2px border), so its
+  // centre sits 10px below the group top. `top: 50%` instead centred on the whole
+  // group, which dropped the port below the pill whenever a condition box sat under
+  // the label (if_else "If", branch "Branch N") — the outgoing edge then left from
+  // the box row instead of in line with the path pill. Label-only catch-all rows
+  // (Else / Default) are unchanged: their group is 20px tall, so 50% == 10px too.
+  top: 10px !important;
+  // Centre the 10px circle on the card's right border. The chip group sits 8px
+  // inside the body padding, so -13px puts the port centre on the border
+  // (matches the single-output port size; was 14px/-15px).
+  right: -13px !important;
+  left: auto !important;
+  transform: translateY(-50%) !important;
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  min-height: 10px;
+  background: var(--page-background-color) !important;
+  border: 1.5px solid var(--wf-port-color, var(--border-color)) !important;
+  border-radius: 50% !important;
+  cursor: pointer;
+  // Above the add-affordance line so the line passes under it and emerges cleanly.
+  z-index: 5;
+
+  &.is-connected {
+    cursor: default;
+  }
+
+  // Hidden anchor for orphaned connection labels (no matching row).
+  &--ghost {
+    top: auto !important;
+    bottom: 8px;
+    right: -6px !important;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+// Unconnected-path add affordance: connector line → coloured label pill → "+" box,
+// extending to the right of the per-path port. Clicking opens the picker for the path.
+.wf-path-add {
+  position: absolute;
+  top: 50%;
+  // Start at the port centre; the line runs under the (higher z-index) port and
+  // emerges from its right edge, so it visually connects port → label seamlessly.
+  left: calc(100%);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateY(-50%);
+  z-index: 4;
+
+  &__line {
+    flex-shrink: 0;
+    // From the port centre, under the 14px port, to the label (no gap either end).
+    width: 22px;
+    height: 1px;
+
+    // Shorter connector between the label and the "+" box.
+    &--mid {
+      width: 14px;
+    }
+  }
+
+  &__label {
+    // Cap the width so a long branch name (e.g. "Branch 2 sdasdasdsa") can't blow the
+    // pill up / clip against the port — truncate with an ellipsis instead.
+    max-width: 140px;
+    overflow: hidden;
+    padding: 1px 8px;
+    font-size: var(--wf-text-10);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border: 1px solid currentcolor;
+    border-radius: 9px;
+    // Soft tinted fill (Figma): ~15% of the path colour (currentcolor = green/red)
+    // over the page bg, so the Is True/Is False pill reads as a filled chip — not
+    // white. Matches the edge pill's tint for connected edges.
+    background: color-mix(in srgb, currentcolor 15%, var(--page-background-color));
+  }
+
+  &__box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    color: var(--neutral-regular);
+    background: var(--page-background-color);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+  }
+
+  &:hover &__box {
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+
+  // Keyboard focus: ring the "+" box so the focused path-add is visible.
+  &:focus-visible {
+    outline: none;
+
+    .wf-path-add__box {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 3px;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    background: var(--dropdown-hover-bg);
+  }
+}
+
+.connection-point {
+  z-index: 2;
+  pointer-events: auto;
+  cursor: pointer;
+  background: var(--neutral-light);
+  border-radius: 50%;
+  transition: all 0.2s ease;
+
+  .workflow-node.is-selected &,
+  .workflow-node:hover &,
+  .workflow-node.is-hovered & {
+    background: var(--primary);
+  }
+
+  &:hover {
+    background: var(--primary);
+    transform: scale(1.2);
+  }
+
+  &.input {
+    // Visible, drop-friendly input port on the LEFT border — a mirror of the right
+    // output port — so an incoming connection can be dragged from another node and
+    // dropped onto it. Was hidden (opacity 0 + pointer-events off), now a real handle.
+    width: 10px !important;
+    height: 10px !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    background: var(--page-background-color) !important;
+    border: 1.5px solid var(--wf-edge-color) !important;
+    border-radius: 50% !important;
+  }
+
+  // Plain hover: keep the clean white port, just tint the ring to primary so it reads
+  // as interactive. Grow slightly IN PLACE — Vue Flow centres the handle with
+  // translate(-50%, -50%); we must repeat it in the scaled transform, otherwise the
+  // scale replaces that offset and the port visibly jumps position on hover.
+  &.input:hover {
+    background: var(--page-background-color) !important;
+    border-color: var(--primary) !important;
+    transform: translate(-50%, -50%) scale(1.2) !important;
+  }
+
+  // Strong highlight ONLY while a connection is actually being dragged onto it (Vue
+  // Flow adds `.vue-flow__handle-connectingto` to the hovered drop target) — a filled
+  // primary port makes the valid drop obvious. Same centred transform so it stays put.
+  &.input.vue-flow__handle-connectingto {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+    transform: translate(-50%, -50%) scale(1.2) !important;
+  }
+
+  &.output {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    top: 45%;
+    right: -6px;
+    width: 14px !important;
+    height: 14px !important;
+    background: var(--primary);
+  }
+}
+
+// Single-output source: a plain port circle on the node's right border…
+.add-node-overlay {
+  position: absolute;
+  top: 50%;
+  // 10px circle centred on the card's right border (right edge 5px outside).
+  // Smaller than before per the design — the output connector was too large.
+  right: -5px;
+  z-index: 5;
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  min-height: 10px;
+  background: var(--page-background-color) !important;
+  // Match the connection-line colour so port → stub → edge read as one line.
+  border: 1.5px solid var(--wf-edge-color) !important;
+  border-radius: 50% !important;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  box-shadow: none !important;
+}
+
+// `.add-node-overlay--at-plus` (handle relocated to right:-53px + ::before dot +
+// ::after connector stub) was removed: the stub drew a line into empty space —
+// the "blank" on the edge — whenever the "+" position didn't line up. The default
+// `.add-node-overlay` dot + `.add-node-btn` below render the "+" cleanly.
+
+// …connected by a short line to a square "+" box that opens the picker.
+.add-node-btn {
+  position: absolute;
+  top: 50%;
+  left: 33px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  // left offset = overlay width (14px) + connector length (19px) so the line
+  // bridges the gap exactly; bump both together to lengthen the connector.
+  color: var(--neutral-regular);
+  cursor: pointer;
+  background: var(--page-background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  transform: translateY(-50%);
+
+  // connector line from the box back to the port circle's right edge (stops AT the
+  // circle, not through it — the box sits 26px right of the 14px circle).
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    // spans the box-left → circle gap so the line meets the port dot with no
+    // visible gap. Widened from 22px to bridge the now-smaller (10px) port.
+    width: 26px;
+    height: 1px;
+    // Match the edge connector colour (--wf-edge-color) so the stub before the
+    // "+" and the edge line after it read as ONE continuous line.
+    background: var(--wf-edge-color);
+    transform: translateY(-50%);
+  }
+
+  &:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+.branch-label {
+  position: absolute;
+  padding: 2px 4px;
+  font-family: Inter, sans-serif;
+  font-size: var(--wf-text-10);
+  font-weight: 500;
+  color: var(--text-color-common-primery);
+  white-space: nowrap;
+  background: var(--page-background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
+
+// Disabled wait node option - visible but not selectable
+.wait-option-disabled {
+  pointer-events: none;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+// ── Merge inputs ────────────────────────────────────────────────────────────
+// One row per incoming connection. The row is position:relative and starts at the
+// node's left edge, so each Position.Left target dot sits on the node edge, centred
+// on its own row. The card grows one row (~30px) taller per input.
+.wf-merge-inputs {
+  display: flex;
+  flex-direction: column;
+}
+
+.wf-merge-input-row {
+  min-height: 30px;
+  // Left room for the edge-straddling dot; the badge starts clear of it.
+  padding: 4px 10px 4px 14px;
+}
+
+// Pin each input dot to its row's left-centre (node edge). Explicit so Vue Flow's
+// default handle placement can't drift it to the node centre.
+.wf-merge-input-dot.connection-point {
+  top: 50% !important;
+  left: 0 !important;
+  right: auto !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+.wf-merge-input-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--neutral-lightest);
+  font-size: var(--wf-text-10);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--neutral-regular);
+  white-space: nowrap;
+}
+
+.wf-merge-input-title {
+  overflow: hidden;
+  font-size: var(--wf-text-10);
+  color: var(--text-color-common-primery);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,308 @@
+@import 'tailwindcss';
+
+/* Tailwind v4 theme configuration */
+/* `inline` makes Tailwind emit `var(--primary-alt)` directly into generated
+   utilities instead of baking the :root-computed value into --color-primary-alt.
+   Without `inline`, dark-theme overrides of --primary-alt would never reach
+   utilities like .text-primary-alt / .bg-primary-alt. */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-alt: var(--primary-alt);
+  --color-secondary-green: var(--secondary-green);
+  --color-secondary-red: var(--secondary-red);
+  --color-secondary-yellow: var(--secondary-yellow);
+  --color-secondary-orange: var(--secondary-orange);
+  --color-steps-neutral-lightest: #dfe5ed;
+  --color-steps-neutral-lighter: #f3f3f3;
+  --spacing-full: 100%;
+  /* AI Agent Section Colors */
+  --color-blue-50: var(--blue-50);
+  --color-blue-600: var(--blue-600);
+  --color-purple-50: var(--purple-50);
+  --color-purple-600: var(--purple-600);
+  --color-indigo-50: var(--indigo-50);
+  --color-indigo-600: var(--indigo-600);
+  --color-orange-50: var(--orange-50);
+  --color-orange-600: var(--orange-600);
+  --color-red-50: var(--red-50);
+  --color-red-600: var(--red-600);
+
+  /* Detail-surface tokens (src/design/variable.less) for backgrounds and
+     borders: `border-line bg-faded bg-page-link/10`. Text colours are NOT
+     declared here — the un-layered `span { color: inherit }` below outranks
+     any layered utility, so those live as plain classes in design/text.less. */
+  --color-page-link: var(--page-link-color);
+  --color-page-bg: var(--page-background-color);
+  --color-line: var(--border-color);
+  --color-faded: var(--primary-faded);
+  --color-subtle: var(--neutral-lightest-fade);
+  --color-line-subtle: var(--neutral-lightest);
+  --color-chart-purple: var(--chart-neon-purple);
+}
+
+/* The app's own type tiers. Plain utilities rather than @theme entries because
+   the token names already live on :root (variable.less) — re-declaring them
+   in @theme would emit a self-referencing variable. */
+@utility text-caption {
+  font-size: var(--text-caption);
+}
+
+@utility text-micro {
+  font-size: var(--text-micro);
+}
+
+@utility text-title {
+  font-size: var(--text-title);
+}
+
+@utility text-display {
+  font-size: var(--text-display);
+}
+
+@utility text-hero {
+  font-size: var(--text-hero);
+}
+
+/* TODO: Remove these temporary CSS variables once proper theming system is implemented */
+/* CSS Variables for theming - TEMPORARY for FullCalendar demo */
+:root {
+  --primary: #07101f;
+  --primary-alt: #1d2a3e;
+  --primary-button-bg: #07101f;
+  --primary-button-text: #ffffff;
+  --primary-button-hover-bg: #07101f;
+  --primary-button-hover-text: #ffffff;
+  --primary-gradient: linear-gradient(to left, #89c540 0%, #07101f 100%);
+  --active-text-color: #ffffff;
+  --white-regular: #ffffff;
+  --border-color: #dee5ed;
+  --page-background-color: #ffffff;
+  --page-text-color: #000000;
+  --table-active-row-bg: #f0f9ff;
+  --fc-button-text-color: #ffffff;
+  --dropdown-background: #ffffff;
+  --dropdown-hover-bg: #f5f5f5;
+
+  /* Default button variables */
+  --default-button-text: #364658;
+  --default-button-bg: #ffffff;
+  --default-button-border: #dee5ed;
+  --default-button-hover-text: #07101f;
+  --default-button-hover-bg: #f5f5f5;
+  --default-button-hover-border: #dee5ed;
+
+  /* Neutral button variables */
+  --neutral-button-text: #7b8fa5;
+  --neutral-button-bg: #ffffff;
+  --neutral-button-hover-text: #364658;
+  --neutral-button-hover-bg: #f5f5f5;
+  --neutral-lighter-button-text: #364658;
+  --neutral-lighter-button-bg: #dee5ed;
+  --neutral-lighter-button-hover-text: #364658;
+  --neutral-lighter-button-hover-bg: #eef2f6;
+
+  /* Error button variables */
+  --error-button-bg: #ffffff;
+  --error-button-hover-bg: #fff2f0;
+
+  /* Success button variables */
+  --success-button-bg: #ffffff;
+  --success-button-hover-bg: #f6ffed;
+
+  /* Warning button variables */
+  --warning-button-bg: #ffffff;
+  --warning-button-hover-bg: #fffbe6;
+
+  /* Outline button variables */
+  --outline-button-bg: #ffffff;
+  --outline-button-hover-bg: #f5f5f5;
+
+  /* Button disabled variables */
+  --button-disabled-text: #a5bad0;
+  --button-disabled-bg: #f5f5f5;
+  --button-disabled-border: #dee5ed;
+
+  /* Transparent button */
+  --button-transparent-text: #364658;
+  --button-transparent-hover-text: #07101f;
+
+  /* Additional color variables */
+  --neutral-light: #a5bad0;
+  --neutral-lightest: #eef2f6;
+  --neutral-regular: #7b8fa5;
+  --neutral-lighter: #dee5ed;
+  --secondary-red: #f04e3e;
+  --secondary-red-hover: #fff2f0;
+  --secondary-green: #89c540;
+  --secondary-green-hover: #f6ffed;
+  --secondary-yellow: #f5bc18;
+  --secondary-orange: #f58518;
+  --secondary-orange-hover: #fffbe6;
+  --primary-hover: #e6f7ff;
+  --tabs-text-color: #364658;
+
+  /* Icon size variables */
+  --icon-size-xs: 20px;
+  --icon-size-sm: 24px;
+  --icon-size-md: 26px;
+  --icon-size-lg: 30px;
+
+  /* Text size variables */
+  --text-regular: 1rem;
+
+  /* Steps variables */
+  --steps-neutral-lightest: #dfe5ed;
+  --steps-neutral-lighter: #f3f3f3;
+
+  /* AI Agent Section Colors */
+  --blue-50: #eff6ff;
+  --blue-600: #155dfc;
+  --purple-50: #faf5ff;
+  --purple-600: #9810fa;
+  --indigo-50: #eef2ff;
+  --indigo-600: #4f39f6;
+  --orange-50: #fff7ed;
+  --orange-600: #f54a00;
+  --red-50: #fef2f2;
+  --red-600: #e7000b;
+
+  /* Execution status colours (list indicator + analytics charts) */
+  --exec-awaiting-download: #475569;
+  --exec-downloading-file-server: #0369a1;
+  --exec-downloading-dmz: #1e40af;
+  --exec-downloading-distribution: #6366f1;
+  --exec-awaiting-endpoint-delivery: #6d28d9;
+  --exec-queued-on-endpoint: #0891b2;
+  --exec-downloading-endpoint: #0d9488;
+  --exec-download-completed: #134e4a;
+  --exec-resolving-dependencies: #db2777;
+  --exec-installing: #d97706;
+  --exec-successful: #15803d;
+  --exec-failed: #dc2626;
+  --exec-checksum-failed: #881337;
+  --exec-not-applicable: #8b8f98;
+  /* Not in the approved palette yet; keeps the previous neutral grey. */
+  --exec-cancelled: #7d8899;
+}
+
+/* Baseline text color and inheritance */
+html,
+body,
+#app {
+  color: var(--page-text-color);
+}
+
+p,
+span,
+li,
+td,
+th,
+label,
+small,
+strong,
+em,
+code,
+pre {
+  color: inherit;
+}
+
+/* Dark theme variables - TEMPORARY */
+[data-theme='dark'] {
+  --primary: #07101f;
+  --primary-alt: #1d2a3e;
+  --primary-button-bg: #07101f;
+  --primary-button-text: #ffffff;
+  --primary-button-hover-bg: #07101f;
+  --primary-button-hover-text: #ffffff;
+  --primary-gradient: linear-gradient(to left, #89c540 0%, #07101f 100%);
+  --active-text-color: #ffffff;
+  --white-regular: #434343;
+  --border-color: #434343;
+  --page-background-color: #141414;
+  --page-text-color: #ffffff;
+  --table-active-row-bg: #1f1f1f;
+  --fc-button-text-color: #ffffff;
+  --dropdown-background: #1f1f1f;
+  --dropdown-hover-bg: #262626;
+
+  /* Default button variables - dark theme */
+  --default-button-text: #ffffff;
+  --default-button-bg: #1f1f1f;
+  --default-button-border: #434343;
+  --default-button-hover-text: #07101f;
+  --default-button-hover-bg: #262626;
+  --default-button-hover-border: #434343;
+
+  /* Neutral button variables - dark theme */
+  --neutral-button-text: #b8b8b8;
+  --neutral-button-bg: #1f1f1f;
+  --neutral-button-hover-text: #ffffff;
+  --neutral-button-hover-bg: #262626;
+  --neutral-lighter-button-text: #ffffff;
+  --neutral-lighter-button-bg: #434343;
+  --neutral-lighter-button-hover-text: #ffffff;
+  --neutral-lighter-button-hover-bg: #515151;
+
+  /* Error button variables - dark theme */
+  --error-button-bg: #1f1f1f;
+  --error-button-hover-bg: #3a1f1f;
+
+  /* Success button variables - dark theme */
+  --success-button-bg: #1f1f1f;
+  --success-button-hover-bg: #1f3a1f;
+
+  /* Warning button variables - dark theme */
+  --warning-button-bg: #1f1f1f;
+  --warning-button-hover-bg: #3a2f1f;
+
+  /* Outline button variables - dark theme */
+  --outline-button-bg: #1f1f1f;
+  --outline-button-hover-bg: #262626;
+
+  /* Button disabled variables - dark theme */
+  --button-disabled-text: #5a5a5a;
+  --button-disabled-bg: #262626;
+  --button-disabled-border: #434343;
+
+  /* Transparent button - dark theme */
+  --button-transparent-text: #ffffff;
+  --button-transparent-hover-text: #07101f;
+
+  /* Additional color variables - dark theme */
+  --neutral-light: #5a5a5a;
+  --neutral-lightest: #262626;
+  --neutral-regular: #b8b8b8;
+  --neutral-lighter: #434343;
+  --secondary-red: #f04e3e;
+  --secondary-red-hover: #3a1f1f;
+  --secondary-green: #89c540;
+  --secondary-green-hover: #1f3a1f;
+  --secondary-yellow: #f5bc18;
+  --secondary-orange: #f58518;
+  --secondary-orange-hover: #3a2f1f;
+  --primary-hover: #1a2533;
+  --tabs-text-color: #ffffff;
+
+  /* Icon size variables (same for dark theme) */
+  --icon-size-xs: 20px;
+  --icon-size-sm: 24px;
+  --icon-size-md: 26px;
+  --icon-size-lg: 30px;
+
+  /* Text size variables (same for dark theme) */
+  --text-regular: 1rem;
+
+  /* Steps variables - dark theme */
+  --steps-neutral-lightest: #1e1e30;
+  --steps-neutral-lighter: #2a2a3a;
+}
+
+/* Estimated Time Picker Dropdown Styles */
+.estimated-time-dropdown .ant-select-dropdown-menu-item {
+  background-color: var(--dropdown-background);
+}
+
+.estimated-time-dropdown .ant-select-dropdown-menu-item:hover {
+  color: var(--primary);
+  background-color: var(--dropdown-hover-bg) !important;
+}

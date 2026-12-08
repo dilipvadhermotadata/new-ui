@@ -1,0 +1,183 @@
+// Semantic colour utilities for the new-ui workflow components.
+// Only variables with NO existing design-system class live here — reusable
+// system classes are used directly instead (text-neutral-light,
+// page-secondary-text-color, bg-page, bg-gradient). wf-prefixed to avoid
+// collisions; non-scoped so they apply wherever the teleported popovers render.
+
+:root {
+  --wf-text-7: calc(var(--text-regular) * 0.4375); // ~7px, scales with text-resize
+  --wf-text-10: calc(var(--text-regular) * 0.625); // ~10px
+  --wf-text-11: calc(var(--text-regular) * 0.6875); // ~11px
+  --wf-text-13: calc(var(--text-regular) * 0.8125); // ~13px
+  --wf-text-14: calc(var(--text-regular) * 0.875); // ~14px
+  --wf-text-15: calc(var(--text-regular) * 0.9375); // ~15px
+}
+
+.main-add-btn {
+  border: 1px solid var(--page-text-color) !important;
+}
+
+// --text-color-common-primery is theme-adaptive and has no system class.
+.wf-text-primary {
+  color: var(--text-color-common-primery);
+}
+
+.wf-border {
+  border-color: var(--border-color);
+}
+
+// ── Consistent list-item chrome across ALL workflow drawers ──────────────────
+// One source of truth for the numbered pill (Header N / Trigger N / Condition N /
+// Attribute N), the per-item delete, and the "+ Add X" button — so every drawer
+// (trigger, condition/if-else, action, run-webhook, branch, merge, approval…)
+// looks identical.
+
+// Numbered item pill.
+.wf-item-pill {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  height: 24px;
+  padding: 0 10px;
+  font-size: var(--wf-text-11);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-color-common-primery);
+  background: var(--neutral-lightest);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+// Title row: "{pill} ............ {delete}" on one line.
+.wf-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+// Per-item delete (trash). Consistent 24×24 hit area, no MButton chrome.
+.wf-item-delete.ant-btn,
+.wf-item-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+// "+ Add X" outlined button.
+#wf-add-btn.ant-btn,
+#wf-add-btn {
+  display: flex !important;
+  align-items: center !important;
+  padding: 4px 2px 4px 10px !important;
+  font-size: var(--text-sm) !important;
+}
+
+// Hover surface. Figma uses a faint neutral hover (#dfe5ed33), not the bluish
+// --gradient-bg — use --neutral-lightest-fade to match the design language.
+.wf-hover-surface:hover,
+.wf-hover-surface.is-open {
+  background: var(--neutral-lightest-fade);
+}
+
+.wf-ring-error {
+  box-shadow: 0 0 0 2px var(--secondary-red-faded);
+}
+
+.wf-ring-primary {
+  box-shadow: 0 0 0 2px var(--primary-faded-bg);
+}
+
+.wf-shadow-card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+// Reduced-motion guard (WCAG 2.3.3). Scoped to workflow elements only so it
+// never disables motion elsewhere in the app. Disables transitions/animations
+// and the hover/drag transforms on the canvas + chrome.
+@media (prefers-reduced-motion: reduce) {
+  .vue-flow,
+  .workflow-node,
+  .loop-visual-container,
+  .wf-add-node-btn,
+  .add-node-btn,
+  .wf-path-add,
+  .wf-path-port,
+  .connection-point,
+  .wf-weekday-chip,
+  .wf-hover-surface {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .wf-add-node-btn:hover,
+  .add-node-btn:hover,
+  .workflow-node:hover,
+  .workflow-node.is-dragging,
+  .connection-point:hover {
+    transform: none !important;
+  }
+}
+
+// Workflow config-drawer MTabs (if/else Condition|Expression, etc.) size their nav band
+// to the tab labels (fit-content) instead of stretching the full drawer width. Scoped to
+// the node-edit drawer so the node-selection picker keeps its own tab styling.
+.node-edit-drawer {
+  .ant-tabs-top > .ant-tabs-nav {
+    width: fit-content;
+  }
+  // A fit-content nav makes Ant think the tabs overflow and it renders a "…" more
+  // button — hide it (there are only ever two tabs, they always fit).
+  .ant-tabs-top > .ant-tabs-nav .ant-tabs-nav-operations {
+    display: none !important;
+  }
+}
+
+// Compact (fit-content) segmented control — sizes to its options instead of spanning the
+// container, so it reads like the default MTab band (light band + dark active pill). Used
+// for the workflow toggles (trigger Event|Periodic, credential type, etc.). Height,
+// colours and the active pill all come from the default as-button theme; this ONLY makes
+// the group fit-content + inline (no forced height, so it keeps the default lower height).
+.wf-segment {
+  &.ant-radio-group,
+  .ant-radio-group {
+    display: inline-flex !important;
+    width: fit-content !important;
+  }
+}
+
+// Workflow tag / email inputs — email, team, whatsapp and google-chat actions put
+// `.tag-input-container` on FlotoTagsPicker inside a Direct/Reference SelectorCombo.
+// The combo group supplies the outer box and `.selector-combo-value` the left
+// divider, so the tags box only needs to fill the value area (no border of its own,
+// which would double the group border). Workflow-only (loaded via WorkflowProvider).
+.tag-input-container {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+}
+
+.wf-trigger-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--neutral-regular);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.wf-trigger-banner__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--neutral-regular);
+}

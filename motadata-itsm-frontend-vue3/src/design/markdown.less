@@ -1,0 +1,274 @@
+/**
+ * Shared markdown message styles for AI chat
+ * Uses theme CSS variables for dark/light mode support
+ */
+
+/* Base message text styling */
+.message-text {
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--page-text-color);
+  overflow-wrap: break-word;
+  word-break: break-word;
+  min-width: 0;
+}
+
+.message-text p {
+  margin: 0 0 8px;
+}
+
+.message-text p:last-child {
+  margin-bottom: 0;
+}
+
+/* Strong / emphasis */
+.message-text strong {
+  font-weight: 600;
+}
+
+/* Inline code */
+.message-text code {
+  background: var(--code-tag-background-color);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: var(--font-size-base);
+  font-family: 'Monaco', 'Menlo', 'Consolas', 'Courier New', monospace;
+  color: var(--code-tag-text-color);
+}
+
+/* Code block wrapper with header */
+.message-text .code-block-wrapper {
+  margin: 8px 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background: var(--code-tag-background-color);
+}
+
+.message-text .code-block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--neutral-dark);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.message-text .code-lang {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--primary-button-text);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.message-text .copy-code-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  background: transparent;
+  border: 1px solid var(--neutral-regular);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--neutral-light);
+  transition: all 0.2s ease;
+}
+
+.message-text .copy-code-btn:hover {
+  background: var(--neutral-dark);
+  color: var(--primary-button-text);
+}
+
+.message-text .copy-code-btn .copy-text {
+  font-family: inherit;
+}
+
+/* Pre/code blocks */
+.message-text pre {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--code-tag-text-color);
+  background: var(--code-tag-background-color);
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Standalone pre (not in wrapper) */
+.message-text > pre {
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+/* Code inside pre — reset inline code styles */
+.message-text pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  white-space: pre;
+  display: block;
+  overflow-wrap: normal;
+  word-break: normal;
+  border-radius: 0;
+}
+
+/* Code blocks inside wrapper have rounded bottom */
+.message-text .code-block-wrapper pre {
+  border-radius: 0 0 8px 8px;
+}
+
+/* Tables */
+.message-text .table-scroll-wrapper {
+  overflow-x: auto;
+  margin: 8px 0;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--page-background-color);
+  -webkit-overflow-scrolling: touch;
+}
+
+.message-text table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+
+.message-text thead {
+  background: var(--neutral-dark);
+}
+
+.message-text th,
+.message-text td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.message-text th {
+  font-weight: 600;
+  color: var(--primary-button-text);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.message-text td {
+  color: var(--page-text-color);
+}
+
+.message-text tbody tr:hover {
+  background: var(--table-active-row-bg);
+}
+
+.message-text tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Blockquote */
+.message-text blockquote {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--primary);
+  background: var(--neutral-lightest);
+  border-radius: 0 4px 4px 0;
+  color: var(--page-text-color);
+}
+
+.message-text blockquote p {
+  margin: 0;
+}
+
+/* Horizontal rule */
+.message-text hr {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: 12px 0;
+}
+
+/* Lists */
+.message-text ul,
+.message-text ol {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.message-text ul {
+  list-style-type: disc;
+}
+
+.message-text ol {
+  list-style-type: decimal;
+}
+
+.message-text li,
+.message-text ol li,
+.message-text ul li {
+  margin-bottom: 8px;
+  display: list-item;
+}
+
+.message-text li:last-child {
+  margin-bottom: 0;
+}
+
+/* Links */
+.message-text a {
+  color: var(--page-link-color);
+  text-decoration: none;
+}
+
+.message-text a:hover {
+  text-decoration: underline;
+}
+
+/* Headers - Reduce size for chat context */
+.message-text h1,
+.message-text h2,
+.message-text h3,
+.message-text h4,
+.message-text h5,
+.message-text h6 {
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 16px 0 8px;
+  color: var(--page-text-color);
+}
+
+.message-text h1:first-child,
+.message-text h2:first-child,
+.message-text h3:first-child,
+.message-text h4:first-child,
+.message-text h5:first-child,
+.message-text h6:first-child {
+  margin-top: 0;
+}
+
+.message-text h1 {
+  font-size: 16px;
+}
+
+.message-text h2 {
+  font-size: 15px;
+}
+
+.message-text h3 {
+  font-size: 14px;
+}
+
+.message-text h4,
+.message-text h5,
+.message-text h6 {
+  font-size: 13px;
+}

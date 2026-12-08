@@ -1,0 +1,27 @@
+// The scheduler stacks Ant <MRow :gutter> rows whose -6px gutter margins extend
+// 6px past the drawer body, producing a phantom horizontal scrollbar. Clip the
+// horizontal axis only — `clip` (not `hidden`) keeps overflow-y visible so field
+// dropdowns/date pickers still render outside the container.
+.wf-scheduler {
+  overflow-x: clip;
+}
+
+.wf-scheduler__banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--neutral-regular);
+  background: var(--neutral-lightest);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.wf-scheduler__banner-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--neutral-regular);
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/_init.js",
+    "src/plugins.js",
+    "src/i18n.js",
+    "src/App.vue",
+    "src/router/**/*.{js,ts}",
+    "src/workers/**/*.{js,ts}",
+    "src/tests/**/*.{js,ts}",
+    "cypress/e2e/**/*.{js,ts}",
+    "cypress/support/**/*.{js,ts}",
+    "index.html",
+
+    "src/**/index.js",
+    "src/state/**/helpers.js",
+    "src/modules/*/*.js",
+    "src/modules/*/*-routes.js"
+  ],
+  "project": [
+    "src/**/*.{js,ts,vue}"
+  ],
+  "ignore": [
+    "src/tests/**"
+  ],
+  "ignoreDependencies": [
+    "@tailwindcss/typography",
+    "tailwindcss",
+    "cross-env",
+    "cross-spawn",
+    "is-git-repository",
+    "gitlog",
+    "vite-plugin-checker"
+  ],
+  "ignoreExportsUsedInFile": true,
+  "includeEntryExports": false,
+  "vite": {
+    "config": ["vite.config.js"]
+  },
+  "vitest": false,
+  "eslint": {
+    "config": ["eslint.config.js"]
+  },
+  "vue": true
+}

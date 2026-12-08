@@ -1,0 +1,325 @@
+{
+  "comment": "Complete list of all i18n single keys needed - 250+ keys",
+  "date_time_keys": {
+    "start_date": "Start Date",
+    "end_date": "End Date",
+    "from_date": "From Date",
+    "to_date": "To Date",
+    "current_date": "Current Date",
+    "expiry_date": "Expiry Date",
+    "acquisition_date": "Acquisition Date",
+    "assignment_date": "Assignment Date",
+    "purchase_date": "Purchase Date",
+    "installed_date": "Installed Date",
+    "updated_date": "Updated Date",
+    "uninstallation_date": "Uninstallation Date",
+    "last_audit_date": "Last Audit Date",
+    "poller_last_sync_date": "Poller Last Sync Date",
+    "delegation_start_date": "Delegation Start Date",
+    "delegation_end_date": "Delegation End Date",
+    "contract_start_date": "Contract Start Date",
+    "contract_end_date": "Contract End Date",
+    "project_start_date": "Project Start Date",
+    "project_end_date": "Project End Date",
+    "planning_start_date": "Planning Start Date",
+    "implementation_start_date": "Implementation Start Date"
+  },
+  "access_level_keys": {
+    "dashboard_access_level": "Dashboard Access Level",
+    "technician_access_level": "Technician Access Level",
+    "technician_group_access_level": "Technician Group Access Level",
+    "requester_group_access_level": "Requester Group Access Level",
+    "group_access_level": "Group Access Level",
+    "company_access_level": "Company Access Level"
+  },
+  "form_field_keys": {
+    "user_field": "User Field",
+    "select_user_field": "Select User Field",
+    "request_field": "Request Field",
+    "select_request_field": "Select Request Field",
+    "system_field": "System Field",
+    "asset_property": "Asset Property",
+    "asset_component": "Asset Component",
+    "insert_placeholder": "Insert Placeholder",
+    "select_key": "Select Key",
+    "attribute_name": "Attribute Name",
+    "file_name": "File Name"
+  },
+  "mapping_keys": {
+    "add_field_mapping": "Add Field Mapping",
+    "user_fields_mapping": "User Fields Mapping",
+    "output_mappings": "Output Mappings",
+    "add_output_mapping": "Add Output Mapping"
+  },
+  "barcode_qr_keys": {
+    "scan_barcode": "Scan Barcode",
+    "scan_qrcode": "Scan QR Code",
+    "generate_barcode": "Generate Barcode",
+    "remove_barcode": "Remove Barcode",
+    "print_barcode": "Print Barcode"
+  },
+  "approval_request_keys": {
+    "approval_status": "Approval Status",
+    "approval_details": "Approval Details",
+    "requested_by": "Requested By",
+    "on_behalf_of": "On Behalf Of",
+    "request_service": "Request Service",
+    "service_request": "Service Request",
+    "request_information": "Request Information"
+  },
+  "action_button_keys": {
+    "add_asset": "Add Asset",
+    "add_header": "Add Header",
+    "add_highlight": "Add Highlight",
+    "add_baseline": "Add Baseline",
+    "add_task": "Add Task",
+    "cancel_contract": "Cancel Contract",
+    "reopen_task": "Reopen Task",
+    "edit_task": "Edit Task"
+  },
+  "api_technical_keys": {
+    "request_json": "Request JSON",
+    "credential_type": "Credential Type",
+    "proxy_server": "Proxy Server",
+    "authentication_code": "Authentication Code",
+    "recovery_code": "Recovery Code",
+    "poller_id": "Poller ID",
+    "poller_version": "Poller Version",
+    "schedule_id": "Schedule ID",
+    "from_ip": "From IP",
+    "to_ip": "To IP"
+  },
+  "report_schedule_keys": {
+    "schedule_type": "Schedule Type",
+    "yaxis_function": "Y-Axis Function",
+    "password_protected": "Password Protected",
+    "attachment_password": "Attachment Password",
+    "review_scheduler": "Review Scheduler"
+  },
+  "knowledge_keys": {
+    "view_knowledge": "View Knowledge",
+    "edit_knowledge": "Edit Knowledge",
+    "create_knowledge": "Create Knowledge",
+    "insert_knowledge": "Insert Knowledge"
+  },
+  "linking_keys": {
+    "link_assets": "Link Assets",
+    "link_cis": "Link CIs"
+  },
+  "dashboard_keys": {
+    "dashboard_name": "Dashboard Name",
+    "export_dashboard_as_pdf": "Export Dashboard as PDF",
+    "download_dashboard_as_format": "Download Dashboard as {format}"
+  },
+  "view_filter_keys": {
+    "view_type": "View Type",
+    "date_filter": "Date Filter",
+    "only_time_filter": "Only Time Filter",
+    "less_details": "Less Details",
+    "more_details": "More Details",
+    "date_format": "Date Format",
+    "time_format": "Time Format",
+    "date_time_format": "Date Time Format",
+    "kanban_view": "Kanban View"
+  },
+  "role_designation_keys": {
+    "change_implementer": "Change Implementer",
+    "change_manager": "Change Manager",
+    "change_reviewer": "Change Reviewer",
+    "release_engineer": "Release Engineer",
+    "release_manager": "Release Manager",
+    "release_qa_manager": "Release QA Manager",
+    "release_reviewer": "Release Reviewer",
+    "technician_group": "Technician Group",
+    "user_group": "User Group",
+    "managed_by_group": "Managed By Group"
+  },
+  "cost_financial_keys": {
+    "total_cost": "Total Cost",
+    "purchase_cost": "Purchase Cost",
+    "operation_cost": "Operation Cost",
+    "disposal_cost": "Disposal Cost",
+    "other_cost": "Other Cost",
+    "repair_cost": "Repair Cost",
+    "upgrade_cost": "Upgrade Cost",
+    "software_cost": "Software Cost",
+    "cost_factor": "Cost Factor",
+    "depreciation_method": "Depreciation Method",
+    "depreciation_details": "Depreciation Details",
+    "depreciation_derivation": "Depreciation Derivation",
+    "accumulated_depreciation": "Accumulated Depreciation",
+    "book_value": "Book Value",
+    "current_book_value": "Current Book Value",
+    "remaining_life": "Remaining Life",
+    "salvage_amount": "Salvage Amount"
+  },
+  "contract_purchase_keys": {
+    "contract_number": "Contract Number",
+    "parent_contract": "Parent Contract",
+    "contract_type": "Contract Type",
+    "import_contract": "Import Contract",
+    "purchase_order": "Purchase Order",
+    "create_purchase_order": "Create Purchase Order",
+    "purchase_count": "Purchase Count",
+    "expiry_reminder": "Expiry Reminder"
+  },
+  "license_keys": {
+    "license_file": "License File",
+    "license_key": "License Key",
+    "licence_type": "Licence Type"
+  },
+  "asset_property_keys": {
+    "os_name": "OS Name",
+    "os_version": "OS Version",
+    "os_architecture": "OS Architecture",
+    "os_licence_key": "OS Licence Key",
+    "os_manufacturer": "OS Manufacturer",
+    "os_compatibility": "OS Compatibility",
+    "firmware_version": "Firmware Version",
+    "operational_state": "Operational State",
+    "installation_status": "Installation Status",
+    "download_status": "Download Status",
+    "retry_status": "Retry Status"
+  },
+  "component_property_keys": {
+    "scalar_property": "Scalar Property",
+    "tabular_property": "Tabular Property",
+    "consolidated_software": "Consolidated Software",
+    "installed_location": "Installed Location",
+    "installed_size": "Installed Size",
+    "imei_number": "IMEI Number"
+  },
+  "battery_keys": {
+    "battery_voltage": "Battery Voltage",
+    "battery_current": "Battery Current",
+    "battery_capacity": "Battery Capacity"
+  },
+  "project_keys": {
+    "create_project": "Create Project",
+    "create_contract": "Create Contract",
+    "predecessors_and_successors": "Predecessors and Successors",
+    "back_to_planning": "Back to Planning",
+    "edit_planning": "Edit Planning"
+  },
+  "chat_communication_keys": {
+    "ongoing_chat": "Ongoing Chat",
+    "chat_transfer_request": "Chat Transfer Request",
+    "search_user": "Search User"
+  },
+  "package_keys": {
+    "packages_id": "Packages ID",
+    "packages_type": "Packages Type",
+    "user_type": "User Type",
+    "unselect_all": "Unselect All"
+  },
+  "import_export_keys": {
+    "import_contract": "Import Contract",
+    "import_file_type": "Import File Type",
+    "column_selection": "Column Selection",
+    "save_search": "Save Search",
+    "select_group": "Select Group"
+  },
+  "recording_meter_keys": {
+    "remote_desktop_recordings": "Remote Desktop Recordings",
+    "software_meter": "Software Meter",
+    "meter_info": "Meter Info",
+    "total_usage_duration": "Total Usage Duration"
+  },
+  "sla_keys": {
+    "sla_violated": "SLA Violated",
+    "sla_not_violated": "SLA Not Violated",
+    "sla_percentage": "SLA Percentage",
+    "achieved_since": "Achieved Since"
+  },
+  "notification_keys": {
+    "show_notification": "Show Notification",
+    "schedule_do_not_disturb": "Schedule Do Not Disturb"
+  },
+  "policy_deployment_keys": {
+    "deployment_time": "Deployment Time",
+    "reboot_policy": "Reboot Policy",
+    "show_reboot_shutdown_notification": "Show Reboot/Shutdown Notification",
+    "deployment_policy": "Deployment Policy"
+  },
+  "discovery_build_keys": {
+    "discovery_build": "Discovery Build",
+    "mesh_rdp_build": "Mesh RDP Build",
+    "discovery_with_mesh_rdp_build": "Discovery with Mesh RDP Build"
+  },
+  "reference_vendor_keys": {
+    "reference_number": "Reference Number",
+    "vendor_phone": "Vendor Phone",
+    "vendor_email": "Vendor Email",
+    "batch_number": "Batch Number"
+  },
+  "delegate_preference_keys": {
+    "delegate_to": "Delegate To",
+    "request_page_layout": "Request Page Layout"
+  },
+  "service_business_keys": {
+    "business_service": "Business Service",
+    "service_name": "Service Name",
+    "category_prefix": "Category Prefix"
+  },
+  "miscellaneous_keys": {
+    "total_count": "Total Count",
+    "relevant_ubuntu_version": "Relevant Ubuntu Version",
+    "price_list_batches": "Price List Batches",
+    "asset_movement": "Asset Movement",
+    "file_type": "File Type",
+    "product_type": "Product Type",
+    "insert_address": "Insert Address",
+    "action_history": "Action History",
+    "remove_tag": "Remove Tag"
+  },
+  "dynamic_batch_keys": {
+    "_comment": "These use dynamic module names",
+    "asset_batches": "Asset Batches",
+    "ci_batches": "CI Batches",
+    "asset_category_batches": "Asset Category Batches",
+    "ci_category_batches": "CI Category Batches",
+    "ticket_form": "Ticket Form",
+    "asset_form": "Asset Form",
+    "request_form": "Request Form",
+    "problem_form": "Problem Form",
+    "change_form": "Change Form"
+  },
+  "computer_property_group_keys": {
+    "_comment": "Long concatenated keys for computer properties",
+    "computer_property_group_os_version": "Computer Property Group - OS Version",
+    "computer_property_group_last_reboot_time": "Computer Property Group - Last Reboot Time",
+    "computer_property_group_os_manufacturer": "Computer Property Group - OS Manufacturer",
+    "computer_property_group_memory_size": "Computer Property Group - Memory Size",
+    "computer_property_group_disk_size": "Computer Property Group - Disk Size",
+    "computer_property_group_cpu_speed": "Computer Property Group - CPU Speed",
+    "computer_property_group_last_logged_in_user": "Computer Property Group - Last Logged In User",
+    "computer_property_group_cpu_core_count": "Computer Property Group - CPU Core Count",
+    "motherboard_component_manufacturer": "Motherboard Component - Manufacturer",
+    "motherboard_component_serial_number": "Motherboard Component - Serial Number",
+    "motherboard_component_version": "Motherboard Component - Version",
+    "ram_property_group_total_ram_size": "RAM Property Group - Total RAM Size",
+    "computer_system_component_manufacturer": "Computer System Component - Manufacturer",
+    "computer_system_component_model_name": "Computer System Component - Model Name",
+    "computer_system_component_system_family": "Computer System Component - System Family"
+  },
+  "approval_pending_keys": {
+    "used_by_approval_pending_for": "Used By Approval is Pending For",
+    "add_po_as_attachment": "Add PO as Attachment"
+  },
+  "utilization_keys": {
+    "under_utilization_limit": "Under Utilization Limit",
+    "over_utilization_limit": "Over Utilization Limit",
+    "useful_life_or_depreciation_percent_per_years": "Useful Life or Depreciation Percent/Years"
+  },
+  "print_template_keys": {
+    "select_print_template": "Select Print Template"
+  },
+  "configure_meter_keys": {
+    "configure_meter": "Configure Meter",
+    "re_configure_meter": "Re-configure Meter"
+  },
+  "edit_view_conditional_keys": {
+    "_comment": "Used in conditional ternary operators",
+    "edit_or_view": "Edit or View"
+  }
+}

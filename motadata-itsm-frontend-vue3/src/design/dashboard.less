@@ -1,0 +1,255 @@
+@widget-border-radius: 4px;
+
+.dashboard-page-header {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.dashboard-view-container {
+  .vue-grid-placeholder {
+    background-color: fade(@primary, 80);
+
+    border-radius: 0.25rem; /* rounded */
+  }
+}
+
+// Flat tiles on the dashboard; `.widget-card` keeps its chrome elsewhere (e.g. AI governance).
+// Compounded with `.widget-card` to outrank general.less regardless of import order.
+.db-tile.widget-card {
+  &,
+  &:hover {
+    box-shadow: none;
+  }
+
+  .@{ant-prefix}-card-head {
+    border-bottom: 0;
+  }
+}
+
+// A free-text note is the whole tile: its header floats over the card so the text starts at
+// the top, and only the hover affordances (grip, menu) ever show in it.
+.db-tile.widget-card.db-tile-note {
+  position: relative;
+
+  .@{ant-prefix}-card-head {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    background: transparent;
+  }
+
+  .@{ant-prefix}-card-body {
+    padding: 12px;
+  }
+}
+
+// A note whose background is set to transparent drops the card chrome so only the text shows.
+.db-tile.widget-card.db-tile-note.db-tile-note-bare {
+  background: transparent;
+  border: 0;
+
+  .@{ant-prefix}-card-body {
+    padding: 0;
+  }
+}
+
+.db-tile {
+  &.error-loading {
+    background: color-mix(in srgb, var(--secondary-red) 20%, transparent);
+  }
+
+  h5 {
+    font-size: var(--text-sm);
+  }
+
+  h1 {
+    font-size: clamp(1.5rem, 4.5vw, 2.7rem);
+    line-height: 50px;
+  }
+}
+
+.db-tile-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Tile actions stay hidden until the tile is hovered, and remain while their menu is
+   open or focused so the row does not vanish mid-interaction. */
+.db-tile-actions {
+  display: flex;
+  align-items: center;
+  opacity: 0;
+}
+
+.db-tile-info {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.db-tile:hover .db-tile-actions,
+.db-tile-actions:focus-within,
+.db-tile-actions.is-open {
+  opacity: 1;
+}
+
+.db-tile:hover .db-tile-info {
+  opacity: 1;
+}
+
+/* The handle is only the hit area; the tile draws the glyph (.db-tile-resize) beneath it.
+   The library's scoped rule weighs three selectors, so this needs four to drop its icon. */
+.vue-grid-layout .vue-grid-item.vue-resizable > .vue-resizable-handle {
+  right: 4px;
+  bottom: 4px;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  background: none;
+  cursor: nwse-resize;
+}
+
+.vue-grid-item .db-tile-resize {
+  opacity: 0;
+  transition: opacity 0.14s;
+}
+
+.vue-grid-item:hover .db-tile-resize {
+  opacity: 1;
+}
+
+
+.vue-grid-item {
+  /* Staggered reveal on board load. Capped at 12 steps — past that the last cards
+     read as broken rather than choreographed.
+
+     It runs on the card, never on the grid item: vue-grid-layout positions items with
+     an inline `transform: translate3d(x, y, 0)`, and an animation that also animates
+     transform replaces it. With `both` the override outlives the animation too, so every
+     tile piles up at the board's top-left corner for as long as the class is on. */
+  &.is-revealing .db-tile {
+    animation: db-tile-reveal 0.32s ease both;
+  }
+
+  each(range(12), {
+    &.is-revealing[data-reveal-index='@{value}'] .db-tile {
+      animation-delay: (@value * 35ms);
+    }
+  });
+}
+
+// the library lifts a moving tile to z-index 3, the same as the sticky group header, so a
+// header later in the DOM painted over a tile dragged across it
+.vue-grid-item.vue-draggable-dragging,
+.vue-grid-item.resizing {
+  z-index: 4 !important;
+}
+
+.vue-grid-item.vue-grid-placeholder {
+  background: var(--primary-alt) !important;
+
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-md */
+}
+
+@keyframes db-tile-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vue-grid-item.is-revealing .db-tile {
+    animation: none;
+  }
+}
+
+.highcharts-tooltip-container {
+  z-index: 9999 !important;
+}
+
+.dashboard-widget-grid {
+  .k-grid {
+    margin-top: 0;
+
+    table.k-grid-table {
+      tbody > tr > td {
+        position: relative;
+        height: 40px;
+
+        .has-color {
+          position: absolute;
+          top: 0;
+          right: 0;
+          bottom: 0;
+          left: 0;
+          display: flex;
+          align-items: center;
+          min-width: 0;
+          padding-top: 0.25rem;
+          padding-right: 0.5rem;
+          padding-bottom: 0.25rem;
+          padding-left: 0.5rem;
+        }
+      }
+    }
+
+    .k-header {
+      &.small {
+        font-size: var(--text-caption);
+      }
+
+      &.medium {
+        font-size: var(--text-body);
+      }
+
+      &.large {
+        font-size: var(--text-title);
+      }
+    }
+  }
+}
+
+/* Selection: a dashed primary outline over a light wash, so a selected tile still reads as
+   its own card rather than becoming a solid block. The outline sits on the grid item and
+   is offset outwards — inset, the card's own children paint straight over it. */
+/* While a lasso, tile drag or resize is under way nothing on the board is text: the pointer
+   sweeping across tiles would otherwise leave every label highlighted behind it. */
+.dashboard-view-container.is-pointer-dragging,
+.dashboard-view-container.is-pointer-dragging * {
+  user-select: none;
+}
+
+.vue-grid-item.is-selected {
+  outline: 2px dashed var(--primary);
+  outline-offset: 2px;
+  border-radius: @widget-border-radius;
+}
+
+.vue-grid-item.is-selected .db-tile {
+  background: color-mix(in srgb, var(--primary) 8%, var(--common-widget-bg));
+}
+
+/* Ant leaves `.ant-menu-title-content` inline and adds an arrow of its own, so a
+   submenu row can only right-align our chevron once the row is a flex box. */
+.db-widget-menu {
+  min-width: 180px;
+
+  .ant-menu-title-content {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .ant-menu-submenu-arrow {
+    display: none;
+  }
+}

@@ -1,0 +1,107 @@
+// "Go to <node>" back-link (Figma): a small rounded PILL chip — subtle neutral
+// background, hairline border, tight padding, muted text. Strip Ant's default
+// button box so only the chip styling below applies.
+.wf-goto-link.ant-btn {
+  height: auto !important;
+  min-width: 0 !important;
+  padding: 0 8px 0 6px !important;
+  font-size: var(--wf-text-10);
+  color: var(--neutral-regular) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  // Animate the pill's padding as it condenses to its icon-only square.
+  transition: padding @wf-head-dur @wf-head-ease;
+
+  &:hover,
+  &:focus {
+    color: var(--primary) !important;
+    background: var(--neutral-lightest) !important;
+    border-color: var(--primary) !important;
+  }
+}
+
+// Trigger start marker: the SAME pill as the back-link (shares .wf-goto-link) but
+// non-interactive — the trigger is the workflow's entry point, nothing to go back to.
+.wf-start-marker.ant-btn {
+  cursor: default !important;
+  pointer-events: none;
+
+  &:hover,
+  &:focus {
+    color: var(--neutral-regular) !important;
+    background: transparent !important;
+    border-color: var(--border-color) !important;
+  }
+}
+
+@wf-head-ease: cubic-bezier(0.4, 0, 0.2, 1);
+@wf-head-dur: 0.5s;
+@wf-head-fade: 0.35s;
+
+// Each collapsing region animates one grid track + its margin + opacity, identically.
+.wf-head-tx(@track) {
+  transition:
+    @track @wf-head-dur @wf-head-ease,
+    margin @wf-head-dur @wf-head-ease,
+    opacity @wf-head-fade @wf-head-ease;
+}
+
+.wf-config-header {
+  // Pill label → collapses to zero width, leaving just the chevron.
+  .wf-goto-text {
+    .wf-head-tx(grid-template-columns);
+    display: inline-grid;
+    grid-template-columns: 1fr;
+    margin-inline: 4px;
+    opacity: 1;
+  }
+  // Node icon + title beside the pill → expands in on collapse.
+  .wf-config-header__inline {
+    .wf-head-tx(grid-template-columns);
+    display: grid;
+    grid-template-columns: 0fr;
+    opacity: 0;
+  }
+  // Full node title + description block → collapses away on scroll.
+  .wf-config-header__expanded {
+    .wf-head-tx(grid-template-rows);
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .wf-goto-text-in,
+  .wf-config-header__inline-in {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .wf-config-header__expanded-in {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+.wf-config-header--collapsed {
+  .wf-goto-text {
+    grid-template-columns: 0fr;
+    margin: 0 !important;
+    opacity: 0;
+  }
+  // Icon-only square — equal padding (no fixed width to snap from) shrinks in step
+  // with the label; justify-center keeps the chevron centred.
+  .wf-goto-link.ant-btn {
+    padding: 4px !important;
+    justify-content: center !important;
+  }
+  .wf-config-header__inline {
+    grid-template-columns: 1fr;
+    margin-left: 8px;
+    opacity: 1;
+  }
+  .wf-config-header__expanded {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}

@@ -1,0 +1,245 @@
+/*
+ * "After" layer — the proposed consistent design system.
+ * Active only when the toolbar switch is on After (html[data-design='after']).
+ * Nothing is removed: every existing variant/class keeps rendering, but is
+ * drawn with one of a small, consistent set of styles. Uses the product's own
+ * tokens only. The mapping is documented in stories/_shared/refinements.js.
+ *
+ * !important is used on purpose: this is a preview layer over product CSS
+ * that itself uses !important; it must win to show the proposal faithfully.
+ */
+/* Since the switch is Before | Suggested, these rules only run in the retired
+   "After" mode (kept as the CSS-only quick-win option). Suggested mode shows
+   product components exactly as today, so "Today" columns stay honest. Only the
+   status-pulse rule at the end also runs in Suggested. */
+
+/* ------------------------------------------------------------------ */
+/* Buttons: 19 variants → Primary · Secondary · Ghost · Subtle · Danger · Link */
+/* ------------------------------------------------------------------ */
+
+/* One radius, no shadows, one weight, one focus ring, two heights */
+html[data-design='after'] .ant-btn {
+  box-shadow: none !important;
+  font-weight: 500 !important;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s !important;
+}
+html[data-design='after'] .ant-btn:not(.ant-btn-circle) {
+  border-radius: 4px !important;
+}
+html[data-design='after'] .ant-btn:not(.ant-btn-circle):not(.ant-btn-link):not(.ant-btn-sm) {
+  height: 32px !important;
+}
+html[data-design='after'] .ant-btn.ant-btn-sm:not(.ant-btn-circle) {
+  height: 28px !important;
+}
+html[data-design='after'] .ant-btn-lg {
+  /* "large" was never used: it becomes the default size */
+  font-size: 14px !important;
+}
+html[data-design='after'] .ant-btn:hover {
+  box-shadow: none !important;
+}
+html[data-design='after'] .ant-btn:focus-visible {
+  outline: 2px solid var(--primary) !important;
+  outline-offset: 2px !important;
+}
+
+/* Primary — primary, primary-alt, success */
+html[data-design='after'] .ant-btn.ant-btn-primary:not(.button-transparent, .button-error, .button-neutral, .button-neutral-light, .button-neutral-lighter, .button-neutral-lightest, .button-outline, .button-icon, .button-card-action, .button-warning, .button-info, .ant-btn-background-ghost, .ant-btn-dangerous),
+html[data-design='after'] .ant-btn.button-primary-alt:not(.ant-btn-background-ghost),
+html[data-design='after'] .ant-btn.button-success:not(.ant-btn-background-ghost) {
+  background: var(--primary-button-bg) !important;
+  border-color: var(--primary-button-bg) !important;
+  color: var(--primary-button-text) !important;
+}
+html[data-design='after'] .ant-btn.ant-btn-primary:not(.button-transparent, .button-error, .button-neutral, .button-neutral-light, .button-neutral-lighter, .button-neutral-lightest, .button-outline, .button-icon, .button-card-action, .button-warning, .button-info, .ant-btn-background-ghost, .ant-btn-dangerous):not([disabled]):hover,
+html[data-design='after'] .ant-btn.button-primary-alt:not(.ant-btn-background-ghost):not([disabled]):hover,
+html[data-design='after'] .ant-btn.button-success:not(.ant-btn-background-ghost):not([disabled]):hover {
+  background: var(--primary-button-hover-bg) !important;
+  border-color: var(--primary-button-hover-bg) !important;
+  color: var(--primary-button-hover-text, var(--primary-button-text)) !important;
+}
+
+/* Secondary — default, dashed, outline, warning, info, and every "outline" flag */
+html[data-design='after'] .ant-btn.ant-btn-default,
+html[data-design='after'] .ant-btn.ant-btn-dashed,
+html[data-design='after'] .ant-btn.button-outline,
+html[data-design='after'] .ant-btn.button-warning,
+html[data-design='after'] .ant-btn.button-info,
+html[data-design='after'] .ant-btn.ant-btn-background-ghost:not(.button-error, .ant-btn-dangerous, .ant-btn-link, .ant-btn-text) {
+  background: var(--page-background-color) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--page-text-color) !important;
+}
+html[data-design='after'] .ant-btn.ant-btn-default:not([disabled]):hover,
+html[data-design='after'] .ant-btn.ant-btn-dashed:not([disabled]):hover,
+html[data-design='after'] .ant-btn.button-outline:not([disabled]):hover,
+html[data-design='after'] .ant-btn.button-warning:not([disabled]):hover,
+html[data-design='after'] .ant-btn.button-info:not([disabled]):hover,
+html[data-design='after'] .ant-btn.ant-btn-background-ghost:not(.button-error, .ant-btn-dangerous, .ant-btn-link, .ant-btn-text):not([disabled]):hover {
+  background: var(--neutral-lightest) !important;
+  border-color: var(--border-color) !important;
+  color: var(--page-text-color) !important;
+}
+
+/* Ghost — transparent, text, ghost */
+html[data-design='after'] .ant-btn.button-transparent:not(.ant-btn-background-ghost),
+html[data-design='after'] .ant-btn.ant-btn-text {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--neutral-regular) !important;
+}
+html[data-design='after'] .ant-btn.button-transparent:not(.ant-btn-background-ghost):not([disabled]):hover,
+html[data-design='after'] .ant-btn.ant-btn-text:not([disabled]):hover {
+  background: var(--neutral-lightest) !important;
+  color: var(--page-text-color) !important;
+}
+
+/* Subtle — neutral, neutral-light, neutral-lighter, neutral-lightest, icon, card-action */
+html[data-design='after'] .ant-btn:is(.button-neutral, .button-neutral-light, .button-neutral-lighter, .button-neutral-lightest, .button-icon, .button-card-action):not(.ant-btn-background-ghost) {
+  background: var(--neutral-lightest) !important;
+  border-color: var(--neutral-lightest) !important;
+  color: var(--neutral-regular) !important;
+}
+html[data-design='after'] .ant-btn:is(.button-neutral, .button-neutral-light, .button-neutral-lighter, .button-neutral-lightest, .button-icon, .button-card-action):not(.ant-btn-background-ghost):not([disabled]):hover {
+  background: var(--neutral-lighter) !important;
+  border-color: var(--neutral-lighter) !important;
+  color: var(--page-text-color) !important;
+}
+
+/* Danger — error, danger (solid); error + outline (soft) */
+html[data-design='after'] .ant-btn.button-error:not(.ant-btn-background-ghost),
+html[data-design='after'] .ant-btn.ant-btn-dangerous:not(.ant-btn-background-ghost) {
+  background: var(--error-button-bg) !important;
+  border-color: var(--error-button-bg) !important;
+  color: var(--error-button-text) !important;
+}
+html[data-design='after'] .ant-btn.button-error:not(.ant-btn-background-ghost):not([disabled]):hover,
+html[data-design='after'] .ant-btn.ant-btn-dangerous:not(.ant-btn-background-ghost):not([disabled]):hover {
+  background: var(--error-button-hover-bg) !important;
+  border-color: var(--error-button-hover-bg) !important;
+  color: var(--error-button-hover-text, var(--error-button-text)) !important;
+}
+html[data-design='after'] .ant-btn.ant-btn-background-ghost:is(.button-error, .ant-btn-dangerous) {
+  background: transparent !important;
+  border: 1px solid var(--secondary-red) !important;
+  color: var(--secondary-red) !important;
+}
+html[data-design='after'] .ant-btn.ant-btn-background-ghost:is(.button-error, .ant-btn-dangerous):not([disabled]):hover {
+  background: var(--secondary-red-light) !important;
+}
+
+/* Link */
+html[data-design='after'] .ant-btn.ant-btn-link {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--primary) !important;
+}
+html[data-design='after'] .ant-btn.ant-btn-link:not([disabled]):hover {
+  text-decoration: underline;
+}
+
+/* Disabled — one look for every variant (repeated [disabled] raises specificity above the variant rules) */
+html[data-design='after'] body .ant-btn.ant-btn[disabled][disabled][disabled][disabled],
+html[data-design='after'] body .ant-btn.ant-btn[disabled][disabled][disabled][disabled]:hover {
+  background: var(--button-disabled-bg) !important;
+  border-color: var(--button-disabled-border) !important;
+  color: var(--button-disabled-text) !important;
+}
+html[data-design='after'] body .ant-btn.ant-btn-link[disabled][disabled][disabled][disabled],
+html[data-design='after'] body .ant-btn.ant-btn-text[disabled][disabled][disabled][disabled],
+html[data-design='after'] body .ant-btn.button-transparent[disabled][disabled][disabled][disabled] {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Form controls: one height scale, 4px radius, one border, one focus  */
+/* ------------------------------------------------------------------ */
+html[data-design='after'] :is(.ant-input, .ant-input-affix-wrapper, .ant-input-number, .ant-picker, .ant-select:not(.ant-select-customize-input) .ant-select-selector) {
+  border-radius: 4px !important;
+  border-color: var(--border-color) !important;
+  box-shadow: none !important;
+}
+html[data-design='after'] :is(.ant-input-affix-wrapper, .ant-input-number, .ant-picker, .ant-select-single:not(.ant-select-customize-input) .ant-select-selector) {
+  min-height: 32px !important;
+}
+html[data-design='after'] :is(.ant-input-affix-wrapper-sm, .ant-input-number-sm, .ant-picker-small, .ant-select-sm .ant-select-selector) {
+  min-height: 28px !important;
+}
+html[data-design='after'] :is(.ant-input, .ant-input-affix-wrapper, .ant-input-number, .ant-picker, .ant-select-selector):is(:focus, :focus-within, .ant-input-affix-wrapper-focused, .ant-picker-focused),
+html[data-design='after'] .ant-select-focused .ant-select-selector {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 1px var(--primary) !important;
+}
+html[data-design='after'] :is(.ant-input-lg, .ant-input-affix-wrapper-lg, .ant-picker-large, .ant-select-lg) {
+  font-size: 14px !important; /* large → default */
+}
+
+/* ------------------------------------------------------------------ */
+/* Tags: status pills, one height                                      */
+/* ------------------------------------------------------------------ */
+html[data-design='after'] .ant-tag {
+  border-radius: 9999px !important;
+  height: 22px !important;
+  line-height: 20px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Surfaces: 8px radius; cards flat, floating surfaces one elevation   */
+/* ------------------------------------------------------------------ */
+html[data-design='after'] .ant-card {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  border: 1px solid var(--border-color) !important;
+}
+html[data-design='after'] :is(.ant-modal-content, .ant-popover-inner, .ant-dropdown-menu, .ant-select-dropdown, .ant-picker-dropdown .ant-picker-panel-container) {
+  border-radius: 8px !important;
+}
+html[data-design='after'] :is(.ant-popover-inner, .ant-dropdown-menu, .ant-select-dropdown) {
+  box-shadow: var(--shadow-card) !important; /* one elevation token for every floating surface */
+}
+html[data-design='after'] .ant-tooltip-inner {
+  border-radius: 4px !important;
+  font-size: 12px !important;
+  max-width: 240px;
+}
+
+/* Alerts: 4px radius */
+html[data-design='after'] .ant-alert {
+  border-radius: 4px !important;
+}
+
+/* Collapse: expand icon always at the end, one header height */
+html[data-design='after'] .ant-collapse > .ant-collapse-item > .ant-collapse-header {
+  min-height: 40px;
+  align-items: center !important;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+
+/* Divider: one colour */
+html[data-design='after'] .ant-divider {
+  border-color: var(--border-color) !important;
+}
+
+/* Tabs: one active colour and indicator */
+html[data-design='after'] .ant-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--primary) !important;
+  font-weight: 600;
+}
+html[data-design='after'] .ant-tabs .ant-tabs-ink-bar {
+  background: var(--primary) !important;
+  height: 2px !important;
+}
+
+/* Status dot: Ant Design's "processing" status pulses forever (a ring that
+   grows and fades on a loop). The suggested Badge uses a static dot; motion is
+   kept for real progress (Spinner, Progress) only. */
+html:is([data-design='after'], [data-design='suggested']) .ant-badge-status-processing::after {
+  /* !important: Ant's own rule has more class selectors than this override */
+  animation: none !important;
+  border: 0 !important;
+}

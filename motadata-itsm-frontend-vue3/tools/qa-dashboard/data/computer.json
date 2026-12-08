@@ -1,0 +1,1750 @@
+{
+  "name": "Computer (Main)",
+  "stats": {
+    "pages": 3,
+    "features": 127,
+    "tests": 94,
+    "improvements": 26
+  },
+  "pg": [
+    {
+      "id": "computer-core",
+      "name": "Computer",
+      "icon": "&#128187;",
+      "color": "var(--ac)"
+    },
+    {
+      "id": "computer-misc",
+      "name": "Cross-Cutting",
+      "icon": "&#128196;",
+      "color": "var(--ac)"
+    }
+  ],
+  "features": [
+    {
+      "id": "computer-list",
+      "title": "Computer List",
+      "icon": "&#128187;",
+      "group": "computer-core",
+      "route": "/computer/:configType",
+      "groups": [
+        {
+          "name": "List View & Table",
+          "items": [
+            {
+              "tag": "PAGE LOAD",
+              "text": "Load the Computer list page inside a FlotoCrudContainer with keyboard navigation, default sort by createdTime, and module name derived from route.params.configType (either patch-computers or packages-computers)."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "Check license gating — if neither Constants.PATCH nor Constants.DEPLOYMENT is in availableModules, redirect to upgrade-plan. If the user doesn't have either module in myAllowedModules, redirect to /404."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "Auto-restore the user's previously selected saved-search via pageComputed[configType + 'SelectedSearch']."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "Restore the user's last page number from pageComputed[configType + 'PageData'].current."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "Restore the user's column preferences via preferenceComputed.defaultListingColumns(configType)."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "On mount, fetch getAgentSettingApi() to know the optForMoreSecureCommunication preference, which affects available columns."
+            },
+            {
+              "tag": "HEADER",
+              "text": "See the page title Computers pluralized via tc('computer', 2)."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Optional back-link (FlotoPageHeader :back-link) supports being opened from a dashboard context."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Click the FlotoSearchSelector chip dropdown to switch between saved system searches (All, Active, Inactive, Archived, etc.), allow-pin, persist-search."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Type into the FlotoSearchBar qualification builder to filter by any agent attribute — keywords disabled, criteria persisted per user (persist-criteria:true)."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Click the Export icon (file-export, circle button) to open the ExportDrawer — hidden when no items exist or when the active saved search includes an archived qualification."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Click the Download icon (download, circle button) to open ExportButton dropdown with Excel (default) and CSV options."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Click the Refresh icon (sync, refresh-btn) to re-fetch the list."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Click the Column Selector icon to open a popover listing all available columns — toggle visibility and drag to reorder. Changes persist via updateModulePreference."
+            },
+            {
+              "tag": "TABLE",
+              "text": "For patch-computers, 19 columns available — defaults enabled: Agent ID (sortable, 150px), Host Name (sortable, 200px), IP Address (sortable, 160px), OS Name (160px), OS Version (150px), Service Pack (150px), Architecture (150px), System Health (150px), Remote Office (150px), Used By (150px), Last Logged In User (150px)."
+            },
+            {
+              "tag": "TABLE",
+              "text": "For packages-computers, the same columns are available EXCEPT System Health, Missing Patch, Installed Patch, and Reboot Required which are filtered out — these are patch-specific."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Optional columns: Poller, Agent Credential Profile (260px), Domain Name, Missing Patches (patch only), Patch Scan Date (sortable), Language, Installed Patches (patch only), Tags, Reboot Required (patch only)."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Agent ID cell renders via ResourceListTitle with external and internal link options; before the title, a FlotoDot (green #6bda7b when active, yellow #ffe000 when inactive) shows the agent's health."
+            },
+            {
+              "tag": "TABLE",
+              "text": "System Health cell uses SystemHealthPicker (disabled, as-input=false) — shows colored pill: Healthy (green), Vulnerable (orange), Highly Vulnerable (red)."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Architecture cell translates raw key (bit_64, bit_32, arm64, all, none) via architectureOptions() map — shows 64 BIT, 32 BIT, ARM64, All, or None."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Remote Office cell renders an MTag (neutral-lighter, not closable) with the remote office name resolved from remoteOfficeList (fetched per page via getRemoteOfficesApi({ids}))."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Poller cell resolves pollerId against pollerList via getDiscoverPollerConfigApi({ids}) — shows the poller's name or ---."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Used By cell renders FlotoUserDrawer with the currently logged-on user ID (clickable to open user profile); shows --- when nobody is logged in."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Patch Scan Date cell formats lastPatchScanTime via datetime filter."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Reboot Required cell shows translated yes/no; visible only for patch-computers config type."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Tags cell shows comma-joined tag list with the full list as cell title tooltip; shows --- when no tags."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Sortable columns: Agent ID, Host Name, IP Address, Domain Name, Patch Scan Date. Click column header to toggle asc/desc."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Click a table row to navigate to /computer/:configType/:id — calls handleItemSelected which uses modulesStore.getModuleRoute('agent', 'view', { params: { id, configType } })."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Select rows via checkboxes to activate bulk actions. Header checkbox toggles all on current page."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Keyboard navigation enabled (allow-keyboard-navigation) — arrow keys change the active row, Enter opens the detail."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Pagination via FlotoCrudContainer — pageChange event clears bulkUpdateErrors."
+            }
+          ]
+        },
+        {
+          "name": "Bulk Actions",
+          "items": [
+            {
+              "tag": "BULK ACTION",
+              "text": "Bulk actions are computed from the mode prop: when mode === 'missing' the menu shows Install Patch; when mode === 'installed' it shows Uninstall Patch; when allowManualPatchAction is true, Manual Patch is appended."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Click Install Patch in bulk mode — confirmation modal confirm_deploy_patch with warning icon; confirming navigates to remote-deployment/create with agentIds and action: install in router state."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Click Uninstall Patch — confirmation modal; confirming navigates to remote-deployment/create with agentIds and action: uninstall."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Click Manual Patch (when allowed) — opens archive flow for the selected agents; emits done which triggers handleBulkDelete(selectedItemIds)."
+            },
+            {
+              "tag": "BULK ACTION",
+              "text": "Bulk actions toolbar shows showNote variant on the list page so the standard N selected summary displays."
+            }
+          ]
+        },
+        {
+          "name": "Export Flow",
+          "items": [
+            {
+              "tag": "DRAWER",
+              "text": "Open the Export Drawer to configure export — supports picking columns from a checklist, format (excel/csv), and optional password-protected attachment. Hidden when archived qualification is active or list is empty."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Export honors the currently-active qualification — if a filter is applied, only matching computers are exported."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Password field uses getEncryptedPassword — either the per-export password or the user's default attachmentPassword preference is used when the enabled toggle is on."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Click submit to trigger exportDataApi(requestData) with model: Constants.PATCH, reportDetailRest.type: 'PatchReportDetailRest', reportDetailRest.agentType: Constants.AGENT. On success shows computer_export_successfully notification."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "The inline Download dropdown (Excel/CSV options) directly calls downloadApi(moduleName, requestData) — uses default-selected columns without opening a drawer."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "computer-detail",
+      "title": "Computer Detail / View",
+      "icon": "&#128269;",
+      "group": "computer-core",
+      "route": "/computer/:configType/:id",
+      "groups": [
+        {
+          "name": "Header & Navigation",
+          "items": [
+            {
+              "tag": "HEADER",
+              "text": "See an agent status dot (FlotoDot) — green (#6bda7b) when resource.active is true, yellow (#ffe000) when offline."
+            },
+            {
+              "tag": "HEADER",
+              "text": "See the computer's display name in a resource-name-pill with a computer icon, plus the hostname next to it."
+            },
+            {
+              "tag": "HEADER",
+              "text": "See the last refresh time (lastRefreshCallTime) formatted via datetime filter, prefixed by a primary-colored clock icon."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Click the FlotoBackButton to return to the list (/computer/:configType)."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Click Previous (previous-btn) to navigate to the prior computer in the current filtered list (uses pageComputed[moduleName + 'PreviousItemId']). Hidden at the start of the list."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Click Next (next-btn) to navigate to the next computer. Hidden at the end of the list. Keyboard shortcuts previous-page and next-page on the global Bus also trigger these."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Prev/Next buttons share a connected border-radius style when both exist (chevron-left + chevron-right joined)."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Click the Refresh icon (sync, circle) to re-fetch the computer via getApi(resourceId) and re-render the active tab (when reRenderTabs includes the active tab key)."
+            },
+            {
+              "tag": "HEADER",
+              "text": "See a Scan Now button (scan-now-btn, primary with search-plus icon) — visible only when moduleName === 'patch-computers'."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Scan Now button shows Scanning... text and is disabled while scan is in progress (status fetched via getScanPatchStatusApi)."
+            },
+            {
+              "tag": "MODAL",
+              "text": "Clicking Scan Now opens a FlotoConfirmModal with search-plus icon and message confirm_patch_scan; confirming calls scanNowApi(computer.id), then polls status and refreshes when done."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Click the ellipsis (action-btn) in the header actions to open the action menu dropdown."
+            }
+          ]
+        },
+        {
+          "name": "Primary Row (inline fields)",
+          "items": [
+            {
+              "tag": "DETAIL",
+              "text": "See System Health read-only — shown ONLY when configType === 'patch-computers'. Translated health text (Healthy/Vulnerable/Highly Vulnerable) or ---."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "See Used By read-only — renders FlotoUserDrawer with the loggedOnUser ID (clickable profile drawer); shows --- when not set."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Edit Remote Office via RemoteOfficePicker (inline editable; as-input=false) — calls updateApi({ remoteOfficeId }) on change."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "See Language read-only — shows the agent's language code or ---."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "See OS read-only — shows osName or ---."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "See Version read-only — shows osVersion or ---."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "See Service Pack read-only — shows servicePack or ---."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "See Architecture read-only — translated via architectureOptions() map (All / 64 BIT / 32 BIT / ARM64 / None)."
+            }
+          ]
+        },
+        {
+          "name": "Tags Row",
+          "items": [
+            {
+              "tag": "DETAIL",
+              "text": "Edit tags via FlotoTagsPicker (variant neutral-lighter, confirm-before-remove=true) — removing a tag prompts a confirmation; adding/removing calls updateApi({ tags })."
+            }
+          ]
+        },
+        {
+          "name": "Sidebar (read-only info panel)",
+          "items": [
+            {
+              "tag": "SIDEBAR",
+              "text": "See IP Address field — shows ipAddress or ---."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Domain Name field — shows domainName or ---."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Agent Version field — shows agentVersion value."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Poller field via PollerConfigPicker (disabled, read-only style) — shows the poller's name or ---."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Relevant Ubuntu Version — shown ONLY when platform === 'unix_mint' (Mint's upstream Ubuntu version)."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Patch Scan Date — shown ONLY when lastPatchScanTime is truthy. Formatted via datetime filter."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Reboot Required field — shows translated yes/no."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Last Reboot Time field — formatted datetime or --- when never rebooted."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "See Last Logged In User field — shows the username or ---."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "Toggle the sidebar visibility via a chevron toggle (RTL-aware: right/left chevron based on isRtl). Sidebar is visible by default (default-sidebar-visible=true)."
+            }
+          ]
+        },
+        {
+          "name": "Action Menu (Ellipsis)",
+          "items": [
+            {
+              "tag": "ROW ACTION",
+              "text": "See Deploy Missing Patch menu item — visible only when moduleName !== 'packages-computers' (i.e. only for patch-computers). Opens FlotoConfirmModal confirm_deploy_patch with warning icon; confirming navigates to remote-deployment/create with agentId and action: install in state."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "See Restart system action (from shared SystemAction component, undo icon, system-action='restart') — triggers getComputerSystemRebootActionApi('restart', computerId) flow which opens a configuration popover/modal and sends the reboot command."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "See Remove menu item — opens confirmation Confirm remove computer with message remove_computer_from_endpoint_scope; confirming triggers deleteComputerApi([id]) then navigates back to /computer/:configType."
+            }
+          ]
+        },
+        {
+          "name": "Tab: Patches (patch-computers only)",
+          "items": [
+            {
+              "tag": "TAB",
+              "text": "See the Patches tab — active by default for patch-computers configType (activeTabKey = 'patches')."
+            },
+            {
+              "tag": "TAB",
+              "text": "Inside the Patches tab, see 3 vertical sub-tabs via MTab position='left': Missing, Installed, Ignored."
+            },
+            {
+              "tag": "TAB",
+              "text": "Missing sub-tab — lists patches missing from this computer via searchPatchBasedOnComputerApi(computerId, 'missing', ...). Selectable and allow-bulk-action via PatchSelectionList (except on Mac platform)."
+            },
+            {
+              "tag": "TAB",
+              "text": "Installed sub-tab — lists patches successfully installed on this computer. Bulk actions enabled except on Mac."
+            },
+            {
+              "tag": "TAB",
+              "text": "Ignored sub-tab — lists patches declined/ignored by this computer."
+            },
+            {
+              "tag": "TAB",
+              "text": "Each sub-tab renders with a :key re-render counter, searchable, no-data hidden, fetch sorted by -releaseDate (newest first)."
+            },
+            {
+              "tag": "TAB",
+              "text": "Mac-platform computers have selection/bulk disabled in sub-tabs because Mac patch management differs structurally."
+            }
+          ]
+        },
+        {
+          "name": "Tab: Installation",
+          "items": [
+            {
+              "tag": "TAB",
+              "text": "See the Installation tab — active by default for packages-computers configType."
+            },
+            {
+              "tag": "TAB",
+              "text": "Installation tab renders sub-tabs via MTab position='left' based on available module licenses and configType."
+            },
+            {
+              "tag": "TAB",
+              "text": "When configType is patch-computers AND availableModules includes PATCH → see a Patch sub-tab."
+            },
+            {
+              "tag": "TAB",
+              "text": "When configType is packages-computers AND availableModules includes DEPLOYMENT → see Packages and Registry sub-tabs."
+            },
+            {
+              "tag": "TAB",
+              "text": "Each sub-tab renders InstallationCommandList (type=computer, searchable, resource-id=computer.id, configType=sub-tab key, show-no-data=false)."
+            },
+            {
+              "tag": "TAB",
+              "text": "Hidden columns vary by sub-tab — Registry sub-tab hides result and downloadStatus; other sub-tabs only hide result."
+            },
+            {
+              "tag": "TAB",
+              "text": "Each row has a View Configuration action (via ResourceListTitle open-in-new-tab) linking to the corresponding remote-deployment view with the right configType (PATCH_REMOTE_DEPLOYMENT / PACKAGES_REMOTE_DEPLOYMENT / REGISTRY_REMOTE_DEPLOYMENT)."
+            },
+            {
+              "tag": "TAB",
+              "text": "currentTab defaults to the first available sub-tab — re-updates automatically when licenses change (via watch on tabs)."
+            }
+          ]
+        },
+        {
+          "name": "Tab: Note",
+          "items": [
+            {
+              "tag": "TAB",
+              "text": "See the Note tab — always visible regardless of configType. Renders the shared NoteContainer with alwaysEditable=true, stickySearch=true, and offsetTop=38."
+            },
+            {
+              "tag": "TAB",
+              "text": "Notes are always editable on this view (no separate view-mode vs edit-mode toggle) — users can add/edit/delete notes directly in the list."
+            },
+            {
+              "tag": "TAB",
+              "text": "Note search input is sticky at the top of the note list (scrolls with the page but stays pinned)."
+            }
+          ]
+        },
+        {
+          "name": "Conditional Behavior",
+          "items": [
+            {
+              "tag": "PAGE LOAD",
+              "text": "The Scan Now button, the Deploy Missing Patch action, the Patches tab, and the System Health column are ALL gated on configType === 'patch-computers'."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "The Patch sub-tab in Installation is gated on both configType === 'patch-computers' AND Constants.PATCH being in availableModules."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "The Packages and Registry sub-tabs in Installation are gated on both configType === 'packages-computers' AND Constants.DEPLOYMENT being in availableModules."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "When resource.platform === 'unix_mint', the sidebar shows an additional Relevant Ubuntu Version field — otherwise hidden."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "On the detail page, when the fetch API returns 403, show FlotoLoadError with authorization-error=true; other errors silently redirect back to the list."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "Computer Table columns missingPatch, installedPatch, healthType, rebootRequired only show for patch-computers (filtered by the modules array in table-columns.js)."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Remote Office picker allows empty (placeholder shows --- when disabled)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "computer-module-wide",
+      "title": "Cross-Cutting Features",
+      "icon": "&#128196;",
+      "group": "computer-misc",
+      "route": "/computer",
+      "groups": [
+        {
+          "name": "Module Setup & Navigation",
+          "items": [
+            {
+              "tag": "NAV",
+              "text": "Route path /computer/:configType — both list and detail are children of a main parent view (views/main.vue)."
+            },
+            {
+              "tag": "NAV",
+              "text": "views/main.vue enforces license + permission guards before rendering the RouterView."
+            },
+            {
+              "tag": "NAV",
+              "text": "modulesStore resolves computer and agent routes — e.g., list routing uses agent view handler while the module-name context varies."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "On module enter, useInitComputerModule composable initializes the module state (page store, preferences, etc.) with the route's configType."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "Keyboard shortcuts for next/previous navigation work via the global Bus — next-page and previous-page events are registered on detail mount and cleaned up on unmount."
+            }
+          ]
+        },
+        {
+          "name": "Form & Update Behaviors",
+          "items": [
+            {
+              "tag": "FORM",
+              "text": "Primary Row field updates call updateApi which wraps updateApi(patch) with id and type from the current computer object — guarantees the correct type is always sent."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Fields updated inline (Remote Office, Tags) call a single updateApi that merges local state with the API response via Object.assign — ensures the UI always reflects server state."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "Sidebar fields are read from sidebarInfo computed (a Pick of resource fields) — any change triggers the parent updateResource call."
+            },
+            {
+              "tag": "SIDEBAR",
+              "text": "Sidebar visibility state (sidebarVisible) is local to the detail page — does NOT persist across navigation."
+            },
+            {
+              "tag": "DETAIL",
+              "text": "Main scroll view exposes resetScrollPosition() via defineExpose — parents can scroll the detail back to the top after navigation."
+            }
+          ]
+        },
+        {
+          "name": "List & Table Patterns",
+          "items": [
+            {
+              "tag": "TABLE",
+              "text": "List table's default sort is createdTime — newest computers appear first."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Remote Office and Poller metadata are lazy-fetched per page — only when the rendered rows actually reference those IDs."
+            },
+            {
+              "tag": "TABLE",
+              "text": "RemoteOffice fetch uses archived: true — so archived remote offices still resolve to their name in the list."
+            },
+            {
+              "tag": "TABLE",
+              "text": "Table-row cells use a large v-else-if chain against column.key — any unsupported column key renders the text Column Slot Missing! for debugging."
+            },
+            {
+              "tag": "TABLE",
+              "text": "List has show-no-data=true set on the inner ListTable but show-no-data=false on the outer FlotoCrudContainer to avoid duplicate empty states."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "When licenses change at runtime (optForMoreSecureCommunication), available columns are re-computed via watchers — column visibility updates without a page reload."
+            },
+            {
+              "tag": "PAGE LOAD",
+              "text": "Watchers re-run prepareAvailableColumns + changeOrderedColumns whenever preferences change — column prefs edited on other devices sync on next page load."
+            }
+          ]
+        },
+        {
+          "name": "Actions & Modals",
+          "items": [
+            {
+              "tag": "BULK ACTION",
+              "text": "Bulk actions imports are shared with the Patch module's action-menu-items (Install/Uninstall share the same DeployAction component that handles the router-state push)."
+            },
+            {
+              "tag": "MODAL",
+              "text": "All confirmation modals across action-menu use prevent-auto-close-on-confirm so they stay open during the API call and only close on success/failure."
+            },
+            {
+              "tag": "MODAL",
+              "text": "Scan Now and Deploy confirmation modals use a 400ms setTimeout to wait for the dropdown-close animation before opening the modal."
+            },
+            {
+              "tag": "TOOLBAR",
+              "text": "Search bar, search selector, and column selector all call refreshList after a change to re-fetch data."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Scan Now status is polled on mount via getScanPatchStatusApi — if a scan is already running when the user opens detail, the button shows Scanning... and is disabled."
+            },
+            {
+              "tag": "HEADER",
+              "text": "Scan Now response polls checkStatus() after success — if the scan completes (returns false), emits refresh to reload the page data."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "Remove Computer flow navigates the user back to /computer/:configType after the API succeeds — they don't stay on a deleted resource."
+            },
+            {
+              "tag": "ROW ACTION",
+              "text": "System Restart action (Restart) is imported from the asset module's shared SystemAction component — provides a standard reboot-scheduling popover with device-count and timing options."
+            },
+            {
+              "tag": "HEADER",
+              "text": "The Action Menu's handleShow calls actionMenuWrapper.updateMenuItems() before rendering — ensures late-registered menu items from child components appear."
+            },
+            {
+              "tag": "DRAWER",
+              "text": "Export drawer's supported columns are fetched from getExportAvailableColumnsApi(PATCH, { patchType }) — patchType resolves to AGENT when configType is patch-computers, or the configType itself otherwise."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "arch": [
+    {
+      "name": "Computer",
+      "icon": "&#128187;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "Computer List",
+          "route": "/computer/:configType",
+          "icon": "&#128187;",
+          "features": 41,
+          "sections": [
+            {
+              "name": "List View & Table",
+              "count": 31,
+              "tags": "PAGE LOAD:6, HEADER:2, TOOLBAR:6, TABLE:17"
+            },
+            {
+              "name": "Bulk Actions",
+              "count": 5,
+              "tags": "BULK ACTION:5"
+            },
+            {
+              "name": "Export Flow",
+              "count": 5,
+              "tags": "DRAWER:5"
+            }
+          ]
+        },
+        {
+          "name": "Computer Detail / View",
+          "route": "/computer/:configType/:id",
+          "icon": "&#128269;",
+          "features": 59,
+          "sections": [
+            {
+              "name": "Header & Navigation",
+              "count": 12,
+              "tags": "HEADER:11, MODAL:1"
+            },
+            {
+              "name": "Primary Row",
+              "count": 8,
+              "tags": "DETAIL:8"
+            },
+            {
+              "name": "Tags Row",
+              "count": 1,
+              "tags": "DETAIL:1"
+            },
+            {
+              "name": "Sidebar",
+              "count": 10,
+              "tags": "SIDEBAR:10"
+            },
+            {
+              "name": "Action Menu",
+              "count": 3,
+              "tags": "ROW ACTION:3"
+            },
+            {
+              "name": "Tab: Patches",
+              "count": 7,
+              "tags": "TAB:7"
+            },
+            {
+              "name": "Tab: Installation",
+              "count": 7,
+              "tags": "TAB:7"
+            },
+            {
+              "name": "Tab: Note",
+              "count": 3,
+              "tags": "TAB:3"
+            },
+            {
+              "name": "Conditional Behavior",
+              "count": 7,
+              "tags": "PAGE LOAD:6, DETAIL:1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cross-Cutting",
+      "icon": "&#128196;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "Cross-Cutting Features",
+          "route": "/computer",
+          "icon": "&#128196;",
+          "features": 27,
+          "sections": [
+            {
+              "name": "Module Setup & Navigation",
+              "count": 5,
+              "tags": "NAV:3, PAGE LOAD:2"
+            },
+            {
+              "name": "Form & Update Behaviors",
+              "count": 5,
+              "tags": "FORM:1, DETAIL:2, SIDEBAR:2"
+            },
+            {
+              "name": "List & Table Patterns",
+              "count": 7,
+              "tags": "TABLE:5, PAGE LOAD:2"
+            },
+            {
+              "name": "Actions & Modals",
+              "count": 10,
+              "tags": "BULK ACTION:1, MODAL:2, TOOLBAR:1, HEADER:3, ROW ACTION:2, DRAWER:1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "S1",
+      "name": "Navigate to /computer/patch-computers and load list",
+      "steps": "Go to route",
+      "expected": "List loads with patch-specific columns",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S2",
+      "name": "Navigate to /computer/packages-computers and load list",
+      "steps": "Go to route",
+      "expected": "List loads with filtered columns",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S3",
+      "name": "Redirect if neither PATCH nor DEPLOYMENT in availableModules",
+      "steps": "Remove both from availableModules",
+      "expected": "Redirect to upgrade-plan",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S4",
+      "name": "Redirect to 404 if neither in myAllowedModules",
+      "steps": "Remove both from myAllowedModules",
+      "expected": "Redirect to /404",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S5",
+      "name": "Filter list via FlotoSearchBar qualification",
+      "steps": "Build qualification",
+      "expected": "List filters",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S6",
+      "name": "Select saved search via FlotoSearchSelector",
+      "steps": "Pick saved search",
+      "expected": "List filtered per search",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S7",
+      "name": "Change column visibility and persist",
+      "steps": "Toggle column + refresh",
+      "expected": "Preference persists",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S8",
+      "name": "Sort by Agent ID ascending/descending",
+      "steps": "Click header twice",
+      "expected": "Rows re-sort",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S9",
+      "name": "Click row to open detail view",
+      "steps": "Click row",
+      "expected": "Navigate to /computer/:configType/:id",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S10",
+      "name": "Open patch-computers detail: Patches tab active by default",
+      "steps": "Open detail",
+      "expected": "Patches tab active",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S11",
+      "name": "Open packages-computers detail: Installation tab active",
+      "steps": "Open detail",
+      "expected": "Installation tab active",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S12",
+      "name": "Scan Now flow for patch-computers",
+      "steps": "Click Scan Now + confirm",
+      "expected": "scanNowApi called; button shows Scanning... until done",
+      "priority": "P0",
+      "auto": "Semi"
+    },
+    {
+      "id": "S13",
+      "name": "Action menu: Deploy Missing Patch confirm",
+      "steps": "Open menu; click Deploy; confirm",
+      "expected": "router.push to remote-deployment/create with agentId",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S14",
+      "name": "Action menu: Remove Computer and redirect",
+      "steps": "Open menu; click Remove; confirm",
+      "expected": "deleteComputerApi called; redirect to list",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S15",
+      "name": "Edit Remote Office inline save",
+      "steps": "Change RemoteOfficePicker",
+      "expected": "updateApi({ remoteOfficeId }) called",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S16",
+      "name": "Edit Tags with confirm-before-remove",
+      "steps": "Remove tag",
+      "expected": "Confirmation shown; updateApi called",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S17",
+      "name": "Bulk Install Patch from list",
+      "steps": "Select rows + Install + confirm",
+      "expected": "router.push with agentIds + action: install",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "S18",
+      "name": "Export list to Excel via ExportDrawer",
+      "steps": "Open drawer + Excel + submit",
+      "expected": "exportDataApi called",
+      "priority": "P0",
+      "auto": "Semi"
+    },
+    {
+      "id": "1.1",
+      "name": "Load patch-computers list",
+      "steps": "Navigate",
+      "expected": "Patch-specific columns render",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.2",
+      "name": "Load packages-computers list",
+      "steps": "Navigate",
+      "expected": "Filtered columns render",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.5",
+      "name": "Restore last page",
+      "steps": "Go to page 3 → detail → back",
+      "expected": "Returns to page 3",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.6",
+      "name": "Restore selected saved search",
+      "steps": "Pick search + refresh",
+      "expected": "Same search re-selected",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.7",
+      "name": "Restore column prefs",
+      "steps": "Hide column + refresh",
+      "expected": "Column stays hidden",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.14",
+      "name": "Export icon hidden on archived",
+      "steps": "Archived search",
+      "expected": "Export hidden",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.18",
+      "name": "11 default columns for patch-computers",
+      "steps": "Load list",
+      "expected": "Full default column set",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.19",
+      "name": "packages-computers hides 4 columns",
+      "steps": "Load list",
+      "expected": "healthType/missingPatch/installedPatch/rebootRequired NOT available",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.20",
+      "name": "Agent status dot green",
+      "steps": "active=true",
+      "expected": "Green dot",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.22",
+      "name": "System Health pill colors",
+      "steps": "Row with each health",
+      "expected": "Green/Orange/Red pills",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.23",
+      "name": "Architecture label translation",
+      "steps": "bit_64 row",
+      "expected": "Shows 64 BIT",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.24",
+      "name": "Remote Office MTag",
+      "steps": "Row with remoteOfficeId",
+      "expected": "Non-closable tag",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.27",
+      "name": "Tags tooltip",
+      "steps": "Hover",
+      "expected": "Title shows full list",
+      "priority": "P3",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.29",
+      "name": "Null cell fallback",
+      "steps": "Row with missing fields",
+      "expected": "Shows ---",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.30",
+      "name": "Sort by Agent ID",
+      "steps": "Click header",
+      "expected": "Toggle asc/desc",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.34",
+      "name": "Row click opens detail",
+      "steps": "Click row",
+      "expected": "Navigate to detail",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.37",
+      "name": "Bulk mode=missing shows Install Patch",
+      "steps": "mode=missing",
+      "expected": "Install Patch in menu",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.39",
+      "name": "Bulk Install Patch flow",
+      "steps": "Select + Install + confirm",
+      "expected": "router.push with agentIds + install",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.40",
+      "name": "Bulk Uninstall Patch flow",
+      "steps": "Select + Uninstall + confirm",
+      "expected": "router.push with agentIds + uninstall",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.42",
+      "name": "Open Export Drawer",
+      "steps": "Click icon",
+      "expected": "Drawer opens with columns + format + password",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "1.43",
+      "name": "Excel export submit",
+      "steps": "Submit defaults",
+      "expected": "exportDataApi with PatchReportDetailRest/AGENT",
+      "priority": "P1",
+      "auto": "Semi"
+    },
+    {
+      "id": "1.45",
+      "name": "Password-protected export",
+      "steps": "Enable + submit",
+      "expected": "encryptedPassword sent",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.1",
+      "name": "patch-computers default tab",
+      "steps": "Open detail",
+      "expected": "Patches tab active",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.2",
+      "name": "packages-computers default tab",
+      "steps": "Open detail",
+      "expected": "Installation tab active",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.5",
+      "name": "Previous button hidden on first",
+      "steps": "First in list",
+      "expected": "Prev hidden",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.7",
+      "name": "Previous/Next navigation",
+      "steps": "Click prev",
+      "expected": "Navigate to prior",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.10",
+      "name": "Refresh header icon",
+      "steps": "Click sync",
+      "expected": "Re-fetch + re-render active tab",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.11",
+      "name": "403 on getApi",
+      "steps": "Mock 403",
+      "expected": "FlotoLoadError with authorization-error",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.13",
+      "name": "Scan Now btn hidden for packages-computers",
+      "steps": "Load",
+      "expected": "NOT rendered",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.15",
+      "name": "Already-scanning state",
+      "steps": "Mount with scan running",
+      "expected": "Button Scanning... + disabled",
+      "priority": "P1",
+      "auto": "Semi"
+    },
+    {
+      "id": "2.16",
+      "name": "Click Scan Now → confirm modal",
+      "steps": "Click",
+      "expected": "Modal opens with search-plus icon",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.17",
+      "name": "Confirm triggers API",
+      "steps": "Confirm",
+      "expected": "scanNowApi(id) called",
+      "priority": "P0",
+      "auto": "Semi"
+    },
+    {
+      "id": "2.19",
+      "name": "System Health hidden for packages-computers",
+      "steps": "Load",
+      "expected": "Field NOT rendered",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.22",
+      "name": "Remote Office inline edit",
+      "steps": "Change",
+      "expected": "updateApi({ remoteOfficeId }) called",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.25",
+      "name": "Add tag",
+      "steps": "Type + Enter",
+      "expected": "updateApi({ tags }) called",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.26",
+      "name": "Remove tag with confirm",
+      "steps": "Click X",
+      "expected": "Confirmation prompt first",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.28",
+      "name": "All 9 sidebar fields render",
+      "steps": "Open detail",
+      "expected": "Full sidebar",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.29",
+      "name": "Relevant Ubuntu Version unix_mint only",
+      "steps": "Mint platform",
+      "expected": "Field visible",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.32",
+      "name": "Toggle sidebar",
+      "steps": "Click chevron",
+      "expected": "Sidebar hides; chevron flips",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.35",
+      "name": "Deploy Missing Patch hidden for packages-computers",
+      "steps": "packages",
+      "expected": "Menu item NOT rendered",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.37",
+      "name": "Deploy Missing Patch flow",
+      "steps": "Click + confirm",
+      "expected": "router.push + agentId + install",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.39",
+      "name": "System Restart triggers API",
+      "steps": "Click + configure + submit",
+      "expected": "getComputerSystemRebootActionApi called",
+      "priority": "P1",
+      "auto": "Semi"
+    },
+    {
+      "id": "2.40",
+      "name": "Remove Computer confirm",
+      "steps": "Click Remove",
+      "expected": "Confirmation modal with remove message",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.41",
+      "name": "Remove Computer API",
+      "steps": "Confirm",
+      "expected": "deleteComputerApi([id]) + redirect to list",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.42",
+      "name": "Patches tab hidden for packages-computers",
+      "steps": "Load",
+      "expected": "No tab",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.43",
+      "name": "3 sub-tabs render",
+      "steps": "Open Patches",
+      "expected": "Missing/Installed/Ignored",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.47",
+      "name": "Mac disables selectable",
+      "steps": "Mac platform",
+      "expected": "selectable=false",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.49",
+      "name": "Patch sub-tab visible patch-computers + PATCH license",
+      "steps": "Load",
+      "expected": "Sub-tab Patch rendered",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.50",
+      "name": "Patch sub-tab hidden if no PATCH license",
+      "steps": "Remove license",
+      "expected": "NOT rendered",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.51",
+      "name": "Packages sub-tab visible packages-computers + DEPLOYMENT",
+      "steps": "Load",
+      "expected": "Sub-tab rendered",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.52",
+      "name": "Registry sub-tab visible packages-computers + DEPLOYMENT",
+      "steps": "Load",
+      "expected": "Sub-tab rendered",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.53",
+      "name": "Registry hides result + downloadStatus",
+      "steps": "Open",
+      "expected": "Columns hidden",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.55",
+      "name": "View Configuration link",
+      "steps": "Click action",
+      "expected": "Opens remote-deployment in new tab with correct configType",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.57",
+      "name": "Note tab always visible",
+      "steps": "Both configTypes",
+      "expected": "Tab rendered",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "2.58",
+      "name": "Notes always editable",
+      "steps": "Open",
+      "expected": "alwaysEditable=true",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "N.1",
+      "name": "Very long hostname in cell",
+      "steps": "200-char hostname",
+      "expected": "Ellipsis truncation",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "N.3",
+      "name": "Architecture unknown value",
+      "steps": "unmapped key",
+      "expected": "Shows ---",
+      "priority": "P2",
+      "auto": "Auto"
+    },
+    {
+      "id": "N.6",
+      "name": "Computer deleted while viewing",
+      "steps": "Delete from other session",
+      "expected": "403/404 + back",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "N.7",
+      "name": "10,000+ computers load",
+      "steps": "Seed",
+      "expected": "Load < 3s",
+      "priority": "P1",
+      "auto": "Semi"
+    },
+    {
+      "id": "N.8",
+      "name": "500+ patches in sub-tab",
+      "steps": "Seed",
+      "expected": "Renders smoothly",
+      "priority": "P1",
+      "auto": "Semi"
+    },
+    {
+      "id": "N.10",
+      "name": "List fetch 500",
+      "steps": "Mock 500",
+      "expected": "Error banner + retry",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "N.12",
+      "name": "Remove Computer API fails",
+      "steps": "Mock 500",
+      "expected": "Error toast + stay on detail",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "R.1",
+      "name": "Admin full CRUD",
+      "steps": "Admin",
+      "expected": "All actions available",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "R.3",
+      "name": "Technician with PATCH/DEPLOYMENT perm",
+      "steps": "Technician",
+      "expected": "List loads",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "R.5",
+      "name": "Primary Row inline edit disabled (read-only)",
+      "steps": "Read-only user",
+      "expected": "RemoteOfficePicker disabled",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "R.6",
+      "name": "Tags disabled (read-only)",
+      "steps": "Read-only",
+      "expected": "No tag add/remove",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "R.7",
+      "name": "Action menu hidden when disabled=true",
+      "steps": "Read-only",
+      "expected": "Ellipsis NOT rendered",
+      "priority": "P1",
+      "auto": "Auto"
+    },
+    {
+      "id": "R.8",
+      "name": "Portal user redirected",
+      "steps": "Navigate",
+      "expected": "upgrade-plan or 404",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "SEC.1",
+      "name": "XSS in hostname",
+      "steps": "Seed <script>",
+      "expected": "Escaped",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "SEC.2",
+      "name": "XSS in tags",
+      "steps": "Payload",
+      "expected": "Escaped",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "SEC.3",
+      "name": "XSS in loggedOnUser display",
+      "steps": "Payload",
+      "expected": "Escaped",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "SEC.4",
+      "name": "IDOR on /computer/:configType/:id",
+      "steps": "Foreign id",
+      "expected": "Server 403 + back",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "SEC.5",
+      "name": "IDOR on bulk install",
+      "steps": "Foreign agentIds",
+      "expected": "Server rejects",
+      "priority": "P0",
+      "auto": "Semi"
+    },
+    {
+      "id": "SEC.6",
+      "name": "Remove Computer scope",
+      "steps": "Cross-tenant id",
+      "expected": "Server enforces",
+      "priority": "P0",
+      "auto": "Semi"
+    },
+    {
+      "id": "SEC.7",
+      "name": "Export password encrypted",
+      "steps": "Submit with password",
+      "expected": "Encrypted in network payload",
+      "priority": "P0",
+      "auto": "Auto"
+    },
+    {
+      "id": "SEC.8",
+      "name": "Scan Now IDOR",
+      "steps": "Foreign id",
+      "expected": "Server 403",
+      "priority": "P0",
+      "auto": "Semi"
+    }
+  ],
+  "improvements": [
+    {
+      "id": "C1",
+      "category": "UX",
+      "issue": "Missing empty state in Computer List",
+      "where": "views/list.vue",
+      "suggestion": "Add empty-state illustration + CTA when no computers match the current filter",
+      "impact": "First-time users see a blank table with no guidance",
+      "severity": "critical"
+    },
+    {
+      "id": "C2",
+      "category": "UX",
+      "issue": "Scan Now button uses hardcoded Scanning... English string",
+      "where": "components/action-menu-items/scan-now-btn.vue:6",
+      "suggestion": "Use i18n key (t('scanning')) — currently hardcoded",
+      "impact": "Non-English users see raw English",
+      "severity": "critical"
+    },
+    {
+      "id": "C3",
+      "category": "UX",
+      "issue": "Remove Computer confirmation has no 'cannot be undone' warning",
+      "where": "via shared RemoveAction",
+      "suggestion": "Update confirmation message to include a stronger warning about patch history loss",
+      "impact": "Accidental deletes lose patch scan history",
+      "severity": "critical"
+    },
+    {
+      "id": "C4",
+      "category": "Performance",
+      "issue": "Remote Office fetch runs per-page, not once-per-session",
+      "where": "views/list.vue:352-358",
+      "suggestion": "Cache remoteOfficeList globally or debounce per scroll",
+      "impact": "Every pagination triggers a fresh API call",
+      "severity": "critical"
+    },
+    {
+      "id": "C5",
+      "category": "A11y",
+      "issue": "Agent status dot has no aria-label",
+      "where": "list-table-row.vue:38-42 + detail/detail.vue:6-7",
+      "suggestion": "Add aria-label='Agent online' / 'Agent offline'",
+      "impact": "Screen-reader users can't tell active vs inactive agents",
+      "severity": "critical"
+    },
+    {
+      "id": "C6",
+      "category": "Security",
+      "issue": "Inline-edited Remote Office lacks optimistic-update rollback",
+      "where": "detail/primary-row.vue:22-23",
+      "suggestion": "If updateApi fails, revert the picker to the previous value",
+      "impact": "UI silently diverges from server on failure",
+      "severity": "critical"
+    },
+    {
+      "id": "C7",
+      "category": "UX",
+      "issue": "Installation tab Registry hides downloadStatus silently",
+      "where": "computer-installation-tab.vue:58-60",
+      "suggestion": "Add a note/tooltip explaining why this column is missing for Registry",
+      "impact": "Users wonder where the column went",
+      "severity": "critical"
+    },
+    {
+      "id": "R1",
+      "category": "UX",
+      "issue": "No 'Refresh status' indication after Remote Office change",
+      "where": "detail/primary-row.vue:22-24",
+      "suggestion": "Show inline success toast after update completes",
+      "impact": "User unsure whether save happened",
+      "severity": "recommended"
+    },
+    {
+      "id": "R2",
+      "category": "UX",
+      "issue": "Patches tab sub-tabs have no counts",
+      "where": "patch-tab.vue:37-41",
+      "suggestion": "Add badges (N) next to Missing/Installed/Ignored",
+      "impact": "Users can't see prioritization at a glance",
+      "severity": "recommended"
+    },
+    {
+      "id": "R3",
+      "category": "UX",
+      "issue": "Scan Now status polling is not visualized",
+      "where": "scan-now-btn.vue:47-51",
+      "suggestion": "Add an animated spinner icon next to the button label",
+      "impact": "Users unsure whether a scan is in progress",
+      "severity": "recommended"
+    },
+    {
+      "id": "R4",
+      "category": "UX",
+      "issue": "Tags row appears below primary row with no divider",
+      "where": "detail/detail.vue:44-54",
+      "suggestion": "Add visual separator between primary row and tags row",
+      "impact": "Fields blur together",
+      "severity": "recommended"
+    },
+    {
+      "id": "R5",
+      "category": "UX",
+      "issue": "No bulk Export from list",
+      "where": "views/list.vue",
+      "suggestion": "Allow selecting rows and exporting only those",
+      "impact": "Users must craft qualification manually",
+      "severity": "recommended"
+    },
+    {
+      "id": "R6",
+      "category": "UX",
+      "issue": "Prev/Next button style uses inline styles to join borders",
+      "where": "views/view.vue:28-54",
+      "suggestion": "Move to CSS classes like .chained-button-left/right",
+      "impact": "Hard to read inline styles",
+      "severity": "optional"
+    },
+    {
+      "id": "R7",
+      "category": "A11y",
+      "issue": "Previous/Next tooltips are the only labels on icon buttons",
+      "where": "views/view.vue:31-37",
+      "suggestion": "Add aria-label in addition to tooltip",
+      "impact": "Screen-reader users",
+      "severity": "recommended"
+    },
+    {
+      "id": "R8",
+      "category": "Performance",
+      "issue": "watch(optForMoreSecureCommunication, ...) triggers prepareAvailableColumns + changeOrderedColumns unnecessarily",
+      "where": "views/list.vue:433-440",
+      "suggestion": "Combine into a single watcher with immediate: true + careful deps",
+      "impact": "Redundant column rebuilds",
+      "severity": "recommended"
+    },
+    {
+      "id": "R9",
+      "category": "Code Quality",
+      "issue": "List page has 480+ lines — detail + list + export logic all mixed",
+      "where": "views/list.vue",
+      "suggestion": "Split into list-core + export-handlers + column-manager composables",
+      "impact": "Very hard to maintain",
+      "severity": "recommended"
+    },
+    {
+      "id": "R10",
+      "category": "Code Quality",
+      "issue": "handleExportSubmit and handleDownload duplicate request-building logic",
+      "where": "views/list.vue:377-410",
+      "suggestion": "Extract a shared buildExportRequest helper",
+      "impact": "Maintenance burden",
+      "severity": "recommended"
+    },
+    {
+      "id": "R11",
+      "category": "UX",
+      "issue": "Column 'Column Slot Missing!' debug text shows in production if column key is typo'd",
+      "where": "list-table-row.vue:115",
+      "suggestion": "Log an error and render empty cell instead of debug string",
+      "impact": "Embarrassing production UI",
+      "severity": "recommended"
+    },
+    {
+      "id": "R12",
+      "category": "Code Quality",
+      "issue": "Detail component has confusing naming — getPatch fetches a computer",
+      "where": "components/detail.vue:185-199",
+      "suggestion": "Rename to getComputer for clarity",
+      "impact": "Misleading for new developers",
+      "severity": "recommended"
+    },
+    {
+      "id": "R13",
+      "category": "UX",
+      "issue": "Mac platform silently disables bulk action on patch sub-tabs",
+      "where": "patch-tab.vue:46-51",
+      "suggestion": "Show an info banner Bulk actions not supported on Mac",
+      "impact": "Confusing UX for Mac users",
+      "severity": "recommended"
+    },
+    {
+      "id": "R14",
+      "category": "Code Quality",
+      "issue": "Secondary row is imported but not rendered in template",
+      "where": "components/detail/detail.vue:36-53",
+      "suggestion": "Either render the SecondaryRow (with OS icon, version, service pack, architecture cards) or remove the unused import",
+      "impact": "Dead code that ships with the module",
+      "severity": "recommended"
+    },
+    {
+      "id": "O1",
+      "category": "Code Quality",
+      "issue": "handleItemSelected references 'agent' module in route resolver but viewing under 'computer'",
+      "where": "views/list.vue:315-321",
+      "suggestion": "Standardize module names — pick one (computer or agent)",
+      "impact": "Inconsistent route naming",
+      "severity": "optional"
+    },
+    {
+      "id": "O3",
+      "category": "UX",
+      "issue": "Sidebar Patch Scan Date is conditional on truthy value but other datetime fields show ---",
+      "where": "detail/sidebar.vue:63-72",
+      "suggestion": "Either always show with --- or always hide when null — be consistent",
+      "impact": "Inconsistent empty states",
+      "severity": "optional"
+    },
+    {
+      "id": "ROLE1",
+      "category": "Security",
+      "issue": "Mac sub-tab selectable rules (non-mac + non-installed) are confusing",
+      "where": "patch-tab.vue:46-51",
+      "suggestion": "Simplify to: Mac: no bulk actions — always, not platform-conditional",
+      "impact": "Incorrect assumption could leak bulk-install to unsupported OS",
+      "severity": "recommended"
+    },
+    {
+      "id": "ROLE2",
+      "category": "UX",
+      "issue": "System Restart action is visible to everyone; should be gated on remote-access permission",
+      "where": "components/action-menu.vue:19-28",
+      "suggestion": "Hide when user lacks remote.restart permission",
+      "impact": "User clicks and gets 403",
+      "severity": "recommended"
+    },
+    {
+      "id": "ROLE3",
+      "category": "Security",
+      "issue": "Export includes all columns from defaultSelectedColumns — could leak internal fields to low-privilege users",
+      "where": "views/list.vue:384-392",
+      "suggestion": "Server should filter exported columns by user's view permissions",
+      "impact": "Data leakage",
+      "severity": "critical"
+    }
+  ]
+}

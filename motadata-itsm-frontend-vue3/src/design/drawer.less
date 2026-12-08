@@ -1,0 +1,112 @@
+.@{ant-prefix}-drawer {
+  &-content-wrapper,
+  &-content {
+    background: var(--drawer-background-color);
+  }
+
+  &-mask {
+    background: rgba(0, 0, 0, 0.45) !important;
+  }
+
+  &.@{ant-prefix}-drawer-open {
+    transform: none !important;
+  }
+}
+
+&.@{ant-prefix}-drawer-open {
+  transform: none !important;
+}
+
+.@{ant-prefix}-drawer-content {
+  .@{ant-prefix}-drawer-header {
+    // Anchors the absolutely positioned close button; otherwise it resolves against the full panel.
+    position: relative;
+    padding: 16px 15px !important;
+    margin: 0px !important;
+    background: var(--drawer-background-color);
+    border-color: var(--border-color);
+  }
+
+  // Keep the close button on the right like Vue 2 implementation
+  .@{ant-prefix}-drawer-close {
+    position: absolute;
+    // Centred so it stays aligned when a drawer shows a subtitle under the title.
+    // !important: a more specific .ant-drawer-right ... .ant-drawer-close rule sets top: 0.
+    top: 50% !important;
+    transform: translateY(-50%);
+    right: 0;
+    // Support RTL logically
+    inset-inline-end: 0;
+    inset-inline-start: auto;
+    width: 56px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .@{ant-prefix}-drawer-wrapper-body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden !important;
+    background: var(--drawer-background-color);
+
+    .@{ant-prefix}-drawer-body {
+      position: relative;
+      flex: 1;
+      height: calc(100% - 55px);
+      min-height: 0;
+      padding: 0;
+      font-size: 0.8rem !important;
+    }
+  }
+
+  .@{ant-prefix}-drawer-body {
+    .@{ant-prefix}-input-affix-wrapper {
+      padding: 0px 11px !important;
+    }
+    .@{ant-prefix}-form-item-label {
+      display: flex;
+      line-height: 1.5;
+      height: 25px;
+      overflow: hidden;
+
+      > label {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
+    .@{ant-prefix}-form-item-control {
+      line-height: 1.5;
+    }
+
+    .@{ant-prefix}-form-item {
+      margin-bottom: 8px;
+      padding: 0;
+    }
+  }
+
+  .actions {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 60px;
+    background: var(--drawer-background-color);
+    border-bottom-left-radius: 15px;
+
+    border-style: solid;
+    border-top: 1px solid var(--neutral-lighter);
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    margin-left: 1.5rem;
+    margin-right: 1.5rem;
+  }
+}

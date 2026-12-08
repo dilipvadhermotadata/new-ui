@@ -1,0 +1,55 @@
+import { Meta, Story, Canvas } from '@storybook/addon-docs/blocks'
+import { DocTable, CheckList, Callout } from '../_docs/DocTable'
+import * as IconStories from './Iconography.stories'
+
+<Meta of={IconStories} />
+
+# Iconography
+
+All icons render through one component, **`<MIcon>`** (`@ui/components/Icon`). It resolves a name in two
+registries, both filled by the product at boot (`src/assets/icons/index.js`):
+
+<DocTable rows={[
+  ["Registry","Registered by","Used when"],
+  ["`MLucideLibrary` (Lucide)","`lucide.js`, `lucide-custom.js`, `ai-icons.js`, `workflow.js`","`type` is the default `fal` **and** the name exists here — Lucide wins"],
+  ["`MIconLibrary` (Font Awesome Pro)","`light.js` (`fal`), `regular.js` (`far`), `solid.js` (`fas`), `duotone.js` (`fad`)","everything else, and always for `type=\"fas\"` / `\"far\"` / `\"fad\"`"]
+]} />
+
+So `<MIcon name="bell" />` renders Lucide's bell if one is registered, otherwise the FA Light bell. Filled glyphs
+(favourite stars, read/unread dots) need an explicit `type="fas"` because Lucide has no filled variants.
+
+## Icon explorer
+
+Every name below is read from the running registries, so the list is complete and current. Search, filter by
+set, change the preview size, and **click an icon to copy its `<MIcon>` snippet**. FA Light names that Lucide
+overrides are listed once, as Lucide.
+
+<Canvas of={IconStories.Explorer} sourceState="none" />
+
+## Sizes & props
+
+<Story of={IconStories.SizesAndStates} />
+
+<DocTable rows={[
+  ["Prop","Values","Notes"],
+  ["`name`","registered name","kebab-case, without the `fa` prefix"],
+  ["`type`","`fal` (default) · `far` · `fas` · `fad`","only `fal` can resolve to Lucide"],
+  ["`size`","`xs` · `sm` · `md` (default, 16px) · `lg` · `xl` · `2x` … `10x`","`md` is a fixed 1rem; others scale with the font size"],
+  ["`rotate`, `flip`","`90`/`180`/`270`, `horizontal`/`vertical`/`both`","mirrored to a CSS transform for Lucide"],
+  ["`spin`, `pulse`, `fixed-width`","boolean","`fixed-width` aligns icons in menus"]
+]} />
+
+## Usage guidelines
+
+- **Colour comes from text.** Icons use `currentColor`; colour them with the text classes
+  (`.text-neutral-light`, `.text-error`) on the icon or its parent — never a hex value.
+- **Default size `md` (16px)** in buttons, inputs and menus; `sm` inside dense tables and chips; `lg`+ only for
+  empty states and feature tiles.
+- **Icon + label** gap is 4px (`me-1`). Icon-only buttons **must** have a tooltip (`MTooltip`) and an
+  `aria-label`.
+- **Meaning is not colour alone.** A red icon must sit next to text ("SLA breached"), not replace it.
+- **Directional icons in RTL.** Arrows and chevrons that mean "next / back" should flip in RTL
+  (`flip="horizontal"` when `dir="rtl"`); check with the Direction toolbar.
+- **Adding an icon:** import it in the matching file under `src/assets/icons/` (`lucide.js` for Lucide,
+  `light.js` for FA Light) — the app tree-shakes icon packs, so an unregistered name renders nothing. It will
+  appear in the explorer above automatically.

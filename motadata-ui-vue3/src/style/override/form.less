@@ -1,0 +1,60 @@
+.@{ant-prefix}-form-item-with-help {
+  margin-bottom: 8px;
+}
+
+.@{ant-prefix}-form-item-required:before {
+  display: none !important;
+  // color: @highlight-color  !important;
+}
+
+.@{ant-prefix}-form-item-no-colon {
+  .@{ant-prefix}-form-item-label {
+    label:after {
+      display: none;
+    }
+  }
+}
+
+.@{ant-prefix}-form-item-required::after,
+.form-item-required::after {
+  display: inline-block !important;
+  position: relative;
+  top: -5px;
+  content: '*' !important;
+  font-family: SimSun;
+  line-height: 1;
+  font-size: @font-size-base;
+  color: @highlight-color;
+}
+
+.@{ant-prefix}-form-item-label label {
+  color: @neutral-regular;
+}
+
+.@{ant-prefix}-form-item-label {
+  text-align: left;
+}
+
+.@{ant-prefix}-form-horizontal {
+  .@{ant-prefix}-form-item {
+    display: flex;
+    margin-right: 12px;
+
+    &-label {
+      // width: 8rem;
+    }
+
+    &-control-wrapper {
+      flex-grow: 1;
+      // width: unset;
+    }
+  }
+}
+.@{ant-prefix}-form-vertical {
+  .@{ant-prefix}-form-item {
+    margin-bottom: 2px;
+    &-label {
+      padding: 0 0 4px;
+    }
+  }
+}

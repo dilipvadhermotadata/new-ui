@@ -1,0 +1,8 @@
+/* Global (intentionally non-scoped): .vue-flow__node-loop is a Vue Flow wrapper
+   rendered outside this component, so scoped styles can't reach it. Make the
+   loop's Vue Flow wrapper transparent to pointer events so hovering inner
+   edges/nodes falls through to them. Interactive children inside (header,
+   buttons, handles) re-enable pointer-events themselves. */
+.vue-flow__node-loop {
+  pointer-events: none !important;
+}

@@ -1,0 +1,428 @@
+// Ant Design v4 Upload Component Styling
+
+// Base Upload styles
+.@{ant-prefix}-upload {
+  font-size: @font-size-base;
+  outline: none;
+
+  &-wrapper {
+    display: inline-block;
+  }
+
+  // Drag upload area
+  &-drag {
+    border: 1px dashed var(--neutral-lighter);
+    border-radius: 8px;
+    background: var(--neutral-lightest);
+    cursor: pointer;
+    transition: border-color 0.3s;
+    padding: 16px;
+    text-align: center;
+
+    &:hover {
+      border-color: var(--primary);
+    }
+
+    &-hover:not(.@{ant-prefix}-upload-disabled) {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 5%, transparent);
+    }
+
+    &-container {
+      display: table-cell;
+      vertical-align: middle;
+    }
+
+    .@{ant-prefix}-upload-drag-icon {
+      color: var(--primary);
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .@{ant-prefix}-upload-text {
+      font-size: 16px;
+      color: var(--neutral-dark);
+      margin: 0 0 4px;
+    }
+
+    .@{ant-prefix}-upload-hint {
+      font-size: 14px;
+      color: var(--neutral-light);
+    }
+  }
+
+  // Select upload
+  &-select {
+    display: inline-block;
+
+    &-picture-card {
+      width: 104px;
+      height: 104px;
+      background: var(--neutral-lightest);
+      border: 1px dashed var(--neutral-lighter);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.3s;
+      display: table;
+      float: left;
+      margin-right: 8px;
+      margin-bottom: 8px;
+      text-align: center;
+      vertical-align: top;
+
+      &:hover {
+        border-color: var(--primary);
+      }
+
+      > .@{ant-prefix}-upload {
+        display: table-cell;
+        width: 100%;
+        height: 100%;
+        padding: 8px;
+        text-align: center;
+        vertical-align: middle;
+      }
+    }
+  }
+
+  // Disabled state (preserving existing)
+  &-disabled {
+    display: block !important;
+    cursor: not-allowed;
+
+    .@{ant-prefix}-upload-drag,
+    .@{ant-prefix}-upload-select-picture-card {
+      background: var(--neutral-lightest);
+      border-color: var(--neutral-lighter);
+      cursor: not-allowed;
+
+      &:hover {
+        border-color: var(--neutral-lighter);
+      }
+    }
+  }
+}
+
+// Upload List
+.@{ant-prefix}-upload-list {
+  line-height: 1.5;
+
+  // Text list (preserving and extending existing)
+  &.@{ant-prefix}-upload-list-text {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  // Upload item
+  &-item {
+    position: relative !important;
+    height: auto !important;
+    margin-top: 8px;
+    font-size: 14px;
+
+    &-info {
+      max-width: 220px;
+      background-color: var(--neutral-lightest) !important;
+      border-radius: 4px;
+      // height: 24px;
+      // line-height: 24px;
+      display: block !important;
+      transition: background-color 0.3s;
+
+      .@{ant-prefix}icon-paper-clip {
+        position: unset !important;
+        color: var(--primary);
+        margin-right: 4px;
+      }
+
+      .anticon-paperclip {
+        color: var(--neutral-light);
+        margin-right: 4px;
+      }
+
+      > span {
+        display: flex;
+        align-items: center;
+        padding: 2px 6px;
+      }
+    }
+
+    &:hover &-info {
+      background-color: @neutral-lightest;
+    }
+
+    // Item states
+    &-done {
+      .@{ant-prefix}-upload-list-item-info {
+        .@{ant-prefix}-upload-list-item-name {
+          padding-right: 14px !important;
+          font-size: 0.8rem !important;
+        }
+      }
+    }
+
+    &-error {
+      .@{ant-prefix}-upload-list-item-info {
+        .@{ant-prefix}-upload-list-item-name {
+          color: var(--secondary-red);
+        }
+      }
+    }
+
+    &-uploading {
+      .@{ant-prefix}-upload-list-item-info {
+        .@{ant-prefix}-upload-list-item-name {
+          color: var(--neutral-regular);
+        }
+      }
+    }
+
+    // Actions (preserving existing)
+    &-card-actions {
+      position: unset !important;
+      display: flex;
+      align-items: center;
+      opacity: 1 !important;
+
+      .anticon {
+        padding-top: 4px;
+        color: var(--neutral-light);
+        cursor: pointer;
+
+        &:hover {
+          color: var(--neutral-dark);
+        }
+      }
+
+      .anticon-delete:hover {
+        color: var(--secondary-red);
+      }
+    }
+  }
+
+  // Progress bar
+  &-item-progress {
+    padding-left: 14px;
+    padding-right: 14px;
+    margin-top: 4px;
+    line-height: 0;
+  }
+
+  // Item name (preserving existing)
+  &-item-name {
+    padding-left: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--primary);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // Picture and picture-card list types
+  &-picture,
+  &-picture-card {
+    .@{ant-prefix}-upload-list-item {
+      float: left;
+      width: 104px;
+      height: 104px;
+      margin: 0 8px 8px 0;
+
+      &-info {
+        height: 100%;
+        max-width: 100%;
+
+        &::before {
+          position: absolute;
+          z-index: 1;
+          width: 100%;
+          height: 100%;
+          background-color: fade(#000, 50%);
+          opacity: 0;
+          transition: opacity 0.3s;
+          content: '';
+        }
+      }
+
+      &:hover &-info::before {
+        opacity: 1;
+      }
+
+      &-thumbnail {
+        width: 100%;
+        height: 100%;
+        display: block;
+        overflow: hidden;
+
+        img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+      }
+
+      &-name {
+        display: none;
+      }
+
+      &-actions {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        z-index: 10;
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        transition: opacity 0.3s;
+
+        .anticon {
+          z-index: 10;
+          font-size: 16px;
+          color: fade(@white, 85%);
+          cursor: pointer;
+          margin: 0 4px;
+
+          &:hover {
+            color: @white;
+          }
+        }
+      }
+
+      &:hover &-actions {
+        opacity: 1;
+      }
+
+      &-uploading {
+        &-text {
+          color: var(--neutral-regular);
+        }
+
+        &::before {
+          position: absolute;
+          z-index: 1;
+          width: calc(100% - 2px);
+          height: calc(100% - 2px);
+          background-color: fade(@white, 85%);
+          content: '';
+        }
+      }
+    }
+  }
+}
+
+// Opt-in chip treatment for the redesigned ticket detail. The app-wide list
+// above is a borderless tint with a permanently visible action pair and the
+// filename as a blue link; the reference draws a bordered chip whose actions
+// appear on hover and whose filename is body text. Scoped to an explicit class
+// so the ~40 other upload surfaces keep the app style.
+.attachment-chips {
+  // file-list.vue spaces chips with a `mr-2` utility on each wrapper, which
+  // leaves no gap on the last one and stacks with any gap set here.
+  .@{ant-prefix}-upload-list-text > div {
+    gap: 8px;
+
+    > span {
+      margin-right: 0;
+    }
+  }
+
+  .@{ant-prefix}-upload-list-item {
+    margin-top: 0;
+  }
+
+  .@{ant-prefix}-upload-list-item-info {
+    max-width: none;
+    border: 1px solid var(--detail-border);
+    background-color: var(--neutral-lightest) !important;
+
+    > span {
+      gap: 8px;
+      padding: 4px 12px;
+    }
+  }
+
+  // Both paddings are the global rule's way of spacing the icon and the action
+  // pair; the flex gap does that here. The selector is written out to four
+  // classes because `-item-done -item-info -item-name` already sets the size and
+  // right padding with !important — at equal importance the longer selector wins,
+  // so a shorter one here would silently lose.
+  .@{ant-prefix}-upload-list-item-done
+    .@{ant-prefix}-upload-list-item-info
+    .@{ant-prefix}-upload-list-item-name {
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+    color: var(--detail-text);
+    font-size: var(--text-sm) !important;
+    font-weight: 500;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  .@{ant-prefix}-upload-list-item-card-actions {
+    gap: 4px;
+    opacity: 0 !important;
+    transition: opacity 0.15s;
+  }
+
+  // Kept on focus-within so the actions stay keyboard-reachable.
+  .@{ant-prefix}-upload-list-item:hover,
+  .@{ant-prefix}-upload-list-item:focus-within {
+    .@{ant-prefix}-upload-list-item-card-actions {
+      opacity: 1 !important;
+    }
+  }
+}
+
+// Dark mode support
+[data-theme='dark-theme'] {
+  .@{ant-prefix}-upload {
+    &-drag {
+      background: var(--dark-surface-elevated);
+      border-color: fade(@white, 10%);
+
+      &:hover {
+        border-color: var(--primary);
+      }
+
+      .@{ant-prefix}-upload-text {
+        color: @white;
+      }
+
+      .@{ant-prefix}-upload-hint {
+        color: fade(@white, 45%);
+      }
+    }
+
+    &-select-picture-card {
+      background: var(--dark-surface-elevated);
+      border-color: fade(@white, 10%);
+    }
+  }
+
+  .@{ant-prefix}-upload-list {
+    &-item {
+      &-info {
+        background-color: var(--neutral-darker) !important;
+      }
+
+      &-name {
+        color: var(--primary);
+      }
+    }
+  }
+}
+
+// Single source of truth for how attachment chips are laid out, wherever they
+// render (description area, conversation thread, …). Equal tracks by
+// construction: sized to content, the same file drew a different chip width per
+// surface, which is what made the conversation chips look inconsistent.
+.attachment-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+  gap: 6px;
+}

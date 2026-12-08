@@ -1,0 +1,69 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { DocTable, CheckList, Callout } from '../_docs/DocTable'
+
+<Meta title="Introduction/Welcome" />
+
+# ServiceOps Design System
+
+This Storybook is the living reference for the **ServiceOps (Motadata ITSM)** interface. Every example renders the
+**real** component from the product or the UI library, booted with the same Vue setup as the app
+(`src/main.js`: Pinia, router, i18n, icons, directives, design tokens). Nothing here is a mock-up or a copy — if
+it looks right here, it looks right in the product.
+
+Read this first if you are a designer reviewing UI, or an engineer new to the codebase.
+
+## What's inside
+
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 16, margin: '16px 0 24px' }}>
+  <div style={{ border: '1px solid #e3e8f2', borderRadius: 8, padding: 16 }}>
+    <strong>Foundations</strong>
+    <p style={{ fontSize: 13, margin: '6px 0 0' }}>Colours, typography, spacing, elevation, icons and theming — read live from the product's CSS variables.</p>
+  </div>
+  <div style={{ border: '1px solid #e3e8f2', borderRadius: 8, padding: 16 }}>
+    <strong>Components — <code>M*</code></strong>
+    <p style={{ fontSize: 13, margin: '6px 0 0' }}>The <em>Motadata UI</em> library (<code>motadata-ui-vue3</code>): generic building blocks on top of Ant Design Vue — <code>MButton</code>, <code>MInput</code>, <code>MSelect</code>, <code>MForm</code>, <code>MTimeline</code> …</p>
+  </div>
+  <div style={{ border: '1px solid #e3e8f2', borderRadius: 8, padding: 16 }}>
+    <strong>Product — <code>Floto*</code></strong>
+    <p style={{ fontSize: 13, margin: '6px 0 0' }}>ITSM-aware components from the product (<code>src/components/_base-*.vue</code>): pickers that load priorities, statuses and technicians, <code>FlotoForm</code>, <code>FlotoPageHeader</code>, loaders and empty states.</p>
+  </div>
+  <div style={{ border: '1px solid #e3e8f2', borderRadius: 8, padding: 16 }}>
+    <strong>Patterns</strong>
+    <p style={{ fontSize: 13, margin: '6px 0 0' }}>Complete screens composed from both: a create form, a ticket detail page, empty/loading/error states and feedback (toast, notification, confirm).</p>
+  </div>
+</div>
+
+### `M*` or `Floto*`?
+
+<DocTable rows={[
+  ["Use","When"],
+  ["**`M*`** (UI library)","Generic UI with no knowledge of ITSM data: buttons, inputs, layout, tabs, modals."],
+  ["**`Floto*`** (product)","Anything that talks to the ServiceOps API or encodes a product convention: `FlotoPriorityPicker`, `FlotoTechnicianPicker`, `FlotoForm` (vee-validate + error notification), `FlotoContentLoader`. Prefer these over hand-wiring an `MSelect` to an API."],
+  ["**Patterns**","Starting a new screen — copy the composition, not just a component."]
+]} />
+
+Both families are registered globally, so in product templates you write `<MButton>` or `<FlotoNoData>` without importing.
+
+## Using the toolbar
+
+The toolbar above every story controls the environment the component renders in:
+
+<DocTable rows={[
+  ["Toolbar","What it does"],
+  ["**Theme** (paintbrush)","*Light* / *Dark*. Sets `body[data-theme='dark-theme']` — the same switch the product uses — so all tokens flip. Check every new UI in both."],
+  ["**Direction**","*Left to right* / *Right to left*. Sets `<html dir>` and Ant Design's `ConfigProvider` direction for Arabic / Hebrew layouts."],
+  ["**User**","*Technician*, *Admin*, *Requester (support portal)* or *Signed out*. Swaps the signed-in session in the auth store, which drives role-dependent UI and whether lookups load."],
+  ["**Controls** panel","Edit a story's props live (on component stories with a *Playground*)."],
+  ["**Interactions** panel","Replays the story's `play` test step by step — green ticks mean the behaviour test passed."],
+  ["**Accessibility** panel","axe-core checks for the current story."]
+]} />
+
+No story calls a real server: every API request is answered by mock data (see *Getting Started*).
+
+## Where to go next
+
+- [Getting Started](?path=/docs/introduction-getting-started--docs) — run it, build it, how data is mocked.
+- [Contributing](?path=/docs/introduction-contributing--docs) — how to write a story and the design review checklist.
+- [Foundation / Colors](?path=/docs/foundation-colors--docs) — every token, live, in both themes.
+- [Foundation / Iconography](?path=/docs/foundation-iconography--docs) — search all registered icons and copy the snippet.
+- [Patterns / Form Page](?path=/docs/patterns-form-page--docs) — a complete *Create Incident* page.

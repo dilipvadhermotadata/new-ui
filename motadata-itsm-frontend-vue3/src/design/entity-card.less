@@ -1,0 +1,56 @@
+/* Shared card chrome for list card views (asset cards, software cards).
+   Imported into each card component's scoped style block. */
+.entity-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--widget-background);
+  transition:
+    box-shadow 0.2s linear,
+    border-color 0.2s linear;
+
+  .card-actions {
+    opacity: 0;
+    transition: opacity 0.2s linear;
+  }
+
+  &:hover {
+    border-color: var(--primary-alt);
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.1),
+      0 2px 4px -1px rgba(0, 0, 0, 0.06);
+
+    .card-actions {
+      opacity: 1;
+    }
+  }
+}
+
+.card-icon {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 8px;
+  background: var(--primary-faded-bg);
+  color: var(--primary-alt);
+}
+
+.card-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-color);
+
+  .wide {
+    grid-column: span 2;
+  }
+}
+
+.card-field-label {
+  font-size: var(--text-caption);
+  color: var(--neutral-regular);
+}

@@ -1,0 +1,197 @@
+import { defineStore } from 'pinia';
+import Merge from 'lodash/merge';
+import MergeWith from 'lodash/mergeWith';
+import Omit from 'lodash/omit';
+import { isLoggedIn } from '@utils/auth';
+import {
+  getPreferenceApi,
+  updatePreferenceApi,
+  getTenantPreferenceApi,
+  updateTenantPreferenceApi,
+} from './api';
+
+const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+function getSavedState(key) {
+  return (
+    JSON.parse(window.localStorage.getItem(key)) || {
+      appliedTheme: mediaQuery.matches ? 'black' : 'white',
+      theme: 'auto',
+      columns: [],
+    }
+  );
+}
+
+function saveState(key, state) {
+  window.localStorage.setItem(key, JSON.stringify(state));
+}
+
+function normalizeAppliedTheme(value) {
+  if (typeof value === 'string') {
+    return value === 'black' ? 'black' : 'white';
+  }
+  if (value && typeof value === 'object' && typeof value.appliedTheme === 'string') {
+    return value.appliedTheme === 'black' ? 'black' : 'white';
+  }
+  return mediaQuery.matches ? 'black' : 'white';
+}
+
+export const usePreferenceStore = defineStore('preference', {
+  state: () => ({
+    preference: {
+      loading: false,
+      modulePreferences: {},
+      tenantPreferences: {},
+      myAllowedModules: [],
+      supportChat: false,
+      pageSize: undefined,
+      theme: undefined,
+      attachmentPassword: '',
+    },
+    appliedTheme: normalizeAppliedTheme(getSavedState('applied.theme')),
+  }),
+  getters: {
+    loading: (state) => state.preference.loading ?? false,
+    preferences: (state) => state.preference ?? {},
+    myAllowedModules: (state) => state.preference.myAllowedModules ?? [],
+    defaultLayout: (state) => (moduleName) => {
+      return (
+        state.preference.modulePreferences?.[moduleName]?.defaultLayout ?? 'list'
+      );
+    },
+    favouriteItems: (state) => (moduleName) => {
+      return (
+        state.preference.modulePreferences?.[moduleName]?.favouriteItems ?? []
+      );
+    },
+    pageSize: (state) => (moduleName) => {
+      if (!moduleName) {
+        return state.preference.pageSize ?? 20;
+      }
+      return (
+        state.preference.modulePreferences?.[moduleName]?.pageSize ?? state.preference.pageSize ?? 20
+      );
+    },
+    defaultSearchId: (state) => (moduleName) => {
+      return state.preference.modulePreferences?.[moduleName]?.defaultSearchId ?? null;
+    },
+    defaultListingColumns: (state) => (moduleName) => {
+      return state.preference.modulePreferences?.[moduleName]?.columns ?? [];
+    },
+    defaultListingColumnsForSupportPortal: (state) => (moduleName) => {
+      return state.preference.modulePreferences?.[moduleName]?.columnsForSupportPortal ?? [];
+    },
+    defaultKanbanStatusColumns: (state) => (moduleName) => {
+      return state.preference.modulePreferences?.[moduleName]?.kanbanStatusColumns ?? [];
+    },
+    tenantPrefrences: (state) => state.preference.tenantPreferences ?? {},
+    getSingleTenantPrefrence: (state) => (key) => {
+      return state.preference.tenantPreferences?.[key]?.value ?? null;
+    },
+    maxAllowedFileSize: (state) => state.preference.tenantPreferences?.maxFileSize?.value ?? 0,
+    thresholdLeaveBalance: (state) => state.preference.tenantPreferences?.thresholdLeaveBalance?.value ?? 0,
+    shortcutEnabled: (state) => state.preference.shortcutEnabled ?? false,
+    webNotificationPrefs: (state) => state.preference.webNotificationPrefs ?? {},
+    showUiNotification: (state) => state.preference.showUiNotification ?? false,
+    chatEnabled: (state) => state.preference.supportChat ?? false,
+    rawTheme: (state) => state.preference.theme ?? 'auto',
+    theme: (state) => state.preference.theme ?? 'auto',
+    isSetupCompleted: (state) => state.preference.isSetupCompleted ?? false,
+    dashboardPreferenceForUser: (state) => state.preference.dashboardPreferenceForUser ?? {},
+    fileExtensionsNames: (state) => state.preference.tenantPreferences?.fileExtensionNames?.value ?? '',
+    fileExtensionMode: (state) => state.preference.tenantPreferences?.fileExtensionAccessMode?.value ?? '',
+    mimeTypeNames: (state) => state.preference.tenantPreferences?.mimeTypeNames?.value ?? '',
+    mimeTypeAccessMode: (state) => state.preference.tenantPreferences?.mimeTypeAccessMode?.value ?? '',
+    attachmentPassword: (state) => state.preference.attachmentPassword ?? '',
+    allowConversationSaveInDraft: (state) => state.preference.tenantPreferences?.saveRepliesConversationInDraft?.value ?? false,
+    allowUserToSelectFromEmail: (state) => state.preference.tenantPreferences?.allowUserToSelectFromEmail?.value ?? false,
+    allowUserToReopenClosedTasks: (state) => state.preference.tenantPreferences?.allowUserToReopenClosedTasks?.value ?? false,
+    allowUserToDeleteTasks: (state) => state.preference.tenantPreferences?.allowUserToDeleteTasks?.value ?? false,
+    enabledGdprCompliance: (state) => state.preference.tenantPreferences?.gdprCompliance?.value ?? false,
+    autoRefreshIntervalTime: (state) => (moduleName) => {
+      return state.preference.modulePreferences?.[moduleName]?.autoRefreshIntervalTime ?? 0;
+    },
+  },
+  actions: {
+    init() {
+      const listener = (e) => {
+        if (this.preference.theme === 'auto') {
+          this.setAppliedTheme(e.matches ? 'black' : 'white');
+        }
+      };
+      mediaQuery.removeEventListener('change', listener);
+      mediaQuery.addEventListener('change', listener);
+      if (this.preference.theme === 'auto') {
+        this.setAppliedTheme(mediaQuery.matches ? 'black' : 'white');
+      }
+    },
+    async fetch() {
+      const data = await getPreferenceApi();
+      // Preserve already-fetched tenantPreferences so we don't lose them if fetch() runs later
+      const preservedTenantPrefs = this.preference?.tenantPreferences || {};
+      this.preference = Object.freeze({
+        ...this.preference,
+        ...data,
+        tenantPreferences: preservedTenantPrefs,
+      });
+      return data;
+    },
+    async fetchTenantPreference(params) {
+      const data = await getTenantPreferenceApi(params);
+      this.preference = {
+        ...this.preference,
+        tenantPreferences: {
+          ...this.preference.tenantPreferences,
+          ...Object.freeze(data),
+        },
+      };
+    },
+    async updatePreference(payload) {
+      const mergedData = MergeWith(
+        {},
+        this.preference,
+        payload,
+        (objValue, srcValue) => {
+          if (Array.isArray(objValue)) {
+            return srcValue;
+          }
+        }
+      );
+      const data = await updatePreferenceApi(mergedData);
+      this.preference = Object.freeze(data);
+    },
+    async updateTenantPreference(payload) {
+      const mergedData = Merge({}, this.preference.tenantPreferences, payload);
+      const data = await updateTenantPreferenceApi(mergedData);
+      this.preference = {
+        ...this.preference,
+        tenantPreferences: {
+          ...this.preference.tenantPreferences,
+          ...Object.freeze(data),
+        },
+      };
+    },
+    async updateModulePreference(payload) {
+      if (!payload.moduleName) {
+        throw new Error('Module name is required in update module preference');
+      }
+      await this.updatePreference({
+        modulePreferences: {
+          [payload.moduleName]: Omit(payload, ['moduleName']),
+        },
+      });
+    },
+    setAppliedTheme(theme) {
+      saveState('applied.theme', theme);
+      this.appliedTheme = theme;
+    },
+    destroy() {
+      // Only clear modulePreferences like Vue 2, preserve theme and other settings
+      this.preference = {
+        ...this.preference,
+        modulePreferences: {},
+        loading: true,
+      };
+    },
+  },
+}); 

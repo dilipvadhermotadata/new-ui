@@ -1,0 +1,1152 @@
+{
+  "name": "Project & Task",
+  "stats": { "pages": 18, "features": 298, "tests": 159, "improvements": 47 },
+  "pg": [
+    { "id": "project-mgmt", "name": "Project Management", "icon": "&#128203;", "color": "var(--ac)" },
+    { "id": "my-tasks", "name": "My Tasks", "icon": "&#9989;", "color": "var(--g)" },
+    { "id": "portal-project", "name": "Support Portal - Project", "icon": "&#127760;", "color": "var(--p)" },
+    { "id": "portal-task", "name": "Support Portal - Task", "icon": "&#128100;", "color": "var(--p)" },
+    { "id": "cross-cutting", "name": "Cross-cutting", "icon": "&#128279;", "color": "var(--w)" }
+  ],
+  "features": [
+    {
+      "id": "project-list",
+      "title": "Project List",
+      "icon": "&#128203;",
+      "group": "project-mgmt",
+      "route": "/project",
+      "groups": [
+        {
+          "name": "Header & Toolbar",
+          "items": [
+            { "tag": "HEADER", "text": "View page title 'Projects' (pluralized via tc(moduleName, 2)) rendered inside FlotoPageHeader with optional back-link." },
+            { "tag": "HEADER", "text": "Click back arrow FlotoBackButton to return to previous module (rendered when backLink is provided)." },
+            { "tag": "TOOLBAR", "text": "Use FlotoSearchSelector to apply pinned/persisted searches by name; selection triggers list refresh." },
+            { "tag": "TOOLBAR", "text": "Click 'Refresh' circle button (sync icon) to reload the project list." },
+            { "tag": "TOOLBAR", "text": "Click 'Download' export button to export visible items as Excel or CSV (options: excel, csv; default = excel)." },
+            { "tag": "TOOLBAR", "text": "Open ColumnSelector to toggle visible columns and persist the selection as user preference." },
+            { "tag": "TOOLBAR", "text": "Open 'More actions' (ellipsis) dropdown to access page-level extras." },
+            { "tag": "TOOLBAR", "text": "Click 'Import Project' inside dropdown to navigate to import-csv-batch with moduleName=project and importFileType=csv." },
+            { "tag": "PAGE LOAD", "text": "Fetch projects via getProjects with current page; immediate=true only when not embedded in dashboard." }
+          ]
+        },
+        {
+          "name": "Table Columns",
+          "items": [
+            { "tag": "TABLE", "text": "View column 'Name' (key name, default-on, disabled toggle, width 100-150px, order 1)." },
+            { "tag": "TABLE", "text": "View column 'Display Name' (key displayName, default-on, disabled toggle, width 250-300px, order 2)." },
+            { "tag": "TABLE", "text": "View column 'Status' (key projectStatus, default-on, width 160px, order 3) with inline pill picker." },
+            { "tag": "TABLE", "text": "View column 'Priority' (key priorityId, sortable, default-on, width 160px, order 4)." },
+            { "tag": "TABLE", "text": "View column 'Owner' (key technicianId, default-on, width 100-150px, order 5)." },
+            { "tag": "TABLE", "text": "View optional column 'Project Start Date' (key startDate, sortable, off-by-default, width 170px, order 6)." },
+            { "tag": "TABLE", "text": "View optional column 'Project End Date' (key endDate, sortable, off-by-default, width 170px, order 7)." },
+            { "tag": "TABLE", "text": "View optional column 'Due By' (key dueBy, off-by-default, width 170px, order 8)." },
+            { "tag": "TABLE", "text": "View optional column 'Tasks (completed)' (key completedTask, off-by-default, width 100-220px, order 9)." },
+            { "tag": "TABLE", "text": "View optional column 'Milestones (completed)' (key completedMilestone, off-by-default, width 100-220px, order 10)." },
+            { "tag": "TABLE", "text": "View optional column 'Completion %' (key completedProject, off-by-default, width 100-220px, order 11)." },
+            { "tag": "TABLE", "text": "View optional column 'Project Type' (key projectTypeId, off-by-default, width 100-220px, order 12)." },
+            { "tag": "TABLE", "text": "View optional column 'Project Risk' (key riskTypeId, off-by-default, width 100-220px, order 13)." },
+            { "tag": "TABLE", "text": "View optional column 'Source' (key projectSource, off-by-default, width 100-220px)." },
+            { "tag": "TABLE", "text": "View dynamic columns appended for each Custom Field (text 100-150px; datetime 100-220px; dependent fields render with tree)." },
+            { "tag": "TABLE", "text": "Sort by clickable column headers (asc/desc toggles via sort-up / sort-down icons) for sortable columns." },
+            { "tag": "TABLE", "text": "Resize column widths by dragging; widths persist via columnWidths." },
+            { "tag": "TABLE", "text": "Toggle the master 'Select All' checkbox in the header to select/deselect all visible rows." },
+            { "tag": "TABLE", "text": "Click any row to set it as the active item (highlighted) and load its detail context." }
+          ]
+        },
+        {
+          "name": "Row Actions",
+          "items": [
+            { "tag": "ROW ACTION", "text": "Toggle individual row checkbox to add/remove that project from the bulk selection." },
+            { "tag": "ROW ACTION", "text": "Click the 'Subject'/Name link to open the project detail page (project.view)." },
+            { "tag": "ROW ACTION", "text": "Inline-edit the 'Status' cell using ProjectStatusPicker (open/planning/implementation/cancelled/closed)." },
+            { "tag": "ROW ACTION", "text": "Inline-edit 'Risk Type' via ProjectRiskTypePicker." },
+            { "tag": "ROW ACTION", "text": "Inline-edit 'Source' via ProjectSourcePicker." },
+            { "tag": "ROW ACTION", "text": "Inline-edit 'Company' via CompanyPicker." },
+            { "tag": "ROW ACTION", "text": "View formatted dates (startDate, endDate, dueBy) via the datetime filter." },
+            { "tag": "ROW ACTION", "text": "Inline-edit any visible Custom Field cell via ListTableCustomFieldValue." }
+          ]
+        },
+        {
+          "name": "Bulk Actions",
+          "items": [
+            { "tag": "BULK ACTION", "text": "Click 'Update' to open the bulk-update drawer for all selected projects." },
+            { "tag": "BULK ACTION", "text": "Click 'Archive' to archive all selected projects after a confirmation modal." },
+            { "tag": "BULK ACTION", "text": "Click 'Restore' (only in archived view) to restore selected projects via bulkUnarchiveApi." },
+            { "tag": "BULK ACTION", "text": "Click 'Delete' (only in archived view) to permanently delete selected projects via bulkPermanentDeleteApi after confirmation." },
+            { "tag": "DRAWER", "text": "Fill the bulk-update drawer fields (status, priority, owner, etc.) and submit to apply the same change to all selected projects via bulkUpdateApi." },
+            { "tag": "DRAWER", "text": "View 'Bulk Update Error' drawer listing failed items with columns 'Project' (linked, opens-in-new-tab) and 'Error message' when partial failures occur." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-create",
+      "title": "Create Project",
+      "icon": "&#10133;",
+      "group": "project-mgmt",
+      "route": "/project/create",
+      "groups": [
+        {
+          "name": "Page Header",
+          "items": [
+            { "tag": "HEADER", "text": "View page title 'Create Project' inside FlotoPageHeader with use-divider." },
+            { "tag": "HEADER", "text": "Click 'Back' arrow to return to the project list." },
+            { "tag": "HEADER", "text": "Click primary 'Create' button (disabled until valid; shows loading spinner during submit)." },
+            { "tag": "HEADER", "text": "Click 'Cancel' link (FlotoLink as-button variant=default) to return to the project list." }
+          ]
+        },
+        {
+          "name": "Form Fields",
+          "items": [
+            { "tag": "FORM", "text": "Type 'Name / Subject' (required text, paramName=name)." },
+            { "tag": "FORM", "text": "Type 'Description' (rich-text textarea, paramName=description)." },
+            { "tag": "FORM", "text": "Select 'Project Template' (dropdown, paramName=template) which prefills further fields." },
+            { "tag": "FORM", "text": "Pick 'End Date' (date picker, paramName=end_date)." },
+            { "tag": "FORM", "text": "Select 'Status' (dropdown - open/planning/implementation/cancelled/closed)." },
+            { "tag": "FORM", "text": "Select 'Priority'." },
+            { "tag": "FORM", "text": "Select 'Owner / Technician'." },
+            { "tag": "FORM", "text": "Select 'Project Type'." },
+            { "tag": "FORM", "text": "Select 'Risk Type'." },
+            { "tag": "FORM", "text": "Select 'Source'." },
+            { "tag": "FORM", "text": "Pick 'Start Date'." },
+            { "tag": "FORM", "text": "Pick 'Due By'." },
+            { "tag": "FORM", "text": "Select 'Company' (CompanyPicker)." },
+            { "tag": "FORM", "text": "Select 'Location' (FlotoLocationPicker)." },
+            { "tag": "FORM", "text": "Select 'Vendor'." },
+            { "tag": "FORM", "text": "Add 'Tags' via FlotoTagsPicker." },
+            { "tag": "FORM", "text": "Upload 'File Attachments' via FlotoAttachment." },
+            { "tag": "FORM", "text": "Fill any configured Custom Fields rendered by FormConsumer (validation-archived-value, allow-field-mapping)." },
+            { "tag": "FORM", "text": "Field-rule-driven show/hide/required behavior is applied through FormConsumer form rules." },
+            { "tag": "FORM", "text": "On portal login, only fields in projectPortalEditableFields are shown/editable." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-edit",
+      "title": "Edit Project",
+      "icon": "&#9999;",
+      "group": "project-mgmt",
+      "route": "/project/edit/:id/project",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "HEADER", "text": "View page title 'Edit Project - <name>: <displayName>'." },
+            { "tag": "HEADER", "text": "Click back arrow to return to the project detail/planning page." },
+            { "tag": "HEADER", "text": "Click 'Update' to submit; shows processing spinner." },
+            { "tag": "HEADER", "text": "Click 'Cancel' to discard changes." },
+            { "tag": "FORM", "text": "Edit all the same fields as Create (subject, description, status, priority, owner, dates, type, risk, source, company, location, vendor, tags, attachments, custom fields)." },
+            { "tag": "FORM", "text": "'Name'/displayName field is non-editable for system-generated projects (disabled state when present)." },
+            { "tag": "PAGE LOAD", "text": "Fetch project via getApi(id) and pre-populate the form." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-edit-planning",
+      "title": "Edit Planning",
+      "icon": "&#128197;",
+      "group": "project-mgmt",
+      "route": "/project/edit/:id",
+      "groups": [
+        {
+          "name": "Header & Top Bar",
+          "items": [
+            { "tag": "HEADER", "text": "View title 'Edit Planning - <name>: <displayName>'." },
+            { "tag": "HEADER", "text": "Click FlotoBackButton to return to the project list." },
+            { "tag": "HEADER", "text": "Click 'Import Planning' link (hidden on portal) to open import flow." },
+            { "tag": "HEADER", "text": "Open the Export drawer to export project tasks (filtered to current project via qualification on refId+refModel=PROJECT); choose Excel/CSV plus optional attachment-password protection." },
+            { "tag": "FORM", "text": "Edit 'Start Date' via FlotoFormItem with id=start-date-picker (visible only when startDate is in availableFields)." },
+            { "tag": "FORM", "text": "Edit 'End Date' via date picker (visible when endDate in availableFields)." },
+            { "tag": "HEADER", "text": "Click 'Save' to call update API with the new start/end dates; loading state via processing." }
+          ]
+        },
+        {
+          "name": "Tabs",
+          "items": [
+            { "tag": "TAB", "text": "Switch to 'List View' tab (MTabPane key=list) to see all project tasks in a flat list (uses ProjectTaskContainer, disabled)." },
+            { "tag": "TAB", "text": "Switch to 'Gantt View' tab (key=gantt) to render the Highcharts Gantt timeline with milestones, task durations, dependencies, assignees, status, overdue flag, start/end labels." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-detail",
+      "title": "Project Detail",
+      "icon": "&#128269;",
+      "group": "project-mgmt",
+      "route": "/project/:id",
+      "groups": [
+        {
+          "name": "Header",
+          "items": [
+            { "tag": "HEADER", "text": "View resource name pill <P-XXX> with project icon." },
+            { "tag": "HEADER", "text": "View project displayName as the page title." },
+            { "tag": "HEADER", "text": "Click FlotoBackButton to return to either /project (logged-in) or support-portal listing (portal users)." },
+            { "tag": "HEADER", "text": "Click 'Refresh' tooltip-button to refetch the active tab via refreshProject([activeTabKey], true)." },
+            { "tag": "HEADER", "text": "Open the action menu (ellipsis) - items vary by status & permissions: Edit, Edit Planning, Archive, Restore, Delete, Close." }
+          ]
+        },
+        {
+          "name": "Primary Row",
+          "items": [
+            { "tag": "DETAIL", "text": "Edit 'Subject'/displayName inline (when not disabled)." },
+            { "tag": "DETAIL", "text": "Edit 'Description' inline via rich editor (RichEditor)." },
+            { "tag": "DETAIL", "text": "Display the Project Status as an editable status pill." }
+          ]
+        },
+        {
+          "name": "Tags Row",
+          "items": [
+            { "tag": "DETAIL", "text": "View/edit tags via FlotoTagsPicker with confirm-before-remove; hidden when tags not in availableFields." },
+            { "tag": "DETAIL", "text": "View tag icon prefix on the tag row." }
+          ]
+        },
+        {
+          "name": "Secondary Row",
+          "items": [
+            { "tag": "DETAIL", "text": "View 'Start Date' formatted via datetime." },
+            { "tag": "DETAIL", "text": "Edit 'End Date / Due Date' via FlotoDueDatePicker (shows date range in after-text slot)." },
+            { "tag": "DETAIL", "text": "View 'Completed Milestones' count (e.g. 3)." },
+            { "tag": "DETAIL", "text": "View 'Completed Tasks' count (e.g. 5)." },
+            { "tag": "DETAIL", "text": "View 'Completion %' (e.g. 80%)." }
+          ]
+        },
+        {
+          "name": "Sidebar",
+          "items": [
+            { "tag": "SIDEBAR", "text": "View 'Other Info' heading (sticky via MAffix)." },
+            { "tag": "SIDEBAR", "text": "View SLAStatus badge with resolution due date and current status." },
+            { "tag": "SIDEBAR", "text": "Edit 'Project Risk' via ProjectRiskTypePicker (when riskTypeId available)." },
+            { "tag": "SIDEBAR", "text": "Edit 'Location' via FlotoLocationPicker (when locationId available)." },
+            { "tag": "SIDEBAR", "text": "Edit 'Vendor' picker (when vendorId available)." },
+            { "tag": "SIDEBAR", "text": "View 'Source' (projectSource - e.g. manual)." },
+            { "tag": "SIDEBAR", "text": "View 'Planning Start Date' (formatted; shows --- when value is 0)." },
+            { "tag": "SIDEBAR", "text": "View 'Implementation Start Date'." },
+            { "tag": "SIDEBAR", "text": "View 'Closed Date' (only when closedTime > 0)." },
+            { "tag": "SIDEBAR", "text": "View 'Updated At' with timeago." },
+            { "tag": "SIDEBAR", "text": "View 'Created By' (linked user) and 'Created At'." },
+            { "tag": "SIDEBAR", "text": "View 'Last Updated By' (linked user)." }
+          ]
+        },
+        {
+          "name": "Tabs",
+          "items": [
+            { "tag": "TAB", "text": "Switch to 'Planning' tab to view the Planning sub-tabs (List/Gantt) embedded in the detail." },
+            { "tag": "TAB", "text": "Switch to 'Tasks' tab to view the project's tasks (open in task-detail-drawer)." },
+            { "tag": "TAB", "text": "Switch to 'Milestones' tab." },
+            { "tag": "TAB", "text": "Switch to 'Members' tab." },
+            { "tag": "TAB", "text": "Switch to 'Approvals' tab (when applicable)." },
+            { "tag": "TAB", "text": "Switch to 'Conversation / History' tab." },
+            { "tag": "TAB", "text": "Switch to 'Attachments' tab (only when fileAttachments is in availableFields)." },
+            { "tag": "TAB", "text": "Use additional-info expandable description to view/edit all custom fields & form-rule fields (AdditionalInfoWithExpandDescription)." }
+          ]
+        },
+        {
+          "name": "Members Tab",
+          "items": [
+            { "tag": "TAB", "text": "View members table with columns: 'Name' (memberName), optional 'Project Role' (220px, when hasProjectRequesterLicense), 'Tasks' (completedTask), 'Milestones' (completedMilestone), 'Actions' (5rem)." },
+            { "tag": "TOOLBAR", "text": "Click 'Add Member' to open MemberForm (FlotoFormItem fields: User picker + Project Role) to add a member via updateApi." },
+            { "tag": "ROW ACTION", "text": "Click 'Remove Member' - when noteRequiredFields includes member_removed, opens NoteRules modal to capture a mandatory note before removal." },
+            { "tag": "BULK ACTION", "text": "Select multiple members and bulk-update their role via bulkUpdateMemberApi." },
+            { "tag": "BULK ACTION", "text": "Bulk-remove selected members." },
+            { "tag": "DRAWER", "text": "View 'Bulk Update Error' drawer when bulk member update partially fails." },
+            { "tag": "MODAL", "text": "Add/remove buttons hidden unless the user has project.manage_members in myAllowedModules." }
+          ]
+        },
+        {
+          "name": "Tasks Tab",
+          "items": [
+            { "tag": "TAB", "text": "View list of project tasks; click any task to open task-detail-drawer (50% drawer)." },
+            { "tag": "DRAWER", "text": "View task header <name>: <subject> with full Task component (read-only allow-edit=false, allow-delete=false, disabled)." },
+            { "tag": "DRAWER", "text": "Read task description via RichEditor (read-only) inside FlotoReadMore." },
+            { "tag": "DRAWER", "text": "View list of task file attachments (FlotoAttachment, only-list, disabled)." },
+            { "tag": "TAB", "text": "Add a new task / summary task via project-task-form (Subject required min:1 max:100, Duration min:0, Start Date, End Date, dependencies)." }
+          ]
+        },
+        {
+          "name": "Action Menu",
+          "items": [
+            { "tag": "ROW ACTION", "text": "Click 'Archive' opens FlotoConfirmModal with archive icon and confirm_archive message; on confirm calls archive API." },
+            { "tag": "ROW ACTION", "text": "Click 'Restore' confirm modal then restore API." },
+            { "tag": "ROW ACTION", "text": "Click 'Delete' confirm modal (red trash icon) then permanent delete API." },
+            { "tag": "ROW ACTION", "text": "Click 'Close' opens confirm-close-modal.vue (green check-circle icon, confirm_close message); on confirm sets projectStatus: closed." },
+            { "tag": "ROW ACTION", "text": "Click 'Update' opens bulk-update drawer scoped to selected items." },
+            { "tag": "MODAL", "text": "View processing spinner on each modal while the action is in flight (processing state)." },
+            { "tag": "MODAL", "text": "Click 'Cancel' on any confirm modal to dismiss without action." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tasks-list",
+      "title": "My Tasks List",
+      "icon": "&#128203;",
+      "group": "my-tasks",
+      "route": "/my-tasks",
+      "groups": [
+        {
+          "name": "View Switcher",
+          "items": [
+            { "tag": "NAV", "text": "Toggle between 'List' view and 'Kanban' view (view = list | kanban); selection emits viewChange." },
+            { "tag": "NAV", "text": "'Auto refresh' badge shows current refresh countdown when timer is active (auto_r... text)." }
+          ]
+        },
+        {
+          "name": "Header & Toolbar",
+          "items": [
+            { "tag": "HEADER", "text": "View pluralized title 'Tasks'." },
+            { "tag": "HEADER", "text": "Click back-arrow when backLink is provided." },
+            { "tag": "TOOLBAR", "text": "Use FlotoSearchSelector with allow-pin and persist-search to filter tasks (or display read-only searchTitle text when provided)." },
+            { "tag": "TOOLBAR", "text": "Click 'Create' button to navigate to /my-tasks/create." },
+            { "tag": "TOOLBAR", "text": "Click 'Refresh' circle button to reload the task list." },
+            { "tag": "TOOLBAR", "text": "Open ColumnSelector to toggle visible columns." },
+            { "tag": "TOOLBAR", "text": "Click ExportButton to download Excel/CSV." },
+            { "tag": "TOOLBAR", "text": "Open the page actions ellipsis menu and choose 'Auto Refresh Interval' via AutoRefreshIntervalActionMenu (selectable=false menu)." },
+            { "tag": "PAGE LOAD", "text": "Initialize task module via useInitTaskModule (fetches statuses, priorities, task types, user groups, technicians, preferences, form)." }
+          ]
+        },
+        {
+          "name": "Table Columns",
+          "items": [
+            { "tag": "TABLE", "text": "View column 'Subject' (key subject, default-on, disabled toggle, 300px, order 1, text-ellipsis)." },
+            { "tag": "TABLE", "text": "View column 'Reference' (key reference, default-on, disabled toggle, 100px, order 2)." },
+            { "tag": "TABLE", "text": "View column 'Owner' / Created By (key based on order 3, text-ellipsis)." },
+            { "tag": "TABLE", "text": "View column 'Assignee / Technician' (key technicianId, default-on, 100-150px, order 4)." },
+            { "tag": "TABLE", "text": "View column 'Status' (key statusId, sortable, default-on, 160px)." },
+            { "tag": "TABLE", "text": "View column 'Priority' (key priorityId, sortable, default-on, 120px, order 5)." },
+            { "tag": "TABLE", "text": "View column 'Due By Status' (key due_by, default-on)." },
+            { "tag": "TABLE", "text": "View dynamic Custom Field columns appended after the defaults." },
+            { "tag": "TABLE", "text": "Sort by clickable sortable column headers (sort/sort-up/sort-down icons)." },
+            { "tag": "TABLE", "text": "Resize columns by dragging; widths persist." },
+            { "tag": "TABLE", "text": "Toggle 'Select All' checkbox to select/deselect every row." }
+          ]
+        },
+        {
+          "name": "Row Actions",
+          "items": [
+            { "tag": "ROW ACTION", "text": "Toggle row checkbox to add/remove from bulk selection." },
+            { "tag": "ROW ACTION", "text": "Click 'Subject' link to open FlotoTaskDrawer for inline view/edit (drawer shows full task with details-disabled flag derived from isFormRuleQualifiedForEditOnLoad)." },
+            { "tag": "ROW ACTION", "text": "Click 'Reference' link to navigate to the parent module record; shows '(archived)' suffix when reference is archived; disabled link when isReferenceLinkDisabled is true." },
+            { "tag": "ROW ACTION", "text": "Inline-edit 'Status', 'Priority', 'Assignee' via cell pickers (when not disabled)." },
+            { "tag": "ROW ACTION", "text": "Remove task via the drawer's @remove event." },
+            { "tag": "ROW ACTION", "text": "Update task via drawer's @update event." }
+          ]
+        },
+        {
+          "name": "Bulk Actions",
+          "items": [
+            { "tag": "BULK ACTION", "text": "Click 'Update' to open the Bulk Update drawer for all selected tasks." },
+            { "tag": "BULK ACTION", "text": "Click 'Archive' confirm modal then archive selected tasks." },
+            { "tag": "BULK ACTION", "text": "Click 'Close' confirm modal then close selected tasks." },
+            { "tag": "BULK ACTION", "text": "Click 'Restore' (archived view only) confirm modal then restore." },
+            { "tag": "BULK ACTION", "text": "Click 'Delete' (archived view only) confirm modal (red trash icon) then permanent delete." },
+            { "tag": "DRAWER", "text": "Submit Update drawer to call bulk update API with selected IDs and cleaned data; emits bulk-update-error for partial failures." },
+            { "tag": "DRAWER", "text": "View 'Bulk Update Error' drawer with title <count> bulk_update_error, columns 'Task' (linked, opens-in-new-tab to my-tasks.edit) and 'Error' message." }
+          ]
+        },
+        {
+          "name": "Kanban View",
+          "items": [
+            { "tag": "TABLE", "text": "View tasks grouped into columns by status (one column per statusId from getMyTasksByStatusIdsApi)." },
+            { "tag": "TABLE", "text": "Drag and drop a task card between columns to change its status (calls handleUpdate)." },
+            { "tag": "TABLE", "text": "Each card shows subject, assignee avatar, priority indicator, due-by." },
+            { "tag": "NAV", "text": "Click 'Switch to List' to return to list view via viewChange emit." },
+            { "tag": "TABLE", "text": "Apply searchTitle / defaultQualifications filter to scope kanban contents." },
+            { "tag": "TABLE", "text": "Paginate within each column using limit/offset/sortcolumn." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tasks-create",
+      "title": "Create Task",
+      "icon": "&#10133;",
+      "group": "my-tasks",
+      "route": "/my-tasks/create",
+      "groups": [
+        {
+          "name": "Header",
+          "items": [
+            { "tag": "HEADER", "text": "View title 'Create Task' inside FlotoPageHeader use-divider." },
+            { "tag": "HEADER", "text": "Click 'Back' arrow to return to the task list (backLinkUrl)." },
+            { "tag": "HEADER", "text": "Click primary 'Create' button (id=create-btn) - shows loading spinner via creatingTask." },
+            { "tag": "HEADER", "text": "Click 'Cancel' link to return to the task list." }
+          ]
+        },
+        {
+          "name": "Form Fields",
+          "items": [
+            { "tag": "FORM", "text": "Type 'Subject' (required text)." },
+            { "tag": "FORM", "text": "Type 'Description' (rich-text)." },
+            { "tag": "FORM", "text": "Select 'Module' / Reference (one of: Service Catalog, Project, Request Template, Problem Template, Change Template, Release Template)." },
+            { "tag": "FORM", "text": "Pick a 'Reference Record' within the chosen module." },
+            { "tag": "FORM", "text": "Select 'Status' (statusId; sourced from useStatusMethods)." },
+            { "tag": "FORM", "text": "Select 'Priority' (priorityId; sourced from usePriorityMethods)." },
+            { "tag": "FORM", "text": "Select 'Task Type' (sourced from useTaskMethods.initTaskType)." },
+            { "tag": "FORM", "text": "Select 'User Group' (sourced from useUserGroupMethods)." },
+            { "tag": "FORM", "text": "Select 'Technician / Assignee'." },
+            { "tag": "FORM", "text": "Pick 'Start Date' / 'End Date' / 'Due By' date pickers." },
+            { "tag": "FORM", "text": "Type 'Estimated Time' / 'Duration'." },
+            { "tag": "FORM", "text": "Add 'Tags' (FlotoTagsPicker)." },
+            { "tag": "FORM", "text": "Upload 'File Attachments'." },
+            { "tag": "FORM", "text": "Fill any configured custom fields rendered via FormConsumer." },
+            { "tag": "FORM", "text": "Form rules show/hide/require fields based on field-rule context (formRulesContext.fieldRulesState); behavior differs on portal login." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tasks-edit",
+      "title": "Edit Task",
+      "icon": "&#9999;",
+      "group": "my-tasks",
+      "route": "/my-tasks/edit/:id",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "HEADER", "text": "View title 'Edit Task - <name>: <subject>'." },
+            { "tag": "HEADER", "text": "Click 'Back' arrow to return to list." },
+            { "tag": "HEADER", "text": "Click 'Update' button (loading spinner during submit)." },
+            { "tag": "HEADER", "text": "Click 'Cancel' to discard changes." },
+            { "tag": "FORM", "text": "Edit all the same fields as Create (subject, description, reference, status, priority, type, group, technician, dates, tags, attachments, custom fields)." },
+            { "tag": "FORM", "text": "'Reference' / module selector becomes disabled once the task has been saved." },
+            { "tag": "FORM", "text": "Form-rule disabled fields are reflected through disabledFields array." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tasks-detail",
+      "title": "Task Detail",
+      "icon": "&#128269;",
+      "group": "my-tasks",
+      "route": "/my-tasks/:id",
+      "groups": [
+        {
+          "name": "Page Wrapper",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "Render inside FlotoFixedView; uses transition; loads task by route.params.id via DetailView." },
+            { "tag": "NAV", "text": "On task delete, navigate back via router.back()." }
+          ]
+        },
+        {
+          "name": "Header",
+          "items": [
+            { "tag": "HEADER", "text": "View task subject as the page title." },
+            { "tag": "HEADER", "text": "View resource-name pill with tasks icon and <name> (e.g. T-001)." },
+            { "tag": "HEADER", "text": "View 'Created At' timestamp + timeago in the header bar." },
+            { "tag": "HEADER", "text": "Open the actions slot for header buttons (refresh, ellipsis menu)." }
+          ]
+        },
+        {
+          "name": "Primary Row",
+          "items": [
+            { "tag": "DETAIL", "text": "Edit task subject inline (when not disabled and not closed)." },
+            { "tag": "DETAIL", "text": "Edit description via inline RichEditor; respects isTaskClosed to lock editing." },
+            { "tag": "DETAIL", "text": "Display the editable Status pill." }
+          ]
+        },
+        {
+          "name": "Tags Row",
+          "items": [
+            { "tag": "DETAIL", "text": "View/edit tags via FlotoTagsPicker (disabled when task closed)." },
+            { "tag": "DETAIL", "text": "Hidden when tags not in availableFields/allowedSystemFields." }
+          ]
+        },
+        {
+          "name": "Secondary Row",
+          "items": [
+            { "tag": "DETAIL", "text": "View/edit 'Start Date' / 'End Date' / 'Due By' via FlotoDueDatePicker." },
+            { "tag": "DETAIL", "text": "View 'Completion' / progress percentage." },
+            { "tag": "DETAIL", "text": "View 'Time Spent' / 'Estimated Time' if configured." }
+          ]
+        },
+        {
+          "name": "Attachments",
+          "items": [
+            { "tag": "DETAIL", "text": "View/upload 'File Attachments' via FlotoAttachment (hidden when fileAttachments not in allowedSystemFields; disabled when task closed)." }
+          ]
+        },
+        {
+          "name": "Additional Info",
+          "items": [
+            { "tag": "DETAIL", "text": "View/edit any custom field through AdditionalInfoWithExpandDescription (default-expanded for portal login)." },
+            { "tag": "DETAIL", "text": "Field-rule single-field state is applied via singleFieldRulesStateFn." }
+          ]
+        },
+        {
+          "name": "Sidebar",
+          "items": [
+            { "tag": "SIDEBAR", "text": "View SLA Status with due date." },
+            { "tag": "SIDEBAR", "text": "View Assignee/Technician (linked drawer to user)." },
+            { "tag": "SIDEBAR", "text": "View Reference module/record (linked)." },
+            { "tag": "SIDEBAR", "text": "View Created/Updated By and timestamps." }
+          ]
+        },
+        {
+          "name": "Action Menu",
+          "items": [
+            { "tag": "ROW ACTION", "text": "Click 'Archive' confirm modal (confirm_archive, archive icon, primary color); on confirm calls archive API; spinner via processing." },
+            { "tag": "ROW ACTION", "text": "Click 'Restore' confirm modal then restore API." },
+            { "tag": "ROW ACTION", "text": "Click 'Delete' confirm modal (red trash icon, confirm_delete); on confirm permanent delete via handleDeleteItems." },
+            { "tag": "ROW ACTION", "text": "Click 'Close' confirm modal then close API; modal supports a 400 ms delay so the dropdown closes before opening." },
+            { "tag": "ROW ACTION", "text": "Click 'Update' opens bulk-update drawer scoped to current task." },
+            { "tag": "MODAL", "text": "Each confirm modal supports prevent-auto-close-on-confirm, shows processing while in flight, and a 'Cancel' button to dismiss." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portal-project-list",
+      "title": "Portal Project List",
+      "icon": "&#127760;",
+      "group": "portal-project",
+      "route": "/support-portal/project",
+      "groups": [
+        {
+          "name": "Header & Toolbar",
+          "items": [
+            { "tag": "HEADER", "text": "View pluralized 'Projects' page title via FlotoPageHeader inside the SupportPortalLayout." },
+            { "tag": "TOOLBAR", "text": "Use FlotoSearchSelector with 6 portal-specific saved searches: my_open_project, project_due_in_month, all_completed_project, all_project, all_archived_project, all_open_project (default)." },
+            { "tag": "TOOLBAR", "text": "Use FlotoSearchBar (allow-save-search=false) with allowedModules=['project'] to filter by qualification builder." },
+            { "tag": "TOOLBAR", "text": "Open ExportDrawer to export the visible portal columns to Excel/CSV (only renders when items > 0)." },
+            { "tag": "TOOLBAR", "text": "Click 'Refresh' tooltip-button to reload the project list." },
+            { "tag": "TOOLBAR", "text": "Open ColumnSelector to toggle visible columns; preference persisted via updateColumnPreferences." },
+            { "tag": "PAGE LOAD", "text": "FlotoCrudContainer wires getProjects/createProject/updateProject/deleteProject scoped to the portal session." }
+          ]
+        },
+        {
+          "name": "Portal-specific Columns",
+          "items": [
+            { "tag": "TABLE", "text": "Columns sourced from form fields where useOnPortal=true (description, displayName, fileAttachments excluded)." },
+            { "tag": "TABLE", "text": "Default ordering supplied by defaultListingColumnsForSupportPortal (separate from the admin list ordering)." },
+            { "tag": "TABLE", "text": "Vendor-type fields are filtered out for portal users via getFieldByRequesterAccess." },
+            { "tag": "TABLE", "text": "companyId column hidden when MSP feature is disabled (`enableMsp=false`)." },
+            { "tag": "TABLE", "text": "Sortable column options computed only from columns whose `sortable=true` flag is set." }
+          ]
+        },
+        {
+          "name": "Row & Bulk Actions",
+          "items": [
+            { "tag": "ROW ACTION", "text": "Click any row to navigate to support-portal.view-project (`/support-portal/project/:id`)." },
+            { "tag": "ROW ACTION", "text": "Inline edit cells respect portal restrictions and form-rule disabled flags." },
+            { "tag": "BULK ACTION", "text": "Bulk update drawer scoped to portal-allowed fields; emits bulkUpdateErrors for partial failures." },
+            { "tag": "MODAL", "text": "Note rules confirmation modal opens when the search/qualification or row action triggers a note-required field." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portal-project-create",
+      "title": "Portal Create Project",
+      "icon": "&#10133;",
+      "group": "portal-project",
+      "route": "/support-portal/project/create",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "PAGE LOAD", "text": "Reuses `project/views/create.vue` but route mounted under SupportPortalLayout with portal session context." },
+            { "tag": "FORM", "text": "Only fields in projectPortalEditableFields are visible/editable; vendor and admin-only fields hidden." },
+            { "tag": "FORM", "text": "FormConsumer evaluates form rules with the portal user's role (logged_in_user) for show/hide/required logic." },
+            { "tag": "HEADER", "text": "Cancel link returns to `/support-portal/project` (the portal project list, not /project)." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portal-project-edit-planning",
+      "title": "Portal Edit Project Planning",
+      "icon": "&#128197;",
+      "group": "portal-project",
+      "route": "/support-portal/project/edit/:id",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "PAGE LOAD", "text": "Reuses `project/views/edit-planning.vue` (same Edit Planning workspace as admin) under support-portal layout." },
+            { "tag": "HEADER", "text": "'Import Planning' link is hidden for portal users." },
+            { "tag": "TAB", "text": "List View and Gantt View tabs render the same as admin, but hosting actions follow portal permissions." },
+            { "tag": "FORM", "text": "Start/End date editors visible only when configured in portal-allowed availableFields." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portal-project-view",
+      "title": "Portal Project Detail",
+      "icon": "&#128269;",
+      "group": "portal-project",
+      "route": "/support-portal/project/:id",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "PAGE LOAD", "text": "Reuses `project/views/view.vue` mounted under portal layout; back-button returns to `/support-portal/project`." },
+            { "tag": "HEADER", "text": "Action menu items filtered by portal permissions (Edit / Edit Planning visible; Archive / Delete hidden for non-admin requesters)." },
+            { "tag": "TAB", "text": "Tabs visibility limited to those allowed for portal user (Members / Approvals / Conversation / Attachments — gated by license + permission)." },
+            { "tag": "DETAIL", "text": "Inline edit on subject/description/status only when the user has portal write permission." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portal-task-list",
+      "title": "Portal Task List",
+      "icon": "&#128203;",
+      "group": "portal-task",
+      "route": "/support-portal/my-tasks",
+      "groups": [
+        {
+          "name": "Wrapper & Header",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "View wrapped in FormRulesProvider with module=Constants.TASK so all form-rule logic resolves with TASK context." },
+            { "tag": "PAGE LOAD", "text": "AutoRefreshProvider drives the auto-refresh timer; emitter listens to `app:TASK:list:refresh`." },
+            { "tag": "HEADER", "text": "View pluralized 'Tasks' page title in support-portal layout." },
+            { "tag": "HEADER", "text": "Click 'Create' link only when canShowCreateTaskLink is true (canCreateTask + not in dashboard mode)." }
+          ]
+        },
+        {
+          "name": "Toolbar & Filters",
+          "items": [
+            { "tag": "TOOLBAR", "text": "FlotoSearchSelector exposes 4 portal-specific searches: all_open_tasks (default), task_reported_by_me, all_tasks, all_archived_task." },
+            { "tag": "TOOLBAR", "text": "FlotoSearchBar with allowedModules scoped to TASK module." },
+            { "tag": "TOOLBAR", "text": "ColumnSelector persists `columnsForSupportPortal` via updateModulePreference (separate from admin column prefs)." },
+            { "tag": "TOOLBAR", "text": "ExportDrawer with attachmentPassword support (encryptedPassword via getEncryptedPassword)." },
+            { "tag": "TOOLBAR", "text": "Refresh circle button re-runs the search; CallTimer shows next refresh countdown." },
+            { "tag": "NAV", "text": "Toggle between List and Kanban view (same view toggle as admin task list)." }
+          ]
+        },
+        {
+          "name": "Portal-specific Columns",
+          "items": [
+            { "tag": "TABLE", "text": "Columns from `support-portal/helpers/task-table-columns.js` (different defaults from admin my-tasks columns)." },
+            { "tag": "TABLE", "text": "Field access filtered via getFieldByRequesterAccess for the current user." },
+            { "tag": "TABLE", "text": "getAccessViolatedColumns hides columns the user is not licensed/permitted to see." },
+            { "tag": "TABLE", "text": "Custom field columns appended after defaults from the TASK form's customFieldColumns." }
+          ]
+        },
+        {
+          "name": "Row Logic & Permissions",
+          "items": [
+            { "tag": "ROW ACTION", "text": "isProjectMilestoneTask classifies a row as 'milestone' when moduleName=PROJECT and taskTypeId matches the systemName='Milestone' option." },
+            { "tag": "ROW ACTION", "text": "getProjectTaskType returns 'summary_task' / 'milestone' / 'task' for icon and badge rendering." },
+            { "tag": "ROW ACTION", "text": "isDisabledUserToReopenClosedTasks blocks reopen on Closed tasks when allowUserToReopenClosedTasks is false; also blocks for milestone tasks." },
+            { "tag": "ROW ACTION", "text": "View action gated by canViewTask(item.moduleName); Edit gated by canUpdateTask; Archive gated by canArchiveTask." },
+            { "tag": "ROW ACTION", "text": "Click subject opens FlotoTaskDrawer; details-disabled flag set from isFormRuleQualifiedForEditOnLoad." },
+            { "tag": "DRAWER", "text": "DependencyViewDrawer (imported from project module) shows project-task dependencies inline." }
+          ]
+        },
+        {
+          "name": "Bulk Actions",
+          "items": [
+            { "tag": "BULK ACTION", "text": "Update / Archive / Restore / Delete actions follow same flow as admin but respect portal permissions per task moduleName." },
+            { "tag": "DRAWER", "text": "Bulk Update Error drawer reports per-task failures with link opening `support-portal.edit-task` in a new tab." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portal-task-create",
+      "title": "Portal Create Task",
+      "icon": "&#10133;",
+      "group": "portal-task",
+      "route": "/support-portal/my-tasks/create",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "PAGE LOAD", "text": "Wraps `my-tasks/views/create.vue` inside FormRulesProvider(module=TASK)." },
+            { "tag": "FORM", "text": "Form rules evaluated against portal user role (`logged_in_user`); some required/disabled states differ from admin." },
+            { "tag": "FORM", "text": "Reference picker limited to modules the portal user has access to via canCreateTask." },
+            { "tag": "HEADER", "text": "Cancel returns to `/support-portal/my-tasks`." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portal-task-edit",
+      "title": "Portal Edit Task",
+      "icon": "&#9999;",
+      "group": "portal-task",
+      "route": "/support-portal/my-tasks/edit/:id",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "PAGE LOAD", "text": "Wraps `my-tasks/views/edit.vue` inside FormRulesProvider(module=TASK)." },
+            { "tag": "FORM", "text": "Reference / module field disabled (same as admin) — locked once task is saved." },
+            { "tag": "FORM", "text": "Edit blocked entirely when isFormRuleQualifiedForEditOnLoad is true on this task for the portal role." },
+            { "tag": "HEADER", "text": "Cancel returns to `/support-portal/my-tasks`." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portal-task-view",
+      "title": "Portal Task Detail",
+      "icon": "&#128269;",
+      "group": "portal-task",
+      "route": "/support-portal/my-tasks/:id",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "PAGE LOAD", "text": "Reuses `my-tasks/views/view.vue` (same TaskView component); rendered under SupportPortalLayout." },
+            { "tag": "HEADER", "text": "Action menu items filtered by canViewTask/canUpdateTask/canArchiveTask for the task's moduleName." },
+            { "tag": "DETAIL", "text": "Inline edit fields disabled when task is closed AND user lacks reopen permission (allowUserToReopenClosedTasks)." },
+            { "tag": "DETAIL", "text": "Additional Info section default-expanded for portal login (vs collapsed in admin)." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cross-cutting",
+      "title": "Cross-cutting",
+      "icon": "&#128279;",
+      "group": "cross-cutting",
+      "route": "/project /my-tasks (shared)",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "PAGE LOAD", "text": "project-views-main and my-tasks views host a <RouterView :key=route.fullPath /> inside FlotoModule to drive child routes." },
+            { "tag": "PAGE LOAD", "text": "useInitTaskModule(moduleName, setCurrentModule) orchestrates parallel fetches of statuses, priorities, task types, user groups, technicians, preferences, and form metadata before a task page renders." },
+            { "tag": "NAV", "text": "Portal users see a restricted field set (projectPortalEditableFields) and lose access to non-portal-only buttons (e.g., 'Import Planning')." },
+            { "tag": "BULK ACTION", "text": "Bulk Restore/Delete actions only appear when the list is in the archived view." },
+            { "tag": "ROW ACTION", "text": "Member-management buttons (Add/Remove/Bulk) are gated by project.manage_members allowed-module flag." },
+            { "tag": "MODAL", "text": "Project member removal opens NoteRules capture form when noteRequiredFields includes member_removed; the removal Promise stays pending until a note is provided." }
+          ]
+        }
+      ]
+    }
+  ],
+  "arch": [
+    {
+      "name": "Project Management",
+      "icon": "&#128203;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "Project List",
+          "route": "/project",
+          "icon": "&#128203;",
+          "features": 42,
+          "sections": [
+            { "name": "Header & Toolbar", "count": 9, "tags": "HEADER:2, TOOLBAR:6, PAGE LOAD:1" },
+            { "name": "Table Columns", "count": 19, "tags": "TABLE:19" },
+            { "name": "Row Actions", "count": 8, "tags": "ROW ACTION:8" },
+            { "name": "Bulk Actions", "count": 6, "tags": "BULK ACTION:4, DRAWER:2" }
+          ]
+        },
+        {
+          "name": "Create Project",
+          "route": "/project/create",
+          "icon": "&#10133;",
+          "features": 24,
+          "sections": [
+            { "name": "Page Header", "count": 4, "tags": "HEADER:4" },
+            { "name": "Form Fields", "count": 20, "tags": "FORM:20" }
+          ]
+        },
+        {
+          "name": "Edit Project",
+          "route": "/project/edit/:id/project",
+          "icon": "&#9999;",
+          "features": 7,
+          "sections": []
+        },
+        {
+          "name": "Edit Planning",
+          "route": "/project/edit/:id",
+          "icon": "&#128197;",
+          "features": 9,
+          "sections": [
+            { "name": "Header & Top Bar", "count": 7, "tags": "HEADER:5, FORM:2" },
+            { "name": "Tabs", "count": 2, "tags": "TAB:2" }
+          ]
+        },
+        {
+          "name": "Project Detail",
+          "route": "/project/:id",
+          "icon": "&#128269;",
+          "features": 54,
+          "sections": [
+            { "name": "Header", "count": 5, "tags": "HEADER:5" },
+            { "name": "Primary Row", "count": 3, "tags": "DETAIL:3" },
+            { "name": "Tags Row", "count": 2, "tags": "DETAIL:2" },
+            { "name": "Secondary Row", "count": 5, "tags": "DETAIL:5" },
+            { "name": "Sidebar", "count": 12, "tags": "SIDEBAR:12" },
+            { "name": "Tabs", "count": 8, "tags": "TAB:8" },
+            { "name": "Members Tab", "count": 7, "tags": "TAB:1, TOOLBAR:1, ROW ACTION:1, BULK ACTION:2, DRAWER:1, MODAL:1" },
+            { "name": "Tasks Tab", "count": 5, "tags": "TAB:2, DRAWER:3" },
+            { "name": "Action Menu", "count": 7, "tags": "ROW ACTION:5, MODAL:2" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "My Tasks",
+      "icon": "&#9989;",
+      "color": "var(--g)",
+      "pages": [
+        {
+          "name": "My Tasks List",
+          "route": "/my-tasks",
+          "icon": "&#128203;",
+          "features": 41,
+          "sections": [
+            { "name": "View Switcher", "count": 2, "tags": "NAV:2" },
+            { "name": "Header & Toolbar", "count": 9, "tags": "HEADER:2, TOOLBAR:6, PAGE LOAD:1" },
+            { "name": "Table Columns", "count": 11, "tags": "TABLE:11" },
+            { "name": "Row Actions", "count": 6, "tags": "ROW ACTION:6" },
+            { "name": "Bulk Actions", "count": 7, "tags": "BULK ACTION:5, DRAWER:2" },
+            { "name": "Kanban View", "count": 6, "tags": "TABLE:5, NAV:1" }
+          ]
+        },
+        {
+          "name": "Create Task",
+          "route": "/my-tasks/create",
+          "icon": "&#10133;",
+          "features": 19,
+          "sections": [
+            { "name": "Header", "count": 4, "tags": "HEADER:4" },
+            { "name": "Form Fields", "count": 15, "tags": "FORM:15" }
+          ]
+        },
+        {
+          "name": "Edit Task",
+          "route": "/my-tasks/edit/:id",
+          "icon": "&#9999;",
+          "features": 7,
+          "sections": []
+        },
+        {
+          "name": "Task Detail",
+          "route": "/my-tasks/:id",
+          "icon": "&#128269;",
+          "features": 27,
+          "sections": [
+            { "name": "Page Wrapper", "count": 2, "tags": "PAGE LOAD:1, NAV:1" },
+            { "name": "Header", "count": 4, "tags": "HEADER:4" },
+            { "name": "Primary Row", "count": 3, "tags": "DETAIL:3" },
+            { "name": "Tags Row", "count": 2, "tags": "DETAIL:2" },
+            { "name": "Secondary Row", "count": 3, "tags": "DETAIL:3" },
+            { "name": "Attachments", "count": 1, "tags": "DETAIL:1" },
+            { "name": "Additional Info", "count": 2, "tags": "DETAIL:2" },
+            { "name": "Sidebar", "count": 4, "tags": "SIDEBAR:4" },
+            { "name": "Action Menu", "count": 6, "tags": "ROW ACTION:5, MODAL:1" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Support Portal - Project",
+      "icon": "&#127760;",
+      "color": "var(--p)",
+      "pages": [
+        {
+          "name": "Portal Project List",
+          "route": "/support-portal/project",
+          "icon": "&#127760;",
+          "features": 16,
+          "sections": [
+            { "name": "Header & Toolbar", "count": 7, "tags": "HEADER:1, TOOLBAR:5, PAGE LOAD:1" },
+            { "name": "Portal-specific Columns", "count": 5, "tags": "TABLE:5" },
+            { "name": "Row & Bulk Actions", "count": 4, "tags": "ROW ACTION:2, BULK ACTION:1, MODAL:1" }
+          ]
+        },
+        {
+          "name": "Portal Create Project",
+          "route": "/support-portal/project/create",
+          "icon": "&#10133;",
+          "features": 4,
+          "sections": []
+        },
+        {
+          "name": "Portal Edit Project Planning",
+          "route": "/support-portal/project/edit/:id",
+          "icon": "&#128197;",
+          "features": 4,
+          "sections": []
+        },
+        {
+          "name": "Portal Project Detail",
+          "route": "/support-portal/project/:id",
+          "icon": "&#128269;",
+          "features": 4,
+          "sections": []
+        }
+      ]
+    },
+    {
+      "name": "Support Portal - Task",
+      "icon": "&#128100;",
+      "color": "var(--p)",
+      "pages": [
+        {
+          "name": "Portal Task List",
+          "route": "/support-portal/my-tasks",
+          "icon": "&#128203;",
+          "features": 21,
+          "sections": [
+            { "name": "Wrapper & Header", "count": 4, "tags": "PAGE LOAD:2, HEADER:2" },
+            { "name": "Toolbar & Filters", "count": 6, "tags": "TOOLBAR:5, NAV:1" },
+            { "name": "Portal-specific Columns", "count": 4, "tags": "TABLE:4" },
+            { "name": "Row Logic & Permissions", "count": 6, "tags": "ROW ACTION:5, DRAWER:1" },
+            { "name": "Bulk Actions", "count": 2, "tags": "BULK ACTION:1, DRAWER:1" }
+          ]
+        },
+        {
+          "name": "Portal Create Task",
+          "route": "/support-portal/my-tasks/create",
+          "icon": "&#10133;",
+          "features": 4,
+          "sections": []
+        },
+        {
+          "name": "Portal Edit Task",
+          "route": "/support-portal/my-tasks/edit/:id",
+          "icon": "&#9999;",
+          "features": 4,
+          "sections": []
+        },
+        {
+          "name": "Portal Task Detail",
+          "route": "/support-portal/my-tasks/:id",
+          "icon": "&#128269;",
+          "features": 4,
+          "sections": []
+        }
+      ]
+    },
+    {
+      "name": "Cross-cutting",
+      "icon": "&#128279;",
+      "color": "var(--w)",
+      "pages": [
+        {
+          "name": "Cross-cutting",
+          "route": "/project /my-tasks (shared)",
+          "icon": "&#128279;",
+          "features": 6,
+          "sections": []
+        }
+      ]
+    }
+  ],
+  "tests": [
+    { "id": "S1", "name": "Smoke: navigate to project list", "steps": "Login as admin, click Project menu", "expected": "Project list loads with default columns and pagination", "priority": "P0", "auto": "Auto" },
+    { "id": "S2", "name": "Smoke: create project", "steps": "Click Create, fill required fields, submit", "expected": "New project appears in list, redirected to detail or list", "priority": "P0", "auto": "Auto" },
+    { "id": "S3", "name": "Smoke: open project detail", "steps": "Click any project row link in list", "expected": "Detail page loads with header, sidebar, tabs", "priority": "P0", "auto": "Auto" },
+    { "id": "S4", "name": "Smoke: edit project basic", "steps": "From detail, open action menu, click Edit", "expected": "Edit form opens prefilled; Update saves successfully", "priority": "P0", "auto": "Auto" },
+    { "id": "S5", "name": "Smoke: archive project", "steps": "From detail, action menu Archive, confirm", "expected": "Project moves to archived view", "priority": "P0", "auto": "Auto" },
+    { "id": "S6", "name": "Smoke: restore archived project", "steps": "Switch to archived view, select, Restore, confirm", "expected": "Project returns to active list", "priority": "P0", "auto": "Auto" },
+    { "id": "S7", "name": "Smoke: navigate to my-tasks list", "steps": "Click My Tasks menu", "expected": "Task list loads with default columns", "priority": "P0", "auto": "Auto" },
+    { "id": "S8", "name": "Smoke: create task", "steps": "Click Create, fill subject + reference, submit", "expected": "Task appears in list", "priority": "P0", "auto": "Auto" },
+    { "id": "S9", "name": "Smoke: switch to kanban view", "steps": "Toggle view selector to Kanban", "expected": "Kanban board renders with columns per status", "priority": "P0", "auto": "Auto" },
+    { "id": "S10", "name": "Smoke: drag-drop task between status columns", "steps": "On kanban, drag a card to another status column", "expected": "Task statusId updates and persists via handleUpdate", "priority": "P0", "auto": "Auto" },
+    { "id": "S11", "name": "Smoke: open task drawer from list", "steps": "Click subject link in task list", "expected": "FlotoTaskDrawer opens with task fields", "priority": "P0", "auto": "Auto" },
+    { "id": "S12", "name": "Smoke: bulk update tasks", "steps": "Select 2 tasks, click Update, change priority, submit", "expected": "Both tasks reflect new priority", "priority": "P0", "auto": "Auto" },
+    { "id": "S13", "name": "Smoke: close project", "steps": "Action menu Close, confirm modal", "expected": "projectStatus becomes closed", "priority": "P0", "auto": "Auto" },
+    { "id": "S14", "name": "Smoke: search projects via FlotoSearchSelector", "steps": "Type query, press Enter", "expected": "Results filtered, search persists if pinned", "priority": "P0", "auto": "Auto" },
+    { "id": "S15", "name": "Smoke: column selector toggle", "steps": "Open column selector, toggle Due By off, apply", "expected": "Due By column hidden, preference persists across reload", "priority": "P0", "auto": "Auto" },
+    { "id": "PS1", "name": "Portal smoke: project list loads", "steps": "Login as portal/requester user, navigate to /support-portal/project", "expected": "ProjectRequesterList renders with default search 'all_open_project' and portal-specific columns", "priority": "P0", "auto": "Auto" },
+    { "id": "PS2", "name": "Portal smoke: project search options", "steps": "Open FlotoSearchSelector on portal project list", "expected": "6 saved searches visible: my_open_project, project_due_in_month, all_completed_project, all_project, all_archived_project, all_open_project", "priority": "P0", "auto": "Auto" },
+    { "id": "PS3", "name": "Portal smoke: useOnPortal column filter", "steps": "Add a project custom field with useOnPortal=false, reload portal list", "expected": "Field absent from ColumnSelector and table", "priority": "P1", "auto": "Auto" },
+    { "id": "PS4", "name": "Portal smoke: companyId hidden when MSP off", "steps": "Disable MSP, open portal project list", "expected": "companyId column not in available columns", "priority": "P1", "auto": "Auto" },
+    { "id": "PS5", "name": "Portal smoke: create project from portal", "steps": "Click Create on portal project list, fill required fields, submit", "expected": "Project created; only projectPortalEditableFields visible during entry", "priority": "P0", "auto": "Auto" },
+    { "id": "PS6", "name": "Portal smoke: task list loads", "steps": "Login portal, navigate to /support-portal/my-tasks", "expected": "TaskListView (FormRulesProvider wrapper) renders with default search 'all_open_tasks'", "priority": "P0", "auto": "Auto" },
+    { "id": "PS7", "name": "Portal smoke: task search options", "steps": "Open FlotoSearchSelector on portal task list", "expected": "4 searches visible: all_open_tasks, task_reported_by_me, all_tasks, all_archived_task", "priority": "P0", "auto": "Auto" },
+    { "id": "PS8", "name": "Portal smoke: create task gated by canCreateTask", "steps": "Login as portal user without create permission", "expected": "Create button hidden (canShowCreateTaskLink=false)", "priority": "P1", "auto": "Manual" },
+    { "id": "PS9", "name": "Portal smoke: milestone task badge", "steps": "Open portal task list with a project milestone task in results", "expected": "Row shows 'milestone' type via getProjectTaskType (not 'task')", "priority": "P1", "auto": "Auto" },
+    { "id": "PS10", "name": "Portal smoke: blocked reopen on closed task", "steps": "Disable allowUserToReopenClosedTasks, open a closed task in drawer", "expected": "Edit blocked; isDisabledUserToReopenClosedTasks=true", "priority": "P1", "auto": "Semi" },
+    { "id": "1.1", "name": "Verify default project columns", "steps": "Open project list, count visible columns", "expected": "Name, Display Name, Status, Priority, Owner shown by default", "priority": "P1", "auto": "Auto" },
+    { "id": "1.2", "name": "Sort by Priority asc/desc", "steps": "Click Priority header twice", "expected": "Rows reorder asc then desc", "priority": "P1", "auto": "Auto" },
+    { "id": "1.3", "name": "Sort by Project Start Date", "steps": "Enable column, click header", "expected": "Asc and desc sort works", "priority": "P1", "auto": "Auto" },
+    { "id": "1.4", "name": "Resize Display Name column", "steps": "Drag column edge", "expected": "Width persists after reload", "priority": "P2", "auto": "Auto" },
+    { "id": "1.5", "name": "Inline-edit project status", "steps": "Click status pill, choose 'planning'", "expected": "Status updates and reflects in list", "priority": "P1", "auto": "Auto" },
+    { "id": "1.6", "name": "Inline-edit risk type", "steps": "Click risk type cell, choose value", "expected": "Risk type saved", "priority": "P1", "auto": "Auto" },
+    { "id": "1.7", "name": "Inline-edit company picker", "steps": "Click company cell", "expected": "Company assignable, saves", "priority": "P1", "auto": "Auto" },
+    { "id": "1.8", "name": "Custom field column appears", "steps": "Add custom field to project form, reload list", "expected": "Column auto-appears in column selector", "priority": "P2", "auto": "Auto" },
+    { "id": "1.9", "name": "Export to Excel", "steps": "Click export, choose Excel", "expected": "XLSX file downloaded with visible columns", "priority": "P1", "auto": "Auto" },
+    { "id": "1.10", "name": "Export to CSV", "steps": "Choose CSV", "expected": "CSV file downloaded", "priority": "P1", "auto": "Auto" },
+    { "id": "1.11", "name": "Import project navigation", "steps": "Open ellipsis menu, click Import Project", "expected": "Navigates to import-csv-batch with correct moduleName param", "priority": "P2", "auto": "Auto" },
+    { "id": "1.12", "name": "Bulk update project priority", "steps": "Select 3, Update drawer, set priority, submit", "expected": "All 3 reflect new priority", "priority": "P1", "auto": "Auto" },
+    { "id": "1.13", "name": "Bulk update partial failure", "steps": "Cause one item to fail (e.g., locked) then bulk update", "expected": "Bulk Update Error drawer lists failed item with error message", "priority": "P1", "auto": "Semi" },
+    { "id": "1.14", "name": "Bulk archive shows confirm modal", "steps": "Select 2, click Archive", "expected": "Confirmation modal appears", "priority": "P1", "auto": "Auto" },
+    { "id": "1.15", "name": "Bulk restore archived projects", "steps": "Switch to archived, select 2, Restore", "expected": "Items return to active list", "priority": "P1", "auto": "Auto" },
+    { "id": "1.16", "name": "Bulk permanent delete", "steps": "Archived view, select 1, Delete, confirm", "expected": "Item permanently removed", "priority": "P1", "auto": "Auto" },
+    { "id": "2.1", "name": "Required field validation on create", "steps": "Click Create without subject", "expected": "Validation error on Name field", "priority": "P0", "auto": "Auto" },
+    { "id": "2.2", "name": "Project template prefill", "steps": "Select a template", "expected": "Form fields prefilled accordingly", "priority": "P1", "auto": "Auto" },
+    { "id": "2.3", "name": "Date pickers - end date before start", "steps": "Pick end date earlier than start", "expected": "Validation error or auto-correction", "priority": "P1", "auto": "Auto" },
+    { "id": "2.4", "name": "Description rich-text formatting", "steps": "Add bold, list, link in description", "expected": "Saved markup renders correctly on detail", "priority": "P2", "auto": "Auto" },
+    { "id": "2.5", "name": "File attachment upload", "steps": "Attach a 5MB PDF and submit", "expected": "Attachment visible after save", "priority": "P1", "auto": "Auto" },
+    { "id": "2.6", "name": "Tags picker autocomplete", "steps": "Type partial tag name", "expected": "Suggestions appear; new tag can be created", "priority": "P2", "auto": "Auto" },
+    { "id": "2.7", "name": "Vendor picker selection", "steps": "Open vendor picker, choose one", "expected": "Vendor saved on project", "priority": "P1", "auto": "Auto" },
+    { "id": "2.8", "name": "Custom field validation", "steps": "Submit form leaving required custom field blank", "expected": "Form blocks submit with error", "priority": "P1", "auto": "Auto" },
+    { "id": "2.9", "name": "Form rule field hide/show", "steps": "Configure rule to hide Vendor when type=internal", "expected": "Vendor disappears when type changes", "priority": "P1", "auto": "Semi" },
+    { "id": "2.10", "name": "Portal user editable fields restriction", "steps": "Login as portal requester, open create", "expected": "Only projectPortalEditableFields visible", "priority": "P1", "auto": "Manual" },
+    { "id": "2.11", "name": "Cancel discards unsaved changes", "steps": "Fill form, click Cancel", "expected": "Returns to list, no project created", "priority": "P0", "auto": "Auto" },
+    { "id": "3.1", "name": "Edit basic project info", "steps": "From detail, action menu Edit, change subject, save", "expected": "Subject updated on detail", "priority": "P0", "auto": "Auto" },
+    { "id": "3.2", "name": "displayName disabled for system project", "steps": "Edit project flagged as system-generated", "expected": "Name field disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "3.3", "name": "Update API failure message", "steps": "Force backend 500 on update", "expected": "Error toast/message shown, form retains changes", "priority": "P1", "auto": "Semi" },
+    { "id": "4.1", "name": "Edit Planning loads two tabs", "steps": "Open edit/:id route", "expected": "List View and Gantt View tabs visible", "priority": "P0", "auto": "Auto" },
+    { "id": "4.2", "name": "Save start/end dates from header", "steps": "Edit dates, click Save", "expected": "Update API called, processing spinner shown", "priority": "P1", "auto": "Auto" },
+    { "id": "4.3", "name": "Gantt view milestones rendered", "steps": "Switch to Gantt", "expected": "Highcharts Gantt renders milestones, dependencies, status", "priority": "P1", "auto": "Auto" },
+    { "id": "4.4", "name": "Gantt overdue indicator", "steps": "Have a task past dueBy, refresh", "expected": "Overdue flag rendered on bar", "priority": "P1", "auto": "Auto" },
+    { "id": "4.5", "name": "Export project tasks via drawer", "steps": "Open Export drawer, choose CSV", "expected": "CSV download for current project's tasks", "priority": "P1", "auto": "Auto" },
+    { "id": "4.6", "name": "Export with attachment-password protection", "steps": "Choose Excel + password", "expected": "Downloaded XLSX is password-protected", "priority": "P2", "auto": "Semi" },
+    { "id": "4.7", "name": "Import Planning hidden on portal", "steps": "Login as portal user, open Edit Planning", "expected": "Import Planning link not shown", "priority": "P1", "auto": "Manual" },
+    { "id": "5.1", "name": "Detail header pill shows P-XXX", "steps": "Open project detail", "expected": "Resource pill renders", "priority": "P1", "auto": "Auto" },
+    { "id": "5.2", "name": "Refresh tooltip refetches active tab", "steps": "Open Tasks tab, click refresh", "expected": "Tasks tab data refetched, others unaffected", "priority": "P1", "auto": "Auto" },
+    { "id": "5.3", "name": "Inline edit subject on detail", "steps": "Click subject, type new value, blur", "expected": "Subject saved, primary row updates", "priority": "P1", "auto": "Auto" },
+    { "id": "5.4", "name": "Inline edit description rich text", "steps": "Edit description on detail", "expected": "Saves with markup", "priority": "P1", "auto": "Auto" },
+    { "id": "5.5", "name": "Tags row hidden when not in availableFields", "steps": "Disable tags in form config", "expected": "Tags row disappears from detail", "priority": "P2", "auto": "Semi" },
+    { "id": "5.6", "name": "End date inline picker shows after-text range", "steps": "Open end date picker", "expected": "Date range string shown in slot", "priority": "P2", "auto": "Auto" },
+    { "id": "5.7", "name": "Sidebar Created/Updated By links to user drawer", "steps": "Click Created By name", "expected": "User drawer opens", "priority": "P1", "auto": "Auto" },
+    { "id": "5.8", "name": "Sidebar Closed Date hidden when zero", "steps": "Open active project", "expected": "Closed Date row absent", "priority": "P2", "auto": "Auto" },
+    { "id": "5.9", "name": "SLAStatus badge shown", "steps": "Open detail with SLA configured", "expected": "Resolution due date and current status shown", "priority": "P1", "auto": "Auto" },
+    { "id": "5.10", "name": "Switch between detail tabs", "steps": "Click Members, Tasks, Approvals, Conversation, Attachments tabs", "expected": "Each tab loads its content", "priority": "P0", "auto": "Auto" },
+    { "id": "5.11", "name": "Members tab shows member columns", "steps": "Open Members tab", "expected": "Name, Project Role (if license), Tasks, Milestones, Actions visible", "priority": "P1", "auto": "Auto" },
+    { "id": "5.12", "name": "Add Member opens form", "steps": "Click Add Member", "expected": "Form with User picker + Project Role appears", "priority": "P1", "auto": "Auto" },
+    { "id": "5.13", "name": "Add Member fails when no manage_members permission", "steps": "Login as user without permission", "expected": "Add button hidden", "priority": "P1", "auto": "Manual" },
+    { "id": "5.14", "name": "Remove member triggers NoteRules modal", "steps": "Configure noteRequiredFields with member_removed, click Remove", "expected": "Note modal appears, removal awaits note", "priority": "P1", "auto": "Semi" },
+    { "id": "5.15", "name": "Bulk update members role", "steps": "Select 2 members, change role, save", "expected": "Roles updated", "priority": "P1", "auto": "Auto" },
+    { "id": "5.16", "name": "Bulk update member partial failure drawer", "steps": "One member fails update", "expected": "Bulk Update Error drawer shown", "priority": "P1", "auto": "Semi" },
+    { "id": "5.17", "name": "Tasks tab opens task drawer at 50% width", "steps": "Click a task row in tab", "expected": "task-detail-drawer opens, read-only Task component", "priority": "P1", "auto": "Auto" },
+    { "id": "5.18", "name": "Add summary task via project-task-form", "steps": "Click Add task, fill subject within 1-100 chars", "expected": "Task added, validation enforces length", "priority": "P1", "auto": "Auto" },
+    { "id": "5.19", "name": "Subject min length validation", "steps": "Submit subject with empty value", "expected": "Form blocks submit", "priority": "P1", "auto": "Auto" },
+    { "id": "5.20", "name": "Subject max length 100 validation", "steps": "Type 101 characters", "expected": "Form blocks submit", "priority": "P1", "auto": "Auto" },
+    { "id": "5.21", "name": "Duration min:0 validation", "steps": "Type negative duration", "expected": "Validation error", "priority": "P2", "auto": "Auto" },
+    { "id": "5.22", "name": "Action menu Archive shows confirm modal", "steps": "Open menu, click Archive", "expected": "Archive icon, confirm_archive message displayed", "priority": "P0", "auto": "Auto" },
+    { "id": "5.23", "name": "Action menu Delete confirm modal", "steps": "Click Delete", "expected": "Red trash icon, confirm dialog", "priority": "P0", "auto": "Auto" },
+    { "id": "5.24", "name": "Close modal sets projectStatus closed", "steps": "Click Close, confirm", "expected": "Status moves to 'closed'", "priority": "P0", "auto": "Auto" },
+    { "id": "5.25", "name": "Confirm modal Cancel dismisses", "steps": "Open any confirm, click Cancel", "expected": "Modal dismissed without API call", "priority": "P1", "auto": "Auto" },
+    { "id": "5.26", "name": "Modal shows processing spinner", "steps": "Slow network, confirm an action", "expected": "Spinner visible until response", "priority": "P2", "auto": "Semi" },
+    { "id": "6.1", "name": "Switch between List and Kanban", "steps": "Toggle viewChange", "expected": "Mode switches without page reload", "priority": "P0", "auto": "Auto" },
+    { "id": "6.2", "name": "Auto refresh badge shows countdown", "steps": "Set 30s interval", "expected": "Badge counts down then refreshes", "priority": "P1", "auto": "Auto" },
+    { "id": "6.3", "name": "AutoRefreshIntervalActionMenu options", "steps": "Open ellipsis menu", "expected": "Auto Refresh Interval option visible, menu non-selectable", "priority": "P2", "auto": "Auto" },
+    { "id": "6.4", "name": "useInitTaskModule fetches all metadata", "steps": "Fresh navigate to my-tasks", "expected": "Statuses, priorities, types, groups, technicians all loaded", "priority": "P1", "auto": "Auto" },
+    { "id": "6.5", "name": "Default task columns visible", "steps": "Open task list", "expected": "Subject, Reference, Owner, Assignee, Status, Priority, Due By Status visible", "priority": "P1", "auto": "Auto" },
+    { "id": "6.6", "name": "Subject column 300px width", "steps": "Inspect column", "expected": "Width is 300px and ellipsis truncates", "priority": "P2", "auto": "Auto" },
+    { "id": "6.7", "name": "Reference link opens parent record", "steps": "Click Reference link", "expected": "Navigates to parent module record", "priority": "P1", "auto": "Auto" },
+    { "id": "6.8", "name": "Archived reference shows '(archived)'", "steps": "Make ref archived", "expected": "Suffix shown on reference cell", "priority": "P2", "auto": "Auto" },
+    { "id": "6.9", "name": "Disabled reference link", "steps": "isReferenceLinkDisabled=true", "expected": "Reference link not clickable", "priority": "P2", "auto": "Auto" },
+    { "id": "6.10", "name": "Inline status/priority/assignee edit", "steps": "Click each cell", "expected": "Picker opens, value saves", "priority": "P1", "auto": "Auto" },
+    { "id": "6.11", "name": "Drawer details-disabled flag", "steps": "Open task whose form rule disables edit on load", "expected": "Drawer is read-only", "priority": "P1", "auto": "Semi" },
+    { "id": "6.12", "name": "Drawer @remove deletes task", "steps": "Inside drawer, click delete", "expected": "Task removed from list", "priority": "P1", "auto": "Auto" },
+    { "id": "6.13", "name": "Bulk Close tasks", "steps": "Select 3, Close", "expected": "All set to closed status", "priority": "P1", "auto": "Auto" },
+    { "id": "6.14", "name": "Bulk Update Error drawer link opens new tab", "steps": "Trigger partial bulk failure", "expected": "Failed task link opens my-tasks.edit in new tab", "priority": "P1", "auto": "Semi" },
+    { "id": "6.15", "name": "Kanban renders one column per status", "steps": "Open kanban", "expected": "Column count matches statusId list", "priority": "P0", "auto": "Auto" },
+    { "id": "6.16", "name": "Drag task across columns updates status", "steps": "Drag card", "expected": "handleUpdate fires, statusId persists", "priority": "P0", "auto": "Auto" },
+    { "id": "6.17", "name": "Card shows subject, assignee avatar, priority, due-by", "steps": "Inspect card", "expected": "All four elements present", "priority": "P1", "auto": "Auto" },
+    { "id": "6.18", "name": "Switch to List from kanban", "steps": "Click Switch to List", "expected": "viewChange to list emitted", "priority": "P1", "auto": "Auto" },
+    { "id": "6.19", "name": "Kanban pagination per column", "steps": "Scroll a column with >limit tasks", "expected": "More tasks loaded with limit/offset", "priority": "P2", "auto": "Auto" },
+    { "id": "7.1", "name": "Required Subject on task create", "steps": "Submit blank", "expected": "Validation error", "priority": "P0", "auto": "Auto" },
+    { "id": "7.2", "name": "Module dropdown shows 6 options", "steps": "Open Module dropdown", "expected": "Service Catalog, Project, Request Template, Problem Template, Change Template, Release Template visible", "priority": "P1", "auto": "Auto" },
+    { "id": "7.3", "name": "Reference disabled after save", "steps": "Edit existing task", "expected": "Reference picker disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "7.4", "name": "Status options sourced from useStatusMethods", "steps": "Open Status", "expected": "Same status list as global config", "priority": "P2", "auto": "Auto" },
+    { "id": "7.5", "name": "Assignee picker from technicians list", "steps": "Type name", "expected": "Suggestions filter to technicians only", "priority": "P1", "auto": "Auto" },
+    { "id": "7.6", "name": "Estimated time accepts numeric duration", "steps": "Type 1h 30m", "expected": "Duration parsed and saved", "priority": "P2", "auto": "Auto" },
+    { "id": "7.7", "name": "Form rule disabled fields rendered", "steps": "Configure disabledFields rule", "expected": "Fields rendered disabled", "priority": "P1", "auto": "Semi" },
+    { "id": "7.8", "name": "Custom field renders in form", "steps": "Add custom field, reload", "expected": "Field shown and saves", "priority": "P1", "auto": "Auto" },
+    { "id": "7.9", "name": "Cancel discards changes", "steps": "Click Cancel", "expected": "Returns to list, no save", "priority": "P0", "auto": "Auto" },
+    { "id": "8.1", "name": "Task view route loads via FlotoFixedView", "steps": "Open /my-tasks/:id", "expected": "Page renders inside fixed view, transition applied", "priority": "P1", "auto": "Auto" },
+    { "id": "8.2", "name": "Delete on task detail navigates back", "steps": "Action menu Delete, confirm", "expected": "router.back() invoked", "priority": "P1", "auto": "Auto" },
+    { "id": "8.3", "name": "Header shows subject + name pill", "steps": "Inspect header", "expected": "T-XXX pill and subject visible", "priority": "P1", "auto": "Auto" },
+    { "id": "8.4", "name": "Created at timeago renders", "steps": "View header", "expected": "Timestamp + relative ago shown", "priority": "P2", "auto": "Auto" },
+    { "id": "8.5", "name": "Inline subject edit blocked when closed", "steps": "Open closed task, try edit", "expected": "Editing locked via isTaskClosed", "priority": "P1", "auto": "Auto" },
+    { "id": "8.6", "name": "Tags row hidden when not in allowedSystemFields", "steps": "Disable tags", "expected": "Tags absent", "priority": "P2", "auto": "Semi" },
+    { "id": "8.7", "name": "FlotoDueDatePicker on detail", "steps": "Edit Due By", "expected": "Date picker saves new value", "priority": "P1", "auto": "Auto" },
+    { "id": "8.8", "name": "Attachments hidden when fileAttachments excluded", "steps": "Remove from allowedSystemFields", "expected": "Attachments section disappears", "priority": "P2", "auto": "Semi" },
+    { "id": "8.9", "name": "Attachments disabled on closed task", "steps": "Open closed task", "expected": "Upload disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "8.10", "name": "Additional Info expands by default for portal user", "steps": "Login portal", "expected": "Section pre-expanded", "priority": "P2", "auto": "Manual" },
+    { "id": "8.11", "name": "Action menu Close 400ms delay", "steps": "Click Close in dropdown", "expected": "Dropdown closes before modal opens (no overlay flicker)", "priority": "P3", "auto": "Auto" },
+    { "id": "8.12", "name": "prevent-auto-close-on-confirm", "steps": "Click confirm during slow API", "expected": "Modal stays open until API resolves", "priority": "P2", "auto": "Semi" },
+    { "id": "Na.1", "name": "Subject 256+ chars rejected", "steps": "Type 257-char subject", "expected": "Validation error", "priority": "P1", "auto": "Auto" },
+    { "id": "Na.2", "name": "End date 1970 boundary", "steps": "Set end date to 1970", "expected": "Validation or graceful handling", "priority": "P2", "auto": "Auto" },
+    { "id": "Na.3", "name": "Negative duration", "steps": "-5 in duration", "expected": "Min 0 enforced", "priority": "P2", "auto": "Auto" },
+    { "id": "Na.4", "name": "Submit form with all custom fields blank", "steps": "Submit", "expected": "Required custom fields blocked", "priority": "P1", "auto": "Auto" },
+    { "id": "Na.5", "name": "Special chars in subject", "steps": "Use <>&\"' in subject", "expected": "Escaped on render, no XSS", "priority": "P0", "auto": "Auto" },
+    { "id": "Na.6", "name": "Emoji in tags", "steps": "Add emoji tag", "expected": "Tag saves and renders", "priority": "P3", "auto": "Auto" },
+    { "id": "Nb.1", "name": "Concurrent edit by two users", "steps": "Two browsers edit same project", "expected": "Last-write wins or conflict toast", "priority": "P1", "auto": "Manual" },
+    { "id": "Nb.2", "name": "Drag-drop while another user updates status", "steps": "Two browsers, drag and update simultaneously", "expected": "Final state matches last write, no UI desync", "priority": "P2", "auto": "Manual" },
+    { "id": "Nb.3", "name": "Bulk update during single inline edit", "steps": "Inline-edit one row, bulk update including that row", "expected": "Inline change preserved or overwritten consistently", "priority": "P2", "auto": "Manual" },
+    { "id": "Nc.1", "name": "List with 10k projects", "steps": "Seed 10k", "expected": "Pagination performant <2s per page", "priority": "P1", "auto": "Semi" },
+    { "id": "Nc.2", "name": "Kanban with 500 tasks per column", "steps": "Seed 500", "expected": "Column virtualizes/paginates", "priority": "P2", "auto": "Semi" },
+    { "id": "Nc.3", "name": "Gantt with 500 tasks", "steps": "Seed", "expected": "Renders within 5s, no jank", "priority": "P2", "auto": "Semi" },
+    { "id": "Nd.1", "name": "Network drop during create", "steps": "Disable network mid-submit", "expected": "Error toast, form retains input", "priority": "P1", "auto": "Semi" },
+    { "id": "Nd.2", "name": "Backend 500 on bulk update", "steps": "Force 500", "expected": "Error drawer with explanation", "priority": "P1", "auto": "Semi" },
+    { "id": "Nd.3", "name": "Session timeout mid-edit", "steps": "Wait token expiry then save", "expected": "Auth refresh or login redirect, no data loss", "priority": "P1", "auto": "Manual" },
+    { "id": "RB.1", "name": "Admin sees all menu actions", "steps": "Login admin", "expected": "Edit, Edit Planning, Archive, Restore, Delete, Close all visible per status", "priority": "P0", "auto": "Manual" },
+    { "id": "RB.2", "name": "Technician without manage_members can't add members", "steps": "Open Members tab", "expected": "Add Member button hidden", "priority": "P1", "auto": "Manual" },
+    { "id": "RB.3", "name": "Requester portal restricted fields", "steps": "Login portal user", "expected": "Only projectPortalEditableFields editable", "priority": "P0", "auto": "Manual" },
+    { "id": "RB.4", "name": "Approver sees Approvals tab only", "steps": "Login approver", "expected": "Approvals tab visible, restricted other tabs", "priority": "P1", "auto": "Manual" },
+    { "id": "RB.5", "name": "Technician cannot permanent delete", "steps": "Login non-admin, open archived", "expected": "Delete button hidden", "priority": "P1", "auto": "Manual" },
+    { "id": "RB.6", "name": "Portal user sees own tasks only", "steps": "Login portal", "expected": "List filtered to user's tasks", "priority": "P0", "auto": "Manual" },
+    { "id": "Sec.1", "name": "XSS in project subject", "steps": "Submit subject <script>alert(1)</script>", "expected": "Escaped on detail and list", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.2", "name": "XSS in description rich text", "steps": "Insert script tag via paste", "expected": "Stripped/sanitized on render", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.3", "name": "IDOR on project view", "steps": "Tamper :id to other team's project", "expected": "403 or filtered out", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.4", "name": "IDOR on bulk update", "steps": "Send IDs from another tenant", "expected": "Filtered server-side, no cross-tenant write", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.5", "name": "CSRF on POST /project", "steps": "Send POST without CSRF token", "expected": "403", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.6", "name": "Privilege escalation via manage_members", "steps": "Without permission, call /members API directly", "expected": "403", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.7", "name": "Export does not leak hidden columns", "steps": "Hide Project Risk, export", "expected": "Excel only contains visible columns", "priority": "P1", "auto": "Auto" },
+    { "id": "Sec.8", "name": "File upload type/size enforcement", "steps": "Upload .exe 50MB", "expected": "Rejected by validator", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.9", "name": "Attachment direct URL access", "steps": "Anonymous fetch attachment URL", "expected": "Auth required", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.10", "name": "SQL injection via search qualification", "steps": "Use ' OR 1=1-- in search", "expected": "Escaped, no rows leaked", "priority": "P0", "auto": "Auto" }
+  ],
+  "improvements": [
+    { "id": "C1", "category": "UX", "issue": "No skeleton/loading state on first list load", "where": "views/list.vue (project, my-tasks)", "suggestion": "Add FlotoContentLoader skeleton rows during initial fetch", "impact": "Users see blank screen on slow networks", "severity": "critical" },
+    { "id": "C2", "category": "UX", "issue": "No unsaved-changes warning when navigating away from create/edit forms", "where": "views/create.vue, views/edit.vue, views/edit-planning.vue", "suggestion": "Add beforeRouteLeave guard with FlotoConfirmModal when isDirty", "impact": "Users lose work on accidental back/refresh", "severity": "critical" },
+    { "id": "C3", "category": "Security", "issue": "Confirm modals show 'processing' but don't disable underlying list/buttons", "where": "components/confirm-close-modal.vue, action-menu-items/*", "suggestion": "Add prevent-auto-close-on-confirm + disable parent list during processing on all confirm modals (only Task close has the 400ms guard)", "impact": "Double-clicks cause duplicate API calls", "severity": "critical" },
+    { "id": "C4", "category": "UX", "issue": "Bulk Update Error drawer only shows after partial failure - no preview before submit", "where": "components/bulk-update-error-drawer.vue", "suggestion": "Add dry-run validation step that surfaces blockers before invoking the bulk API", "impact": "Users discover blockers only after waiting through bulk run", "severity": "critical" },
+    { "id": "C5", "category": "Performance", "issue": "Kanban view fetches all tasks per status with no virtualization", "where": "components/my-task-kanban-view.vue", "suggestion": "Use FlotoScrollView with virtualization or paginate per column with infinite scroll", "impact": "500+ tasks per column degrade UX", "severity": "critical" },
+    { "id": "C6", "category": "a11y", "issue": "Status pill picker has no ARIA label or keyboard nav", "where": "components/list-table-row.vue (project + my-tasks)", "suggestion": "Add aria-haspopup=listbox, keyboard up/down/enter to pick", "impact": "Screen-reader and keyboard users cannot change status", "severity": "critical" },
+    { "id": "C7", "category": "UX", "issue": "Inline edit on list rows has no visual confirmation after save", "where": "components/list-table-row.vue", "suggestion": "Show subtle green flash/check icon on saved cell for 1s", "impact": "Users unsure if the change persisted", "severity": "critical" },
+    { "id": "C8", "category": "Performance", "issue": "useInitTaskModule fetches all metadata serially per route entry", "where": "composables/useInitTaskModule.js", "suggestion": "Cache statuses/priorities/types/groups/technicians for the session; refetch only on TTL expiry", "impact": "Every navigation to /my-tasks repeats 7 API calls (~600ms each)", "severity": "critical" },
+    { "id": "C9", "category": "Security", "issue": "Bulk archive/delete confirm modal does not show count of items affected", "where": "components/bulk-actions.vue", "suggestion": "Add 'You are about to archive N items' to confirm message", "impact": "Users may unknowingly bulk-act on too many records", "severity": "critical" },
+    { "id": "C10", "category": "UX", "issue": "Gantt overdue indicator is a single color class, no legend", "where": "components/planning/gantt-view.vue", "suggestion": "Render a small legend (Overdue / Completed / In Progress / Milestone)", "impact": "Users can't decode the timeline without trial", "severity": "critical" },
+    { "id": "R1", "category": "UX", "issue": "Search bar on archived view doesn't visually indicate archived scope", "where": "views/list.vue", "suggestion": "Show 'Archived' chip near search and tint background row of archived items", "impact": "Confusion about whether the user is browsing live or archived data", "severity": "recommended" },
+    { "id": "R2", "category": "UX", "issue": "Add Member form has no inline validation for duplicate user", "where": "components/member/member-container-form.vue", "suggestion": "Disable submit when chosen user is already a member with toast 'Already a member'", "impact": "Backend rejects with cryptic error", "severity": "recommended" },
+    { "id": "R3", "category": "UX", "issue": "Edit Planning Save button doesn't show last-saved timestamp", "where": "views/edit-planning.vue", "suggestion": "Add 'Saved 2m ago' text next to Save", "impact": "Users unsure if recent changes are persisted", "severity": "recommended" },
+    { "id": "R4", "category": "UX", "issue": "Detail Refresh tooltip reloads only active tab silently", "where": "components/detail/detail.vue", "suggestion": "Show subtle spinner on the refresh icon during refetch", "impact": "Users tap multiple times not knowing it's refreshing", "severity": "recommended" },
+    { "id": "R5", "category": "Performance", "issue": "Project list fetches all items immediately when not in dashboard", "where": "views/list.vue", "suggestion": "Adopt cursor-based pagination + prefetch next page on scroll near end", "impact": "Initial fetch slow on large tenants", "severity": "recommended" },
+    { "id": "R6", "category": "a11y", "issue": "Drag-drop on kanban has no keyboard alternative", "where": "components/my-task-kanban-view.vue", "suggestion": "Add 'Move to' menu on each card with status options", "impact": "Keyboard users cannot reorganize", "severity": "recommended" },
+    { "id": "R7", "category": "Code Quality", "issue": "detail.vue is large (>500 lines) with header, primary/secondary rows, sidebar, tabs all imported", "where": "components/detail/detail.vue", "suggestion": "Already split partially - finalize by moving each tab to a lazy-loaded async component", "impact": "Bundle weight on detail route", "severity": "recommended" },
+    { "id": "R8", "category": "UX", "issue": "Custom field column toggle persists per-user but no 'Reset to defaults' button", "where": "ColumnSelector usage in views/list.vue", "suggestion": "Add reset link inside column selector", "impact": "Users stuck with broken column layout", "severity": "recommended" },
+    { "id": "R9", "category": "UX", "issue": "Project member bulk-update drawer reuses generic update component but shows only Project Role field - cluttered", "where": "components/member/bulk-actions.vue", "suggestion": "Use a compact bulk-update form scoped to memberRole only", "impact": "Cognitive overhead", "severity": "recommended" },
+    { "id": "R10", "category": "UX", "issue": "Reference link in task list doesn't preview parent on hover", "where": "components/list-table-row.vue (my-tasks)", "suggestion": "Add MTooltip with parent subject + status on hover", "impact": "Users navigate away to confirm context", "severity": "recommended" },
+    { "id": "R11", "category": "UX", "issue": "Tags picker confirm-before-remove only on detail tags row", "where": "components/detail/tags-row.vue", "suggestion": "Apply confirm-before-remove on inline tag edit in list too", "impact": "Accidental tag removal in list view", "severity": "recommended" },
+    { "id": "R12", "category": "Security", "issue": "Export does not show which columns will be exported (just downloads)", "where": "Export drawer, ExportButton", "suggestion": "Show column preview list with checkboxes before download", "impact": "Users unintentionally leak columns", "severity": "recommended" },
+    { "id": "R13", "category": "Performance", "issue": "Status/Priority pickers fetch options every time a cell is opened", "where": "components/list-table-row.vue", "suggestion": "Use shared in-memory cache from store init", "impact": "Slow first-click after a list reload", "severity": "recommended" },
+    { "id": "R14", "category": "UX", "issue": "Confirm Close modal uses generic message 'confirm_close' without project subject", "where": "components/confirm-close-modal.vue", "suggestion": "Interpolate '{name}: {subject}' into modal body", "impact": "User can't verify which item is being closed", "severity": "recommended" },
+    { "id": "R15", "category": "UX", "issue": "task-detail-drawer is read-only with no visible badge", "where": "components/task-detail-drawer.vue", "suggestion": "Add 'Read-only - open task to edit' banner with Open Task button", "impact": "Users try to edit and silently fail", "severity": "recommended" },
+    { "id": "O1", "category": "UX", "issue": "Empty list shows generic empty state", "where": "views/list.vue", "suggestion": "Add 'Create your first project' CTA with quick template link", "impact": "Lower onboarding conversion", "severity": "optional" },
+    { "id": "O2", "category": "UX", "issue": "Stat counters in detail (3 milestones / 5 tasks / 80%) are static text", "where": "components/detail/secondary-row.vue", "suggestion": "Make each clickable to filter the corresponding tab", "impact": "Lost discovery of related items", "severity": "optional" },
+    { "id": "O3", "category": "UX", "issue": "Date picker fields don't show keyboard hint (e.g., MM/DD/YYYY)", "where": "Form fields in create/edit", "suggestion": "Add placeholder per locale", "impact": "Faster data entry for advanced users", "severity": "optional" },
+    { "id": "O4", "category": "UX", "issue": "Auto Refresh interval lacks 'Pause' option", "where": "AutoRefreshIntervalActionMenu", "suggestion": "Add 'Pause' as an explicit option", "impact": "Polish for power users", "severity": "optional" },
+    { "id": "O5", "category": "UX", "issue": "Sidebar 'Other Info' is sticky but no collapse", "where": "components/detail/sidebar.vue", "suggestion": "Add collapse/expand toggle", "impact": "More room on smaller screens", "severity": "optional" },
+    { "id": "O6", "category": "UX", "issue": "Export drawer attachment-password protection has no strength meter", "where": "Export drawer", "suggestion": "Add basic strength meter component", "impact": "Polish/security guidance", "severity": "optional" },
+    { "id": "O7", "category": "UX", "issue": "Bulk Update Error drawer link copies but no 'Copy all errors as CSV'", "where": "components/bulk-update-error-drawer.vue", "suggestion": "Add download CSV button", "impact": "Easier triage for ops", "severity": "optional" },
+    { "id": "O8", "category": "UX", "issue": "Kanban card priority indicator is tiny dot only", "where": "components/my-task-kanban-view.vue", "suggestion": "Add label + color OR keep dot but expand tooltip", "impact": "Faster scanning", "severity": "optional" },
+    { "id": "O9", "category": "Code Quality", "issue": "project-task-form duplicates field config in tasks tab and Edit Planning list", "where": "components/planning/* / project-task-form.vue", "suggestion": "Extract a single shared config object", "impact": "Less drift between two entry points", "severity": "optional" },
+    { "id": "O10", "category": "UX", "issue": "Resource pill (P-XXX, T-XXX) is not copy-on-click", "where": "components/detail/detail.vue", "suggestion": "Click-to-copy id with toast", "impact": "Faster Slack/ticket sharing", "severity": "optional" },
+    { "id": "O11", "category": "Performance", "issue": "Highcharts Gantt loads even when Gantt tab is not visited", "where": "components/planning/gantt-view.vue", "suggestion": "Lazy-import Highcharts on tab activation", "impact": "Smaller initial bundle on Edit Planning", "severity": "optional" },
+    { "id": "O12", "category": "UX", "issue": "Member role badge color is uniform regardless of role", "where": "components/member/member-container-tab.vue", "suggestion": "Map role to a tint (Owner=blue, Reviewer=amber, Member=gray)", "impact": "Faster scan of member list", "severity": "optional" },
+    { "id": "O13", "category": "a11y", "issue": "Action menu uses ellipsis only - no aria-label", "where": "components/list-page-actions-menu.vue", "suggestion": "Add aria-label='More actions'", "impact": "Screen-reader clarity", "severity": "optional" },
+    { "id": "O14", "category": "UX", "issue": "Inline 'Add task' input within tasks tab loses focus on save", "where": "components/* tasks tab form", "suggestion": "Keep focus on subject for rapid task entry", "impact": "Faster bulk-add", "severity": "optional" },
+    { "id": "O15", "category": "Code Quality", "issue": "Hardcoded status keys in helpers/status.js could drift from backend", "where": "helpers/status.js", "suggestion": "Source from store init instead of static object", "impact": "Avoid divergence on future status additions", "severity": "optional" },
+    { "id": "O16", "category": "UX", "issue": "task-detail-drawer width fixed to 50%", "where": "components/task-detail-drawer.vue", "suggestion": "Make resizable, persist width per user", "impact": "Better fit for long descriptions", "severity": "optional" },
+    { "id": "O17", "category": "UX", "issue": "No quick filter chips above task list (Mine / Open / Due Today)", "where": "views/list-view.vue (my-tasks)", "suggestion": "Add chip row with common filters mapped to qualifications", "impact": "Faster triage", "severity": "optional" },
+    { "id": "P1", "category": "Security", "issue": "Portal project list exposes columns based on useOnPortal flag — no per-row record-level access check", "where": "src/modules/project/views/project-requester-list.vue (getProjects fetch)", "suggestion": "Add server-side visibility filter (only projects where requester is owner / member / company match) and verify via portal login", "impact": "Information disclosure if useOnPortal accidentally exposes a sensitive field on a project the requester doesn't own", "severity": "critical" },
+    { "id": "P2", "category": "UX", "issue": "Portal project list and admin project list have divergent default columns + ordering with no visual cue", "where": "support-portal-project-table-column.js vs project/helpers/table-columns.js", "suggestion": "Unify defaults via a single config keyed by `audience: portal|admin` to make drift visible in code review", "impact": "Confusing UX when admins screenshot the portal — different columns appear", "severity": "recommended" },
+    { "id": "P3", "category": "Code Quality", "issue": "Portal task-create / task-edit / task-view simply re-export admin views with FormRulesProvider — drift risk", "where": "support-portal/views/task-create.vue, task-edit.vue (3-line wrappers)", "suggestion": "Move FormRulesProvider into the underlying view conditionally (`if route is portal`) or lock the wrapper pattern with a lint rule", "impact": "Future changes to admin views can silently break portal flow", "severity": "recommended" },
+    { "id": "P4", "category": "Performance", "issue": "Portal task list imports DependencyViewDrawer from project module — bundles project code into portal chunk", "where": "support-portal/views/task-list.vue (import from `@/modules/project/components/project-task/dependency-view-drawer.vue`)", "suggestion": "Lazy-import the dependency drawer only when a project task row is opened", "impact": "Larger initial portal task-list bundle for users who never open project dependencies", "severity": "recommended" },
+    { "id": "P5", "category": "UX", "issue": "Portal users see action menu items they cannot perform (filtered too late)", "where": "support-portal task list & detail action-menu", "suggestion": "Pre-compute canViewTask/canUpdateTask/canArchiveTask once per row and hide entire menu when all are false", "impact": "Users open empty action menus and don't understand why nothing happens", "severity": "optional" }
+  ]
+}

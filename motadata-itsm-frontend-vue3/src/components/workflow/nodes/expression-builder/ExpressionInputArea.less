@@ -1,0 +1,170 @@
+/* The test panel renders INSIDE the teleported expression popup (outside this
+   component's DOM subtree), so these rules cannot be `scoped`. To avoid leaking
+   global selectors, EVERY rule is nested under the single `.expression-input-area`
+   root class. */
+.expression-input-area {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  height: auto;
+
+  /* The "add reference" link-icon control (the `before-input` slot). It was
+     lifted to the top-right (top: -22px) where it overlapped stacked "add ref"
+     entries. Re-order its flex parent so the trigger drops to the BOTTOM and
+     left-align it (Sr 18.2). The slot + textarea are siblings inside Ant's
+     `.ant-form-item-control-input-content`. */
+  .input-container .ant-form-item-control-input-content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .keyword-trigger {
+    position: relative;
+    top: 0 !important;
+    order: 99;
+    align-self: flex-start;
+    width: fit-content;
+    margin-top: 8px;
+  }
+
+  & label,
+  label {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--page-text-color) !important;
+  }
+
+  .input-container {
+    .ant-form-item {
+      margin-bottom: 0 !important;
+    }
+
+    .ant-calendar-picker-default {
+      min-width: auto !important;
+    }
+  }
+
+  /* ── Test mode (Figma 980:54897) — two columns ───────────────────────────── */
+  .expr-test {
+    display: flex;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+  }
+
+  .expr-test__section {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    /* Soft surface bg so the reference-value / test sections read as distinct
+       panels (Sr 18.5). */
+    background: var(--neutral-lightest);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .expr-test__heading {
+    margin: 0 0 8px;
+    font-size: var(--wf-text-13);
+    font-weight: 600;
+    color: var(--page-text-color);
+  }
+
+  .expr-refval {
+    margin-bottom: 10px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    &__label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--purple-600);
+    }
+
+    &__input {
+      width: 100%;
+    }
+  }
+
+  .expr-test__run-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .expr-test__sub {
+    margin: 2px 0 0;
+    font-size: var(--text-sm);
+    color: var(--neutral-regular);
+  }
+
+  .expr-result {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .expr-result__box {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 12px;
+    border-radius: 8px;
+
+    &.is-valid {
+      background: color-mix(in srgb, var(--secondary-green) 12%, transparent);
+      color: var(--secondary-green);
+    }
+
+    &.is-invalid {
+      background: color-mix(in srgb, var(--secondary-red) 12%, transparent);
+      color: var(--secondary-red-dark);
+    }
+  }
+
+  .expr-result__icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+
+    .is-valid & {
+      color: var(--secondary-green);
+    }
+
+    .is-invalid & {
+      color: var(--secondary-red);
+    }
+  }
+
+  .expr-result__title {
+    font-size: var(--wf-text-13);
+    font-weight: 600;
+    margin-bottom: 2px;
+
+    .is-valid & {
+      color: var(--secondary-green);
+    }
+
+    .is-invalid & {
+      color: var(--secondary-red);
+    }
+  }
+
+  .expr-result__value {
+    font-size: var(--text-sm);
+    color: var(--page-text-color);
+    // `anywhere` (not `break-word`) also shrinks the flex item's min-content width,
+    // so long unbroken results like URLs wrap inside the box instead of overflowing it.
+    overflow-wrap: anywhere;
+  }
+}

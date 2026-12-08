@@ -1,0 +1,170 @@
+<template>
+  <div :class="$attrs.class">
+    <slot />
+  </div>
+</template>
+
+<script setup>
+import { ref, provide, watch, onMounted, inject } from 'vue'
+import { useRoute } from 'vue-router'
+import { useBrandingComposable } from '@/composables/useBranding'
+import { getColorFadeValue } from '@utils/color'
+import { transformColorPaletteForServer } from '@modules/organization/views/theme/utils'
+
+defineOptions({
+  name: 'FlotoThemeComponent',
+  inheritAttrs: false, // Prevent automatic attribute inheritance
+})
+
+// Props
+const props = defineProps({
+  portal: {
+    type: String,
+    required: true,
+  },
+})
+
+// Composables
+const route = useRoute()
+const { branding } = useBrandingComposable()
+
+// Reactive data
+const styleTag = ref(null)
+
+// Methods
+const addStyleTag = () => {
+  let head = document.head || document.getElementsByTagName('head')[0]
+  const existingStyleElement = document.getElementById('custom-theme-style-tag')
+  const styleElement = existingStyleElement || document.createElement('style')
+  styleElement.type = 'text/css'
+  styleElement.id = 'custom-theme-style-tag'
+  styleTag.value = styleElement
+  head.appendChild(styleElement)
+}
+
+// For mac safari compact tab color
+const updateMetaContent = (color) => {
+  const existingMetaTag = document.querySelectorAll('meta[name="theme-color"]')
+  if (existingMetaTag) {
+    if (existingMetaTag.length) {
+      existingMetaTag.forEach((node) => {
+        node.content = color
+      })
+    }
+  }
+}
+
+const updateThemeStyle = (data) => {
+  if (!data) {
+    if (!styleTag.value) {
+      addStyleTag()
+    }
+    const styleElement = styleTag.value
+    styleElement.innerText = ''
+    return
+  }
+
+  const styleContent = {}
+  Object.keys(data).forEach((palette) => {
+    Object.keys(data[palette]).forEach((theme) => {
+      if (theme === 'light_theme') {
+        const colorVariables = data[palette][theme]
+        const primaryColor = colorVariables['--primary']
+        const primaryAltColor = colorVariables['--primary-alt']
+        colorVariables['--primary-button-hover-bg'] = getColorFadeValue(
+          primaryColor,
+          0.7
+        )
+        colorVariables['--outline-button-hover-bg'] = getColorFadeValue(
+          primaryColor,
+          0.2
+        )
+
+        styleContent[':root'] = colorVariables
+        updateMetaContent(primaryAltColor)
+      } else if (theme === 'dark_theme') {
+        const colorVariables = data[palette][theme]
+        const primaryColor = colorVariables['--primary']
+        const primaryAltColor = colorVariables['--primary-alt']
+        colorVariables['--primary-button-hover-bg'] = getColorFadeValue(
+          primaryColor,
+          0.7
+        )
+        colorVariables['--default-tag-bg'] = getColorFadeValue(
+          primaryColor,
+          0.2
+        )
+        colorVariables['--outline-button-hover-bg'] = getColorFadeValue(
+          primaryAltColor,
+          0.2
+        )
+
+        styleContent[`[data-theme='dark-theme']`] = colorVariables
+        updateMetaContent(primaryAltColor)
+      }
+    })
+  })
+
+  if (!styleTag.value) {
+    addStyleTag()
+  }
+
+  const styleElement = styleTag.value
+  if (styleElement) {
+    const styleSheet = Object.keys(styleContent).reduce((str, key) => {
+      str += `${key} {`
+      str += Object.keys(styleContent[key]).reduce((st, variableName) => {
+        st += `${variableName}: ${styleContent[key][variableName]};`
+        return st
+      }, '')
+      str += '}'
+      return str
+    }, '')
+    styleElement.innerText = styleSheet
+  }
+}
+
+// Create theme component context AFTER function definition
+const themeComponentContext = {
+  name: 'themeComponentData',
+  updateThemeStyle,
+}
+
+// Provide theme component context to child components
+provide('themeComponentContext', themeComponentContext)
+
+// Watchers
+watch(
+  () => branding.value?.themeColorPalette,
+  (newValue) => {
+    // Only proceed if branding and themeColorPalette exist
+    if (!branding.value || !newValue) {
+      return
+    }
+    
+    let formattedValue
+    if (newValue[props.portal]) {
+      formattedValue = transformColorPaletteForServer(newValue[props.portal])
+    }
+    updateThemeStyle(formattedValue)
+  },
+  { immediate: true }
+)
+
+// Lifecycle
+onMounted(() => {
+  addStyleTag()
+  
+  // Handle color palette from route query
+  if (route.query.colorpalette) {
+    try {
+      const data = JSON.parse(
+        atob(decodeURIComponent(route.query.colorpalette))
+      )
+      updateThemeStyle(data)
+    } catch (e) {
+      console.error('Error parsing color palette from route:', e)
+    }
+  }
+})
+</script> 

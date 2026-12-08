@@ -1,0 +1,14 @@
+.@{ant-prefix}-checkbox-inner {
+    border-radius: 4px;
+}
+
+.@{ant-prefix}-checkbox-wrapper {
+    font-size: 0.8rem;
+    max-width: stretch;
+    &.checkbox-info {
+        .@{ant-prefix}-checkbox-checked .@{ant-prefix}-checkbox-inner {
+            background-color: @info-color;
+            border-color: @info-color;
+        }
+    }
+}

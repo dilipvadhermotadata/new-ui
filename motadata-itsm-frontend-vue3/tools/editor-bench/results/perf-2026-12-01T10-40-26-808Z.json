@@ -1,0 +1,20 @@
+[
+  {
+    "targetChars": 50000,
+    "mountMs": 419,
+    "keystrokeEventsOver16ms": 0,
+    "keystrokeP95Ms": null,
+    "keystrokeMaxMs": null,
+    "syncMs": 8,
+    "serializedChars": 67517
+  },
+  {
+    "targetChars": 300000,
+    "mountMs": 636,
+    "keystrokeEventsOver16ms": 0,
+    "keystrokeP95Ms": null,
+    "keystrokeMaxMs": null,
+    "syncMs": 41,
+    "serializedChars": 402324
+  }
+]

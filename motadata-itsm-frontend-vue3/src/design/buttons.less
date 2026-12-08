@@ -1,0 +1,960 @@
+.btn-gradient {
+  background: var(--primary-gradient);
+  border: none;
+}
+
+.@{ant-prefix}-btn {
+  font-size: 0.8rem !important;
+}
+
+// Button radius (.rounded) now lives in the shared UI library
+// (ui/style/override/button.less) as the 4px standard — no app override needed.
+
+// Flatten circular icon buttons (shape="circle") to the same 4px standard — the
+// project uses rounded rects everywhere now, no fully-round buttons. The button
+// keeps its square footprint (width == height), just with 4px corners instead of
+// 50%. !important to beat Ant's own `.ant-btn-circle { border-radius: 50% }`.
+.@{ant-prefix}-btn-circle,
+.@{ant-prefix}-btn-circle.@{ant-prefix}-btn-icon-only {
+  border-radius: 4px !important;
+}
+
+.@{ant-prefix}-btn {
+  > .anticon + span,
+  > span + .anticon {
+    margin-right: 8px;
+    margin-left: 8px;
+  }
+
+  text-shadow: none;
+
+  &:not(&-sm) {
+    height: @btn-height;
+  }
+
+  &.@{ant-prefix}-btn-sm {
+    line-height: 10px;
+  }
+
+  &.button-shadow {
+    box-shadow: none !important;
+
+    &:hover {
+      box-shadow: none !important;
+    }
+  }
+}
+
+.@{ant-prefix}-btn.@{ant-prefix}-btn-primary {
+  &:not(
+    .button-transparent,
+    .button-error,
+    .button-primary-alt,
+    .button-neutral-lighter,
+    .button-neutral-light,
+    .button-outline,
+    .button-icon,
+    .button-card-action
+  ) {
+    color: var(--primary-button-text);
+    background: var(--primary-button-bg);
+
+    &:hover {
+      color: var(--primary-button-hover-text);
+      background: var(--primary-button-hover-bg);
+      box-shadow: 0 0 8px -2px var(--primary-button-bg);
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--primary-button-hover-bg) !important;
+    }
+  }
+
+  box-shadow: none;
+}
+
+.@{ant-prefix}-btn-primary {
+  color: var(--primary-button-text);
+  background: var(--primary-button-bg);
+  border-color: var(--primary-button-bg);
+
+  &:hover {
+    color: var(--primary-button-hover-text);
+    background: var(--primary-button-hover-bg);
+    border-color: var(--primary-button-hover-bg);
+    box-shadow: 0 0 8px -2px var(--primary-button-bg);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--primary-button-hover-bg) !important;
+  }
+
+  &.button-primary {
+    &.rounded {
+      width: @icon-size-lg !important;
+      height: @icon-size-lg !important;
+    }
+  }
+
+  &.button-neutral-light {
+    &.rounded {
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      color: var(--tabs-text-color) !important;
+      background: transparent !important;
+      border: none !important;
+
+      &:hover {
+        background: var(--neutral-lightest) !important;
+      }
+    }
+
+    color: var(--neutral-button-text);
+    background: var(--neutral-button-bg) !important;
+    border-color: var(--neutral-button-bg);
+
+    &:hover {
+      color: var(--neutral-button-hover-text);
+      background: var(--neutral-button-hover-bg) !important;
+      border-color: var(--neutral-button-hover-bg);
+      box-shadow: none !important;
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--neutral-button-hover-bg) !important;
+    }
+  }
+
+  &.button-neutral-lighter {
+    &.rounded {
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      color: var(--neutral-regular) !important;
+      background: transparent !important;
+      border: 1px solid var(--neutral-lighter-button-bg);
+    }
+
+    color: var(--neutral-lighter-button-text);
+    background: var(--neutral-lighter-button-bg) !important;
+    border-color: var(--neutral-lighter-button-bg);
+
+    &:hover {
+      color: var(--neutral-lighter-button-hover-text);
+      background: var(--neutral-lighter-button-hover-bg) !important;
+      border-color: var(--neutral-lighter-button-hover-bg);
+      box-shadow: none !important;
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--neutral-lighter-button-hover-text) !important;
+    }
+
+    // `danger` prop — reads red only on hover, like `.button-icon`.
+    &.@{ant-prefix}-btn-dangerous:hover,
+    &.@{ant-prefix}-btn-dangerous:focus-visible {
+      color: var(--secondary-red) !important;
+      border-color: var(--secondary-red);
+    }
+  }
+}
+
+.@{ant-prefix}-btn-default {
+  color: var(--default-button-text);
+  background: var(--default-button-bg);
+  border-color: var(--default-button-border);
+  box-shadow: none;
+
+  &:not([disabled]):hover {
+    color: var(--default-button-hover-text);
+    background: var(--default-button-hover-bg);
+    border: solid 1px var(--outline-button-hover-border);
+    // border-color: var(--default-button-hover-border);
+    box-shadow: 0 0 8px -2px var(--default-button-hover-bg);
+  }
+
+  &.button-neutral-light {
+    // Icon-only box only for shape="circle"; text buttons keep content width.
+    &.@{ant-prefix}-btn-circle {
+      width: @icon-size-sm;
+      min-width: @icon-size-sm;
+      height: @icon-size-sm;
+      min-height: @icon-size-sm;
+    }
+
+    color: var(--neutral-light) !important;
+    background: var(--neutral-lighter-button-hover-bg);
+    border-color: var(--neutral-lighter-button-hover-bg);
+
+    &:focus-visible {
+      outline: 1px solid var(--success-button-hover-bg) !important;
+    }
+
+    &:hover {
+      color: var(--default-button-hover-text) !important;
+      background: var(--default-button-hover-bg) !important;
+      border-color: var(--outline-button-hover-border) !important;
+    }
+  }
+
+  &.button-primary {
+    // Icon-only box only for shape="circle"; text buttons keep content width.
+    &.@{ant-prefix}-btn-circle {
+      width: @icon-size-sm;
+      min-width: @icon-size-sm;
+      height: @icon-size-sm;
+      min-height: @icon-size-sm;
+    }
+
+    color: var(--primary);
+    background: var(--primary-button-bg);
+    border-color: var(--primary-button-bg);
+
+    &:focus-visible {
+      outline: 1px solid var(--primary-button-hover-bg) !important;
+    }
+
+    &[disabled]:hover {
+      background-color: unset !important;
+      box-shadow: none !important;
+    }
+  }
+
+  &.button-error {
+    // Icon-only box only for shape="circle"; text buttons keep content width.
+    &.@{ant-prefix}-btn-circle {
+      width: @icon-size-sm;
+      min-width: @icon-size-sm;
+      height: @icon-size-sm;
+      min-height: @icon-size-sm;
+    }
+
+    color: var(--secondary-red);
+    background: var(--error-button-bg);
+    border-color: var(--error-button-bg);
+
+    &:focus-visible {
+      outline: 1px solid var(--error-button-hover-bg) !important;
+    }
+
+    &[disabled]:hover {
+      background-color: unset !important;
+      box-shadow: none !important;
+    }
+  }
+
+  &.button-success {
+    // Icon-only box only for shape="circle"; text buttons keep content width.
+    &.@{ant-prefix}-btn-circle {
+      width: @icon-size-sm;
+      min-width: @icon-size-sm;
+      height: @icon-size-sm;
+      min-height: @icon-size-sm;
+    }
+
+    color: var(--secondary-green) !important;
+    background: var(--success-button-bg);
+    border-color: var(--success-button-bg);
+
+    &[disabled]:hover {
+      background-color: unset !important;
+      box-shadow: none !important;
+    }
+  }
+
+  &.button-warning {
+    // Icon-only box only for shape="circle"; text buttons keep content width.
+    &.@{ant-prefix}-btn-circle {
+      width: @icon-size-sm;
+      min-width: @icon-size-sm;
+      height: @icon-size-sm;
+      min-height: @icon-size-sm;
+    }
+
+    color: var(--secondary-yellow) !important;
+    background: var(--warning-button-bg);
+    border-color: var(--warning-button-bg);
+
+    &[disabled]:hover {
+      background-color: unset !important;
+      box-shadow: none !important;
+    }
+  }
+
+  &.border-primary {
+    min-width: @icon-size-sm;
+    min-height: @icon-size-sm;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+
+    &:hover {
+      color: var(--primary);
+      background: var(--primary-hover);
+      border: 1px solid var(--primary);
+    }
+  }
+
+  &.border-danger {
+    color: var(--secondary-red);
+    border: 1px solid var(--secondary-red);
+
+    &:hover {
+      color: var(--secondary-red);
+      background: var(--secondary-red-hover);
+      border: 1px solid var(--secondary-red);
+    }
+  }
+
+  &.button-neutral-lighter {
+    &.rounded {
+      height: 1.5rem;
+      border: none !important;
+    }
+  }
+
+  &:hover,
+  &:active,
+  &:focus {
+    color: var(--default-button-hover-text);
+    background: var(--default-button-hover-bg);
+    border: solid 1px var(--default-button-hover-bg);
+    border-color: var(--outline-button-hover-border);
+    box-shadow: 0 0 8px -2px var(--default-button-hover-bg);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--default-button-hover-text);
+  }
+}
+
+.@{ant-prefix}-btn:focus-visible {
+  outline-offset: 2px;
+}
+
+.btn-unstyled {
+  display: flex !important;
+  align-items: center;
+  height: auto !important;
+  min-height: 0 !important;
+  min-width: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  line-height: inherit !important;
+  font-size: inherit !important;
+}
+
+.button-transparent {
+  color: var(--button-transparent-text) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+
+  &:hover {
+    color: var(--button-transparent-hover-text) !important;
+    background: var(--neutral-lightest) !important;
+    border-color: transparent !important;
+    box-shadow: initial !important;
+  }
+
+  &:focus-visible {
+    outline: 1px solid initial !important;
+  }
+}
+
+/* Outlined secondary action — a hairline box on the page background with a
+   muted leading icon. Shares the tab chips' border so toolbars beside a tab bar
+   line up (Relations' Create And Relate / Add Relation, Tasks' Add Task).
+   Distinct from `default`, which paints a filled chip and a hover shadow. */
+.button-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--page-text-color) !important;
+  background: var(--page-background-color) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: none !important;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus {
+    color: var(--page-text-color) !important;
+    background: var(--page-background-color) !important;
+    border-color: var(--primary) !important;
+    box-shadow: none !important;
+  }
+
+  svg {
+    color: var(--text-light-color);
+  }
+
+  /* The base .ant-btn rule puts 8px on the label beside an icon, which lands on
+     top of this button's own gap. */
+  > .anticon + span,
+  > span + .anticon {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  &.@{ant-prefix}-btn-dangerous:hover,
+  &.@{ant-prefix}-btn-dangerous:focus-visible {
+    border-color: var(--secondary-red) !important;
+
+    svg {
+      color: var(--secondary-red);
+    }
+  }
+}
+
+.button-error {
+  color: var(--secondary-red);
+  background: var(--error-button-bg);
+  border-color: var(--error-button-bg);
+
+  &:focus-visible {
+    outline: 1px solid var(--error-button-hover-bg) !important;
+  }
+
+  &[disabled]:hover {
+    background-color: unset !important;
+    box-shadow: none !important;
+  }
+}
+
+.button-success {
+  color: var(--secondary-green);
+  background: var(--severity-clear-lighter);
+  border-color: var(--severity-clear-lighter);
+
+  &:focus-visible {
+    outline: 1px solid var(--success-button-hover-bg) !important;
+  }
+
+  &[disabled]:hover {
+    background-color: unset !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Compact solid action size — for in-row decisions like Approve / Reject inside
+   an approver row. Measured off the reference: 26px tall, 4px/12px inset, 4px
+   radius, 12px/18 w500, on a SOLID fill with contrast text.
+   Distinct from .button-success / .button-error above, which are *tinted*
+   (coloured text on a light wash) and ~30px tall with a shadow — too heavy to
+   sit inside a table cell. Combine with those classes for the tone:
+     <MButton class="button-action-sm button-success">
+   Fills use the semantic tokens rather than the reference's literal #059669 /
+   #DC2626 so both themes resolve. */
+.@{ant-prefix}-btn.button-action-sm {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 4px 12px !important;
+  /* !important: `.ant-btn { font-size: 0.8rem !important }` at the top of this
+     file would otherwise pin it to 12.8px. */
+  font-size: var(--text-sm) !important;
+  font-weight: 500;
+  line-height: 18px;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  display: flex;
+  align-items: center;
+
+  &.button-success {
+    color: var(--primary-contrast-text, #fff) !important;
+    background: var(--success-button-bg) !important;
+    border-color: var(--success-button-bg) !important;
+  }
+
+  &.button-error {
+    color: var(--primary-contrast-text, #fff) !important;
+    background: var(--error-button-bg) !important;
+    border-color: var(--error-button-bg) !important;
+  }
+
+  &.button-warning {
+    color: var(--primary-contrast-text, #fff) !important;
+    background: var(--warning-button-bg) !important;
+    border-color: var(--warning-button-bg) !important;
+  }
+
+  &:hover:not([disabled]) {
+    filter: brightness(0.93);
+  }
+}
+
+/* Header-level decision actions (Approve / Reject / Refer Back / Decline) that
+   sit next to a page title. Prototype spec: 32px tall, 12px inset, 13px/500,
+   tinted fill + tinted border + coloured text, icon 14px with 6px gap. Tone
+   from .button-success / .button-error / .button-warning. */
+.@{ant-prefix}-btn.button-action-md {
+  padding: 0 12px !important;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-sm) !important;
+  font-weight: 500;
+  box-shadow: none !important;
+
+  .action-tone(@tone) {
+    color: @tone !important;
+    background: color-mix(in srgb, @tone 8%, var(--page-background-color)) !important;
+    border-color: color-mix(in srgb, @tone 35%, transparent) !important;
+
+    &:hover:not([disabled]),
+    &:focus-visible {
+      color: @tone !important;
+      background: color-mix(in srgb, @tone 16%, var(--page-background-color)) !important;
+      border-color: color-mix(in srgb, @tone 45%, transparent) !important;
+    }
+  }
+
+  &.button-success {
+    .action-tone(var(--secondary-green));
+  }
+
+  &.button-error {
+    .action-tone(var(--secondary-red));
+  }
+
+  &.button-warning {
+    .action-tone(var(--secondary-orange));
+  }
+}
+
+.@{ant-prefix}-btn.button-primary-alt {
+  background: var(--primary-alt);
+
+  &:hover {
+    background: var(--primary-alt);
+    box-shadow: 0 0 8px -2px var(--primary-alt);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--primary-alt);
+  }
+}
+
+.@{ant-prefix}-btn-primary.@{ant-prefix}-btn-background-ghost {
+  &:not([disabled]) {
+    color: var(--default-button-text);
+    background: var(--outline-button-bg) !important;
+    border-color: var(--default-button-border);
+    box-shadow: none;
+
+    &:hover {
+      color: var(--default-button-hover-text);
+      background: var(--default-button-hover-bg) !important;
+      border-color: var(--outline-button-hover-border) !important;
+      background-color: unset;
+      box-shadow: 0 0 8px -2px var(--outline-button-hover-bg);
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--outline-button-hover-bg) !important;
+    }
+  }
+}
+
+.@{ant-prefix}-btn[disabled] {
+  color: var(--button-disabled-text) !important;
+  background: var(--button-disabled-bg) !important;
+  border-color: var(--button-disabled-border) !important;
+
+  &:hover {
+    color: var(--button-disabled-text) !important;
+    background: var(--button-disabled-bg) !important;
+    border-color: var(--button-disabled-border) !important;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--button-disabled-bg) !important;
+  }
+}
+
+.@{ant-prefix}-btn.button-error.@{ant-prefix}-btn-background-ghost {
+  color: var(--secondary-red) !important;
+  background: var(--severity-critical-lighter) !important;
+  border: none;
+  box-shadow: none;
+
+  &:not([disabled]):hover {
+    background: var(--severity-critical-lighter) !important;
+  }
+
+  &:hover {
+    color: var(--secondary-red) !important;
+    background: var(--severity-critical-lighter) !important;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--severity-critical-lighter) !important;
+  }
+}
+
+.@{ant-prefix}-btn.button-success.@{ant-prefix}-btn-background-ghost {
+  color: var(--secondary-green) !important;
+  background: var(--severity-clear-lighter) !important;
+  border: none;
+  box-shadow: none;
+
+  &:not([disabled]):hover {
+    background: var(--severity-clear-lighter) !important;
+  }
+
+  &:hover {
+    color: var(--secondary-green) !important;
+    background: var(--severity-clear-lighter) !important;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--severity-clear-lighter) !important;
+  }
+}
+
+.@{ant-prefix}-btn-circle,
+.@{ant-prefix}-btn-circle-outline {
+  font-size: 1rem;
+}
+
+// Vue 3 + Ant Design Vue 4: ensure icons are vertically centered in circle buttons
+// Ant v4's default line-height can misalign icons when custom heights are applied.
+// Use flex centering and neutralize line-height so the icon centers reliably.
+.@{ant-prefix}-btn-circle,
+.@{ant-prefix}-btn-circle-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1 !important;
+  padding: 0;
+}
+
+.lg-icon-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg) !important;
+  padding: 5px;
+  color: var(--neutral-regular);
+
+  &:hover {
+    font-weight: 500 !important;
+    color: var(--neutral-regular) !important;
+    border: none !important;
+  }
+
+  .close {
+    background-color: var(--primary);
+  }
+}
+
+.icon-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md) !important;
+  padding: 0;
+  color: var(--neutral-regular);
+  border: 1px solid var(--neutral-lighter-button-bg) !important;
+
+  &.success,
+  &.error,
+  &.warning {
+    &:hover {
+      border: none !important;
+    }
+  }
+
+  &:hover {
+    font-weight: 500 !important;
+    color: var(--neutral-regular) !important;
+    background-color: var(--neutral-lighter-button-bg) !important;
+    border: 1px solid var(--neutral-lighter-button-bg) !important;
+  }
+
+  &:focus-visible {
+    outline: none !important;
+  }
+
+  .close {
+    background-color: var(--primary);
+  }
+}
+
+.clock-icon-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-size-sm);
+  min-width: var(--icon-size-sm);
+  height: var(--icon-size-sm) !important;
+  padding: 0;
+  color: var(--secondary-green);
+  background: var(--success-button-bg);
+  border: 1px solid;
+
+  &:hover {
+    color: var(--secondary-green);
+    background: var(--default-button-hover-bg) !important;
+    border: 1px solid var(--default-button-hover-bg);
+  }
+}
+
+.delete-button[disabled] {
+  // The wrapper keeps pointer events so this cursor is what the hover shows;
+  // the inner controls drop them so the click never reaches the confirm popup.
+  cursor: not-allowed;
+  pointer-events: auto !important;
+
+  .delete-icon-button,
+  i,
+  button {
+    color: var(--button-disabled-text) !important;
+    pointer-events: none;
+    box-shadow: none !important;
+  }
+}
+
+.p-0 {
+  padding: 0 !important;
+}
+
+.delete-icon-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: @icon-size-md;
+  min-width: @icon-size-md;
+  height: @icon-size-md !important;
+  padding: 0;
+  color: var(--secondary-red);
+  background: transparent;
+  border: 1px solid var(--secondary-red);
+
+  &:hover {
+    color: var(--secondary-red);
+    background: var(--default-button-hover-bg) !important;
+    border: 1px solid var(--default-button-hover-bg);
+  }
+}
+
+// Medium icon button utility
+.medium-icon-button {
+  padding: 16px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--primary-faded-bg) !important;
+}
+
+.small-icon-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-size-sm);
+  min-width: var(--icon-size-sm);
+  height: var(--icon-size-sm) !important;
+  padding: 0;
+  color: var(--neutral-regular);
+  background: var(--default-button-hover-bg);
+  border: 1px solid var(--default-button-hover-bg);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--neutral-regular);
+    background: var(--default-button-hover-bg) !important;
+    border: 1px solid var(--default-button-hover-bg);
+    cursor: pointer;
+  }
+
+  &[disabled],
+  &[disabled]:hover,
+  &[disabled] * {
+    cursor: not-allowed;
+  }
+}
+
+// `variant="icon"` — bare glyph in a 24px hit area: the redesigned detail
+// pages' row actions (card edit pencils, entry remove, section remove-all).
+// Not .small-icon-button, whose filled hover renders as a grey chip the design
+// doesn't have and whose box leaves the glyph too small to read.
+//
+// !important throughout: an unknown variant renders as antd's primary type,
+// which paints its own fill, border and white text at equal specificity.
+.button-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  min-width: 24px;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  color: var(--neutral-regular) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+
+  // --primary, not --detail-accent: the accent is one fixed blue in both themes,
+  // while --primary flips (#07101f light / #e3e8f2 dark) and stays legible.
+  &:hover,
+  &:focus-visible {
+    color: var(--primary) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  // `danger` prop — reads red only on hover, like the reference.
+  &.@{ant-prefix}-btn-dangerous:hover,
+  &.@{ant-prefix}-btn-dangerous:focus-visible {
+    color: var(--secondary-red) !important;
+  }
+}
+
+.check-icon-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md) !important;
+  padding: 0;
+  color: var(--primary-button-text);
+  background: var(--primary-button-bg);
+  border: 1px solid var(--primary-button-bg);
+}
+
+.sort-button,
+.icon-button-with-bg {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg) !important;
+  padding: 0;
+  color: var(--neutral-regular);
+  border: 1px solid var(--neutral-lighter-button-bg);
+
+  &:hover {
+    font-weight: 500 !important;
+    color: var(--neutral-regular) !important;
+    background: var(--neutral-lighter-button-bg) !important;
+    border: 1px solid var(--neutral-lighter-button-bg) !important;
+  }
+}
+
+.control-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+  padding: 0;
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+
+  &.stop {
+    color: white;
+    background-color: var(--secondary-red) !important;
+  }
+
+  &.play,
+  &.pause {
+    color: white;
+    background-color: var(--primary) !important;
+  }
+
+  .anticon {
+    font-size: 10px;
+    line-height: 1;
+  }
+}
+
+.button-error {
+  color: color-mix(in srgb, var(--secondary-red) 100%, transparent);
+  background: color-mix(in srgb, var(--secondary-red) 10%, transparent);
+  border-color: var(--error-button-bg);
+
+  &:hover,
+  &:focus-visible,
+  &:active,
+  &:focus {
+    color: color-mix(in srgb, var(--secondary-red) 100%, transparent) !important;
+    background: color-mix(in srgb, var(--secondary-red) 20%, transparent) !important;
+    border-color: color-mix(in srgb, var(--secondary-red) 100%, transparent) !important;
+  }
+}
+
+.sla-status-button {
+  &.rounded {
+    min-width: var(--icon-size-lg) !important;
+    height: var(--icon-size-lg) !important;
+  }
+
+  &.secondary-green {
+    color: var(--secondary-green);
+    background: var(--severity-clear-lighter);
+  }
+
+  &.secondary-red {
+    color: var(--secondary-red);
+    background: var(--severity-critical-lighter);
+  }
+
+  &.secondary-orange {
+    color: var(--secondary-orange);
+    background: var(--severity-major-lighter);
+  }
+}
+
+/* Ant ships link buttons with a hard-coded blue hover (#69b1ff) that ignores our
+   theme; pin it to the brand token instead. */
+.@{ant-prefix}-btn-link:not([disabled]):not(:disabled) {
+  color: var(--primary);
+
+  &:hover,
+  &:focus,
+  &:active {
+    color: var(--primary);
+  }
+}
+
+/* `variant="card-action"` — full-width action at the foot of a detail-sidebar
+   card: "SLA History", "View all Knowledge", "View more details". A bordered
+   card-coloured button with a plain label, which no tinted variant provides.
+   Only the surrounding margin belongs to the consumer. */
+.button-card-action {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: auto !important;
+  padding: 6px 12px !important;
+  font-size: var(--text-sm) !important;
+  font-weight: 500;
+  color: var(--page-text-color) !important;
+  cursor: pointer;
+  background: var(--widget-background, var(--page-background-color)) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 6px;
+  box-shadow: none !important;
+  transition: background 0.12s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--page-text-color) !important;
+    background: var(--dropdown-hover-bg) !important;
+    border-color: var(--border-color) !important;
+    box-shadow: none !important;
+  }
+}

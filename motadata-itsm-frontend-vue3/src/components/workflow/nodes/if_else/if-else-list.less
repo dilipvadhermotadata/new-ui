@@ -1,0 +1,57 @@
+.qualification-input {
+  background: var(--page-background-color);
+}
+
+// "Remove All Condition" — a light-red filled pill with a circled-X icon (per
+// design), not a plain text button.
+.wf-remove-all-btn.ant-btn {
+  height: auto;
+  padding: 5px 12px !important;
+  border-radius: 8px;
+  background: var(--tag-red-bg) !important;
+  border: none !important;
+  box-shadow: none !important;
+
+  &:hover,
+  &:focus {
+    background: var(--tag-red-bg) !important;
+    filter: brightness(0.97);
+  }
+}
+
+// Inline operator toggle (Figma): a small bordered chip — "All/Any" inside the
+// "Match … of the following condition" sentence, and "And/Or" on the between-group
+// connector. Clear Ant's button box so it reads as a compact inline pill.
+// variant="transparent" forces bg/border to transparent with !important, so the
+// chip needs !important to show its border + fill (Figma's small "And / Match all"
+// toggle chip).
+.wf-inline-operator.ant-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: auto;
+  min-width: 0;
+  padding: 4px 6px 4px 12px;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 8px;
+  background: var(--page-background-color) !important;
+  color: var(--text-color-common-primery) !important;
+  box-shadow: none !important;
+  font-size: var(--wf-text-13);
+  font-weight: 500;
+  line-height: 1.3;
+
+  > span {
+    display: contents;
+  }
+
+  i,
+  svg {
+    color: var(--neutral-light);
+    font-size: 0.85em;
+  }
+
+  &:hover {
+    border-color: var(--primary) !important;
+  }
+}

@@ -1,0 +1,6 @@
+export const DESIGN = 'design'
+export const READYTOLAUNCH = 'readytolaunch'
+export const LIVE = 'live'
+export const EXPIRED = 'expired'
+export const CLOSED = 'closed'
+export const CANCELLED = 'cancelled'

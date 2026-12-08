@@ -1,0 +1,463 @@
+// // .@{ant-prefix}-tabs {
+// //   background-color: var(--page-background-color);
+
+// //   &.no-border {
+// //     .@{ant-prefix}-tabs-bar {
+// //       border-color: transparent;
+// //     }
+// //   }
+// //   .@{ant-prefix}-tabs-left-bar {
+// //     border-right: 1px solid var(--border-color);
+// //   }
+// //   .@{ant-prefix}-tabs-left-content {
+// //     padding-left: 1rem; /* pl-4 */
+
+// //     border-left: 1px solid var(--border-color);
+// //   }
+// // }
+// // .@{ant-prefix}-tabs-ink-bar {
+// //   display: none !important;
+// // }
+
+// // .@{ant-prefix}-tabs-top {
+// //   &.@{ant-prefix}-tabs {
+
+// //     // Tab bar styling
+// //     .@{ant-prefix}-tabs-nav {
+// //       border: none;
+
+// //       .@{ant-prefix}-tabs-ink-bar {
+// //         display: none !important;
+// //       }
+// //     }
+
+// //     /* v4: tabs-bar removed; style nav instead */
+// //     .@{ant-prefix}-tabs-nav {
+// //       padding: 0 !important;
+// //       border: none !important;
+// //     }
+
+// //     // Individual tab styling
+// //     .@{ant-prefix}-tabs-tab {
+// //       padding: 4px 12px !important;
+// //       margin: 4px !important;
+// //       margin-top: 3px !important;
+// //       margin-right: 0 !important;
+// //       color: var(--page-text-color);
+// //       border: none !important;
+// //       border-radius: 5px;
+// //       font-size: 0.8rem;
+
+// //       &:not(.@{ant-prefix}-tabs-tab-active):hover {
+// //         color: var(--page-text-color) !important;
+// //         background-color: var(--neutral-lighter);
+// //       }
+// //     }
+
+// //     // Active tab state
+// //     .@{ant-prefix}-tabs-tab-active {
+// //       .@{ant-prefix}-tabs-tab-btn {
+// //         color: var(--primary-contrast-text, var(--page-background-color)) !important;
+// //       }
+// //     }
+
+// //     // Nav wrap
+// //     .@{ant-prefix}-tabs-nav-wrap {
+// //       margin-bottom: 0 !important;
+// //     }
+
+// //     // Remove the border-bottom from the ::before pseudo-element
+// //     >.@{ant-prefix}-tabs-nav::before {
+// //       border-bottom: none !important;
+// //     }
+
+// //     // Top tabs specific styling
+// //     &.@{ant-prefix}-tabs-top {
+
+// //       // padding-bottom: 12px !important;
+// //       // background-color: var(--page-background-color);
+// //       /* v4: tabs-bar removed; style nav container */
+// //       .@{ant-prefix}-tabs-nav {
+// //         background-color: var(--neutral-lightest);
+// //         border-radius: 6px;
+// //         margin-bottom: 1rem;
+// //         /* mb-4 */
+// //       }
+
+// //       .@{ant-prefix}-tabs-tab-active {
+// //         color: var(--primary-contrast-text, var(--page-background-color));
+// //         background-color: var(--primary) !important;
+// //         border-radius: 5px;
+
+// //         &:hover {
+// //           color: var(--primary-contrast-text, var(--white-regular));
+// //         }
+// //       }
+// //     }
+// //   }
+
+// //   &.flex-tabs {
+// //     .@{ant-prefix}-tabs-content {
+// //       display: flex;
+// //       /* flex */
+// //       flex-direction: column;
+// //       /* flex-col */
+// //       min-height: 0;
+// //       /* min-h-0 */
+// //     }
+// //   }
+
+// //   .@{ant-prefix}-tabs-tab-active {
+// //     color: var(--primary-alt);
+// //     background-color: unset !important;
+// //     border-radius: 0;
+
+// //     &:hover {
+// //       color: var(--primary);
+// //     }
+// //   }
+
+// //   /* v4: tabs-bar removed */
+// //   /* .@{ant-prefix}-tabs-nav { margin-bottom: 0 !important; } */
+// // }
+
+// .used-count-modal {
+//   .@{ant-prefix}-tabs {
+//     & .@{ant-prefix}-tabs-bar {
+//       margin-top: -12px;
+//     }
+//   }
+// }
+
+// .@{ant-prefix}-tabs-tab {
+//   color: var(--tabs-text-color);
+
+//   .anticon {
+//     margin-right: 4px !important;
+//   }
+// }
+
+// .sticky-tab-header {
+//   // position: sticky;
+//   // top: 0;
+//   // z-index: 2;
+//   background-color: var(--page-background-color);
+// }
+
+// .@{ant-prefix}-tabs-bar {
+//   border-color: var(--border-color);
+// }
+
+// .grey-tab {
+//   .@{ant-prefix}-tabs-bar {
+//     background: var(--neutral-lightest);
+//   }
+// }
+
+// .collapse-menu {
+//   &.@{ant-prefix}-collapse {
+//     background-color: var(--page-background-color);
+//     border: 1px solid var(--border-color);
+//     border: none;
+
+//     & > .@{ant-prefix}-collapse-item {
+//       margin-bottom: 10px;
+//       border: 1px solid var(--border-color);
+
+//       border-radius: 8px;
+
+//       /* rounded */
+//       & > .@{ant-prefix}-collapse-header {
+//         padding: 8px 12px !important;
+//         color: var(--page-text-color) !important;
+//         // background-color: var(--code-tag-background-color);
+//         display: flex;
+//         align-items: center;
+
+//         // Ant Design Vue v4 expand icon class
+//         .@{ant-prefix}-collapse-expand-icon {
+//           height: 35px !important;
+//           margin-left: auto;
+//           order: 2;
+//           color: var(--neutral-regular) !important;
+//         }
+
+//         // Ensure header text stays on the left side
+//         .@{ant-prefix}-collapse-header-text {
+//           order: 1;
+//           flex: 1;
+//         }
+//       }
+//     }
+
+//     & .@{ant-prefix}-collapse-content {
+//       border-top: 1px solid var(--border-color);
+//     }
+
+//     & .@{ant-prefix}-collapse-content-box {
+//       padding-top: 10px !important;
+//       padding-bottom: 5px !important;
+//     }
+//   }
+// }
+
+// // Ant Design v4 - Left tabs styling
+// .@{ant-prefix}-tabs-left {
+//   // Nav container width
+//   .@{ant-prefix}-tabs-nav {
+//     min-width: 180px !important;
+//     border-right: 1px solid var(--border-color);
+
+//     // Hide ink bar for left tabs
+//     .@{ant-prefix}-tabs-ink-bar {
+//       display: none !important;
+//     }
+//   }
+
+//   // Tab items styling
+//   .@{ant-prefix}-tabs-tab {
+//     padding: 4px 12px !important;
+//     margin: 2px 12px 2px 0 !important;
+//     text-align: left;
+//     border-radius: 6px;
+//     font-size: 0.8rem;
+
+//     // Tab button text (v4 specific)
+//     .@{ant-prefix}-tabs-tab-btn {
+//       color: var(--page-text-color);
+//       text-align: left;
+//       width: 100%;
+//     }
+
+//     // Hover state for non-active tabs
+//     &:not(.@{ant-prefix}-tabs-tab-active):hover {
+//       .@{ant-prefix}-tabs-tab-btn {
+//         color: var(--page-text-color);
+//       }
+
+//       background-color: var(--neutral-lightest);
+//     }
+//   }
+
+//   // Active tab styling
+//   .@{ant-prefix}-tabs-tab-active {
+//     background-color: var(--primary) !important;
+
+//     .@{ant-prefix}-tabs-tab-btn {
+//       color: var(--primary-contrast-text, var(--page-background-color)) !important;
+//     }
+
+//     &:hover {
+//       .@{ant-prefix}-tabs-tab-btn {
+//         color: var(--primary-contrast-text, var(--page-background-color)) !important;
+//       }
+//     }
+//   }
+
+//   // Content area padding
+//   .@{ant-prefix}-tabs-content {
+//     // padding-left: 1rem; /* pl-4 */
+//   }
+
+//   // Content holder (v4 specific)
+//   .@{ant-prefix}-tabs-content-holder {
+//     flex: 1;
+//   }
+// }
+
+// LIVE — full-height flex layout for tabs. 42 components apply .flex-tab and,
+// while the rest of this file was commented out, it resolved to nothing: their
+// tab panes sized to content instead of filling the container and scrolling
+// internally. Safe to have back on because it is opt-in by class, contains only
+// flex/height declarations, and targets v4 class names (.ant-tabs-content-holder
+// is v4). The V2 ticket detail does not use .flex-tab, so it is unaffected.
+.flex-tab {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+
+  &.@{ant-prefix}-tabs {
+    height: 100%;
+    display: flex;
+
+    // For left position tabs with flex
+    &.@{ant-prefix}-tabs-left {
+      .@{ant-prefix}-tabs-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .@{ant-prefix}-tabs-content-holder {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .@{ant-prefix}-tabs-tabpane {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+
+        &.@{ant-prefix}-tabs-tabpane-active {
+          height: 100%;
+        }
+      }
+    }
+  }
+}
+
+// `:not(-tabs-left)` on the colour rules: left-position tabs are a different
+// pattern — the UI package fills their selected tab with the brand colour and
+// puts white text on it (ui/style/override/tabs.less). Recolouring only the
+// label there would leave dark text sitting on that dark fill. Left tabs keep
+// their own treatment; this block governs top/bottom strips.
+.@{ant-prefix}-tabs {
+  color: var(--page-text-color);
+
+  // ONE tab scale for the whole app — admin list/detail pages, module detail
+  // pages, drawers. Measured off the redesigned detail prototype: 47px tall
+  // tabs (12/8 padding), 14px/500 labels, 10px apart. Previously only the
+  // detail pages opted into this via `.detail-v2-tab-bar`, so the two surfaces
+  // disagreed on tab height, weight and spacing.
+  //
+  // `&.ant-tabs` doubles the class to reach (0,4,0): Ant's own
+  // `.ant-tabs-small > .ant-tabs-nav .ant-tabs-tab` is (0,3,0) and sets
+  // `padding: 8px 0`, which would otherwise collapse the horizontal padding
+  // and leave labels only the 10px margin apart.
+  //
+  // `:not(.ant-tabs-left)` throughout, like the colour rules below: a vertical
+  // strip stacks its tabs, so `margin-left` between siblings would indent each
+  // one instead of spacing them, and it carries its own padding scale.
+  &.@{ant-prefix}-tabs:not(.@{ant-prefix}-tabs-left) {
+    > .@{ant-prefix}-tabs-nav .@{ant-prefix}-tabs-tab {
+      padding: 12px 8px;
+      font-size: var(--text-base);
+      line-height: 21px;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+    }
+
+    .@{ant-prefix}-tabs-tab + .@{ant-prefix}-tabs-tab {
+      margin-left: 10px;
+    }
+
+    // Resting labels sit back; the active one comes forward in --primary below.
+    .@{ant-prefix}-tabs-tab-btn {
+      color: var(--detail-text-secondary);
+    }
+  }
+
+  // Ant declares the selected colour on the inner -btn, so a rule on the tab
+  // itself is shadowed by the child's own declaration however it is weighted —
+  // an element's own rule always beats a colour inherited from its parent.
+  &:not(.@{ant-prefix}-tabs-left)
+    .@{ant-prefix}-tabs-tab.@{ant-prefix}-tabs-tab-active
+    .@{ant-prefix}-tabs-tab-btn {
+    color: var(--primary) !important;
+  }
+
+  // The travelling underline — the only "border" a line-type tab strip draws.
+  .@{ant-prefix}-tabs-ink-bar {
+    background: var(--primary) !important;
+  }
+
+  // Inert hover / focus / press: the same token the resting state already uses.
+  //
+  // Held off the ACTIVE tab. A mouse click leaves :focus on the tab button
+  // (:focus-visible stays false for pointer input), so without the guard this
+  // matched the tab the user just selected — and at the same (0,5,0) weight and
+  // !important as the --primary active rule above, but later in the file, it
+  // won. The label stayed grey until focus moved elsewhere, which is why the
+  // colour only appeared after a click outside.
+  &:not(.@{ant-prefix}-tabs-left) {
+    .@{ant-prefix}-tabs-tab:not(.@{ant-prefix}-tabs-tab-active):hover {
+      background: var(--grid-header-hover-bg);
+      border-color: var(--detail-border);
+    }
+
+    .@{ant-prefix}-tabs-tab:not(.@{ant-prefix}-tabs-tab-active) {
+      &:hover,
+      .@{ant-prefix}-tabs-tab-btn:focus:not(:focus-visible),
+      .@{ant-prefix}-tabs-tab-remove:focus:not(:focus-visible),
+      .@{ant-prefix}-tabs-tab-btn:active,
+      .@{ant-prefix}-tabs-tab-remove:active {
+        color: var(--page-text-color) !important;
+      }
+    }
+  }
+}
+
+.@{ant-prefix}-tabs-top .@{ant-prefix}-tabs-tab-active {
+  background-color: var(--page-background-color) !important;
+}
+.collapse-menu {
+  &.@{ant-prefix}-collapse {
+    background-color: var(--page-background-color);
+    border: none;
+
+    & > .@{ant-prefix}-collapse-item {
+      margin-bottom: 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+
+      & > .@{ant-prefix}-collapse-header {
+        display: flex;
+        align-items: center;
+        padding: 8px 12px !important;
+        color: var(--page-text-color) !important;
+
+        .@{ant-prefix}-collapse-expand-icon {
+          order: 2;
+          height: 35px !important;
+          margin-left: auto;
+          color: var(--neutral-regular) !important;
+        }
+
+        .@{ant-prefix}-collapse-header-text {
+          order: 1;
+          flex: 1;
+        }
+      }
+    }
+
+    & .@{ant-prefix}-collapse-content {
+      border-top: 1px solid var(--border-color);
+    }
+
+    & .@{ant-prefix}-collapse-content-box {
+      padding-top: 10px !important;
+      padding-bottom: 5px !important;
+    }
+  }
+}
+
+// ── V2 detail tab bar ─────────────────────────────────
+// The tab LOOK (size, weight, spacing, ink bar, active colour) is the app-wide
+// base above — every surface now shares it. All that is left here is the one
+// thing genuinely local to the detail shell: its horizontal inset.
+
+// Inset to the shared detail gutter (24px), matching the reference prototype's
+// measured px-6 on its tab row. Not promoted to the base — admin tab strips
+// start flush with their container.
+.detail-v2-tab-bar .@{ant-prefix}-tabs-nav {
+  padding-inline: var(--detail-gutter);
+  margin-bottom: 0;
+}
+
+// Tab count as a neutral gray badge (not "(N)" in the label). Uses
+// --grid-header-hover-bg so it themes. Available to any tab strip, not just
+// the detail pages — it is applied per label in the template.
+.detail-v2-tab-count {
+  .detail-count-badge();
+  margin-left: 6px;
+  border-radius: 4px;
+  color: var(--neutral-regular);
+  background: var(--grid-header-hover-bg);
+}
+.@{ant-prefix}-tabs-tab-active .detail-v2-tab-count {
+  color: var(--primary);
+  background: var(--primary-faded-bg);
+}

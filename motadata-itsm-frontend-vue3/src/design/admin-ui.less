@@ -1,0 +1,1501 @@
+// ═════════════════════════════════════════════════════════════════════════════
+// New Admin UI
+//
+// Single stylesheet for the redesigned admin experience — the left navigation
+// sidebar and the admin hub (overview) and all of its cards. The component .vue
+// files carry no <style> blocks of their own; everything lives here.
+//
+// Note: the reusable `.m-interactive-card` surface variant is NOT here — it is a
+// generic, app-wide utility and lives in general.less.
+//
+// Sections:
+//   0. Admin shell (sidebar + content flex layout)
+//   1. Admin sidebar (nav + floating search card + recently used)
+//   2. Admin hub (overview layout)
+//   3. Admin page header
+//   4. Admin category section (accordion)
+//   5. Admin module card (overview tab card content)
+// ═════════════════════════════════════════════════════════════════════════════
+
+// ── 0. Admin shell ───────────────────────────────────────────────────────────
+// The sidebar + content flex row that wraps the whole admin section. Rendered once
+// in the app layout (src/views/layouts/main.vue) so a single sidebar persists across
+// the separate top-level /admin and /service-catalog routes.
+.admin-shell {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.admin-shell__nav {
+  flex-shrink: 0;
+}
+
+.admin-shell__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+// Safari re-lays out each nested column flex item per pass, so cost doubles per level (Bug 47505);
+// an inset box is container-sized, laid out once. Inside __col, not root: keeps the 16px gutter.
+.admin-section .content-layout > .floto-fixed-view:has(.floto-admin-page),
+.admin-section .floto-admin-page {
+  > .floto-fixed-view__col {
+    position: relative;
+
+    > .floto-fixed-view__fill {
+      position: absolute;
+      inset: 0;
+      height: auto;
+      min-height: 0;
+    }
+  }
+}
+
+// Remaining flex items must not size from content, or each one re-measures its subtree
+.admin-section .floto-admin-page {
+  &,
+  .floto-fixed-view,
+  .floto-fixed-view__col,
+  .floto-fixed-view__body,
+  .ant-tabs-tabpane,
+  .ps {
+    min-height: 0;
+  }
+
+  // 0px, not 0%: a % basis falls back to content height inside a content-sized parent
+  // (e.g. a crud container), so the list grew to full height and lost its scroll.
+  .floto-fixed-view__fill.h-0 {
+    flex: 1 1 0px;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+// Fill-height pages only (OS Vendor Patches still hung). A flex item's 100% resolves from
+// content in Safari, but a scroll view's block child gets a real size (centres empty states).
+.admin-section .floto-admin-page--fixed {
+  .flex-1 {
+    min-height: 0;
+  }
+
+  .ps:not(.flex) > .min-h-full {
+    min-height: 100%;
+  }
+
+  .floto-fixed-view__col,
+  .floto-fixed-view__body {
+    flex: 1 1 0%;
+  }
+}
+
+.admin-shell__page-header {
+  flex-shrink: 0;
+  padding: 16px 16px 12px;
+}
+
+// The shell owns the single horizontal gutter for every headered admin page, so the header,
+// toolbar and table all line up. Full-page routes render no header and stay edge-to-edge.
+.admin-shell__page-header ~ * {
+  padding-right: 16px;
+  padding-left: 16px;
+}
+
+// Pages predate that and each supply their own gutter as a `px-*`/`mx-*` utility, which
+// double-insets them from the header. The wrappers carrying it come in too many shapes to
+// enumerate (<MRow>, flex div, bare div), so it is flattened wholesale here instead of edited
+// across ~200 call sites.
+// Exempt from this: buttons and tags, whose px-* is the pill's own inner padding, and the
+// `-1` step (4px), which is inline spacing between an icon or colour dot and its label —
+// never a page gutter. Page gutters are always `-2` or wider. That exemption matches the
+// class as a whole word (`~=`, both plain and `!`-prefixed) — `*=` would also catch
+// `px-10`/`px-12`/`px-16` and wrongly exempt the widest gutters of all.
+// Also exempt the detail pane of a `.master-in-box` split (always the `.border-left` column):
+// its `px-*` spaces the content off the divider, which the shell gutter does not replace. The
+// master column is NOT exempt — it sits against the page edge, so the shell gutter is its gutter.
+// Same reasoning exempts `.admin-side-panel`: a bordered side column whose `px-*` is internal
+// padding off its own divider, not a page gutter. Add that class to any such panel.
+//
+// Pages spell the gutter as both `px-4` and `!px-4`, and no single cascade position beats both:
+// unlayered loses to a layered !important, while @layer base loses to a layered normal one. Being
+// in base AND important is the one combination that outranks either form in @layer utilities.
+@layer base {
+  .admin-shell__page-header
+    ~ *
+    [class*='px-']:not(
+      .ant-btn,
+      .ant-tag,
+      [class~='px-1'],
+      [class~='!px-1'],
+      .master-in-box .border-left,
+      .master-in-box .border-left *,
+      .admin-side-panel,
+      .admin-side-panel *
+    ) {
+    padding-inline: 0 !important;
+  }
+
+  .admin-shell__page-header
+    ~ *
+    [class*='mx-']:not(
+      .ant-btn,
+      .ant-tag,
+      [class~='mx-1'],
+      [class~='!mx-1'],
+      .master-in-box .border-left,
+      .master-in-box .border-left *,
+      .admin-side-panel,
+      .admin-side-panel *
+    ) {
+    margin-inline: 0 !important;
+  }
+}
+
+// Flattening the master column above left it flush against the split's divider. Its left edge is
+// the page edge (shell gutter covers it), so only the divider side needs restoring.
+.admin-shell__page-header ~ * .master-in-box > .ant-col:not(.border-left) {
+  padding-right: 16px;
+}
+
+// Zero out the component's own bottom margin — the page's internal top padding
+// provides the gap between the header and the content below.
+.admin-shell__page-header .admin-page-header {
+  margin-bottom: 0;
+}
+
+// Pages whose internal tab sections are surfaced as nested items in the admin sidebar
+// opt out of their own in-page tab nav via `admin-hide-tabnav` on their <MTab>. Hide the
+// tab bar and let the content fill the width; navigation happens via the sidebar.
+.admin-shell .admin-hide-tabnav > .ant-tabs-nav {
+  display: none;
+}
+
+// Strip the MTab's own horizontal padding so content sits flush left/right. Pages spell
+// this padding as Tailwind `!px-4` / `!pl-2`, which lives in @layer utilities — and for
+// !important declarations the cascade reverses layer order, so an unlayered rule here
+// would lose. Sitting in @layer base (earlier than utilities) is what makes it win.
+@layer base {
+  .admin-shell .admin-hide-tabnav {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+
+// Content fills the width and drops the left-tab divider border.
+.admin-shell .admin-hide-tabnav > .ant-tabs-content-holder {
+  width: 100%;
+  margin-left: 0;
+  border-left: 0;
+}
+
+// Drop the left-tab content gap (ant applies padding-left: 24px for position="left").
+.admin-shell .admin-hide-tabnav .ant-tabs-content-holder,
+.admin-shell .admin-hide-tabnav .ant-tabs-content,
+.admin-shell .admin-hide-tabnav .ant-tabs-tabpane {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+// ── 1. Admin sidebar ─────────────────────────────────────────────────────────
+// Collapsible shell. At rest it reserves the nav's width in the flex row. When pinned
+// closed (`is-collapsed`) it shrinks to zero width — handing the space to the content
+// area — and the nav itself slides off-screen to the left. A thin left-edge strip lets
+// the user hover to temporarily reveal (`is-peeking`) the nav as an overlay.
+.admin-sidebar-shell {
+  position: relative;
+  z-index: 60;
+  flex-shrink: 0;
+  width: 289px;
+  height: 100%;
+
+  &.is-collapsed {
+    width: 0;
+    transition: width 0.25s ease;
+
+    // The nav lifts out of flow and parks off-screen so it can slide back in over the
+    // content as an overlay rather than reflowing the page.
+    .admin-sidebar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 50;
+      transform: translateX(-100%);
+      transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+  }
+
+  &.is-collapsed.is-peeking .admin-sidebar {
+    transform: translateX(0);
+    box-shadow: 1px 0 4px rgba(15, 34, 58, 0.04);
+  }
+}
+
+// Left-edge hover trigger. Only meaningful while collapsed; hidden otherwise. Sits as a
+// thin column at the screen's left edge with a faint accent so the affordance is
+// discoverable.
+.admin-sidebar__peek-edge {
+  display: none;
+}
+
+.admin-sidebar-shell.is-collapsed .admin-sidebar__peek-edge {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: 10px;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--primary) 18%, transparent),
+    transparent
+  );
+}
+
+.admin-sidebar-shell.is-collapsed.is-peeking .admin-sidebar__peek-edge {
+  // While the nav is revealed the strip would sit under it — drop the hint.
+  background: transparent;
+}
+
+// Expand pill glued to the nav's right edge (left: 289px = nav width) and riding its
+// slide transform, so it tracks the edge while collapsed/peeking. Above the nav to stay clickable.
+.admin-sidebar__expand-fab {
+  position: absolute;
+  left: 289px;
+  bottom: 72px;
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 60px;
+  padding: 0;
+  // Tab attached to the edge: only the right corners rounded.
+  border: 1px solid var(--border-color);
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
+  background: var(--page-background-color);
+  // Shadow cast to the right & bottom so it reads as a handle protruding from the edge.
+  box-shadow: 2px 2px 8px rgba(15, 34, 58, 0.12);
+  color: var(--secondary-text-color);
+  cursor: pointer;
+  // Match the nav's slide timing so the two move as one.
+  transition:
+    transform 0.25s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+
+  &:hover {
+    color: var(--primary-color);
+    background-color: var(--neutral-lightest);
+  }
+}
+
+// Collapsed: mirror the nav's off-screen parking so the pill sits flush at the left edge.
+.admin-sidebar-shell.is-collapsed .admin-sidebar__expand-fab {
+  transform: translateX(-289px);
+}
+
+// Peeking: the nav has slid fully in — the pill rides along to its right edge.
+.admin-sidebar-shell.is-collapsed.is-peeking .admin-sidebar__expand-fab {
+  transform: translateX(0);
+}
+
+// RTL: the nav sits at the right edge, so "off-screen" is to the right — translateX is
+// not direction-aware, and left/right anchors don't flip on their own. Without this the
+// collapsed nav parks straight back over the content and reads as never closing.
+body.rtl {
+  .admin-sidebar-shell.is-collapsed .admin-sidebar {
+    right: 0;
+    left: auto;
+    transform: translateX(100%);
+  }
+
+  .admin-sidebar-shell.is-collapsed.is-peeking .admin-sidebar {
+    transform: translateX(0);
+    box-shadow: -1px 0 4px rgba(15, 34, 58, 0.04);
+  }
+
+  .admin-sidebar-shell.is-collapsed .admin-sidebar__peek-edge {
+    right: 0;
+    left: auto;
+    background: linear-gradient(
+      to left,
+      color-mix(in srgb, var(--primary) 18%, transparent),
+      transparent
+    );
+  }
+
+  .admin-sidebar-shell.is-collapsed.is-peeking .admin-sidebar__peek-edge {
+    background: transparent;
+  }
+
+  .admin-sidebar__expand-fab {
+    right: 289px;
+    left: auto;
+    border-right: 0;
+    border-left: 1px solid var(--border-color);
+    border-radius: 10px 0 0 10px;
+    box-shadow: -2px 2px 8px rgba(15, 34, 58, 0.12);
+  }
+
+  .admin-sidebar-shell.is-collapsed .admin-sidebar__expand-fab {
+    transform: translateX(289px);
+  }
+
+  .admin-sidebar-shell.is-collapsed.is-peeking .admin-sidebar__expand-fab {
+    transform: translateX(0);
+  }
+
+  .admin-sidebar {
+    border-right: 0;
+    border-left: 1px solid var(--border-color);
+  }
+}
+
+// Entry motion, run once per mount — the component drops `is-entering` on animationend,
+// so a later expand can't restart it. Mounting while collapsed is a no-op slide: the
+// implicit end keyframe resolves to the parked -100% the collapse rule already applies.
+.admin-sidebar-shell.is-entering .admin-sidebar {
+  --admin-sidebar-slide-from: -100%;
+  animation: admin-sidebar-in 0.25s ease;
+}
+
+// RTL parks the nav at the right edge, so off-screen is the other direction.
+body.rtl .admin-sidebar-shell.is-entering .admin-sidebar {
+  --admin-sidebar-slide-from: 100%;
+}
+
+@keyframes admin-sidebar-in {
+  from {
+    transform: translateX(var(--admin-sidebar-slide-from));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar-shell.is-entering .admin-sidebar {
+    animation: none;
+  }
+}
+
+.admin-sidebar__expand-fab-icon {
+  display: block;
+  font-size: 16px;
+}
+
+.admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 289px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--border-color);
+  background-color: var(--page-background-color);
+
+  // Height-bounded native scroll container so the nav scrolls internally instead of
+  // pushing the whole admin shell. Native (not PerfectScrollbar) so scroll-to-active can
+  // use scrollIntoView; scrollbar is hidden but scrolling stays intact.
+  &__scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__inner {
+    padding: 0 12px 24px;
+  }
+
+  // "Back to app" row — pinned above the search row, returns to the main application.
+  &__back-to-app {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 12px 0;
+    padding: 6px 8px;
+    border-radius: 8px;
+    color: var(--secondary-text-color);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+
+    &:hover {
+      color: var(--primary-color);
+      background-color: var(--neutral-lightest, #f3f4f6);
+    }
+  }
+
+  &__back-to-app-icon {
+    flex: none;
+    font-size: 14px;
+  }
+
+  &__back-to-app-label {
+    white-space: nowrap;
+  }
+
+  // Pinned search row — sits above the scroll view so it stays fixed while the nav
+  // list scrolls beneath it. Carries the horizontal padding the search field used to
+  // inherit from `&__inner`. The bottom gap lives here (not on the search-area) so the
+  // toggle on the same row centres against the field cleanly.
+  &__header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  // Reserves the resting field's footprint in flow and anchors the floating card.
+  // Kept at the input's height so the nav below never shifts when the card opens.
+  &__search-area {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+  }
+
+  // The card itself. Absolutely positioned so it overlays the nav (rather than
+  // pushing it) and grows downward from the field. At rest it's chrome-less — just
+  // the input. Open, it gains the white surface, border, radius and shadow.
+  &__search-panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    // Card surface (background / border / shadow / padding) eases in and out so the
+    // panel reveals smoothly alongside the recents list rather than snapping open.
+    transition:
+      background-color 0.24s ease,
+      border-color 0.24s ease,
+      box-shadow 0.24s ease,
+      padding 0.24s ease;
+  }
+
+  &__search-area.is-open &__search-panel {
+    padding: 0px 8px 8px 8px;
+    background-color: var(--page-background-color);
+    border-color: var(--border-color, #e5e9f0);
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(54, 70, 88, 0.2);
+  }
+
+  // While the card is open the field becomes a chrome-less header for the card:
+  // the tinted box, border and side padding all drop away so the search icon sits
+  // flush at the left edge and the close (×) button at the right.
+  &__search-area.is-open &__search-input {
+    &.ant-input-affix-wrapper,
+    .ant-input-affix-wrapper {
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      background-color: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+  }
+
+  &__search {
+    position: relative;
+  }
+
+  &__search-input {
+    width: 100%;
+
+    // Search field surface: #dfe5ed at 20% opacity. The class lands on the affix
+    // wrapper itself (MInput root) — so colour it via `&.ant-input-affix-wrapper`
+    // — but also cover the nested case for safety. `general.less` paints the
+    // wrapper white with !important, hence the !important here.
+    &.ant-input-affix-wrapper,
+    .ant-input-affix-wrapper {
+      background-color: rgba(223, 229, 237, 0.2) !important;
+    }
+
+    // Pin the field to the same 34px as the collapse toggle beside it. The class lands
+    // on the affix wrapper root, so size that (`&.ant-…`) — without it Ant's own vertical
+    // padding makes the wrapper taller than the fixed-height search row, dropping the
+    // field's centre below the toggle. With border-box the padding is already inside the
+    // 34px, so the inner input fills the wrapper (height 100%) rather than re-adding 34px
+    // on top, which would overflow.
+    &.ant-input-affix-wrapper,
+    .ant-input-affix-wrapper {
+      height: 34px;
+    }
+
+    // Inner input stays transparent so the wrapper's tint shows uniformly across the
+    // prefix/suffix (icon) areas instead of only behind the text — otherwise the sides
+    // read white while the centre is tinted.
+    input {
+      height: 100%;
+      background-color: transparent !important;
+    }
+  }
+
+  // Animated placeholder overlay — sits over the input's text area, aligned just
+  // after the search icon. Pinned to the input's exact 40px height (not the wrapper's,
+  // which can be taller) and clipped on every edge so the rising text never escapes
+  // the field. Non-interactive so the field underneath stays clickable.
+  &__search-hint {
+    position: absolute;
+    top: 0;
+    left: 38px;
+    right: 32px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  &__search-hint-text {
+    display: inline-block;
+    font-size: 13px;
+    line-height: 1.2;
+    color: var(--secondary-text-color);
+    white-space: nowrap;
+  }
+
+  // Open state strips the input's left padding, so the search icon shifts flush to
+  // the edge — pull the hint in to stay aligned with it, and leave room on the right
+  // for the close (×) button.
+  &__search-area.is-open &__search-hint {
+    left: 26px;
+    right: 28px;
+  }
+
+  // Close (×) button — only rendered while the card is open. Overlays the field's
+  // right edge where the side padding used to be. Raised above the input so it wins
+  // the click (Ant's affix/clear suffix occupies the same right-edge zone). Neutral at
+  // rest, darkening on hover.
+  &__search-close {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    z-index: 3;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font-size: 15px;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    color: var(--secondary-text-color);
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+
+    // Scale the cross icon to the button's font-size regardless of MIcon's own default.
+    .m-icon,
+    svg {
+      width: 1em;
+      height: 1em;
+      font-size: inherit;
+    }
+
+    &:hover {
+      color: var(--page-text-color);
+    }
+  }
+
+  &__overview {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    margin-top: 12px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--page-text-color);
+    border-radius: 6px;
+
+    // Match the tree rows' icon→label gap; that rule is scoped to the Ant menu,
+    // which this link sits outside of.
+    .admin-sidebar__item-icon + span {
+      margin-inline-start: 8px;
+    }
+
+    &:hover {
+      color: var(--page-text-color);
+      background-color: var(--neutral-lightest, #f3f4f6);
+    }
+
+    &.is-active {
+      color: var(--page-text-color);
+      background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+    }
+  }
+
+  &__group {
+    margin-top: 12px;
+  }
+
+  &__group-label {
+    padding: 0 10px;
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--secondary-text-color);
+  }
+
+  // Category / parent-row label text (used in MSubMenu titles).
+  &__cat-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  &__item-icon {
+    flex-shrink: 0;
+    // No margin here — the icon→label gap is set once via the label's
+    // margin-inline-start in the menu block below, so the two don't stack.
+    margin-right: 0;
+    font-size: 18px;
+    color: var(--secondary-text-color);
+  }
+
+  // ── Ant Design inline Menu (MMenu) overrides ──────────────────────────────
+  // The nav tree is an Ant inline menu (one per super-group). Every rule here is
+  // scoped to `.admin-sidebar__menu`, so the base MMenu used elsewhere (e.g. the
+  // main navbar) is untouched. The goal is to reproduce the original sidebar look
+  // exactly: `inline-indent` is 0 on the menu, so all indentation/guide-lines are
+  // set below. Active state is a precise route match exposed as an `.is-active`
+  // class on the link (Ant's selectedKeys can't be driven through the M wrappers),
+  // so the row that holds the active link is tinted.
+  &__menu {
+    &.ant-menu,
+    &.ant-menu-inline {
+      border-inline-end: 0 !important;
+      background-color: transparent !important;
+      color: var(--page-text-color);
+      font-size: 12px;
+    }
+
+    // Drop Ant's default grey fill on the root and every nested/open submenu list.
+    .ant-menu-sub,
+    .ant-menu-sub.ant-menu-inline,
+    .ant-menu-submenu > .ant-menu-sub {
+      background: transparent !important;
+    }
+
+    // Unhurried ease-out on a single user toggle — the branch settles rather than snaps.
+    // Opacity trails the height slightly so rows fade in after the space exists (and out
+    // before it closes), which reads as depth instead of a jump cut.
+    .ant-menu-sub,
+    .ant-menu-sub.ant-menu-inline,
+    .ant-motion-collapse {
+      transition:
+        height 0.34s cubic-bezier(0.22, 0.61, 0.36, 1),
+        opacity 0.26s cubic-bezier(0.22, 0.61, 0.36, 1) 0.04s !important;
+    }
+
+    // Search force-expands every matching branch and collapses them all back when the
+    // field clears — dozens of sub-lists animating at once, the bulk of the perceived
+    // lag. Cut to ~instant there (the flag outlives search mode so the collapse-on-clear
+    // is covered too). Tiny, not zero: Ant's collapseMotion finalises height on
+    // `transitionend`, so the hook must still fire. Chevron rotation stays animated.
+    .admin-sidebar.is-bulk-motion & {
+      .ant-menu-sub,
+      .ant-menu-sub.ant-menu-inline,
+      .ant-motion-collapse {
+        transition-duration: 0.001s !important;
+      }
+    }
+
+    // Shared row base — submenu titles (categories / parents) and leaf items.
+    // A fixed line-height (not a font-relative 1.4) keeps every row the same
+    // height even where deeper levels shrink the font-size, so all hover and
+    // selection highlights line up to the same height. Hover is NOT set here —
+    // it is applied per-target below so the top-level parent is excluded.
+    .ant-menu-submenu-title,
+    .ant-menu-item {
+      display: flex;
+      align-items: center;
+      // Pin every row (leaf items AND submenu/parent titles) to one explicit
+      // height with vertical centering. `!important` is required because Ant
+      // gives `.ant-menu-submenu-title` a taller height of its own, which would
+      // otherwise make parent rows (e.g. "Event Notifications") taller than leaf
+      // rows (e.g. "Auto Assignment"). Now every hover/selection box is 34px.
+      height: 34px !important;
+      min-height: 34px;
+      // width:auto + !important so the row fills its list's padded content box
+      // (the list's padding is what insets the highlight) — Ant's runtime cssinjs
+      // would otherwise force its own width and ignore the inset.
+      width: auto !important;
+      margin: 0 0 2px !important;
+      padding: 0 10px;
+      line-height: 20px;
+      border-radius: 4px;
+      color: var(--page-text-color);
+      transition: background-color 0.15s ease;
+    }
+
+    // Drop Ant's right-edge active bar and its default selected styling — active
+    // state is driven by the `.is-active` class instead.
+    .ant-menu-item::after {
+      display: none !important;
+    }
+
+    // Neutralise Ant's blue "selected/active" state (it follows internal clicks,
+    // and lights up the parent submenu title too) — our `.is-active` class drives
+    // the real active styling instead.
+    // Note: the hovered submenu state (.ant-menu-submenu-active) is intentionally
+    // NOT neutralised here — nested parents must keep their hover highlight. Only
+    // the selected state (a child route is active) is flattened to neutral.
+    .ant-menu-item-selected,
+    .ant-menu-item-active,
+    .ant-menu-item-selected .admin-sidebar__link,
+    .ant-menu-item-selected .ant-menu-title-content,
+    .ant-menu-submenu-selected > .ant-menu-submenu-title {
+      color: var(--page-text-color) !important;
+      background-color: transparent !important;
+    }
+
+    .ant-menu-item-selected .admin-sidebar__item-icon,
+    .ant-menu-item-selected .admin-sidebar__item-icon svg {
+      color: var(--secondary-text-color) !important;
+    }
+
+    // Hover highlight on every row at every depth — leaf items and submenu parents
+    // alike, including top-level category titles. Must sit AFTER the neutralisation
+    // above: same specificity, both !important, so source order decides — otherwise a
+    // category holding the active route would lose its hover.
+    .ant-menu-item:hover,
+    .ant-menu-submenu-title:hover {
+      color: var(--page-text-color) !important;
+      background-color: var(--neutral-lightest, #f3f4f6) !important;
+    }
+
+    // Title content holds the label (+ icon / chevron) and fills the row.
+    .ant-menu-title-content {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+    }
+
+    // Icon → label gap. Ant sets `.anticon + span { margin-inline-start }` on the
+    // label; override it to a tighter 8px (!important to beat Ant's runtime css).
+    // The label is a FlotoMarkedContent wrapper (.marked-content) when the nav is
+    // search-highlighted, so match that root too — otherwise the gap is lost the
+    // moment a leaf/parent label becomes a marked wrapper.
+    .admin-sidebar__item-icon + span,
+    .admin-sidebar__item-icon + .marked-content {
+      margin-inline-start: 8px !important;
+    }
+
+    // FlotoMarkedContent renders a wrapping <div class="marked-content"> around the
+    // label text. In the nav it stands in for the old label <span> as a flex item;
+    // min-width:0 lets it shrink so long titles truncate where a label carries the
+    // ellipsis styling (e.g. .admin-sidebar__cat-title) instead of overflowing the row.
+    .marked-content {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    // Leaf links fill their row so the whole row is clickable.
+    .admin-sidebar__link {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      color: inherit;
+      // Breathing room when scrollIntoView('nearest') anchors this row to an edge.
+      scroll-margin-block: 16px;
+
+      &:hover {
+        color: var(--page-text-color);
+      }
+
+      // Active = precise route match (see isLinkActive), not router-link-active,
+      // which would match every item sharing a path (query/param-only differences).
+      &.is-active {
+        font-weight: 500;
+        color: var(--page-text-color);
+      }
+    }
+
+    // Tint the leaf row that holds the active link (precise match), and match its
+    // icon colour. !important so it wins over Ant's selected-state neutralisation.
+    .ant-menu-item:has(.admin-sidebar__link.is-active) {
+      // Theme-aware active tint — follows --primary instead of a fixed blue.
+      background-color: color-mix(in srgb, var(--primary) 12%, transparent) !important;
+
+      .admin-sidebar__item-icon {
+        color: var(--page-text-color) !important;
+      }
+    }
+
+    // Parent-row label (optionally with an icon) takes the space; chevron sits right.
+    .admin-sidebar__row {
+      display: inline-flex;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+      scroll-margin-block: 16px;
+    }
+
+    // Our own chevron replaces Ant's arrow and rotates when the branch is open.
+    .ant-menu-submenu-arrow {
+      display: none !important;
+    }
+
+    .admin-sidebar__chevron {
+      flex-shrink: 0;
+      margin-left: auto;
+      font-size: 14px;
+      color: var(--secondary-text-color);
+      transition: transform 0.15s ease;
+    }
+
+    .ant-menu-submenu-open > .ant-menu-submenu-title .admin-sidebar__chevron {
+      transform: rotate(-90deg);
+    }
+
+    // ── Indentation per depth (inline-indent is 0; controlled entirely here) ──
+    // L1 leaf: a category flattened to a single row (see `soloItem`). Ant inlines
+    // padding-left:0 on inline menu items, so restore the same inset the L1 category
+    // titles get below — otherwise its icon sits left of every heading's label.
+    & > .ant-menu-item {
+      padding-left: 10px !important;
+    }
+
+    & > .ant-menu-submenu {
+      // L1: category header — flush, like the original cat-header.
+      > .ant-menu-submenu-title {
+        padding-left: 10px !important;
+      }
+
+      // L2 container: the list carries the indent (left) and a small right inset,
+      // so the highlight box starts close to the icon and stops short of the edge
+      // — a hugging pill, not a full-width bar. The item's own padding-left stays
+      // small (10px = box edge → icon). 20 (list) + 10 (item) = 30, so the icon
+      // position is unchanged.
+      > .ant-menu-sub {
+        padding-left: 20px !important;
+        padding-right: 8px !important;
+
+        > .ant-menu-item,
+        > .ant-menu-submenu > .ant-menu-submenu-title {
+          padding-left: 10px !important;
+        }
+
+        // L3 container: sub-items beneath an item — vertical guide line. margin
+        // reduced by the 20px the L2 list now adds, so children stay aligned.
+        > .ant-menu-submenu > .ant-menu-sub {
+          margin-left: 15px;
+          padding-left: 8px;
+          border-left: 1px solid var(--border-color);
+
+          > .ant-menu-item,
+          > .ant-menu-submenu > .ant-menu-submenu-title {
+            padding-left: 12px !important;
+            font-size: 12px;
+            color: var(--page-text-color) !important;
+          }
+
+          // L4 container: 3rd-level sub-items — sit a little deeper.
+          > .ant-menu-submenu > .ant-menu-sub {
+            margin-left: 12px;
+
+            > .ant-menu-item {
+              padding-left: 12px !important;
+              font-size: 12px;
+              color: var(--page-text-color);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Rotating search-hint transition: each phrase rises up from the bottom and fades
+// in, while the outgoing phrase lifts away to the top and fades out.
+.search-hint-rise-enter-active,
+.search-hint-rise-leave-active {
+  transition:
+    transform 0.45s ease,
+    opacity 0.45s ease;
+}
+
+.search-hint-rise-enter-from {
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+.search-hint-rise-leave-to {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+
+// Recents reveal: the list unfurls downward from behind the search field — max-height
+// grows from 0 while it eases down and fades in, and reverses on close. The cap is set
+// above any realistic list height (the inner list itself stops at ~156px) so the motion
+// runs the full distance without clipping content. overflow:hidden keeps rows tucked
+// inside the growing/shrinking box during the slide.
+// Anchored to the top edge so the card reads as unrolling out from under the field
+// rather than growing from its centre; opacity leads the height so it is already
+// visible as it travels. Leave is quicker than enter — dismissal should feel decisive.
+.admin-recents-enter-active,
+.admin-recents-leave-active {
+  overflow: hidden;
+  transform-origin: top center;
+}
+
+.admin-recents-enter-active {
+  transition:
+    max-height 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.24s ease-out,
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.admin-recents-leave-active {
+  transition:
+    max-height 0.28s cubic-bezier(0.4, 0, 1, 1),
+    opacity 0.2s ease-in,
+    transform 0.28s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.admin-recents-enter-from,
+.admin-recents-leave-to {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-10px) scaleY(0.96);
+}
+
+.admin-recents-enter-to,
+.admin-recents-leave-from {
+  max-height: 260px;
+  opacity: 1;
+  transform: translateY(0) scaleY(1);
+}
+
+// Rows cascade in behind the unfurling card, top row first, so the reveal reads as the
+// list arriving rather than a block appearing. Capped at 6 — past that the stagger is
+// off-screen anyway and later rows would lag noticeably behind the card.
+.admin-recents-enter-active .admin-sidebar__recent-item {
+  animation: admin-recents-row-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.admin-recents-row-stagger(@i) when (@i =< 6) {
+  .admin-recents-enter-active .admin-sidebar__recent-item:nth-child(@{i}) {
+    animation-delay: (@i * 0.04s);
+  }
+  .admin-recents-row-stagger(@i + 1);
+}
+.admin-recents-row-stagger(1);
+
+@keyframes admin-recents-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+// "Recently Used" list — lives inside the floating search card (rendered within the
+// sidebar DOM, so scoped under .admin-sidebar).
+.admin-sidebar {
+  &__recents {
+    margin-top: 6px;
+  }
+
+  &__recents-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 8px;
+  }
+
+  &__recents-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--page-text-color);
+  }
+
+  // "Clear all" text button — sits opposite the label. Quiet by default, picks up the
+  // accent colour on hover so it reads as a low-emphasis action, not a primary button.
+  &__recents-clear {
+    padding: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--secondary-text-color, #5b6b82);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: var(--primary, #2563eb);
+    }
+  }
+
+  // Cap the visible height at ~4 rows so the card never grows too tall; the rest of
+  // the recent items scroll inside the FlotoScrollView instead of stretching the
+  // sidebar. The scroll wrapper owns the height bound — PerfectScrollbar renders its
+  // own slim rail, so no native overflow/scrollbar styling lives on the list.
+  &__recents-scroll {
+    max-height: 156px;
+  }
+
+  // Vertical list of recently used destinations — icon + label per row, with the
+  // hovered row picking up a light neutral fill (matches the active nav highlight).
+  &__recents-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // Row + its overlaid delete button share this positioning context so the button can
+  // pin to the row's right edge. Hovering anywhere on the item reveals the delete.
+  &__recent-item {
+    position: relative;
+
+    &:hover .admin-sidebar__recent-remove {
+      opacity: 1;
+    }
+  }
+
+  &__recent-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 13px;
+    color: var(--secondary-text-color, #5b6b82);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+
+    &:hover {
+      color: var(--page-text-color, #1f2d3d);
+      background-color: var(--neutral-lightest, #f3f4f6);
+
+      .admin-sidebar__recent-row-icon {
+        color: var(--page-text-color, #1f2d3d);
+      }
+    }
+  }
+
+  // Per-row delete. Absolutely positioned over the row's right edge and hidden until the
+  // row is hovered (or focused, for keyboard users). Carries the hover fill behind it so
+  // it reads cleanly over a long, ellipsised label.
+  &__recent-remove {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    color: var(--secondary-text-color, #5b6b82);
+    background: var(--neutral-lightest, #f3f4f6);
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition:
+      opacity 0.15s ease,
+      color 0.15s ease,
+      background-color 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--page-text-color, #1f2d3d);
+      background-color: var(--neutral-lighter, #e5e7eb);
+      opacity: 1;
+    }
+  }
+
+  &__recent-row-icon {
+    flex-shrink: 0;
+    margin-right: 12px;
+    font-size: 16px;
+    color: var(--secondary-text-color);
+    transition: color 0.15s ease;
+  }
+
+  &__recent-row-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// ── 2. Admin hub (overview layout) ───────────────────────────────────────────
+.admin-hub {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+
+  // Bound the scroll view so the hub scrolls internally, independent of the sidebar.
+  &__scroll {
+    flex: 1;
+    min-height: 0;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 24px 24px;
+  }
+
+  &__flat {
+    margin-bottom: 32px;
+  }
+
+  &__flat-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--page-text-color);
+  }
+}
+
+// ── 3. Admin page header ─────────────────────────────────────────────────────
+.admin-page-header {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 24px;
+
+  // Title + meta stacked to the right of the collapse toggle.
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+    color: var(--page-text-color);
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__desc {
+    margin: 0;
+    font-size: 11px;
+    color: var(--secondary-text-color);
+  }
+
+  &__guide-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    // Keep the link colour fixed on hover — the global `a:hover` rule (higher
+    // specificity than this class) would otherwise repaint it to
+    // --page-link-color. Only the opacity should react to hover.
+    &:hover {
+      color: var(--primary);
+    }
+  }
+
+  &__guide-icon {
+    flex-shrink: 0;
+  }
+}
+
+// ── 4. Admin category section (accordion) ────────────────────────────────────
+.admin-category-section {
+  margin-bottom: 20px;
+
+  &__panel {
+    overflow: hidden;
+    border-radius: 12px !important;
+    background-color: #f6f9fc;
+    transition: background-color 0.15s ease;
+
+    // Closed accordions deepen on hover; the open one keeps its base tint.
+    &:not(.ant-collapse-item-active):hover {
+      background-color: color-mix(in srgb, #f6f9fc 94%, #000);
+    }
+
+    // No elevation on the open panel — drop any shadow under the content.
+    &.ant-collapse-item-active,
+    .ant-collapse-content {
+      box-shadow: none !important;
+    }
+
+    // Drop the global collapse borders so the open panel reads as one clean
+    // tinted block (no top divider under the header, no bottom rule). The
+    // borderless-collapse `:last-child` rule in general.less is (0,3,0)
+    // !important, so the doubled `.ant-collapse-item` class outranks it.
+    &.ant-collapse-item.ant-collapse-item:last-child {
+      border-bottom: 0 !important;
+    }
+
+    .ant-collapse-content {
+      border-top: 0 !important;
+    }
+
+    .ant-collapse-header {
+      align-items: flex-start;
+      padding: 16px 20px;
+    }
+
+    .ant-collapse-content-box {
+      padding: 0 20px 20px;
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    // Squared to the title + description block height.
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    font-size: 16px;
+    color: var(--primary);
+    background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 16px;
+    margin-bottom: 0 !important;
+    font-weight: 500;
+    color: var(--page-text-color);
+  }
+
+  &__subtitle {
+    margin: 0;
+    font-size: 12px;
+    color: var(--secondary-text-color);
+  }
+
+  &__chevron {
+    color: var(--secondary-text-color);
+  }
+}
+
+[data-theme='dark-theme'] .admin-category-section__panel {
+  background-color: #172336;
+
+  &:not(.ant-collapse-item-active):hover {
+    background-color: color-mix(in srgb, #172336 88%, #fff);
+  }
+}
+
+// ── 5. Admin module card (overview tab card content) ─────────────────────────
+// The link wraps the card so the whole surface is clickable; the surface look
+// (border, radius, hover-lift shadow) comes from `.m-interactive-card` in
+// general.less, while these rules style the card's inner content.
+.admin-module-card {
+  display: flex;
+  height: 100%;
+
+  &__surface {
+    width: 100%;
+
+    // Roomier card body: 20px vertical / 16px horizontal.
+    .ant-card-body {
+      padding: 16px 16px;
+    }
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    color: var(--primary);
+    background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  // On card hover the icon chip fills with primary and the glyph flips to the
+  // page background colour — the theme-aware inverse of --primary, so it stays
+  // readable in both themes (white glyph on dark primary in light mode; dark
+  // glyph on the light primary in dark mode). --color-white was undefined and
+  // resolved to the inherited light text colour, washing out in dark mode.
+  &__surface:hover &__icon {
+    color: var(--page-background-color);
+    background-color: var(--primary);
+  }
+
+  &__title-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    display: block;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--page-text-color);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__desc-wrap {
+    margin-top: 12px;
+  }
+
+  &__desc {
+    // margin: 0;
+    // Figma: 11px / 15px line-height, "Tab Text Color" (#7b8fa5).
+    font-size: 11px;
+    line-height: 15px;
+    color: var(--secondary-text-color);
+  }
+
+  @media (min-width: 1440px) {
+    &__icon {
+      width: 28px;
+      height: 28px;
+      font-size: 11px;
+    }
+
+    &__title {
+      font-size: 14px;
+      line-height: 18px;
+    }
+
+    &__desc {
+      font-size: 12px;
+      line-height: 18px;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    &__title {
+      font-size: 15px;
+    }
+
+    &__desc {
+      font-size: 13px;
+    }
+  }
+}
+
+// ── Product tour (driver.js) ────────────────────────────────────────────────
+// The tour card itself is styled with Tailwind utilities on the component
+// (admin-tour.vue). The only thing Tailwind can't express on driver's
+// body-level DOM lives here: recoloring the pointer arrow to the card surface.
+// The highlighted area is shown by driver's dimmed cut-out alone (no outline).
+.admin-tour-popover {
+  .driver-popover-arrow-side-left.driver-popover-arrow {
+    border-left-color: var(--tooltip-background-color);
+  }
+
+  .driver-popover-arrow-side-right.driver-popover-arrow {
+    border-right-color: var(--tooltip-background-color);
+  }
+
+  .driver-popover-arrow-side-top.driver-popover-arrow {
+    border-top-color: var(--tooltip-background-color);
+  }
+
+  .driver-popover-arrow-side-bottom.driver-popover-arrow {
+    border-bottom-color: var(--tooltip-background-color);
+  }
+
+  // Admin card only: the detail card keeps its Tailwind white tiers.
+  &--admin .admin-tour-points {
+    color: var(--tour-point-color);
+    margin-bottom: 12px !important;
+  }
+
+  // Un-layered span/strong colour rules beat the utilities, so the label and icon tiers live here.
+  &--detail .admin-tour-points {
+    strong {
+      color: var(--color-white);
+    }
+
+    .ti {
+      color: color-mix(in srgb, var(--color-white) 80%, transparent);
+    }
+  }
+}
+
+.admin-sidebar__menu .ant-menu-item:hover,
+.admin-sidebar__menu .ant-menu-submenu .ant-menu-submenu-title:hover {
+  color: var(--page-text-color) !important;
+}

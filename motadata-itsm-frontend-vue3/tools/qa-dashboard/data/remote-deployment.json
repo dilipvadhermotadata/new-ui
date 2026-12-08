@@ -1,0 +1,660 @@
+{
+  "name": "Remote Deployment",
+  "stats": { "pages": 4, "features": 150, "tests": 181, "improvements": 53 },
+  "pg": [
+    { "id": "rd", "name": "Remote Deployment", "icon": "&#128640;", "color": "var(--ac)" }
+  ],
+  "features": [
+    {
+      "id": "rd-list",
+      "title": "Deployment List",
+      "icon": "&#128196;",
+      "group": "rd",
+      "route": "/remote-deployment/:configType",
+      "groups": [
+        {
+          "name": "Access & Page Load",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "Navigate to /remote-deployment/<configType> where configType is one of patch_remote_deployment, packages_remote_deployment, registry_remote_deployment, asset_configuration. The configType drives which columns, tabs, bulk actions, and form fields render." },
+            { "tag": "PAGE LOAD", "text": "On mount, pageMethods.fetchPage(moduleName) loads saved searches and preferences for this exact module name; if route.params.qualification matches a saved search systemName, that search is auto-selected." },
+            { "tag": "PAGE LOAD", "text": "Previous page pointer is restored from remoteDeploymentPageData.current so that returning from a detail view lands on the same page the user left." },
+            { "tag": "PAGE LOAD", "text": "FlotoCrudContainer fires fetchData(limit, offset, sortedColumn) which calls searchRemoteDeploymentApi with the current search criteria, list size, offset, and the active sort column." }
+          ]
+        },
+        {
+          "name": "Header & Toolbar",
+          "items": [
+            { "tag": "HEADER", "text": "Page title reads {Patches|Packages|Registry|Asset Configurations} (plural form of the configType resource) via tc(moduleName, 2)." },
+            { "tag": "HEADER", "text": "Back-link is shown only when the backLink prop is passed (e.g., navigated from a dashboard widget)." },
+            { "tag": "TOOLBAR", "text": "FlotoSearchSelector renders next to the title — users can pick from saved searches, pin favourites (allow-pin), and persist the last-used selection. Hidden when searchTitle prop is passed (dashboard-drill-in mode)." },
+            { "tag": "TOOLBAR", "text": "If searchTitle prop is set (drill-in context), a plain label is rendered in place of the search selector (e.g., 'Deployments for Server-42')." },
+            { "tag": "HEADER", "text": "Refresh button (circular, sync icon) in the header action area — clicking calls refreshList() to re-fetch from the server. Has tooltip 'Refresh'." },
+            { "tag": "HEADER", "text": "ColumnSelector icon — opens a popover listing all available columns; selecting/deselecting updates user preferences via updateModulePreference({moduleName, columns}) and re-fetches." },
+            { "tag": "HEADER", "text": "'Create {configType}' primary button links to /remote-deployment/:configType/create." },
+            { "tag": "TOOLBAR", "text": "FlotoSearchBar (qualification builder) below the header — hidden when dashboardModuleName is set. Keywords are disabled (allow-keywords=false); criteria persist across navigations (persist-criteria). Changing the search refreshes the list." }
+          ]
+        },
+        {
+          "name": "Table Columns",
+          "items": [
+            { "tag": "TABLE", "text": "ID column (100px, sortable, always visible, disabled from de-select): renders name (system identifier) as a ResourceListTitle link to the detail view — only linked when archived === false." },
+            { "tag": "TABLE", "text": "Name column (250px, not sortable, always visible): shows displayName or --- if empty." },
+            { "tag": "TABLE", "text": "Status column (150px, sortable, always visible): renders a DeploymentStagePicker disabled — visually a coloured stage tag for draft/ready_to_deploy/in_progress/completed/partial_completed/expired/cancelled. Clicking does nothing (disabled)." },
+            { "tag": "TABLE", "text": "Configuration Type column (150px, sortable, always visible): ConfigurationTypePicker disabled — shows Install or Uninstall badge." },
+            { "tag": "TABLE", "text": "Deployment Policy column (150px, sortable, always visible for patch/packages/asset-configuration; hidden for registry): DeploymentPolicyPicker disabled — shows the policy name." },
+            { "tag": "TABLE", "text": "Total Installations column (150px, not sortable, always visible): shows item.totalInstallations or ---." },
+            { "tag": "TABLE", "text": "Install After column (150px, sortable, always visible): shows formatted datetime via datetime(item.installAfterTime); shows --- when installAfterTime === 0." },
+            { "tag": "TABLE", "text": "Expiry Date column (150px, sortable, always visible): formatted datetime or --- when expireTime === 0." },
+            { "tag": "TABLE", "text": "Created Date column (150px, sortable, hidden by default): formatted datetime(item.createdAt)." },
+            { "tag": "TABLE", "text": "Last Updated Date column (150px, sortable, hidden by default): formatted datetime(item.updatedAt)." },
+            { "tag": "TABLE", "text": "Task Type column (150px, not sortable, hidden by default, only for Patch or Asset Configuration): resolves item.origin via originOptions() to Manual Remote Deploy Request / Patch Test Task / Auto Patch Deploy Task." },
+            { "tag": "TABLE", "text": "Created By column (150px, not sortable, hidden by default): renders FlotoUserDrawer by createdById — shows avatar + name and opens a user info drawer when clicked." },
+            { "tag": "TABLE", "text": "Last Updated By column (220px, sortable, hidden by default, not available for registry): renders FlotoUserDrawer with lastUpdatedByData." },
+            { "tag": "TABLE", "text": "Row checkboxes allow multi-select; selected-row highlight applies via active-item class. Active-cursor class follows keyboard navigation." },
+            { "tag": "TABLE", "text": "Pagination footer: ant-pagination with total text flex-grown left. The container uses allow-keyboard-navigation for arrow keys / Enter to open rows." },
+            { "tag": "TABLE", "text": "Empty state: FlotoCrudContainer with show-no-data=false on the outer container — the inner ListTable has show-no-data so the no-data illustration only appears when list is non-null and empty." }
+          ]
+        },
+        {
+          "name": "Row Actions & Navigation",
+          "items": [
+            { "tag": "ROW ACTION", "text": "Click a row to open the detail view via handleItemSelected — pushes /:configType/:id. Archived rows have their name column link disabled." },
+            { "tag": "ROW ACTION", "text": "Clicking the Name column also triggers ResourceListTitle link which supports Ctrl+Click / Cmd+Click to open in a new tab (external-link internal-link)." }
+          ]
+        },
+        {
+          "name": "Bulk Actions",
+          "items": [
+            { "tag": "BULK ACTION", "text": "When one or more rows are selected, BulkActionMenu renders with Archive and Cancel Deployment (default mode) OR Delete (archive-filtered mode)." },
+            { "tag": "BULK ACTION", "text": "Archive — opens confirm modal 'Are you sure you want to archive these {resource}?'. Confirming calls bulkDeleteApi(moduleName, ids, {configType, forceDelete=false}); any failed items populate the bulk-update-error drawer." },
+            { "tag": "BULK ACTION", "text": "Cancel Deployment — opens confirm modal 'Are you sure you want to cancel these {resource}?'. Confirming calls bulkUpdateApi(moduleName, ids, {remoteDeployStage: 'cancelled'}, {configType})." },
+            { "tag": "BULK ACTION", "text": "Delete (only when the current search includes the 'archived' qualification, i.e. isArchivedQualExist) — calls bulkDeleteApi with forceDelete=true for permanent deletion." },
+            { "tag": "BULK ACTION", "text": "After any bulk mutation, refreshList() fires; rows that failed are shown in a dismissable error banner." }
+          ]
+        },
+        {
+          "name": "Bulk Update Error Banner + Drawer",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "When a bulk action returns failures, a red MAlert banner appears above the list with text '{count} {resource} failed to update' and a dismiss (x) icon." },
+            { "tag": "ROW ACTION", "text": "Banner includes a 'View Error Details' link with chevron-right icon that opens the BulkUpdateErrorDrawer." },
+            { "tag": "DRAWER", "text": "Bulk Update Error Drawer — title shows '{count} {resource} failed to update'. Renders a sticky-header resizable table with columns: {moduleName} (ResourceListTitle linking to the deployment, opens in new tab), Error (failure message, full text on hover via title). Close button at the bottom." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rd-create",
+      "title": "Create Deployment",
+      "icon": "&#10133;",
+      "group": "rd",
+      "route": "/remote-deployment/:configType/create",
+      "groups": [
+        {
+          "name": "Page Load & Pre-fill",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "On mount, inspects history.state for optional pre-fill keys: patchId, patchIds, agentId, agentIds, action. This lets other modules (e.g., Patch List, Computer List) deep-link to 'Deploy now' with context." },
+            { "tag": "PAGE LOAD", "text": "If patchId in history state: fetches missing patches' computers via searchComputerBasedOnPatchApi(patchId, 'missing', {}), pre-populates patchIds=[+patchId] and agentIds=[...computers]. Disables Save as Draft (canSaveAsDraft=false) because this is a one-shot context." },
+            { "tag": "PAGE LOAD", "text": "If agentId in history state: fetches missing patches via searchPatchBasedOnComputerApi and pre-populates both agentIds and patchIds symmetrically. Also disables Save as Draft." },
+            { "tag": "PAGE LOAD", "text": "If patchIds/agentIds arrays are in history state (multi-selection context), pre-populate both arrays directly. Also disables Save as Draft." },
+            { "tag": "PAGE LOAD", "text": "Default values: action='install', configType=<resolved from moduleName> — for registry_remote_deployment the configType is registry, otherwise from remoteDeploymentModuleMap()." }
+          ]
+        },
+        {
+          "name": "Header",
+          "items": [
+            { "tag": "HEADER", "text": "Title reads 'Create {patch|package|registry} Deployment' — resolves via tc(remoteDeploymentModuleMap()[moduleName]) (e.g., 'Create Patch Deployment')." },
+            { "tag": "HEADER", "text": "Back-link routes to the list /remote-deployment/:configType." },
+            { "tag": "HEADER", "text": "Publish primary button (id publish-btn) — submits the form with remoteDeployStage='ready_to_deploy'. Shows spinner via :loading='publish && processing'." },
+            { "tag": "HEADER", "text": "Save as Draft button (id saveas-draft-btn) — submits with remoteDeployStage='draft'. Hidden when canSaveAsDraft=false (deep-linked context). Spinner via :loading='!publish && processing'." },
+            { "tag": "HEADER", "text": "Cancel button (id cancel-btn, default variant) — navigates back to the list without saving." }
+          ]
+        },
+        {
+          "name": "General Fields",
+          "items": [
+            { "tag": "FORM", "text": "Name (id subject-<guid>, v-model displayName): required, short_text (max 100). Auto-focused on mount. Optionally shows a KeywordSelector popover (via #before-input) when moduleName && allowedKeyword — lets users insert workflow keywords like ${ticket.subject} into the name." },
+            { "tag": "FORM", "text": "Install After (id install-after-time-picker): date-time picker with min-date=Moment().valueOf() — cannot be earlier than now. Hidden when disableComputerSelection=true. Optional." },
+            { "tag": "FORM", "text": "Expiry Date (id expire-time-picker): date-time picker with min-date=Moment().valueOf(). Hidden when disableComputerSelection=true. Optional." },
+            { "tag": "FORM", "text": "Configuration Type (id action-radio): radio group as-button with options Install and Uninstall. Hidden for registry_remote_deployment (registry doesn't have uninstall). Default is install. Changing this resets patchIds, agentIds, packagesIds, computerScopeRests and re-fetches the patch and computer selection components." }
+          ]
+        },
+        {
+          "name": "Patch Section (Patch Deployment only)",
+          "items": [
+            { "tag": "FORM", "text": "Section heading 'Patches' + divider appears only when moduleName === 'patch_remote_deployment'." },
+            { "tag": "FORM", "text": "Patches (id patch-ids-input): required. Renders PatchSelectionComponent with patch-action-type='missing_patches' when action=install, 'installed_patches' when action=uninstall. The list has searchable rows, selection checkboxes, dynamic height via calculateTableHeight(length)." },
+            { "tag": "FORM", "text": "Changing patchIds clears agentIds (agents were filtered by patch) and refreshes the computer selection, incrementing renderCount to force remount of PatchSelectionComponent." }
+          ]
+        },
+        {
+          "name": "Packages Section (Package Deployment only)",
+          "items": [
+            { "tag": "FORM", "text": "Section heading 'Packages' + divider appears only when moduleName === 'packages_remote_deployment'." },
+            { "tag": "FORM", "text": "Packages (id packages-ids-input): required. Renders PackagesSelectionComponent — searchable package list, dynamic height, selection checkboxes." },
+            { "tag": "FORM", "text": "Changing packagesIds clears agentIds and refreshes computer selection." }
+          ]
+        },
+        {
+          "name": "Registry Section (Registry Deployment only)",
+          "items": [
+            { "tag": "FORM", "text": "Section heading 'Registry Templates' + divider appears only when moduleName === 'registry_remote_deployment'." },
+            { "tag": "FORM", "text": "Registry Templates (id registry-ids-input): required. Renders RegistrySelectionComponent — searchable registry template list." }
+          ]
+        },
+        {
+          "name": "Target Computers Section",
+          "items": [
+            { "tag": "FORM", "text": "Section heading 'Target Computers' with count preview + divider appears only when at least one config item is selected (isSelectedConfigItems) and disableComputerSelection=false." },
+            { "tag": "FORM", "text": "Target Preview drawer trigger (inline next to heading) — renders only when agentIds.length > 0 || computerScopeRests.length > 0. Opens a TargetPreviewDrawer showing resolved target computers for the current patches/packages selection." },
+            { "tag": "FORM", "text": "Remote Offices (id computer-scope-rests-input, v-model computerScopeRests): renders DeploymentTargetComponent — lets the user select entire remote offices (with optional platform/sub-qualifications) as deployment targets. Optional." },
+            { "tag": "FORM", "text": "Computers (id agent-ids-input, v-model agentIds): renders ComputerSelectionComponent with mode-specific fetching: for patch deployments, fetchComputerFn calls searchComputerForDeployRequestApi filtered to computers that have the selected patches as install-candidates; for packages, fetchPackageComputerFn calls searchComputerForPackageDeployRequestApi with package IDs. Registry mode uses default fetching with include-platform-qual=true." },
+            { "tag": "FORM", "text": "Computer selection supports bulk actions (allow-bulk-action), selectable rows, and respects platform qualifiers for registry/packages modes." }
+          ]
+        },
+        {
+          "name": "Configuration Settings Section",
+          "items": [
+            { "tag": "FORM", "text": "Section heading 'Configuration Settings' + divider always visible." },
+            { "tag": "FORM", "text": "Deployment Policy (id deployment-policy-id-input): required, renders a custom DeploymentPolicyFormItem that wraps DeploymentPolicyPicker as-input." },
+            { "tag": "FORM", "text": "Above the picker, if a policy is selected, a 'View Details' link appears — clicking fetches the policy via readDeploymentPoliciesApi({id}) and opens a read-only FlotoDrawerForm titled 'View Deployment Policy' containing the full DeploymentPolicyForm disabled, with a Done button." },
+            { "tag": "FORM", "text": "Notify To (id notified-technicians-picker, v-model notifiedTechnicians): renders FlotoTechnicianPicker with multiple and mandatory-selection — requires at least one technician. Optional label." },
+            { "tag": "FORM", "text": "Retry Failed Configuration (id enable-retry-for-fail-switch, v-model:checked enableRetryForFail): MSwitch small size — toggles whether to retry failed deployments. Optional." },
+            { "tag": "FORM", "text": "Retry Count (id retry-count-input): number input, precision 0, required|max_value:5|min_value:0. Visible only when enableRetryForFail=true. Allows 0-5 retry attempts." }
+          ]
+        },
+        {
+          "name": "Form Submission (Create)",
+          "items": [
+            { "tag": "FORM", "text": "On Publish click: publish=true, form validates, submit calls createApi({...payload, remoteDeployStage: 'ready_to_deploy'}, moduleName). On success, navigates to /remote-deployment/:configType/:id (view page)." },
+            { "tag": "FORM", "text": "On Save as Draft click: publish=false, submit calls createApi({...payload, remoteDeployStage: 'draft'}, moduleName). On success, navigates to the view page." },
+            { "tag": "FORM", "text": "Validation errors are shown inline under each field via FlotoFormItem. The offending button retains focus; no API call fires when required fields are empty." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rd-edit",
+      "title": "Edit Deployment",
+      "icon": "&#128393;",
+      "group": "rd",
+      "route": "/remote-deployment/:configType/edit/:id",
+      "groups": [
+        {
+          "name": "Page Load",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "On mount, getApi(id, configType) fetches the deployment. While loading, a FlotoContentLoader skeleton of shape 'form' renders." },
+            { "tag": "PAGE LOAD", "text": "If fetch fails (404, 403, invalid id), the user is redirected to the 404 route via router.replace({name: '404'})." },
+            { "tag": "PAGE LOAD", "text": "Page is accessible only when the deployment is in draft stage — the detail view only shows the pencil/edit icon when remoteDeployStage === 'draft'. (Reaching this URL directly for a non-draft deployment still loads the form but users shouldn't reach it through normal UI flow.)" }
+          ]
+        },
+        {
+          "name": "Header",
+          "items": [
+            { "tag": "HEADER", "text": "Title reads 'Edit Deployment' (t('edit_deployment'))." },
+            { "tag": "HEADER", "text": "Back-link routes to the view page /remote-deployment/:configType/:id (not the list)." },
+            { "tag": "HEADER", "text": "Publish, Save as Draft, and Cancel buttons are identical to Create, but Save as Draft is always visible on edit (no canSaveAsDraft gating)." }
+          ]
+        },
+        {
+          "name": "Form Body",
+          "items": [
+            { "tag": "FORM", "text": "Same RemoteDeploymentForm as Create, pre-populated with the loaded deployment. Validation rules and conditional sections (patch/package/registry) render based on the loaded configType and action." },
+            { "tag": "FORM", "text": "Update via Publish calls updateApi({...payload, remoteDeployStage: 'ready_to_deploy'}, configType); draft calls the same with 'draft'. On success, navigates back to the view page." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rd-detail",
+      "title": "Deployment Detail (View)",
+      "icon": "&#128269;",
+      "group": "rd",
+      "route": "/remote-deployment/:configType/:id",
+      "groups": [
+        {
+          "name": "Header & Navigation",
+          "items": [
+            { "tag": "HEADER", "text": "Top banner: FlotoPageHeader with the deployment's displayName as title, a pill next to the title showing the module-specific icon (patch-deployment / cube / registry-deployment) followed by the system name." },
+            { "tag": "HEADER", "text": "Below the title: creator avatar (via FlotoUserDrawer show-avatar), clock icon with created-at datetime + relative time (e.g., '2h ago'), and the SystemTagsRow showing the Configuration Type tag (orange) with 'Configuration Type: Install/Uninstall' label." },
+            { "tag": "NAV", "text": "Back button (FlotoBackButton) returns to backLink or the deployment list." },
+            { "tag": "NAV", "text": "Previous arrow button — shown only when a previous row exists in the cached page list. Clicking navigates to that row's detail page. Listens to the previous-page keyboard event on the event bus." },
+            { "tag": "NAV", "text": "Next arrow button — symmetric to Previous; listens to next-page event. When both exist, the two buttons are visually joined (shared border radius)." },
+            { "tag": "HEADER", "text": "In draft stage, a pencil icon appears next to the title — links to the edit page. Hidden for all other stages." },
+            { "tag": "HEADER", "text": "Refresh button (circular, sync icon) — refreshes the deployment and re-renders the active tab if it's one of the refreshable tabs. Has tooltip 'Refresh'." },
+            { "tag": "HEADER", "text": "Publish Deployment button — visible only when remoteDeployStage === 'draft'. Clicking calls update({remoteDeployStage: 'ready_to_deploy'}) which opens the Confirm Publish modal." }
+          ]
+        },
+        {
+          "name": "Action Menu (ellipsis)",
+          "items": [
+            { "tag": "ROW ACTION", "text": "Update Configuration — visible only when remoteDeployStage === 'ready_to_deploy'. Opens a 60%-width drawer (see below)." },
+            { "tag": "ROW ACTION", "text": "Cancel Deployment — visible when stage is ready_to_deploy, draft, or in_progress. Opens a confirm modal 'Are you sure you want to cancel this {resource}?'. On confirm, calls updateApi({remoteDeployStage: 'cancelled'}) after an optional note-rules drawer." },
+            { "tag": "ROW ACTION", "text": "Archive — visible when stage is cancelled, expired, or completed. Confirm modal 'Are you sure you want to archive this {resource}?'. On confirm, calls deleteApi and emits delete up to the parent which routes back." }
+          ]
+        },
+        {
+          "name": "Confirm Publish Modal",
+          "items": [
+            { "tag": "MODAL", "text": "Opened automatically when the Publish button is clicked from detail or from the Publish action in the create/edit forms (for already-published stages). Shows a green check-circle icon and the message 'Are you sure? You want to publish deployment'." },
+            { "tag": "MODAL", "text": "Confirming fires confirmPublish() which calls update({remoteDeployStage: 'ready_to_deploy'}, forceUpdate=true) — bypassing the second confirm loop. Cancelling closes the modal." }
+          ]
+        },
+        {
+          "name": "Update Configuration Drawer (60%)",
+          "items": [
+            { "tag": "DRAWER", "text": "Drawer opens from the Update Configuration action menu item. Header reads 'Update Configuration'. Form fields arranged in 2 columns (:size='6' each)." },
+            { "tag": "DRAWER", "text": "Name (id display-name-input): required." },
+            { "tag": "DRAWER", "text": "Deployment Policy (id deployment-policy-id-picker): required, DeploymentPolicyPicker as-input." },
+            { "tag": "DRAWER", "text": "Install After (id install-after-time-picker): date-time picker, min-date now." },
+            { "tag": "DRAWER", "text": "Expiry Date (id expire-time-picker): date-time picker, min-date now." },
+            { "tag": "DRAWER", "text": "Retry Failed Configuration switch (id enable-retry-for-fail-switch)." },
+            { "tag": "DRAWER", "text": "Retry Count (id retry-count-input): visible only when retry is ON. Validation required|nonzero|max_value:5|min_value:1 — note: min is 1 in this drawer, differing from the main form which allows 0." },
+            { "tag": "DRAWER", "text": "Notify To (id notified-technicians-picker): multiple technician picker, mandatory-selection." },
+            { "tag": "DRAWER", "text": "Update primary button (id update-btn) — submits with updateApi(formData, moduleName). Spinner while in flight." },
+            { "tag": "DRAWER", "text": "Cancel button (id cancel-btn) — closes drawer; resets formData to the original resource clone." }
+          ]
+        },
+        {
+          "name": "Primary Row (Top of Detail)",
+          "items": [
+            { "tag": "DETAIL", "text": "Status — DeploymentStagePicker disabled (shows stage badge with color). Placeholder ---." },
+            { "tag": "DETAIL", "text": "Task Type — RemoteDeploymentOriginPicker disabled. Placeholder ---." },
+            { "tag": "DETAIL", "text": "Deployment Policy — DeploymentPolicyPicker disabled. Placeholder ---." },
+            { "tag": "DETAIL", "text": "Install After — read-only field showing datetime(value.installAfterTime) or ---." },
+            { "tag": "DETAIL", "text": "Expiry Date — read-only field showing datetime(value.expireTime) or ---." }
+          ]
+        },
+        {
+          "name": "Sidebar (Right Panel)",
+          "items": [
+            { "tag": "SIDEBAR", "text": "'Other Info' heading affixed at top with divider below." },
+            { "tag": "SIDEBAR", "text": "Remote Offices picker (disabled) — shows selected remote office IDs via RemoteOfficePicker in as-input read-only mode." },
+            { "tag": "SIDEBAR", "text": "Notify To picker — FlotoTechnicianPicker multiple, disabled when stage is not draft / ready_to_deploy / in_progress." },
+            { "tag": "SIDEBAR", "text": "Retry Failed Configuration — read-only value 'Enabled' or 'Disabled'." },
+            { "tag": "SIDEBAR", "text": "Retry Count — read-only value (value.retryCount)." },
+            { "tag": "SIDEBAR", "text": "Last Updated Date — formatted datetime + relative time below." },
+            { "tag": "SIDEBAR", "text": "Created By — FlotoUserDrawer showing avatar + user name; clicking opens the user drawer." },
+            { "tag": "SIDEBAR", "text": "Last Updated By — FlotoUserDrawer for lastUpdatedByData; disabled (non-clickable) when isPortalLogin." },
+            { "tag": "SIDEBAR", "text": "Sidebar toggle chevron at the edge of the panel — clicking collapses/expands the sidebar. Icon flips between chevron-right and chevron-left." }
+          ]
+        },
+        {
+          "name": "Tab: Analytics (default)",
+          "items": [
+            { "tag": "TAB", "text": "Analytics tab (id analytics_details, default active). On load, fetches getPatchAnalyticsApi(moduleName, resourceId) which returns globalSummary, platformSummary (windows/mac/unix variants), severitySummary, categorySummary, remoteOfficeSummary, downloadStatusWiseCount, and success_rate." },
+            { "tag": "TAB", "text": "Success card (green, non-clickable): shows globalSummary.success count." },
+            { "tag": "TAB", "text": "Failed card (red, non-clickable): shows globalSummary.failed." },
+            { "tag": "TAB", "text": "In Progress card (primary blue, non-clickable): shows globalSummary.inProgress." },
+            { "tag": "TAB", "text": "Other card (grey, clickable): shows globalSummary.other. Clicking opens the Other-Status Breakdown drawer listing every non-standard status (e.g., pending, pending_on_fileserver, etc.) with counts from the statusOptions map." },
+            { "tag": "TAB", "text": "Download Status Chart — renders a Highcharts pie chart (260px) of package/patch download status across endpoints: Pending, In Progress (File Server), In Progress (Distribution Server), Success, Failed, Cancelled, Checksum Failed. Shown with a right-side legend. Header shows the overall success rate as a primary-color tag. If all values are zero, a FlotoNoData empty state appears." },
+            { "tag": "TAB", "text": "OS Patching Status section title — switches between 'OS-wise Patching Status' (patch), 'OS-wise Packages Status' (packages), 'OS-wise Registry Status' (registry) based on moduleName. Right-side shows the overall success-rate tag." },
+            { "tag": "TAB", "text": "Windows card — shows Windows icon (32x32 bordered), total count, success-rate tag, and a Highcharts donut chart (140px) with Success/Failed/In Progress/Other legend." },
+            { "tag": "TAB", "text": "Mac card — same layout as Windows with macOS icon." },
+            { "tag": "TAB", "text": "Unix card — same layout with Linux icon. If there are multiple unix variants (centos/ubuntu/debian/etc.), the card becomes clickable and opens the Unix Variants drawer." },
+            { "tag": "TAB", "text": "Severity cards section (visible only for PATCH_REMOTE_DEPLOYMENT). Shows one card per severity level (Critical / Important / Moderate / Low / Unspecified) — each card has severity name, total, a donut pie chart, and success-rate tag. Clickable — opens the Severity Detail drawer." },
+            { "tag": "TAB", "text": "Category dropdown (right side, visible only for PATCH_REMOTE_DEPLOYMENT). FlotoDropdownPicker populated from analytics.categories. Below the dropdown, displays Success/Failed/In Progress/Other counts for the selected category and Total Patches. Clicking the Other row opens the Other-Status Breakdown drawer for that category." },
+            { "tag": "TAB", "text": "Status by Remote Office dropdown (right side, always visible in Analytics). FlotoDropdownPicker of remote offices — auto-fetched via getRemoteOfficesApi using remoteOfficeIds. Below: Success/Failed/In Progress/Other counts + Total Installations for the selected office. Clicking Other opens the breakdown drawer. Default selection falls back to the first office." }
+          ]
+        },
+        {
+          "name": "Analytics Sub-Drawers",
+          "items": [
+            { "tag": "DRAWER", "text": "Other Status Breakdown Drawer (40% width) — title 'Other Status Breakdown'. Renders a list of every non-core status (pending, pending_on_fileserver, pending_on_distribution_server, cancelled, checksum_faild, etc.) with name and count. Keys outside the excluded set (success/failed/inProgress/total/other) are listed. No action buttons; drawer hides on close." },
+            { "tag": "DRAWER", "text": "Unix Variants Drawer (50% width) — title 'Linux Breakdown'. For each unix variant (unix_centos, unix_ubuntu, unix_debian, etc.), shows a grouped card with Success (green dot), Failed (red dot), In Progress (blue dot), Other (black dot) counts. Empty state (FlotoNoData) if no variants. Close button at bottom." },
+            { "tag": "DRAWER", "text": "Severity Detail Drawer (50% width) — title '{severity name} Patches'. Inside: a Highcharts donut chart (180px) with total in the centre, plus 4 bordered cards showing Success / Failed / In Progress / Other counts. Close button at bottom." }
+          ]
+        },
+        {
+          "name": "Tab: Computers",
+          "items": [
+            { "tag": "TAB", "text": "Computers tab (id computers). Renders ComputerSelectionList in read-only mode (selectable=false) with searchable rows. Fetches via computerTargetPreviewApi(criterias, limit, offset, {agentIds, computerScopeRests})." },
+            { "tag": "TAB", "text": "Hidden columns: patchEnabled always; healthType for non-patch modules. The computer module name used is patch_computers for patch deployments and packages_computers for packages/registry." }
+          ]
+        },
+        {
+          "name": "Tab: Patches / Packages / Registry",
+          "items": [
+            { "tag": "TAB", "text": "Patches tab (id patches, visible only for patch_remote_deployment): PatchSelectionList with ids=resource.patchIds, searchable. Hidden columns: bulletinId, downloadStatus, testStatus." },
+            { "tag": "TAB", "text": "Packages tab (id packages, visible only for packages_remote_deployment): PackageSelectionList with ids=resource.packagesIds.map(i => i.configId), searchable. Hidden columns: fileType, osArchitecture." },
+            { "tag": "TAB", "text": "Registry tab (id registry, visible only for registry_remote_deployment): RegistrySelectionList with ids=resource.registryIds, searchable." }
+          ]
+        },
+        {
+          "name": "Tab: Installation",
+          "items": [
+            { "tag": "TAB", "text": "Installation tab (id installation, hidden when stage is draft). Renders InstallationCommandList with type='remotedeployment', has-actions (false for registry), config-type=moduleName, resource-id, searchable. Hidden column: origin." },
+            { "tag": "TAB", "text": "Download action (per row) — appears only when item.downloadStatus is one of [failed, pending, pending_on_fileserver, pending_on_distribution_server] AND item.state === 'not_ready'. Clicking calls downloadInstallationApi(configDownloadStatusId, resourceId) to trigger download." }
+          ]
+        },
+        {
+          "name": "Tab: Audit Trail",
+          "items": [
+            { "tag": "TAB", "text": "Audit Trail tab (id activity). Renders AuditContainer with moduleName='remote_deployment'. Shows timeline of create/update/cancel/archive events with user, date, and change diff." }
+          ]
+        },
+        {
+          "name": "Cross-Page Behaviors",
+          "items": [
+            { "tag": "NAV", "text": "All pages mount under views/main.vue which wraps children in FlotoModule. On leaving the module (onBeforeRouteLeave), the page store cleans up after a 400ms delay via pageStore.destroy('remote-deployment')." },
+            { "tag": "NAV", "text": "useInitRemoteDeploymentModule runs on the top-level main.vue mount — loads configType-specific module preferences and search criteria from the page store." },
+            { "tag": "NAV", "text": "URL params :configType and :id drive all page behaviour — navigating to a different configType re-mounts pages since <RouterView :key='route.fullPath' />." },
+            { "tag": "FORM", "text": "All validation rules (required, short_text, max_value:5, min_value:0/1, nonzero) are enforced client-side by FlotoForm; failed submits show inline errors and do not call the API." },
+            { "tag": "FORM", "text": "Date pickers (install after / expiry) enforce min-date=Moment().valueOf() — user cannot pick a past date." },
+            { "tag": "FORM", "text": "FlotoCrudContainer supports keyboard navigation — arrow keys move the cursor, Enter opens the row." },
+            { "tag": "FORM", "text": "Column preferences are per-module per-user: updateModulePreference({moduleName, columns}). Each of the 4 configTypes has its own column set stored separately." }
+          ]
+        }
+      ]
+    }
+  ],
+  "arch": [
+    {
+      "name": "Remote Deployment",
+      "icon": "&#128640;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "Deployment List",
+          "route": "/remote-deployment/:configType",
+          "icon": "&#128196;",
+          "features": 38,
+          "sections": [
+            { "name": "Access & Page Load", "count": 4, "tags": "PAGE LOAD:4" },
+            { "name": "Header & Toolbar", "count": 8, "tags": "HEADER:5, TOOLBAR:3" },
+            { "name": "Table Columns", "count": 16, "tags": "TABLE:16" },
+            { "name": "Row Actions & Navigation", "count": 2, "tags": "ROW ACTION:2" },
+            { "name": "Bulk Actions", "count": 5, "tags": "BULK ACTION:5" },
+            { "name": "Bulk Update Error Banner + Drawer", "count": 3, "tags": "PAGE LOAD:1, ROW ACTION:1, DRAWER:1" }
+          ]
+        },
+        {
+          "name": "Create Deployment",
+          "route": "/remote-deployment/:configType/create",
+          "icon": "&#10133;",
+          "features": 36,
+          "sections": [
+            { "name": "Page Load & Pre-fill", "count": 5, "tags": "PAGE LOAD:5" },
+            { "name": "Header", "count": 5, "tags": "HEADER:5" },
+            { "name": "General Fields", "count": 4, "tags": "FORM:4" },
+            { "name": "Patch Section", "count": 3, "tags": "FORM:3" },
+            { "name": "Packages Section", "count": 3, "tags": "FORM:3" },
+            { "name": "Registry Section", "count": 2, "tags": "FORM:2" },
+            { "name": "Target Computers Section", "count": 5, "tags": "FORM:5" },
+            { "name": "Configuration Settings Section", "count": 6, "tags": "FORM:6" },
+            { "name": "Form Submission (Create)", "count": 3, "tags": "FORM:3" }
+          ]
+        },
+        {
+          "name": "Edit Deployment",
+          "route": "/remote-deployment/:configType/edit/:id",
+          "icon": "&#128393;",
+          "features": 8,
+          "sections": [
+            { "name": "Page Load", "count": 3, "tags": "PAGE LOAD:3" },
+            { "name": "Header", "count": 3, "tags": "HEADER:3" },
+            { "name": "Form Body", "count": 2, "tags": "FORM:2" }
+          ]
+        },
+        {
+          "name": "Deployment Detail (View)",
+          "route": "/remote-deployment/:configType/:id",
+          "icon": "&#128269;",
+          "features": 68,
+          "sections": [
+            { "name": "Header & Navigation", "count": 8, "tags": "HEADER:5, NAV:3" },
+            { "name": "Action Menu (ellipsis)", "count": 3, "tags": "ROW ACTION:3" },
+            { "name": "Confirm Publish Modal", "count": 2, "tags": "MODAL:2" },
+            { "name": "Update Configuration Drawer", "count": 10, "tags": "DRAWER:10" },
+            { "name": "Primary Row", "count": 5, "tags": "DETAIL:5" },
+            { "name": "Sidebar", "count": 9, "tags": "SIDEBAR:9" },
+            { "name": "Tab: Analytics", "count": 13, "tags": "TAB:13" },
+            { "name": "Analytics Sub-Drawers", "count": 3, "tags": "DRAWER:3" },
+            { "name": "Tab: Computers", "count": 2, "tags": "TAB:2" },
+            { "name": "Tab: Patches/Packages/Registry", "count": 3, "tags": "TAB:3" },
+            { "name": "Tab: Installation", "count": 2, "tags": "TAB:2" },
+            { "name": "Tab: Audit Trail", "count": 1, "tags": "TAB:1" },
+            { "name": "Cross-Page Behaviors", "count": 7, "tags": "NAV:3, FORM:4" }
+          ]
+        }
+      ]
+    }
+  ],
+  "tests": [
+    { "id": "S1", "name": "Navigate to patch list", "steps": "GET /remote-deployment/patch_remote_deployment", "expected": "List loads with patch-specific columns", "priority": "P0", "auto": "Auto" },
+    { "id": "S2", "name": "Navigate to packages list", "steps": "GET /remote-deployment/packages_remote_deployment", "expected": "List loads with package-specific column set", "priority": "P0", "auto": "Auto" },
+    { "id": "S3", "name": "Registry list has no Policy column", "steps": "GET /remote-deployment/registry_remote_deployment", "expected": "Deployment Policy column hidden", "priority": "P0", "auto": "Auto" },
+    { "id": "S4", "name": "Create Patch Deployment", "steps": "Create → fill form → Publish", "expected": "Success + redirect to detail", "priority": "P0", "auto": "Semi" },
+    { "id": "S5", "name": "Save as Draft", "steps": "Create → fill → Save as Draft", "expected": "Success + redirect", "priority": "P0", "auto": "Auto" },
+    { "id": "S6", "name": "Create Package Deployment Uninstall", "steps": "Create package, action=uninstall, Publish", "expected": "Success", "priority": "P0", "auto": "Semi" },
+    { "id": "S7", "name": "Create Registry Deployment", "steps": "action radio hidden, Publish", "expected": "Success", "priority": "P0", "auto": "Auto" },
+    { "id": "S8", "name": "Edit draft via pencil", "steps": "Draft detail → pencil", "expected": "Navigate to /edit/:id", "priority": "P0", "auto": "Auto" },
+    { "id": "S9", "name": "Update via Update Configuration drawer", "steps": "Ready_to_deploy detail → action menu → Update Configuration", "expected": "Drawer opens, update succeeds", "priority": "P0", "auto": "Auto" },
+    { "id": "S10", "name": "Cancel from action menu", "steps": "Action menu → Cancel → confirm", "expected": "stage=cancelled", "priority": "P0", "auto": "Auto" },
+    { "id": "S11", "name": "Archive completed", "steps": "Completed detail → action menu → Archive → confirm", "expected": "Removed from active list", "priority": "P0", "auto": "Auto" },
+    { "id": "S12", "name": "Bulk cancel 3", "steps": "Select 3 → Cancel → confirm", "expected": "Updated; failed items shown", "priority": "P0", "auto": "Auto" },
+    { "id": "S13", "name": "Bulk archive 3", "steps": "Select 3 → Archive → confirm", "expected": "Removed from active list", "priority": "P0", "auto": "Auto" },
+    { "id": "S14", "name": "Search by name", "steps": "Search bar → change", "expected": "List filters server-side", "priority": "P0", "auto": "Auto" },
+    { "id": "S15", "name": "Detail Analytics default", "steps": "Open detail", "expected": "Analytics active; charts render", "priority": "P0", "auto": "Auto" },
+    { "id": "S16", "name": "Other card drill-down", "steps": "Click Other card", "expected": "OtherPatchStatusDrawer opens", "priority": "P0", "auto": "Auto" },
+    { "id": "S17", "name": "Unix card with variants", "steps": "Click Unix card (with variants)", "expected": "Unix Variants drawer opens", "priority": "P0", "auto": "Auto" },
+    { "id": "S18", "name": "Severity card drill-down", "steps": "Click severity card", "expected": "Severity Detail drawer with donut + 4 cards", "priority": "P0", "auto": "Auto" },
+    { "id": "S19", "name": "Computers tab", "steps": "Click Computers tab", "expected": "Filtered computer list", "priority": "P0", "auto": "Auto" },
+    { "id": "S20", "name": "Installation hidden on draft", "steps": "Draft detail", "expected": "No Installation tab", "priority": "P0", "auto": "Auto" },
+    { "id": "S21", "name": "Publish from draft detail", "steps": "Draft detail → Publish", "expected": "Confirm modal → stage=ready_to_deploy", "priority": "P0", "auto": "Auto" },
+    { "id": "S22", "name": "Pre-fill from patchId", "steps": "Deep-link with state.patchId=123", "expected": "Patches + agents pre-populated; Save as Draft hidden", "priority": "P0", "auto": "Auto" },
+    { "id": "1.1", "name": "Direct patch nav", "steps": "/patch_remote_deployment", "expected": "Patch columns render", "priority": "P0", "auto": "Auto" },
+    { "id": "1.2", "name": "Direct packages nav", "steps": "/packages_remote_deployment", "expected": "No Task Type column", "priority": "P0", "auto": "Auto" },
+    { "id": "1.3", "name": "Direct registry nav", "steps": "/registry_remote_deployment", "expected": "No Policy/Task Type/Last Updated By", "priority": "P0", "auto": "Auto" },
+    { "id": "1.4", "name": "Direct asset_configuration nav", "steps": "/asset_configuration", "expected": "Patch-like set, Updated By hidden by default", "priority": "P1", "auto": "Auto" },
+    { "id": "1.5", "name": "Invalid configType", "steps": "/foo", "expected": "404 or empty list", "priority": "P2", "auto": "Auto" },
+    { "id": "1.6", "name": "Saved search auto-select", "steps": "route.params.qualification", "expected": "Matching systemName applied", "priority": "P1", "auto": "Auto" },
+    { "id": "1.7", "name": "Leave module cleanup", "steps": "Nav away", "expected": "pageStore.destroy after 400ms", "priority": "P2", "auto": "Auto" },
+    { "id": "1.8", "name": "Return preserves page", "steps": "list → detail → back", "expected": "Previous page restored", "priority": "P1", "auto": "Auto" },
+    { "id": "2.1", "name": "Initial fetch", "steps": "Open list", "expected": "searchRemoteDeploymentApi with criteria/limit/offset/sort", "priority": "P0", "auto": "Auto" },
+    { "id": "2.5", "name": "ID column link", "steps": "Click ID", "expected": "Navigate to detail; archived not linked", "priority": "P0", "auto": "Auto" },
+    { "id": "2.7", "name": "Status column badge", "steps": "Row with stage=in_progress", "expected": "Colored stage pill", "priority": "P1", "auto": "Auto" },
+    { "id": "2.16", "name": "Column reorder", "steps": "Drag columns in selector", "expected": "updateModulePreference fires; re-render", "priority": "P1", "auto": "Auto" },
+    { "id": "2.17", "name": "Column toggle persist", "steps": "Uncheck column", "expected": "Hidden; preference persists refresh", "priority": "P1", "auto": "Auto" },
+    { "id": "2.18", "name": "Refresh button", "steps": "Click sync", "expected": "fetchData fires", "priority": "P1", "auto": "Auto" },
+    { "id": "2.19", "name": "Keyboard navigation", "steps": "Arrow keys + Enter", "expected": "Cursor moves; Enter opens detail", "priority": "P2", "auto": "Auto" },
+    { "id": "2.20", "name": "Checkbox select", "steps": "Tick 3 rows", "expected": "Bulk actions appear", "priority": "P0", "auto": "Auto" },
+    { "id": "2.21", "name": "Pagination", "steps": "Go to page 2", "expected": "Offset = limit*(current-1); store persists", "priority": "P1", "auto": "Auto" },
+    { "id": "3.1", "name": "Search bar filters", "steps": "Add qualification", "expected": "transformSearchCriteriasForServer payload in request", "priority": "P0", "auto": "Auto" },
+    { "id": "3.2", "name": "Pin saved search", "steps": "Pin via SearchSelector", "expected": "Pin persists", "priority": "P1", "auto": "Auto" },
+    { "id": "3.3", "name": "SearchSelector hidden drill-in", "steps": "Pass searchTitle", "expected": "Label shown instead", "priority": "P2", "auto": "Auto" },
+    { "id": "3.6", "name": "Archived triggers Delete mode", "steps": "archived=true qualification + select rows", "expected": "Menu shows Delete only", "priority": "P1", "auto": "Auto" },
+    { "id": "4.1", "name": "Default bulk actions", "steps": "Select rows", "expected": "Archive + Cancel", "priority": "P0", "auto": "Auto" },
+    { "id": "4.3", "name": "Bulk Archive confirm", "steps": "Archive → confirm", "expected": "bulkDeleteApi forceDelete=false", "priority": "P0", "auto": "Auto" },
+    { "id": "4.4", "name": "Bulk Delete hard", "steps": "Archived mode → Delete → confirm", "expected": "bulkDeleteApi forceDelete=true", "priority": "P1", "auto": "Auto" },
+    { "id": "4.5", "name": "Bulk Cancel", "steps": "Cancel → confirm", "expected": "bulkUpdateApi stage=cancelled", "priority": "P0", "auto": "Auto" },
+    { "id": "4.6", "name": "Partial failure banner", "steps": "Bulk with 1/3 fail", "expected": "Red alert with failed row", "priority": "P0", "auto": "Auto" },
+    { "id": "4.7", "name": "Alert dismiss", "steps": "Click x", "expected": "Errors cleared", "priority": "P1", "auto": "Auto" },
+    { "id": "4.8", "name": "Error drawer open", "steps": "Click View Error Details", "expected": "Drawer with table", "priority": "P1", "auto": "Auto" },
+    { "id": "4.10", "name": "Error row link", "steps": "Click error row name", "expected": "Opens deployment in new tab", "priority": "P1", "auto": "Auto" },
+    { "id": "5.4", "name": "Name required", "steps": "Blank + Publish", "expected": "Inline required; no POST", "priority": "P0", "auto": "Auto" },
+    { "id": "5.5", "name": "Name short_text", "steps": "101 chars", "expected": "Inline error", "priority": "P1", "auto": "Auto" },
+    { "id": "5.6", "name": "Keyword popup", "steps": "allowedKeyword=true click before-input", "expected": "KeywordSelector opens", "priority": "P2", "auto": "Auto" },
+    { "id": "5.8", "name": "Install After min date", "steps": "Pick yesterday", "expected": "Blocked", "priority": "P1", "auto": "Auto" },
+    { "id": "5.9", "name": "Expiry min date", "steps": "Pick yesterday", "expected": "Blocked", "priority": "P1", "auto": "Auto" },
+    { "id": "5.12", "name": "Action hidden registry", "steps": "moduleName=registry", "expected": "Action radio not rendered", "priority": "P0", "auto": "Auto" },
+    { "id": "5.14", "name": "Change action clears", "steps": "Select patches → switch to uninstall", "expected": "patchIds, agentIds, packagesIds, computerScopeRests cleared", "priority": "P0", "auto": "Auto" },
+    { "id": "5.15", "name": "Change action refreshes pickers", "steps": "Change action", "expected": "PatchSelection, Computer, Package refs refresh", "priority": "P1", "auto": "Auto" },
+    { "id": "6.1", "name": "Patches section visibility", "steps": "patch module", "expected": "Patches heading + selector", "priority": "P0", "auto": "Auto" },
+    { "id": "6.2", "name": "Patches required", "steps": "Blank → Publish", "expected": "Inline required", "priority": "P0", "auto": "Auto" },
+    { "id": "6.3", "name": "Patch action type install", "steps": "action=install", "expected": "missing_patches source", "priority": "P1", "auto": "Auto" },
+    { "id": "6.4", "name": "Patch action type uninstall", "steps": "action=uninstall", "expected": "installed_patches source", "priority": "P1", "auto": "Auto" },
+    { "id": "6.6", "name": "Change patchIds clears agents", "steps": "Change selection", "expected": "agentIds cleared; renderCount++", "priority": "P0", "auto": "Auto" },
+    { "id": "7.1", "name": "Packages section visibility", "steps": "packages module", "expected": "Packages heading + selector", "priority": "P0", "auto": "Auto" },
+    { "id": "7.2", "name": "Packages required", "steps": "Blank", "expected": "Inline required", "priority": "P0", "auto": "Auto" },
+    { "id": "7.4", "name": "Package configIds fetch", "steps": "Inspect network", "expected": "configIds used for computer fetch", "priority": "P1", "auto": "Auto" },
+    { "id": "8.1", "name": "Registry section visibility", "steps": "registry module", "expected": "Registry heading + selector", "priority": "P0", "auto": "Auto" },
+    { "id": "8.2", "name": "Registry required", "steps": "Blank", "expected": "Inline required", "priority": "P0", "auto": "Auto" },
+    { "id": "8.3", "name": "Registry include-platform-qual", "steps": "Inspect", "expected": "include-platform-qual=true", "priority": "P2", "auto": "Auto" },
+    { "id": "9.1", "name": "Target hidden without selection", "steps": "No items", "expected": "Section not rendered", "priority": "P0", "auto": "Auto" },
+    { "id": "9.2", "name": "Target visible after selection", "steps": "Select patch", "expected": "Section appears", "priority": "P0", "auto": "Auto" },
+    { "id": "9.4", "name": "Preview drawer trigger", "steps": "Agents or offices selected", "expected": "Preview link visible", "priority": "P1", "auto": "Auto" },
+    { "id": "9.5", "name": "Preview drawer content", "steps": "Open drawer", "expected": "Filtered computer preview", "priority": "P1", "auto": "Semi" },
+    { "id": "9.7", "name": "Patch-mode computer fetch", "steps": "Patches selected", "expected": "searchComputerForDeployRequestApi with action", "priority": "P1", "auto": "Semi" },
+    { "id": "10.1", "name": "Policy required", "steps": "Blank → Publish", "expected": "Inline required", "priority": "P0", "auto": "Auto" },
+    { "id": "10.2", "name": "View Details link", "steps": "Select policy → View Details", "expected": "readDeploymentPoliciesApi; drawer opens disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "10.4", "name": "Notify mandatory-selection", "steps": "Clear all", "expected": "Cannot fully clear", "priority": "P1", "auto": "Auto" },
+    { "id": "10.6", "name": "Retry default OFF", "steps": "Open form", "expected": "enableRetryForFail=false", "priority": "P2", "auto": "Auto" },
+    { "id": "10.7", "name": "Retry count visible when ON", "steps": "Toggle retry", "expected": "Retry Count appears", "priority": "P1", "auto": "Auto" },
+    { "id": "10.8", "name": "Retry count required", "steps": "Retry ON, blank → submit", "expected": "Inline required", "priority": "P0", "auto": "Auto" },
+    { "id": "10.9", "name": "Retry min_value 0", "steps": "Type -1", "expected": "Inline error", "priority": "P1", "auto": "Auto" },
+    { "id": "10.10", "name": "Retry max_value 5", "steps": "Type 6", "expected": "Inline error", "priority": "P1", "auto": "Auto" },
+    { "id": "11.1", "name": "Publish submit", "steps": "Valid form → Publish", "expected": "createApi stage=ready_to_deploy; redirect", "priority": "P0", "auto": "Auto" },
+    { "id": "11.2", "name": "Draft submit", "steps": "Valid → Save as Draft", "expected": "createApi stage=draft", "priority": "P0", "auto": "Auto" },
+    { "id": "11.3", "name": "Draft hidden on pre-fill", "steps": "state.patchId set", "expected": "Save as Draft hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "11.5", "name": "500 on publish", "steps": "Mock 500", "expected": "Error toast; form preserved", "priority": "P1", "auto": "Auto" },
+    { "id": "13.1", "name": "Load edit", "steps": "Open /edit/:id", "expected": "getApi; skeleton → form", "priority": "P0", "auto": "Auto" },
+    { "id": "13.2", "name": "404 on invalid id", "steps": "/edit/99999999", "expected": "router.replace({name:'404'})", "priority": "P1", "auto": "Auto" },
+    { "id": "13.3", "name": "Back-link to detail", "steps": "Click back", "expected": "Routes to view page (not list)", "priority": "P1", "auto": "Auto" },
+    { "id": "13.4", "name": "Update publish", "steps": "Change → Publish", "expected": "updateApi stage=ready_to_deploy", "priority": "P0", "auto": "Auto" },
+    { "id": "13.6", "name": "Save as Draft always visible on edit", "steps": "Open edit", "expected": "Button visible (no canSaveAsDraft gate)", "priority": "P1", "auto": "Auto" },
+    { "id": "14.1", "name": "Load detail", "steps": "GET /:configType/:id", "expected": "getApi; skeleton → content", "priority": "P0", "auto": "Auto" },
+    { "id": "14.2", "name": "403 detail", "steps": "Mock 403", "expected": "FlotoLoadError authorization-error=true", "priority": "P1", "auto": "Auto" },
+    { "id": "14.3", "name": "Icon by configType", "steps": "Inspect pill", "expected": "patch/cube/registry icons", "priority": "P2", "auto": "Auto" },
+    { "id": "14.8", "name": "Previous nav", "steps": "Click prev", "expected": "Navigates to prev row", "priority": "P1", "auto": "Auto" },
+    { "id": "14.9", "name": "Next nav", "steps": "Click next", "expected": "Navigates to next row", "priority": "P1", "auto": "Auto" },
+    { "id": "14.12", "name": "Edit pencil draft", "steps": "Draft detail", "expected": "Pencil visible + links /edit/:id", "priority": "P0", "auto": "Auto" },
+    { "id": "14.13", "name": "Edit pencil hidden non-draft", "steps": "ready_to_deploy detail", "expected": "Pencil hidden", "priority": "P0", "auto": "Auto" },
+    { "id": "14.15", "name": "Publish btn in draft", "steps": "Draft", "expected": "Button visible", "priority": "P0", "auto": "Auto" },
+    { "id": "14.16", "name": "Publish btn hidden non-draft", "steps": "Other stages", "expected": "Button hidden", "priority": "P0", "auto": "Auto" },
+    { "id": "15.8", "name": "Sidebar Notify disabled completed", "steps": "completed stage", "expected": "Picker disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "15.15", "name": "Sidebar toggle chevron", "steps": "Click chevron", "expected": "Sidebar collapses; chevron flips", "priority": "P2", "auto": "Auto" },
+    { "id": "16.1", "name": "Update Config visible ready", "steps": "ready_to_deploy", "expected": "Menu item present", "priority": "P0", "auto": "Auto" },
+    { "id": "16.2", "name": "Update Config hidden other", "steps": "Other stage", "expected": "Not present", "priority": "P0", "auto": "Auto" },
+    { "id": "16.3", "name": "Cancel visible stages", "steps": "ready/draft/in_progress", "expected": "Menu item present", "priority": "P0", "auto": "Auto" },
+    { "id": "16.5", "name": "Archive visible stages", "steps": "cancelled/expired/completed", "expected": "Menu item present", "priority": "P0", "auto": "Auto" },
+    { "id": "16.7", "name": "Cancel confirm modal", "steps": "Click Cancel", "expected": "Red x + confirm_cancel message", "priority": "P0", "auto": "Auto" },
+    { "id": "16.8", "name": "Cancel confirm action", "steps": "Confirm", "expected": "updateApi stage=cancelled", "priority": "P0", "auto": "Auto" },
+    { "id": "16.9", "name": "Archive confirm modal", "steps": "Click Archive", "expected": "Archive icon + confirm_archive msg", "priority": "P0", "auto": "Auto" },
+    { "id": "16.10", "name": "Archive confirm action", "steps": "Confirm", "expected": "deleteApi; emit delete; router.back", "priority": "P0", "auto": "Auto" },
+    { "id": "17.1", "name": "Publish opens modal", "steps": "Click Publish draft", "expected": "Modal green check-circle", "priority": "P0", "auto": "Auto" },
+    { "id": "17.3", "name": "Confirm publishes", "steps": "Confirm", "expected": "update with ready_to_deploy forceUpdate", "priority": "P0", "auto": "Auto" },
+    { "id": "18.1", "name": "Drawer opens", "steps": "Click Update Configuration", "expected": "60% drawer pre-filled", "priority": "P0", "auto": "Auto" },
+    { "id": "18.2", "name": "Drawer Name required", "steps": "Clear → submit", "expected": "Inline required", "priority": "P0", "auto": "Auto" },
+    { "id": "18.3", "name": "Drawer Policy required", "steps": "Clear → submit", "expected": "Inline required", "priority": "P0", "auto": "Auto" },
+    { "id": "18.7", "name": "Drawer retry min=1", "steps": "Type 0", "expected": "nonzero + min_value:1 error (differs from main form min=0)", "priority": "P0", "auto": "Auto" },
+    { "id": "18.9", "name": "Drawer Update click", "steps": "Fill → Update", "expected": "updateApi; drawer closes; refresh emit", "priority": "P0", "auto": "Auto" },
+    { "id": "19.1", "name": "Analytics default", "steps": "Open detail", "expected": "analytics_details active", "priority": "P0", "auto": "Auto" },
+    { "id": "19.2", "name": "Tabs patch", "steps": "patch module", "expected": "Analytics, Computers, Patches, Installation, Audit", "priority": "P0", "auto": "Auto" },
+    { "id": "19.3", "name": "Tabs packages", "steps": "packages module", "expected": "Analytics, Computers, Packages, Installation, Audit", "priority": "P0", "auto": "Auto" },
+    { "id": "19.4", "name": "Tabs registry", "steps": "registry module", "expected": "Analytics, Computers, Registry, Installation, Audit", "priority": "P0", "auto": "Auto" },
+    { "id": "19.5", "name": "Installation hidden draft", "steps": "draft stage", "expected": "No Installation tab", "priority": "P0", "auto": "Auto" },
+    { "id": "20.1", "name": "Analytics initial load", "steps": "Open tab", "expected": "getPatchAnalyticsApi fires", "priority": "P0", "auto": "Auto" },
+    { "id": "20.2", "name": "Global summary cards", "steps": "Inspect", "expected": "4 cards: Success/Failed/In Progress/Other", "priority": "P0", "auto": "Auto" },
+    { "id": "20.3", "name": "Other card clickable", "steps": "Click Other", "expected": "OtherPatchStatusDrawer opens", "priority": "P1", "auto": "Auto" },
+    { "id": "20.4", "name": "Download chart renders", "steps": "Data present", "expected": "Highcharts pie 7 categories", "priority": "P1", "auto": "Auto" },
+    { "id": "20.5", "name": "Download empty", "steps": "All zeros", "expected": "FlotoNoData", "priority": "P2", "auto": "Auto" },
+    { "id": "20.7", "name": "OS donuts render", "steps": "Inspect", "expected": "Windows/Mac/Unix cards with donuts", "priority": "P1", "auto": "Auto" },
+    { "id": "20.9", "name": "Unix clickable with variants", "steps": "Variants present", "expected": "Cursor-pointer; opens Unix drawer", "priority": "P1", "auto": "Auto" },
+    { "id": "20.12", "name": "Severity cards patch only", "steps": "patch module", "expected": "5 severity cards", "priority": "P0", "auto": "Auto" },
+    { "id": "20.13", "name": "Severity hidden packages", "steps": "packages module", "expected": "Not rendered", "priority": "P0", "auto": "Auto" },
+    { "id": "20.14", "name": "Severity card click", "steps": "Click card", "expected": "Severity Detail drawer", "priority": "P1", "auto": "Auto" },
+    { "id": "20.15", "name": "Category dropdown patch only", "steps": "patch module", "expected": "Dropdown visible", "priority": "P0", "auto": "Auto" },
+    { "id": "20.18", "name": "Category Other drill", "steps": "Click Other row", "expected": "Drawer opens", "priority": "P1", "auto": "Auto" },
+    { "id": "20.19", "name": "Remote office dropdown", "steps": "Always", "expected": "Populated from ids", "priority": "P1", "auto": "Auto" },
+    { "id": "20.22", "name": "Remote office counts update", "steps": "Select office", "expected": "Counts refresh", "priority": "P1", "auto": "Auto" },
+    { "id": "21.1", "name": "Other drawer content", "steps": "Open", "expected": "Non-core statuses listed", "priority": "P1", "auto": "Auto" },
+    { "id": "21.5", "name": "Unix drawer cards", "steps": "Variants", "expected": "Per-variant 4 counts", "priority": "P1", "auto": "Auto" },
+    { "id": "21.8", "name": "Severity drawer donut", "steps": "Open", "expected": "Donut with total centre", "priority": "P1", "auto": "Auto" },
+    { "id": "22.1", "name": "Computer list loads", "steps": "Click tab", "expected": "computerTargetPreviewApi fires", "priority": "P0", "auto": "Auto" },
+    { "id": "22.3", "name": "Hidden columns patch", "steps": "patch", "expected": "patchEnabled hidden; healthType visible", "priority": "P2", "auto": "Auto" },
+    { "id": "23.1", "name": "Patches tab loads", "steps": "patch", "expected": "PatchSelectionList", "priority": "P0", "auto": "Auto" },
+    { "id": "23.3", "name": "Packages tab configIds", "steps": "packages", "expected": "ids=packagesIds.map(configId)", "priority": "P0", "auto": "Auto" },
+    { "id": "23.5", "name": "Registry tab loads", "steps": "registry", "expected": "RegistrySelectionList", "priority": "P0", "auto": "Auto" },
+    { "id": "24.1", "name": "Installation loads non-draft", "steps": "ready_to_deploy", "expected": "InstallationCommandList", "priority": "P0", "auto": "Auto" },
+    { "id": "24.4", "name": "Download action visible", "steps": "failed + not_ready", "expected": "Download icon", "priority": "P1", "auto": "Auto" },
+    { "id": "24.5", "name": "Download click", "steps": "Click", "expected": "downloadInstallationApi fires", "priority": "P1", "auto": "Semi" },
+    { "id": "25.1", "name": "Audit renders", "steps": "Click tab", "expected": "AuditContainer with remote_deployment", "priority": "P1", "auto": "Auto" },
+    { "id": "Na1", "name": "Name 100", "steps": "100 chars", "expected": "Accepted", "priority": "P1", "auto": "Auto" },
+    { "id": "Na2", "name": "Name 101", "steps": "101 chars", "expected": "Rejected", "priority": "P1", "auto": "Auto" },
+    { "id": "Na3", "name": "Retry main form 0", "steps": "Type 0 on create", "expected": "Accepted (min=0)", "priority": "P1", "auto": "Auto" },
+    { "id": "Na4", "name": "Retry drawer 0", "steps": "Type 0 on update drawer", "expected": "Rejected (nonzero+min=1)", "priority": "P1", "auto": "Auto" },
+    { "id": "Na6", "name": "Expiry before install-after", "steps": "Set expiry < install", "expected": "No cross-field rule (document)", "priority": "P2", "auto": "Auto" },
+    { "id": "Na7", "name": "Empty patches + computers", "steps": "Publish with none", "expected": "Required errors", "priority": "P0", "auto": "Auto" },
+    { "id": "Na8", "name": "XSS in displayName", "steps": "<script> in name", "expected": "Escaped", "priority": "P0", "auto": "Auto" },
+    { "id": "Nb1", "name": "Double-submit Publish", "steps": "Rapid-click", "expected": "One POST; spinner disables", "priority": "P1", "auto": "Auto" },
+    { "id": "Nb2", "name": "Leave with unsaved changes", "steps": "Fill → Cancel", "expected": "No warning (bug)", "priority": "P1", "auto": "Auto" },
+    { "id": "Nb3", "name": "Two tabs edit same", "steps": "Save A then B", "expected": "Last write wins", "priority": "P2", "auto": "Manual" },
+    { "id": "Nc1", "name": "1000+ deployments", "steps": "Seed", "expected": "Pagination handles; no virtual scroll", "priority": "P1", "auto": "Semi" },
+    { "id": "Nc2", "name": "500 patches", "steps": "Bulk add", "expected": "Height grows; acceptable perf", "priority": "P1", "auto": "Semi" },
+    { "id": "Nc3", "name": "500 agents", "steps": "Bulk add", "expected": "API handles", "priority": "P1", "auto": "Semi" },
+    { "id": "Nd1", "name": "Network drop publish", "steps": "Disable net mid-POST", "expected": "Error toast; form preserved", "priority": "P1", "auto": "Semi" },
+    { "id": "Nd2", "name": "500 on analytics", "steps": "Mock 500", "expected": "Empty or error state", "priority": "P1", "auto": "Auto" },
+    { "id": "Nd3", "name": "500 on detail", "steps": "Mock 500", "expected": "FlotoLoadError renders", "priority": "P1", "auto": "Auto" },
+    { "id": "Nd4", "name": "403 on detail", "steps": "Mock 403", "expected": "authorization-error flag", "priority": "P1", "auto": "Auto" },
+    { "id": "R1", "name": "Admin creates all variants", "steps": "Admin session", "expected": "All 4 succeed", "priority": "P0", "auto": "Auto" },
+    { "id": "R2", "name": "Admin edits drafts", "steps": "Edit", "expected": "Success", "priority": "P0", "auto": "Auto" },
+    { "id": "R3", "name": "Admin archives and deletes", "steps": "Archive then hard-delete", "expected": "Success", "priority": "P0", "auto": "Auto" },
+    { "id": "R5", "name": "Tech creates with permission", "steps": "Tech role", "expected": "Success", "priority": "P1", "auto": "Auto" },
+    { "id": "R6", "name": "Tech cannot edit other drafts", "steps": "Edit another user's draft", "expected": "403 or hidden edit pencil", "priority": "P1", "auto": "Semi" },
+    { "id": "R7", "name": "Requester cannot access", "steps": "Requester role", "expected": "Redirect/403", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec1", "name": "XSS in displayName", "steps": "<script>", "expected": "Rendered as text", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec2", "name": "XSS in bulk error", "steps": "Server returns script in error", "expected": "Cell escapes", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec3", "name": "XSS in keyword", "steps": "Crafted keyword", "expected": "Escaped", "priority": "P1", "auto": "Auto" },
+    { "id": "Sec4", "name": "IDOR GET", "steps": "Non-owner direct GET", "expected": "403", "priority": "P0", "auto": "Semi" },
+    { "id": "Sec5", "name": "IDOR update", "steps": "Non-owner direct PATCH", "expected": "403", "priority": "P0", "auto": "Semi" },
+    { "id": "Sec6", "name": "IDOR delete", "steps": "Non-owner DELETE", "expected": "403", "priority": "P0", "auto": "Semi" },
+    { "id": "Sec7", "name": "Bulk unauthorized items", "steps": "Select items cannot modify", "expected": "Failed list with permission error", "priority": "P1", "auto": "Semi" },
+    { "id": "Sec8", "name": "CSRF create", "steps": "POST without CSRF token", "expected": "Server rejects", "priority": "P1", "auto": "Semi" },
+    { "id": "Sec9", "name": "Publish bypass", "steps": "PATCH draft → in_progress", "expected": "Server rejects invalid transition", "priority": "P0", "auto": "Semi" }
+  ],
+  "improvements": [
+    { "id": "C1", "category": "UX", "issue": "No unsaved-changes warning when leaving create/edit form", "where": "views/create.vue, views/edit.vue", "suggestion": "Add onBeforeRouteLeave guard when form is dirty", "impact": "Users building a 30-item patch deployment lose everything if they click Cancel or back button", "severity": "critical" },
+    { "id": "C2", "category": "UX", "issue": "Validation inconsistency: main-form Retry Count allows min_value:0; Update drawer enforces nonzero|min_value:1", "where": "remote-deployment-form.vue:358 vs update-configuration.vue:66", "suggestion": "Unify on min_value:1 since retry ON + count 0 is nonsense", "impact": "Publish with retry ON + count 0, then fails validation later when editing", "severity": "critical" },
+    { "id": "C3", "category": "UX", "issue": "Cancel/Archive confirm has no count for large targets", "where": "action-menu-items/cancel-remote-deployment.vue, archive.vue", "suggestion": "Show target count in confirm message for > 100 computers", "impact": "High-blast-radius action with minimal prompt; typos halt mass deployments", "severity": "critical" },
+    { "id": "C4", "category": "UX", "issue": "Publish from draft triggers two confirm paths", "where": "components/detail.vue:279-286", "suggestion": "Simplify confirm flow to always open modal first", "impact": "Code brittleness; subtle changes risk double or missed confirmation", "severity": "critical" },
+    { "id": "C5", "category": "Security", "issue": "XSS risk on bulk error message rendered via mustache", "where": "bulk-update-error-drawer.vue:40", "suggestion": "Confirm Vue auto-escape; add Sec2 test; server must not return raw HTML", "impact": "One unescaped backend message could stored-XSS every user who triggers a bulk failure", "severity": "critical" },
+    { "id": "C6", "category": "Performance", "issue": "Analytics tab blocks on getPatchAnalyticsApi before rendering", "where": "analytics-tab.vue:176", "suggestion": "Show global summary cards instantly from cached totals; progressively render charts", "impact": "10k-target analytics = blank skeleton for 15s", "severity": "critical" },
+    { "id": "C7", "category": "Performance", "issue": "Highcharts imported eagerly in 4 places", "where": "analytics-tab/*.vue", "suggestion": "Dynamic import; lazy-load analytics tab", "impact": "Detail bundle larger than needed", "severity": "critical" },
+    { "id": "C8", "category": "UX", "issue": "Computer selection silently swaps module name (patch_computers vs packages_computers)", "where": "components/computer-tab.vue:51-61, remote-deployment-form.vue:263", "suggestion": "Caption 'Showing computers from {module}'", "impact": "Users confused why saved searches aren't shown", "severity": "critical" },
+    { "id": "C9", "category": "UX", "issue": "Target Preview drawer trigger is a text link, not a button with count", "where": "remote-deployment-form.vue:196", "suggestion": "'Preview Targets (458)' button with count badge", "impact": "Users deploy without verifying resolved count", "severity": "critical" },
+    { "id": "C10", "category": "UX", "issue": "Save as Draft hidden silently on pre-fill", "where": "views/create.vue:112-164", "suggestion": "Banner: 'Pre-filled from Patch List — Save as Draft disabled'", "impact": "Users don't know why button disappeared", "severity": "critical" },
+    { "id": "C11", "category": "Security", "issue": "Dashboard drill-in passes defaultQualifications bypassing saved search state", "where": "views/list.vue:301", "suggestion": "Enforce server-side effective permissions; don't trust client qualifications", "impact": "IDOR risk: crafted qualification could expose rows", "severity": "critical" },
+    { "id": "R1", "category": "UX", "issue": "Publish Deployment button has no tooltip", "where": "components/detail.vue:44-51", "suggestion": "Tooltip explaining consequences", "impact": "Reduces confusion about what Publish does", "severity": "recommended" },
+    { "id": "R2", "category": "UX", "issue": "Cancel icon reuses x — users confuse with 'close menu'", "where": "action-menu-items/cancel-remote-deployment.vue:13", "suggestion": "Use ban or stop-circle icon", "impact": "Accidental cancellations", "severity": "recommended" },
+    { "id": "R3", "category": "UX", "issue": "No confirm navigating away mid-draft-creation", "where": "views/create.vue", "suggestion": "Pair with C1 — dialog 'Your draft is not saved — leave?'", "impact": "Works with C1", "severity": "recommended" },
+    { "id": "R4", "category": "a11y", "issue": "Prev/Next buttons need explicit aria-label", "where": "views/view.vue:23-68", "suggestion": "aria-label on anchor (not just in tooltip)", "impact": "Screen-reader users cannot navigate", "severity": "recommended" },
+    { "id": "R5", "category": "a11y", "issue": "Primary row disabled pickers announced as interactive", "where": "detail/primary-row.vue", "suggestion": "Plain text labels or aria-disabled=true", "impact": "Misleading screen-reader output", "severity": "recommended" },
+    { "id": "R6", "category": "a11y", "issue": "Tab panel aria roles + keyboard support unverified", "where": "detail/detail.vue MTab wrapper", "suggestion": "Verify role=tab, aria-selected, arrow keys", "impact": "Keyboard users cannot cycle tabs", "severity": "recommended" },
+    { "id": "R7", "category": "UX", "issue": "Analytics Other card hover cursor", "where": "analytics-tab/analytics-tab.vue:38", "suggestion": "Verify cursor-pointer on prod build; add underline on hover", "impact": "Users don't realize they can drill", "severity": "recommended" },
+    { "id": "R8", "category": "UX", "issue": "Severity card click target has donut event capture issue", "where": "analytics-tab/severity-patch-status.vue:34", "suggestion": "pointer-events: none on SVG", "impact": "Cards sometimes don't respond to click", "severity": "recommended" },
+    { "id": "R9", "category": "UX", "issue": "Remote Office dropdown flickers during name resolve", "where": "analytics-tab/remote-office-status.vue:76-80", "suggestion": "Loading skeleton; keep previous labels", "impact": "Visual flicker on first analytics load", "severity": "recommended" },
+    { "id": "R10", "category": "UX", "issue": "Column Selector doesn't indicate locked columns", "where": "views/list.vue", "suggestion": "Lock icon or dimmed state for disabled:true", "impact": "Users try to uncheck ID/Name and confused", "severity": "recommended" },
+    { "id": "R11", "category": "UX", "issue": "Draft deployments accumulate without expiry", "where": "Backend + UI surfacing", "suggestion": "Draft Age column / warning for > 30 days", "impact": "Stale drafts pollute the list", "severity": "recommended" },
+    { "id": "R12", "category": "UX", "issue": "Target Computers reloads on every action change", "where": "remote-deployment-form.vue:541", "suggestion": "Warn before clearing; keep valid previously-selected computers", "impact": "Users rebuild target list unnecessarily", "severity": "recommended" },
+    { "id": "R13", "category": "UX", "issue": "No analytics-tab refresh separate from page refresh", "where": "analytics-tab.vue", "suggestion": "Add 'Refresh Analytics' button", "impact": "Must refresh whole page to see updated stats", "severity": "recommended" },
+    { "id": "R14", "category": "UX", "issue": "Publish button not loading-stated in detail", "where": "components/detail.vue:47", "suggestion": "Track :loading='publishInFlight'", "impact": "Double-click on slow update", "severity": "recommended" },
+    { "id": "R15", "category": "UX", "issue": "Installation Download action has no tooltip", "where": "remote-deployment-installation-tab.vue:13-24", "suggestion": "Tooltip 'Download installation log'", "impact": "Icon-only unclear", "severity": "recommended" },
+    { "id": "R16", "category": "UX", "issue": "Edit pencil in detail has no tooltip", "where": "detail/detail.vue:22", "suggestion": "Tooltip 'Edit draft'", "impact": "Icon-only unclear", "severity": "recommended" },
+    { "id": "R17", "category": "Code Quality", "issue": "remote-deployment-form.vue 600+ lines with 5 conditional blocks", "where": "components/form-components/remote-deployment-form.vue", "suggestion": "Extract PatchSection/PackagesSection/RegistrySection", "impact": "Adding a new configType requires editing 3-4 places", "severity": "recommended" },
+    { "id": "R18", "category": "Code Quality", "issue": "Keyword feature wired but never enabled in any caller", "where": "remote-deployment-form.vue:11-27, 429-434", "suggestion": "Wire up or remove keyword code path", "impact": "Dead code risks confusion and bloat", "severity": "recommended" },
+    { "id": "R19", "category": "Code Quality", "issue": "detail/detail.vue has commented-out SecondaryRow/TagsRow/description", "where": "detail/detail.vue:52-63,71-89,122-123", "suggestion": "Uncomment + integrate OR delete", "impact": "Dev confusion; linting noise", "severity": "recommended" },
+    { "id": "R20", "category": "Code Quality", "issue": "list.vue has unused state (Constants import, pendingChanges, internalColumns, showChildMessasge, exportProcessing)", "where": "views/list.vue:164-218", "suggestion": "Remove unused refs", "impact": "Reduces cognitive load", "severity": "recommended" },
+    { "id": "R21", "category": "Performance", "issue": "getAvailableColumnsForTable filters by moduleName on every call", "where": "helpers/table-columns.js:194", "suggestion": "Memoize by moduleName", "impact": "Minor perf", "severity": "recommended" },
+    { "id": "R22", "category": "Security", "issue": "Bulk hard-delete (forceDelete=true) triggered when archived qualification present", "where": "bulk-actions.vue:67-77", "suggestion": "Require typing 'DELETE' to confirm hard-delete", "impact": "Accidental permanent deletion", "severity": "recommended" },
+    { "id": "R23", "category": "UX", "issue": "No 'Save & Continue Editing' on forms", "where": "views/create.vue, edit.vue", "suggestion": "Secondary save that stays on page", "impact": "Users re-open for second change", "severity": "recommended" },
+    { "id": "O1", "category": "UX", "issue": "Page title is 'Patches' not 'Patch Deployments'", "where": "views/list.vue:22", "suggestion": "Use tc('<module>_deployment', 2)", "impact": "Cosmetic clarity", "severity": "optional" },
+    { "id": "O2", "category": "UX", "issue": "Sidebar toggle chevron has no tooltip", "where": "detail/detail.vue:107-111", "suggestion": "Tooltip 'Toggle sidebar'", "impact": "Minor polish", "severity": "optional" },
+    { "id": "O3", "category": "UX", "issue": "No error state on chart data fetch failures", "where": "analytics-tab/download-status-chart.vue:20", "suggestion": "Differentiate loading/empty/error", "impact": "Minor UX", "severity": "optional" },
+    { "id": "O4", "category": "UX", "issue": "Sidebar timestamps on 2 lines take extra space", "where": "detail/sidebar.vue:116-117", "suggestion": "Combine 'Mar 5 — 2h ago' inline", "impact": "Space saving", "severity": "optional" },
+    { "id": "O5", "category": "Code Quality", "issue": "options-map.js has hardcoded English 'Draft', 'Install', etc.", "where": "helpers/options-map.js:8-68", "suggestion": "Wrap in tc/t i18n", "impact": "Non-English tenants see untranslated labels", "severity": "optional" },
+    { "id": "O6", "category": "Code Quality", "issue": "Commented-out dummyOptions", "where": "helpers/options-map.js:5-7", "suggestion": "Remove", "impact": "Hygiene", "severity": "optional" },
+    { "id": "O7", "category": "Code Quality", "issue": "update-configuration.vue has leftover MomentRef/MomentFn/MomentProxy", "where": "action-menu-items/update-configuration.vue:148-154", "suggestion": "Clean up", "impact": "Dead code", "severity": "optional" },
+    { "id": "O8", "category": "UX", "issue": "No per-tab column toggle on Computers tab", "where": "components/computer-tab.vue", "suggestion": "Column selector per tab", "impact": "Flexibility", "severity": "optional" },
+    { "id": "O9", "category": "UX", "issue": "Chart tooltip lacks unit", "where": "analytics-tab/*.vue Highcharts", "suggestion": "'{name}: {count} devices'", "impact": "Clarity", "severity": "optional" },
+    { "id": "RB1", "category": "UX", "issue": "No 'My Deployments' filter", "where": "views/list.vue", "suggestion": "One-click saved search", "impact": "Technicians wade through all", "severity": "recommended" },
+    { "id": "RB2", "category": "Security", "issue": "Edit/Cancel shown even when tech lacks item-level permission", "where": "Action menu", "suggestion": "Hide actions based on item-level permission", "impact": "False affordance; 403 after-the-fact", "severity": "recommended" },
+    { "id": "RB3", "category": "UX", "issue": "Portal users should not see module", "where": "Access control", "suggestion": "Redirect at module level", "impact": "Clean access control", "severity": "recommended" },
+    { "id": "T1", "category": "Testing", "issue": "No component tests for remote-deployment-form.vue (4 configTypes × 2 actions)", "where": "src/tests/", "suggestion": "Matrix tests with validation", "impact": "Zero coverage on most variable file", "severity": "recommended" },
+    { "id": "T2", "category": "Testing", "issue": "No E2E for draft → publish → cancel → archive", "where": "src/tests/", "suggestion": "E2E covering lifecycle", "impact": "State machine not covered", "severity": "recommended" },
+    { "id": "T3", "category": "Testing", "issue": "No unit tests for bulk-actions.vue error drawer", "where": "src/tests/", "suggestion": "Mock success/partial/full failure", "impact": "Error drawer + banner not covered", "severity": "recommended" },
+    { "id": "T4", "category": "Testing", "issue": "No visual regression for Analytics charts", "where": "src/tests/", "suggestion": "Screenshot tests per tab", "impact": "Charts prone to visual drift", "severity": "optional" },
+    { "id": "T5", "category": "Testing", "issue": "No a11y audit", "where": "src/tests/", "suggestion": "axe-core on all 4 pages + each tab", "impact": "No accessibility coverage today", "severity": "recommended" },
+    { "id": "T6", "category": "Testing", "issue": "No integration test for drawer validation inconsistency (C2)", "where": "src/tests/", "suggestion": "Test retry 0 vs 1 across form and drawer", "impact": "Catches C2 inconsistency", "severity": "recommended" },
+    { "id": "T7", "category": "Testing", "issue": "No contract test for searchRemoteDeploymentApi transform", "where": "src/tests/", "suggestion": "Contract test per configType", "impact": "Transform regressions risk", "severity": "recommended" }
+  ]
+}

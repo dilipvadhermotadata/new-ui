@@ -1,0 +1,390 @@
+/* AI Chatbot Styles */
+
+.ai-chatbot-container {
+  // Message List Styles
+  .date-pill {
+    color: var(--page-text-color);
+    background: var(--page-background-color);
+    border-color: var(--border-color);
+  }
+
+  .date-separator {
+    transition:
+      visibility 0.2s,
+      opacity 0.2s ease;
+
+    &.date-separator-hidden {
+      visibility: hidden;
+      opacity: 0;
+    }
+  }
+
+  // Sticky date transition
+  .sticky-date-enter-active,
+  .sticky-date-leave-active {
+    transition: all 0.2s ease;
+  }
+
+  .sticky-date-enter-from,
+  .sticky-date-leave-to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  // Custom scrollbar
+  .scrollbar-thin {
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: var(--neutral-light);
+      border-radius: 3px;
+
+      &:hover {
+        background: var(--neutral-regular);
+      }
+    }
+  }
+
+  // Message list transition
+  .message-list-enter-active,
+  .message-list-leave-active {
+    transition: all 0.3s ease;
+  }
+
+  .message-list-enter-from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .message-list-leave-to {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  // Chat Window Styles
+
+  // Special handling for transitions on the container itself
+  &.chat-window-enter-active,
+  &.chat-window-leave-active {
+    transition: all 0.3s ease;
+  }
+
+  &.chat-window-enter-from,
+  &.chat-window-leave-to {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+
+  &.chat-window-enter-to,
+  &.chat-window-leave-from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  // Panel mode slide transition
+  &.panel-slide-enter-active,
+  &.panel-slide-leave-active {
+    transition: transform 0.3s ease;
+  }
+
+  &.panel-slide-enter-from,
+  &.panel-slide-leave-to {
+    transform: translateX(100%);
+  }
+
+  &.panel-slide-enter-to,
+  &.panel-slide-leave-from {
+    transform: translateX(0);
+  }
+
+  // Floating Button Styles
+
+  .floating-button-pulse {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--ai-color-primary);
+    opacity: 0.4;
+    animation: pulse 2s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.4;
+    }
+
+    50% {
+      transform: scale(1.3);
+      opacity: 0;
+    }
+
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+
+  // Eye blinking animation
+  .eye {
+    transform-origin: center;
+    transition: transform 0.1s ease-in-out;
+
+    &.left-eye.blink {
+      animation: blink-eyes 2.5s ease-in-out infinite;
+    }
+
+    &.right-eye.blink {
+      animation: blink-eyes 2.5s ease-in-out infinite;
+      animation-delay: 0.2s;
+    }
+  }
+
+  @keyframes blink-eyes {
+    0%,
+    100% {
+      transform: scaleY(1);
+    }
+
+    8% {
+      transform: scaleY(0.1);
+    }
+
+    16% {
+      transform: scaleY(1);
+    }
+  }
+
+  // Chat Input Styles
+  .chat-input-wrapper {
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 12px;
+      padding: 1px;
+      background: var(--ai-gradient-border);
+      -webkit-mask:
+        linear-gradient(var(--nav-panel-bg) 0 0) content-box,
+        linear-gradient(var(--nav-panel-bg) 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(var(--nav-panel-bg) 0 0) content-box,
+        linear-gradient(var(--nav-panel-bg) 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+  }
+}
+
+.knowledge-tools-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 8px !important;
+  width: 40px !important;
+  height: 40px !important;
+  background-color: var(--ai-agent-knowledge-bg) !important;
+  color: var(--indigo-600) !important;
+}
+
+.w-80 {
+  width: 20rem;
+}
+
+.bg-ai-collection-article-bg {
+  background-color: var(--ai-collection-article-bg) !important;
+}
+
+.bg-ai-collection-files-bg {
+  background-color: var(--ai-collection-files-bg) !important;
+}
+
+.bg-ai-collection-website-bg {
+  background-color: var(--ai-collection-website-bg) !important;
+}
+
+.knowledge-source-collapse :deep(.m-collapse-item) {
+  margin-bottom: 8px;
+  border: 1px solid var(--neutral-lighter);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.knowledge-source-collapse :deep(.m-collapse-header) {
+  background-color: white;
+  padding: 8px 16px;
+}
+
+.knowledge-source-collapse :deep(.m-collapse-content) {
+  border-top: 1px solid var(--neutral-lighter);
+}
+
+// Solution Assistant Popover Styles
+.solution-preview-popover {
+  .ant-popover-inner {
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  .ant-popover-inner-content {
+    padding: 16px;
+  }
+}
+
+.solution-assist-content {
+  line-height: 1.6;
+
+  p {
+    margin-bottom: 0.5rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  ul,
+  ol {
+    padding-left: 1.25rem;
+    margin-bottom: 0.5rem;
+  }
+
+  li {
+    margin-bottom: 0.25rem;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.agent-team-explore-modal {
+  .ant-modal-header {
+    padding: 5px !important;
+  }
+
+  .ant-modal-content {
+    padding: 15px 24px 0px 24px !important;
+  }
+
+  .ant-modal-body {
+    padding: 5px !important;
+  }
+}
+
+// Reasoning Trail Header
+.reasoning-trail-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: background-color 0.2s ease;
+  border-radius: 0.375rem;
+  padding: 0.25rem 0.5rem;
+
+  &:hover {
+    background-color: var(--neutral-lighter);
+  }
+}
+
+.ai-card-action-menu .action-menu-icon,
+.ai-card-action-menu .action-menu-text,
+.ai-card-action-menu a,
+.ai-card-action-menu a:hover,
+.ai-card-action-menu .ant-dropdown-menu-item {
+  color: var(--page-text-color) !important;
+}
+
+.ai-gradient-bg {
+  background: var(--ai-gradient-bg);
+}
+
+// AI quick-action buttons
+.ai-action-btn-type() {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  line-height: 16px;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--detail-text) !important;
+
+  .svg-inline--fa {
+    font-size: var(--text-body);
+  }
+
+  .ai-gradient-icon {
+    width: 13px;
+    height: 13px;
+  }
+
+  .ai-gradient-icon,
+  svg {
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+}
+
+// The AI tint used by every gradient pill. Parameterised by alpha so the
+// hover state cannot drift from the resting state.
+.ai-gradient-tint(@alpha) {
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ai-gradient-start) @alpha, transparent) 0%,
+      color-mix(in srgb, var(--ai-gradient-mid) @alpha, transparent) 41.49%,
+      color-mix(in srgb, var(--ai-gradient-end) @alpha, transparent) 100%
+    ),
+    var(--page-background-color);
+}
+
+.ai-action-btn {
+  .ai-action-btn-type();
+
+  padding: 8px 12px !important;
+  border: none !important;
+  .ai-gradient-tint(12%) !important;
+  transition:
+    color 0.2s,
+    box-shadow 0.2s !important;
+
+  &:hover {
+    color: var(--ai-color-primary) !important;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 5%) !important;
+  }
+}
+
+// Pair with .ai-gradient-border-btn for the gradient-outlined variant.
+.ai-gradient-border-btn.ai-action-btn--lead {
+  border-radius: 4px;
+
+  .ai-gradient-btn-inner {
+    .ai-action-btn-type();
+  }
+}
+
+/* Gradient pill for the editor's AI Assist trigger — same tint as
+   .ai-action-btn, different padding, so it shares the mixin not the class. */
+.ai-assist-trigger {
+  .ai-gradient-tint(12%);
+
+  border-radius: 4px;
+
+  &:hover {
+    .ai-gradient-tint(20%);
+  }
+}

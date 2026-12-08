@@ -1,0 +1,63 @@
+// Tinted card (border @ 20%, no hard outer border) — same as the create/update
+// action card.
+.wf-mapping-card {
+  position: relative;
+  padding: 8px;
+  margin-bottom: 0.75rem;
+  background-color: var(--neutral-lightest-faded);
+  border-radius: 9px;
+}
+
+// Joined ONE-LINE row (matches the update-action pill): Key | Value share a single
+// continuous border — the Key rounds on the LEFT, the Value SelectorCombo on the
+// RIGHT, and the inner edge is one hairline (Value drops its left border). Scoped
+// style + FlotoFormItem roots don't receive the parent scope, so everything targeting
+// the form-items / picker internals uses :deep().
+.wf-mapping-connected {
+  display: flex;
+  align-items: stretch;
+
+  // Both cells (Key FormItem + Value FormItem) are flex items; drop FormItem spacing.
+  :deep(.ant-form-item) {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  // Key: narrower cell; its input rounds on the left and squares on the right.
+  :deep(.wf-mapping-connected__key) {
+    flex: 0 0 38% !important;
+    max-width: 38% !important;
+  }
+  // Key + Value must be the SAME height — pin both controls to 32px with border-box
+  // so the Key input (border-box) and the SelectorCombo group (content + 1px borders)
+  // don't render 2px apart.
+  :deep(.wf-mapping-connected__key .ant-input),
+  :deep(.wf-mapping-connected__key .ant-input-affix-wrapper),
+  :deep(.wf-mapping-connected__key .dropdown-trigger-input) {
+    box-sizing: border-box !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 8px 0 0 8px !important;
+  }
+
+  // Value: fills the rest; the SelectorCombo group rounds right and drops its left
+  // border so Key | Value share one hairline. Its inner picker stays borderless.
+  :deep(.selector-combo-group) {
+    box-sizing: border-box !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    border: 1px solid var(--border-color) !important;
+    border-left: 0 !important;
+    border-radius: 0 8px 8px 0 !important;
+  }
+  :deep(.selector-combo-group .ant-input),
+  :deep(.selector-combo-group .ant-input-affix-wrapper),
+  :deep(.selector-combo-group .dropdown-trigger-input),
+  :deep(.selector-combo-group .ant-select-selector) {
+    border: none !important;
+    border-radius: 0 !important;
+  }
+}

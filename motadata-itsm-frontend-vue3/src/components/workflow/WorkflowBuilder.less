@@ -1,0 +1,83 @@
+/* Global Vue Flow + label-select overrides (intentionally non-scoped).
+ *
+ * Vue Flow renders its edges as SVG internals and the label-select popover is
+ * teleported to <body> — neither can be reached by component-scoped styles, so
+ * these rules must stay global. Kept in this sibling .less (imported via a
+ * non-scoped <style src>) so the global surface is explicit and documented. */
+
+.vue-flow__edge-path {
+  stroke: var(--wf-edge-color);
+  stroke-width: 1.5px;
+  fill: none;
+  marker-start: none !important;
+}
+
+/* Arrowhead (edge marker) colour — Vue Flow's MarkerType.ArrowClosed renders in its
+   default grey, which doesn't match the connector line. Recolour it to the line
+   colour so the arrow and line read as ONE. */
+.vue-flow__arrowhead polyline,
+.vue-flow__arrowhead path {
+  fill: var(--wf-edge-color) !important;
+  stroke: var(--wf-edge-color) !important;
+}
+/* Connector lines stay calm — no recolour/thickening on hover or select.
+   (Hovering still reveals the edge's delete affordance; see WorkflowEdge.vue.) */
+.vue-flow__edge {
+  cursor: pointer;
+}
+
+/* 1x1 invisible anchor placed over the target node — MPopover opens
+ * relative to this, we keep the custom popup look inside. */
+.label-select-anchor {
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.label-select-anchor-dot {
+  width: 1px;
+  height: 1px;
+  pointer-events: auto;
+}
+
+/* Strip MPopover's default chrome so only our custom popup design shows. */
+.label-select-overlay .ant-popover-inner,
+.label-select-overlay .ant-popover-inner-content,
+.label-select-overlay .m-popover-content {
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.label-select-overlay .ant-popover-arrow {
+  display: none !important;
+}
+
+.label-select-popup {
+  min-width: 160px;
+  padding: 4px 0;
+  background: var(--page-background-color, #fff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.label-select-header {
+  padding: 6px 12px;
+  font-size: var(--wf-text-11);
+  font-weight: 500;
+  color: var(--text-color-secondary, #888);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.label-select-option {
+  padding: 8px 12px;
+  font-size: var(--wf-text-13);
+  color: var(--text-color-common-primery, #222);
+  cursor: pointer;
+}
+
+.label-select-option:hover {
+  background: var(--neutral-lightest, #f3f4f6);
+  color: var(--primary);
+}

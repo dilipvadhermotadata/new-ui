@@ -1,0 +1,824 @@
+// ── V2 sidebar panel content ──────────────────────────
+// A sidebar-v2 panel (e.g. panel-properties.vue) is its own scrollable
+// column: a sticky search row, then one or more MCollapse/MCollapsePanel
+// "cards", each listing field rows as a fixed 120px label column beside a
+// boxed value. First extracted from patch's panel-properties.vue (patch-pp-*)
+// and ticket's panel-properties.vue + field-row.vue (pp-*/field-row-*), which
+// had restated the same search-row/card-chrome/field-row layout under three
+// different prefixes.
+//
+// Content that goes INSIDE a card (pinning, SLA rows, the customize-layout
+// modal, per-field pickers, …) stays local to each module's own
+// panel-properties.vue — only the shell around it is shared here.
+//
+// Usage: apply `.sidebar-v2-panel-scroll` etc. directly in a module's
+// panel-properties.vue template. Every value here is measured off the ticket
+// sidebar, which is the polished reference — ticket, patch, asset and purchase
+// all take these as-is rather than restating them locally, so a change here
+// moves all four together. Depends on detail-text.less's
+// --sv2-field-label-width.
+
+.sidebar-v2-panel-scroll {
+  // Text start inside a value column — `.dropdown-pill-trigger`'s padding (popover.less).
+  --sv2-value-inset: 6px;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+// No rule beneath it either — the panel header above already dropped its own,
+// and the design separates the search from the cards by space alone.
+.sidebar-v2-panel-search-row {
+  padding: 4px 12px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  background: var(--page-background-color);
+  z-index: 2;
+}
+
+.sidebar-v2-panel-search-icon {
+  color: var(--neutral-regular);
+}
+
+// Body of any panel that is a plain vertical stack of cards (activity, AI,
+// notifications, patch's product/file lists). Same inset and card rhythm as the
+// Properties panel's collapse cards above.
+.sidebar-v2-panel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sv2-card-gap);
+  padding: var(--sv2-card-gap) var(--sv2-panel-inset);
+
+  // A card that also owns drawers/modals is a multi-root fragment; each closed
+  // one leaves an empty root that is still a flex item earning a full gap.
+  > *:empty {
+    display: none;
+  }
+}
+
+// "Show all (n)" / "Show less" under a card's list: a full-width, left-aligned
+// link sitting on its own rule. Lands on MButton's root .ant-btn (same node).
+.sidebar-v2-show-toggle {
+  width: 100%;
+  height: auto;
+  margin-top: 8px;
+  padding: 10px 0 0;
+  border: none;
+  border-top: 1px solid var(--border-color);
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  font-size: var(--text-body);
+  text-align: left;
+}
+
+// flex: 0 0 auto (not flex: 1) — the panel is a height:100% flex column and
+// MCollapse must not stretch to fill it, or a footer/action row placed after
+// it (e.g. ticket's "Customize Layout" row) gets pushed to the panel's
+// bottom edge with a large dead gap instead of following immediately after
+// the last card.
+.sidebar-v2-panel-collapse {
+  flex: 0 0 auto;
+  padding-bottom: 10px;
+  background: transparent;
+}
+
+// !important on both the item and header radius: `:bordered="false"` (used
+// by every sidebar-v2 panel) applies Ant's own `.ant-collapse-borderless`
+// variant, which forces `border-radius: 0` — but ONLY on
+// `.ant-collapse-item:last-child` (and its header). With two stacked cards
+// (e.g. Pinned Fields + the main Fields card), the LAST one is exactly the
+// card that loses its rounded corners to that more-specific Ant rule; a
+// single card (`:last-child` matches trivially) hid the bug before pinning
+// added a second panel. Un-flagged, Ant's selector wins outright regardless
+// of source order (`.ant-collapse-borderless > .ant-collapse-item:last-child`
+// outranks our own plain descendant selector on specificity).
+.sidebar-v2-panel-collapse .ant-collapse-item {
+  border: 1px solid var(--detail-border);
+  border-radius: var(--sv2-card-radius) !important;
+  margin: var(--sv2-card-gap) var(--sv2-panel-inset) 0;
+  overflow: hidden;
+  background: var(--widget-background, var(--page-background-color));
+}
+
+// general.less:244 paints the LAST card's bottom edge --border-color with
+// !important at (0,3,0), leaving it a lighter grey than its other three sides.
+// A panel with several cards hides this (only :last-child matches); one with a
+// single card shows it on the only card there is. Needs (0,4,0) to outrank it.
+.sidebar-v2-panel-collapse.ant-collapse-borderless > .ant-collapse-item:last-child {
+  border-bottom-color: var(--detail-border) !important;
+}
+
+// Matches Ant's own `.ant-collapse > .ant-collapse-item > .ant-collapse-header`
+// shape (0,4,0 vs its 0,3,0) so `align-items` actually lands. As a plain
+// two-class descendant this rule lost, and Ant's `flex-start` left the icon and
+// title sitting ~2.6px above the row's centre while the expand arrow — which Ant
+// positions itself — stayed centred.
+.sidebar-v2-panel-collapse.ant-collapse > .ant-collapse-item > .ant-collapse-header {
+  align-items: center;
+  padding: 16px !important;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--page-text-color);
+  border-radius: var(--sv2-card-radius) !important;
+  transition: background-color 0.15s;
+
+  &:hover {
+    background: var(--detail-surface);
+  }
+}
+
+.sidebar-v2-panel-collapse .ant-collapse-content-box {
+  padding: 6px 16px 16px !important;
+}
+
+// MCollapse's chevron sizes itself (MIcon md); colour lands on the svg because the
+// custom expandIcon never gets Ant's `.ant-collapse-arrow` class.
+.sidebar-v2-panel-collapse .ant-collapse-expand-icon svg,
+.detail-card--collapsible .ant-collapse-expand-icon svg {
+  color: var(--neutral-regular);
+  transition: transform 0.15s ease-in-out;
+}
+
+.sidebar-v2-panel-card-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+// Leading card icon. Same 16px/--page-text-color as DetailCard's own header
+// icon (detail-card.vue) so a sidebar built from panel-properties' raw
+// MCollapse and one built from SidebarCard/DetailCard read as one design.
+// `pp-panel-icon` is ticket's local hook for the same slot; patch and purchase
+// use the shared class above.
+// --page-text-color, not --detail-text — the latter is a lighter grey and left
+// these panels' icons washed out beside every other card.
+.sidebar-v2-panel-card-icon,
+.sidebar-v2-panel-collapse .pp-panel-icon {
+  color: var(--page-text-color);
+}
+
+// "Open full form" control in a card header. A class, not a Tailwind colour
+// utility: those are layered and lose to the un-layered `.anticon` colour.
+.sidebar-v2-panel-expand-icon {
+  flex-shrink: 0;
+  color: var(--neutral-regular);
+  transition: color 0.12s;
+
+  &:hover {
+    color: var(--primary);
+  }
+}
+
+// Fixed label column + boxed value column — matches the reference's own
+// w-[120px] label width exactly (measured on its Pinned Fields/Ticket Fields
+// rows). A percentage split computes a different absolute label width at
+// every sidebarWidth, so labels never line up with a constant-width column
+// like the prototype's. Rows are separated by spacing only, no divider
+// lines.
+.sidebar-v2-field-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.sidebar-v2-field-row:last-child {
+  margin-bottom: 0;
+}
+
+.sidebar-v2-field-row-label {
+  flex-shrink: 0;
+  width: var(--sv2-field-label-width);
+  padding-top: 8px;
+  font-size: var(--text-sm);
+  color: var(--detail-text-secondary);
+}
+
+.sidebar-v2-field-row-value {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: var(--text-body);
+  color: var(--detail-text);
+  word-break: break-word;
+}
+
+.sidebar-v2-field-row-empty {
+  color: var(--detail-text-secondary);
+}
+
+// No colour override for the pinned state: unpin reads in the same neutral as
+// pin, and the glyph (pin-off vs pin) is what distinguishes the two. The
+// `pfr-pin-btn--active` class stays on the button as a state hook.
+
+// Hover/focus-revealed (row hover AND keyboard focus on the button itself).
+.pfr-pin-hoverable {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+// :focus-visible, not :focus-within — a closing drawer hands focus back to the
+// row's user link after a mouse click, which would otherwise leave the pin stuck on.
+.pfr-row:hover .pfr-pin-hoverable,
+.pfr-row:has(:focus-visible) .pfr-pin-hoverable {
+  opacity: 1;
+}
+
+// ── Inline text fields (inline-edit.vue) ─────────────
+// The pencil shows on row hover only, like the pin above.
+.pfr-row .inline-form .action {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.pfr-row:hover .inline-form .action,
+.pfr-row:focus-within .inline-form .action {
+  opacity: 1;
+}
+
+// Date fields: the calendar glyph shows on row hover only, like the pencil.
+.pfr-row .mx-icon-calendar {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.pfr-row:hover .mx-icon-calendar,
+.pfr-row:focus-within .mx-icon-calendar {
+  opacity: 1;
+}
+
+// ── Value alignment ──
+// Every value's text starts at the pill's own 6px inset, so a plain-text row
+// lines up with a picker row; the pill pulls back so its fill meets the edge.
+.sidebar-v2-panel-scroll .pfr-row.field-row > .field-row-value-col {
+  padding-inline-start: var(--sv2-value-inset);
+}
+
+// Read-only values dressed as an Ant input (sla-name.vue) already carry the
+// 6px in their own box, so they pull back like the pill instead of doubling it.
+.sidebar-v2-panel-scroll .pfr-row.field-row .material-input-no-border {
+  margin-inline-start: calc(-1 * var(--sv2-value-inset));
+}
+
+// Tags/CC chips carry a layered `!mx-1` no rule here can outrank, so the list
+// pulls back that 4px instead; the "+ Add" link then pulls back like a pill.
+.sidebar-v2-panel-scroll .pfr-row.field-row .tags-picker-list {
+  margin-inline-start: -4px;
+
+  & > .add-tag-link:first-child {
+    margin-inline-start: calc(4px - var(--sv2-value-inset));
+  }
+}
+
+.sidebar-v2-panel-scroll .pfr-row.field-row .dropdown-pill-trigger {
+  width: calc(100% + var(--sv2-value-inset));
+  max-width: calc(100% + var(--sv2-value-inset)) !important;
+  margin-inline-start: calc(-1 * var(--sv2-value-inset));
+}
+
+// Inline-edit rows (host-name.vue, ip-address.vue, …) pull back like the pill,
+// with the pencil inset to end where the pill's chevron does.
+.sidebar-v2-panel-scroll .pfr-row.field-row .input-hover {
+  margin-inline-start: calc(-1 * var(--sv2-value-inset));
+  padding-inline-end: var(--sv2-value-inset);
+}
+
+// Date fields: already pulled back via .material-input-no-border, but kept the
+// picker's inline `width: 100%` and its own 10px/8px insets and white fill.
+.sidebar-v2-panel-scroll .pfr-row.field-row .mx-datepicker {
+  width: calc(100% + var(--sv2-value-inset)) !important;
+
+  .mx-input {
+    // 22px end room = the 16px calendar/clear glyph plus a 6px gap.
+    padding-inline: var(--sv2-value-inset) calc(var(--sv2-value-inset) + 22px);
+  }
+
+  .mx-icon-calendar,
+  .mx-icon-clear {
+    right: var(--sv2-value-inset);
+  }
+}
+
+// ── Dropdown pickers (dropdown-trigger.vue, technician picker) ─────────
+// The pill hugs its text everywhere else; in a sidebar it spans the value
+// column so the hover fill reads as a full-width field, chevron at the end.
+// `!important` beats the trigger's inline `max-width: 180px`.
+.sidebar-v2-panel-scroll .dropdown-pill-trigger {
+  width: 100%;
+  max-width: 100% !important;
+  margin-inline-end: 0;
+
+  & .action-icon {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+}
+
+// ── Panel modal overlays ──────────────────────────────
+// The panel's two dialogs (Customize Layout, Additional Fields). These cannot
+// live in the component's <style scoped>: MModal renders through a teleport to
+// <body> and forwards only `overlay-class-name` onto Ant's own markup, so no
+// data-v attribute reaches it. Namespaced under the overlay class instead, and
+// kept here beside the rest of the panel rather than in general.less.
+.pp-customize-modal {
+  .ant-modal .ant-modal-content {
+    padding: 0;
+  }
+
+  .ant-modal .ant-modal-header {
+    padding: 16px 24px;
+    margin-bottom: 0;
+  }
+
+  .ant-modal .ant-modal-body {
+    padding: 16px 24px;
+  }
+
+  .ant-modal .ant-modal-footer {
+    padding: 12px 24px;
+    margin-top: 0;
+  }
+}
+
+/* Ant lets the dialog grow and the PAGE scroll; bound it at 82vh so only the
+   body scrolls. !important: see the cascade note on .pa-timer-modal
+   (general.less). */
+.sidebar-fields-modal {
+  .ant-modal-content {
+    display: flex;
+    flex-direction: column;
+    max-height: 82vh;
+    overflow: hidden;
+  }
+
+  /* ── Horizontal inset, measured in the browser ──
+     Four boxes each added their own, stacking to 56px against the reference's
+     20px: .ant-modal-content 24 + .ant-modal-body 20 + the per-field `.mx-2`
+     col 8 + .ant-form-item 4. Content pays nothing, the body pays 12, and
+     `.mx-2` keeps its 8 — it is also the gutter BETWEEN two half-width fields,
+     so zeroing it would collapse side-by-side fields into each other. 12 + 8
+     lands every field, section caption and section rule on the same 20px.
+     `.ant-modal` in each selector purely for weight: `.ant-modal .ant-modal-body`
+     and `.ant-modal-wrap .ant-modal-header` (modal.less) tie these on
+     specificity and, injected later, would otherwise win. */
+  .ant-modal .ant-modal-content {
+    padding: 0;
+  }
+
+  /* px-5 py-3, as the reference has it — the base 5px 16px left the title row
+     shorter than the search control it now carries. The 8px bottom margin goes
+     with it; the body's own padding-top is the gap under the header rule. */
+  .ant-modal .ant-modal-header {
+    flex: 0 0 auto;
+    padding: 12px 20px;
+    margin-bottom: 0;
+  }
+
+  /* A bounded flex column for the FlotoScrollView inside, which does the scrolling
+     (and owns the 16px/12px padding). min-height:0 lets it shrink below its content. */
+  .ant-modal .ant-modal-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden !important;
+  }
+
+  /* Its 4px is the last of the four insets above. Horizontal only — the
+     vertical 4px is this form's row rhythm. !important + the extra `.ant-form`
+     to outrank form.less's own `.ant-form .ant-form-item { padding: 4px !important }`. */
+  .ant-form .ant-form-item {
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  /* Asset-type group heading, at this modal's section-caption size. */
+  .custom-field-group-caption {
+    margin: 4px 0 !important;
+    font-size: var(--text-base) !important;
+    font-weight: 600;
+    color: var(--page-text-color) !important;
+  }
+
+  /* Result count while searching: a full-bleed strip pinned above the scroller. */
+  .sidebar-fields-modal__search-count {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 6px 20px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--detail-surface);
+    font-size: var(--text-sm);
+    color: var(--neutral-regular);
+  }
+
+  /* Real footer, outside the scroller — it keeps its own border-top from
+     modal.less, so this only has to stop it shrinking and lay the pair out. */
+  .ant-modal .ant-modal-footer {
+    flex: 0 0 auto;
+    padding: 12px 20px;
+    margin-top: 0;
+  }
+
+  /* No trailing rule above the footer. Each field is its own `.single-control`
+     col, siblings in one row, so `:last-child` here really is the last field —
+     unlike `.section:last-child`, which matches every section (see below). */
+  .ant-col.single-control:last-child .section {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .sidebar-fields-modal__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  /* ── Form-builder `section` fields ──
+     Same problem as the sidebar's copy of this block (see
+     additional-fields-section.vue): section.vue's full-page dressing is an
+     18px primary-coloured title fenced by a rule above AND below. Stacked
+     several deep in this dialog those fences read as a table, and the coloured
+     title competes with the modal's own heading. The reference labels each
+     section with a quiet caption, shown as authored (no case transform), and
+     separates them by space alone — 14px/600 here (the sidebar's is 12px).
+     !important throughout: section.vue's scoped rules carry a data-v attribute,
+     so they tie this selector on specificity and, injected later, would win. */
+  /* 20px between section blocks, as the reference has it. No :last-child
+     exception — a section is the only child of its own MCol, so `:last-child`
+     matches EVERY section, not the final one, and silently zeroed all of them.
+     The modal body's own bottom padding covers the trailing case. */
+  .section {
+    margin-bottom: 20px;
+    /* The reference rules off each group. Drawn on the section itself rather
+       than between groups so a loose field following one still sits below the
+       rule. */
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+
+    /* Only the section's own fences; a divider a field draws inside it stays. */
+    > .ant-divider {
+      display: none !important;
+    }
+
+    /* Tight margins, not the reference's literal 12px: Ant's form-item label
+       carries ~4px of its own leading that the reference's bare <label> lacks.
+       margin-top exists because `padding: 0` kills section.vue's own. */
+    .section-header .section-name,
+    .section-header .section-name-collapsable {
+      padding: 0 !important;
+      margin-top: 4px;
+      margin-bottom: 4px;
+      font-size: var(--text-base) !important;
+      font-weight: 600;
+      color: var(--page-text-color) !important;
+    }
+
+    /* The 4rem floor keeps an EMPTY section droppable in the builder; in a
+       consumer form it just pads dead space under the last row. */
+    .section-body,
+    .section-body-collapsable {
+      min-height: 0 !important;
+      padding: 0 !important;
+    }
+
+    /* A section nests one more MCol than a loose field does, so its rows
+       inherit the `mx-2` gutter twice and sit right of the section caption and
+       of every unsectioned row. Cancel the inner copy so all three share one
+       left edge, as the reference has them. */
+    .section-body .form-field-col,
+    .section-body-collapsable .form-field-col {
+      padding-right: 0;
+      padding-left: 0;
+    }
+  }
+
+  /* field.vue's inner col (.form-field-col) is 100% wide PLUS a side margin, so
+     every field overflowed the body and the scroller drew a horizontal bar.
+     The same 8px inset as padding sits inside the width. */
+  .form-field-col {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+}
+
+/* ── Custom/additional fields inside a detail sidebar panel ────────────────
+   FormConsumer renders the create/edit form's own chrome: labels stacked above
+   full-bordered inputs, sized for a full-width page. In a ~350px sidebar panel
+   that reads as a different design language from every other row around it.
+   This class re-lays any FormConsumer subtree as one label:value row per field
+   at panel width. Add `--flat` to also strip the controls back to the panel's
+   borderless pill look; without it each control keeps its normal bordered input
+   chrome, which is what an editable form full of custom fields wants. Shared by
+   the ticket and asset sidebars so the two stay in step; scoped entirely under
+   the class, so no other form is affected. */
+.sidebar-form-fields {
+  /* `.ant-form-item` AND its inner `.ant-form-item-row` both shrink-wrap to
+     their own label+control content, so each field computed a different
+     absolute label width and the value columns never lined up. */
+  /* No row margin: with form.less's 4px inset and a 24px control this is the
+     same 34px rhythm field-row.vue gives Key Information's rows. */
+  .ant-form-item {
+    width: 100%;
+    margin-bottom: 0;
+  }
+
+  /* 40/60 + 6px gap, matching field-row.vue. Kept at (0,3,0): form-consumer.vue's
+     `:deep(.ant-row) { flex-wrap: wrap }` is (0,2,0) and loads after this file. */
+  .ant-form-item .ant-form-item-row {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .ant-form-item-label {
+    flex: 0 0 40% !important;
+    max-width: 40% !important;
+    overflow: hidden;
+    /* Ant right-aligns labels in horizontal layout; Key Information's are
+       left-aligned against the column's start edge. `!important` for the same
+       reason the sizing above carries it — Ant v4 injects its form CSS
+       unlayered at runtime, which outranks anything in a cascade layer. */
+    text-align: left !important;
+    /* Alignment lives on the column, not on the label: `text-overflow` has no
+       effect on a flex container's own text, so a `display: flex` label clipped
+       long titles with no "…" while Key Information (a plain, non-flex span —
+       field-row.vue) truncated correctly.
+
+       Top, not centre: a multi-line value (a long text area, a rich-text field)
+       is far taller than its label, and centring left the label floating in the
+       middle of the row with nothing beside it to read against. Single-line rows
+       are unaffected — label and control are the same height there, so top and
+       centre coincide. */
+    display: flex;
+    align-items: flex-start;
+  }
+
+  /* Shrinkable 60% basis so the column absorbs the gap (as field-row.vue does);
+     the inset lines custom values up with the system rows above. */
+  .ant-form-item-control {
+    flex: 1 1 60% !important;
+    max-width: 60% !important;
+    min-width: 0;
+    padding-inline-start: var(--sv2-value-inset, 6px);
+  }
+
+  /* Single-line + ellipsis, not wrap — every other row in these panels
+     truncates the same way, and wrapped labels make each row a different
+     height. `block` (overriding Ant's `inline-flex`) is what makes
+     `text-overflow` apply at all; the column above handles the centring it
+     used to provide. */
+  .ant-form-item-label > label {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: var(--text-sm);
+    color: var(--neutral-regular);
+  }
+
+  .single-control {
+    width: 100%;
+    max-width: 100%;
+    flex: 0 0 100%;
+  }
+
+  /* field.vue gives every field col a side gutter that PinnableFieldRow rows lack;
+     cancel it at every nesting level so the card padding is the one left edge. */
+  .form-field-col {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+  }
+
+  /* form.less insets every form item 4px; cancel it horizontally only,
+     the vertical 4px is the row rhythm. */
+  .ant-form .ant-form-item {
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  /* Asset-type group heading as the same flush 12px/600 caption the other sections use. */
+  .custom-field-group-caption {
+    margin: 8px 0 4px !important;
+    font-size: var(--text-sm) !important;
+    font-weight: 600;
+    color: var(--page-text-color) !important;
+  }
+
+  /* dropdown.vue hardcodes `w-1/2` whenever the admin set the field width to
+     "Full Width" — meant to pair two fields per row on a full-page form. Here
+     the value column is already only 58% of a narrow panel. */
+  .ant-form-item-control-input-content > .w-1\/2 {
+    width: 100% !important;
+  }
+
+  /* A plain `<input>` clips overflow with no "…" until the box model is told
+     there is a single line to truncate. */
+  input.ant-input {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* The rich-text editor insets its value twice — 10px on AiEditor's own
+     `.aie-content` and a further 6px on the disabled `.editor-container` — which
+     sat a rich-text value 16px right of every other row's, so the rows read as
+     two different columns. `!important` because both rules are injected
+     unlayered at runtime and one carries a `[data-v-…]` of its own, so no
+     practical selector here outranks them on specificity alone (the same reason
+     the sizing rules above carry it).
+
+     Horizontal only, deliberately: AiEditor sizes its content with an inline
+     `height: calc(100% - 20px)` built from that vertical padding. Zeroing all
+     four sides breaks its own height maths — the editor collapsed to 29px,
+     which hid the value and left FlotoReadMore measuring no overflow, so the
+     "View More" link vanished. Only the left/right inset misaligns the column. */
+  .aie-content,
+  .editor-container.disabled {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* ── --flat: borderless/pill controls ──
+     For panels whose rows are read-mostly and must match the pickers stacked
+     above them (the ticket sidebar). Covers the three control shapes
+     FormConsumer renders: dropdown triggers (border on the wrapping
+     `.ant-input-affix-wrapper`, not the inner readonly input), plain
+     text/number inputs, and date fields (`.ant-picker`). */
+  &--flat {
+    .ant-input-affix-wrapper.dropdown-trigger-input,
+    input.ant-input,
+    textarea.ant-input,
+    .ant-picker {
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    /* Match `.dropdown-pill-trigger`'s own spec (popover.less) rather than
+       leaving Ant's larger default input sizing merely borderless. */
+    .ant-input-affix-wrapper.dropdown-trigger-input {
+      height: 24px !important;
+      padding: 2px 6px !important;
+      border-radius: 6px !important;
+      font-size: var(--text-sm) !important;
+    }
+
+    /* The inner readonly input keeps its own 30px height and square corners, so
+       it pokes out past the 24px pill on hover. `min-height` too: input.less
+       sets a 30px floor that a smaller `height` can never win against. */
+    .ant-input-affix-wrapper.dropdown-trigger-input input.ant-input {
+      height: 20px !important;
+      min-height: 20px !important;
+      width: 100% !important;
+      margin-inline-start: 0;
+      padding: 0 !important;
+      font-size: var(--text-sm) !important;
+      line-height: 20px !important;
+    }
+
+    /* Text at the column's inset, fill pulled back to its edge — the pill's shape. */
+    .ant-input-affix-wrapper.dropdown-trigger-input,
+    input.ant-input,
+    textarea.ant-input,
+    .ant-picker {
+      width: calc(100% + var(--sv2-value-inset, 6px)) !important;
+      margin-inline-start: calc(-1 * var(--sv2-value-inset, 6px));
+      padding-inline-start: var(--sv2-value-inset, 6px) !important;
+    }
+
+    /* Same hover/focus treatment `.dropdown-pill-trigger` uses, extended to the
+       text and date controls — these panels treat every row alike at rest. */
+    .ant-input-affix-wrapper.dropdown-trigger-input:hover,
+    .ant-input-affix-wrapper.dropdown-trigger-input:focus-within,
+    input.ant-input:hover,
+    input.ant-input:focus,
+    textarea.ant-input:hover,
+    textarea.ant-input:focus,
+    .ant-picker:hover,
+    .ant-picker-focused {
+      background: var(--neutral-lightest) !important;
+    }
+  }
+
+  /* ── Form-builder `section` fields ──
+     section.vue dresses a section for the full-page create/edit form: a
+     bordered, rounded, white accordion card with a chevron and a 16px
+     sentence-case title — a box inside the panel's own box, and nothing like
+     the reference, which separates sections with a hairline rule and a quiet
+     caption shown as authored (no case transform). Caption type measured off
+     the prototype's sidebar: 12px/600 in --page-text-color. The modal's copy
+     of this block (.sidebar-fields-modal, above) differs only in caption size.
+     !important throughout: these fight both Ant's runtime CSS-in-JS and the
+     host panel's own `.ant-collapse-*` card rules, which reach in here by
+     descendant match. */
+  /* The hairline closes a section rather than opening it, so it rides on
+     .section's own bottom edge; 6px each side keeps it in the 34px row rhythm.
+     Colour measured off the reference's own hairline (#EEF1F4) — nearest token
+     is --neutral-lightest (#ecf1f9), not the darker --border-color. */
+  .section {
+    margin-top: 6px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--neutral-lightest);
+
+    /* Strip the nested accordion's card chrome — border, radius and fill. */
+    .ant-collapse,
+    .ant-collapse-item {
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+    }
+
+    /* Caption sits flush at the top of its section — the hairline that closes
+       the section lives on .section itself (above), not over the caption. */
+    .ant-collapse-header {
+      padding: 0 0 2px !important;
+      /* Read-only panel: the reference draws no disclosure control, so the
+         header must not act as one either. Hiding the chevron alone left the
+         header still clickable — a click collapsed the section with nothing
+         left to reopen it. */
+      cursor: default !important;
+      pointer-events: none;
+    }
+
+    .ant-collapse-expand-icon {
+      display: none !important;
+    }
+
+    /* Belt-and-braces for the same thing: any section already toggled shut (or
+       shut by Ant's own accordion default) still renders its rows. */
+    .ant-collapse-content {
+      height: auto !important;
+      overflow: visible !important;
+    }
+
+    .ant-collapse-content-hidden,
+    .ant-collapse-content-inactive {
+      display: block !important;
+    }
+
+    /* The reference clears 17.5px between the caption's glyphs and the first
+       row (its wrapper's pb-0.5 + mb-3, over that same taller line box). 13px
+       here measures to the same gap. */
+    .ant-collapse-content-box {
+      padding: 13px 0 0 !important;
+    }
+
+    /* The host card's `.ant-collapse-item` inset reaches in here too; its right
+       margin narrowed section rows, so their 40% label column came up 4px short. */
+    .ant-collapse-item {
+      margin-inline: 0 !important;
+    }
+
+    /* Covers both of section.vue's branches: `.section-name-collapsable` is the
+       disabled/accordion one these panels get, `.section-name` the plain one. */
+    .section-header .section-name,
+    .section-header .section-name-collapsable {
+      padding: 0 !important;
+      margin: 0 0 2px !important;
+      font-size: var(--text-sm) !important;
+      font-weight: 600;
+      color: var(--page-text-color) !important;
+    }
+
+    /* Only the section's own fences — a divider a field draws inside it stays. */
+    & > .ant-divider {
+      display: none !important;
+    }
+
+    /* The 4rem floor keeps an EMPTY section droppable in the builder; here it
+       just pads dead space under the last row. */
+    .section-body,
+    .section-body-collapsable {
+      min-height: 0 !important;
+      padding: 0 !important;
+    }
+  }
+}
+
+/* ── Custom fields inside the Pinned card ── */
+.sidebar-pinned-custom-fields .sidebar-form-fields {
+  /* A section is only a caption here; one pinned field needs no rule or padding. */
+  .section {
+    margin: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .section .section-header .section-name,
+  .section .section-header .section-name-collapsable {
+    margin: 8px 0 2px !important;
+  }
+}

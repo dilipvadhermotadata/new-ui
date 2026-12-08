@@ -1,0 +1,44 @@
+// Vue Flow's root is a plain block; every canvas here is a flex column that
+// wants it to take the leftover height. Scoped to .graph-shell rather than
+// written per host: a scoped `:deep` rule inside GraphShell would never reach
+// the canvas, because slot content carries the parent's scope id, not the
+// child's.
+.graph-shell .vue-flow {
+  flex: 1 1 0%;
+  min-height: 0;
+  // The canvas surface every graph sits on. Here rather than per host: the two
+  // graphs drifted apart precisely because each painted its own.
+  background: var(--detail-surface);
+}
+
+// Edge labels, likewise unscoped: a host's scoped rule anchored on the shell
+// root never matches, because <Teleport> stops Vue handing the host's scope id
+// down to GraphShell's element.
+.graph-shell .vue-flow__edge-text {
+  font-size: var(--text-caption);
+  fill: var(--detail-text-muted);
+}
+
+.graph-shell .vue-flow__edge-textbg {
+  fill: var(--page-background-color);
+}
+
+// The filter popover draws its own tabs / rows / footer edge to edge — Ant's
+// 12px inner padding would double every gutter. Unscoped: Ant portals the
+// overlay to body, out of reach of the component's scoped rules.
+.relationship-filter-overlay .ant-popover-inner {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-feature-card);
+}
+
+.relationship-filter-overlay .ant-popover-inner-content {
+  padding: 0;
+}
+
+// Resting edge colour; a focused edge sets its own stroke inline.
+.relationship-canvas .vue-flow__edge-path {
+  stroke: var(--relationship-edge);
+}

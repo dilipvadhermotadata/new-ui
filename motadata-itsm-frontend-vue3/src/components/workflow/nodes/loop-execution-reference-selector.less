@@ -1,0 +1,56 @@
+/* Non-scoped: targets the composite loop execution selector widget.
+   All rules are nested under the root class to prevent global leaks.
+
+   Unified border model (mirrors nodes/selector-combo.vue): the GROUP owns the single
+   outer border + radius (overflow-hidden clips the children's corners), the type chip is
+   borderless/transparent, and the value carries only a 1px left divider. Without this the
+   type chip and the value picker each drew their OWN border, so the two halves looked
+   mismatched and read as two separate dropdowns. */
+.loop-execution-selector-group {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--page-background-color);
+  overflow: hidden;
+
+  // Type chip = a segment of the one group box, not its own field → strip its border/bg.
+  .selector-combo-type {
+    padding: 0;
+  }
+
+  // The type chip is now the FlotoDropdownPicker's own `as-input` trigger (same as
+  // the standard SelectorCombo). It renders a `.dropdown-trigger-input` — strip its
+  // border/fill so it reads as a borderless segment of the one group box, with the
+  // chevron suffix against the divider ([ Attributes ⌄ | value ]).
+  .selector-combo-type .dropdown-trigger-input {
+    height: 32px;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  // Value: a single 1px left divider; every inner trigger (dropdown / reference input)
+  // is borderless + transparent so it never paints a second, mismatched border.
+  .selector-combo-value {
+    border-left: 1px solid var(--border-color);
+
+    > div:first-child {
+      height: stretch;
+      width: 100%;
+    }
+
+    .dropdown-trigger-input,
+    .dropdown-multiple-trigger,
+    .ant-input-affix-wrapper,
+    .ant-select-selector,
+    .ant-input,
+    input {
+      width: 100% !important;
+      height: stretch;
+      border: none !important;
+      border-radius: 0 !important;
+      // background: transparent !important;
+      box-shadow: none !important;
+    }
+  }
+}

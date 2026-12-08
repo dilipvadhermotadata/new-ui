@@ -1,0 +1,884 @@
+// Ant Design v4 Input Styling
+.@{ant-prefix}-input,
+.@{ant-prefix}-input-number {
+  min-height: @icon-size-lg;
+  color: var(--input-text-color);
+  background: var(--page-background-color);
+  border: 1px solid var(--border-color) !important;
+  border-radius: 4px;
+  font-size: 0.8rem !important;
+
+  &:hover:not(:disabled) {
+    border-color: var(--primary);
+  }
+
+  &:focus,
+  &:focus-within {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  &[disabled] {
+    background: var(--page-background-color) !important;
+    color: var(--input-text-color) !important;
+    cursor: not-allowed;
+  }
+
+  .@{ant-prefix}-input-number-handler-wrap {
+    .@{ant-prefix}-input-number-handler {
+      .@{ant-prefix}-input-number-handler-up-inner {
+        color: var(--page-text-color);
+      }
+
+      .@{ant-prefix}-input-number-handler-down-inner {
+        color: var(--input-text-color);
+      }
+    }
+  }
+}
+
+// Ant v4 specific input wrapper
+.@{ant-prefix}-input-affix-wrapper {
+  padding: 0px !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  font-size: 0.8rem !important;
+
+  .material-input {
+    border: 0;
+    border-bottom: 1px solid var(--border-color) !important;
+  }
+
+  // border: 1px solid #f0f0f0; /* fallback for IE11 */
+  // border: 1px solid var(--neutral-lighter) !important;
+  border-radius: 4px;
+
+  &:hover:not(.@{ant-prefix}-input-affix-wrapper-disabled) {
+    // border-color: #07101f; /* fallback for IE11 */
+    // border-color: var(--primary-alt) !important;
+    border-color: var(--border-color) !important;
+  }
+
+  &.@{ant-prefix}-input-affix-wrapper-focused {
+    // Keep the same border color on focus - no change
+    border-color: var(--border-color) !important;
+    // Remove box-shadow on focus
+    box-shadow: none !important;
+  }
+
+  .@{ant-prefix}-input {
+    border: none !important;
+
+    &:focus {
+      box-shadow: none !important;
+    }
+  }
+}
+
+// Ant v4 TextArea
+.@{ant-prefix}-input-textarea {
+  .@{ant-prefix}-input {
+    min-height: 80px;
+    resize: vertical;
+  }
+
+  &-show-count {
+    &::after {
+      color: var(--neutral-light);
+      font-size: 12px;
+    }
+  }
+}
+
+// Clear icon styling
+.@{ant-prefix}-input-clear-icon {
+  color: var(--neutral-light);
+
+  &:hover {
+    color: var(--neutral-regular);
+  }
+}
+
+// Search input
+.@{ant-prefix}-input-search {
+  .@{ant-prefix}-input-search-button {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+
+    &:hover {
+      background: var(--primary-alt) !important;
+      border-color: var(--primary-alt) !important;
+    }
+  }
+}
+
+// Password input
+.@{ant-prefix}-input-password {
+  .@{ant-prefix}-input-password-icon {
+    color: var(--neutral-light);
+
+    &:hover {
+      color: var(--neutral-regular);
+    }
+  }
+}
+
+// Input groups
+.@{ant-prefix}-input-group {
+  &-addon {
+    background: var(--neutral-lightest);
+    border: 1px solid var(--border-color);
+    color: var(--neutral-dark);
+  }
+
+  &-compact {
+    .@{ant-prefix}-input:not(:first-child):not(:last-child),
+    .@{ant-prefix}-select:not(:first-child):not(:last-child) {
+      border-right-width: 1px;
+    }
+  }
+}
+
+.@{ant-prefix}-input,
+.@{ant-prefix}-input-number {
+  min-height: @icon-size-lg;
+  color: var(--input-text-color);
+  background: var(--page-background-color);
+  border-color: var(--border-color) !important;
+  border-radius: 4px;
+
+  // padding: 1px;
+  input {
+    // 2px is the border height
+    height: calc(@icon-size-lg - 2px);
+  }
+
+  &-handler-wrap {
+    background-color: var(--page-background-color) !important;
+    border-left: 1px solid var(--border-color) !important;
+
+    & .@{ant-prefix}-input-number-handler-down {
+      border-top: 1px solid var(--border-color) !important;
+      border-left: 1px solid var(--border-color) !important;
+    }
+
+    & .@{ant-prefix}-input-number-handler-up {
+      border-color: var(--border-color) !important;
+    }
+
+    span {
+      i {
+        color: var(--page-text-color);
+      }
+    }
+  }
+}
+
+.@{ant-prefix}-input-number-input {
+  background: var(--page-background-color) !important;
+  color: var(--page-text-color) !important;
+}
+
+.@{ant-prefix}-dropdown-trigger {
+  &:focus {
+    outline: none;
+  }
+}
+
+.@{ant-prefix}-input-group {
+  .@{ant-prefix}-input,
+  .@{ant-prefix}-input-number {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .input-prefix {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    padding: 8px 10px;
+    background: var(--neutral-lighter);
+  }
+}
+
+.@{ant-prefix}-input-prefix {
+  color: var(--input-addon-color) !important;
+}
+
+.material-input {
+  border-radius: 0 !important;
+  font-size: 0.8rem !important;
+
+  .@{ant-prefix}-input-affix-wrapper {
+    border: none;
+    border-radius: 0px;
+    padding: 0 !important;
+
+    &:hover {
+      .@{ant-prefix}-input,
+      .@{ant-prefix}-input-number {
+        border-color: var(--border-color);
+        border-right-width: 0 !important;
+      }
+    }
+
+    &:focus,
+    .@{ant-prefix}-input:focus,
+    .@{ant-prefix}-select-selection:focus {
+      border: none;
+      border-bottom: 1px solid var(--primary);
+      outline: none;
+      box-shadow: none;
+    }
+  }
+
+  .@{ant-prefix}-input,
+  .@{ant-prefix}-input-number {
+    border: 1px solid var(--border-color);
+    /* border-neutral-lighter */
+    border-top: 0;
+    /* border-t-0 */
+    border-left: 0;
+    /* border-l-0 */
+    border-right: 0;
+    /* border-r-0 */
+    border-radius: 0;
+    /* rounded-none */
+
+    padding-left: 0;
+    background-color: transparent;
+    border-color: var(--border-color);
+    border-right-width: 0 !important;
+    border-radius: 0 !important;
+
+    &:focus {
+      border-right-width: 0 !important;
+      outline: none;
+      box-shadow: none;
+    }
+
+    &-handler-wrap {
+      background: transparent;
+      border-color: var(--border-color);
+
+      span {
+        color: var(--page-text-color);
+        border-color: var(--border-color);
+
+        i {
+          color: inherit;
+        }
+      }
+    }
+  }
+
+  &:focus,
+  .@{ant-prefix}-input:focus,
+  .@{ant-prefix}-select-selection:focus {
+    border-right-width: 0 !important;
+    outline: none;
+    box-shadow: none;
+  }
+
+  &.@{ant-prefix}-input-affix-wrapper:hover {
+    .@{ant-prefix}-input:not(.@{ant-prefix}-input-disabled) {
+      border-color: @info-color;
+      border-right-width: 0 !important;
+    }
+  }
+
+  .@{ant-prefix}-select-selection {
+    border-top-color: transparent;
+    border-right-color: transparent;
+    border-left-color: transparent;
+  }
+}
+
+.material-input-no-border {
+  border: none !important;
+  border-radius: 0 !important;
+
+  .mx-input-wrapper .mx-input {
+    border: none !important;
+    border-radius: 0 !important;
+  }
+
+  .@{ant-prefix}-input,
+  &.dropdown-trigger-input,
+  .dropdown-trigger-input {
+    &:hover:not(:disabled) {
+      background-color: var(--neutral-lightest) !important;
+      border-radius: 4px !important;
+    }
+
+    &.dropdown-open:not(:disabled) {
+      background-color: var(--neutral-lightest);
+      border-radius: 4px !important;
+    }
+  }
+
+  .@{ant-prefix}-input-affix-wrapper {
+    span {
+      div {
+        padding: 0.35rem !important;
+      }
+    }
+
+    .@{ant-prefix}-input-suffix {
+      i {
+        opacity: 0;
+      }
+    }
+
+    &:hover {
+      .@{ant-prefix}-input-suffix {
+        i {
+          opacity: 1;
+        }
+      }
+
+      .@{ant-prefix}-input,
+      .@{ant-prefix}-input-number {
+        background-color: var(--neutral-lightest);
+      }
+    }
+
+    &:focus {
+      .@{ant-prefix}-input-suffix {
+        i {
+          opacity: 1;
+        }
+      }
+    }
+
+    .@{ant-prefix}-input:focus,
+    .@{ant-prefix}-select-selection:focus {
+      border: none;
+      outline: none;
+      box-shadow: none;
+    }
+  }
+
+  .@{ant-prefix}-input-suffix {
+    i {
+      opacity: 0;
+    }
+  }
+
+  &:hover {
+    .@{ant-prefix}-input-suffix {
+      i {
+        opacity: 1;
+      }
+    }
+  }
+
+  &:focus {
+    .@{ant-prefix}-input-suffix {
+      i {
+        opacity: 1;
+      }
+    }
+  }
+
+  .@{ant-prefix}-input-disabled {
+    background-color: transparent;
+  }
+
+  .@{ant-prefix}-input,
+  .@{ant-prefix}-input-number,
+  input.dropdown-trigger-input {
+    border: 1px solid var(--border-color);
+    /* border-neutral-lighter */
+    border-radius: 4px !important;
+    /* rounded */
+
+    padding: 4px 6px;
+    border: none !important;
+    border-radius: 4px !important;
+
+    &:hover:not(.read-only-value):not(:disabled),
+    &:focus-visible:not(.read-only-value):not(:disabled) {
+      background-color: var(--neutral-lightest);
+      outline: none;
+      box-shadow: none;
+    }
+
+    &-handler-wrap {
+      background: transparent;
+      border-color: var(--border-color);
+
+      span {
+        color: var(--page-text-color);
+        border-color: var(--border-color);
+
+        i {
+          color: inherit;
+        }
+      }
+    }
+  }
+
+  .read-only-value {
+    display: flex;
+    align-items: center;
+  }
+
+  // this changes is only for the dropdown field with no prefix class.
+  &.dropdown-trigger-input:not(:has(.@{ant-prefix}-input-prefix)):not(
+      :has(* > .@{ant-prefix}-input-prefix)
+    ),
+  .dropdown-trigger-input.@{ant-prefix}-input-affix-wrapper:not(:has(.@{ant-prefix}-input-prefix)) {
+    .@{ant-prefix}-input,
+    .@{ant-prefix}-input-number {
+      padding: 4px 6px !important;
+
+      &:hover:not(.read-only-value) {
+        padding: 4px 6px !important;
+      }
+    }
+  }
+
+  &:focus,
+  &:focus-visible,
+  .@{ant-prefix}-input:focus,
+  .@{ant-prefix}-select-selection:focus {
+    border-right-width: 0 !important;
+    outline: none;
+    box-shadow: none;
+  }
+
+  &.@{ant-prefix}-input-affix-wrapper:hover,
+  &.@{ant-prefix}-input-affix-wrapper:focus-visible {
+    .@{ant-prefix}-input:not(.@{ant-prefix}-input-disabled) {
+      border-color: @info-color;
+      border-right-width: 0 !important;
+    }
+  }
+
+  .@{ant-prefix}-select-selection {
+    border-top-color: transparent;
+    border-right-color: transparent;
+    border-left-color: transparent;
+  }
+}
+
+.read-only {
+  .@{ant-prefix}-input-disabled {
+    color: var(--neutral-regular);
+    pointer-events: none;
+    cursor: text;
+    border-color: var(--border-color) !important;
+  }
+
+  .@{ant-prefix}-input-suffix {
+    display: none;
+  }
+
+  .@{ant-prefix}-input:not(.material-input) {
+    border: none;
+  }
+
+  &.material-input,
+  .material-input {
+    .@{ant-prefix}-input,
+    .material-input {
+      border-bottom: 1px solid var(--neutral-lighter);
+    }
+  }
+
+  &:focus,
+  .@{ant-prefix}-input:focus,
+  .@{ant-prefix}-select-selection:focus {
+    border-right-width: 0 !important;
+    outline: none;
+    box-shadow: none;
+  }
+
+  &.@{ant-prefix}-select-disabled {
+    color: var(--neutral-dark);
+  }
+
+  &.@{ant-prefix}-input-affix-wrapper:hover,
+  &.@{ant-prefix}-input-affix-wrapper:focus-visible {
+    .@{ant-prefix}-input:not(.@{ant-prefix}-input-disabled) {
+      border-color: @info-color;
+      border-right-width: 0 !important;
+    }
+  }
+
+  .@{ant-prefix}-select-selection,
+  .@{ant-prefix}-input,
+  .@{ant-prefix}-select-selection:hover {
+    cursor: text;
+    background: transparent;
+    border: transparent;
+
+    .@{ant-prefix}-select-arrow {
+      display: none;
+    }
+  }
+
+  &.material-input {
+    .@{ant-prefix}-select-selection,
+    .@{ant-prefix}-input,
+    .@{ant-prefix}-select-selection:hover {
+      border-bottom-color: var(--neutral-lighter);
+    }
+  }
+}
+
+.no-border {
+  .@{ant-prefix}-select-selection {
+    border: none;
+  }
+}
+
+.transparent {
+  .@{ant-prefix}-select-selection {
+    background: transparent;
+  }
+}
+
+.@{ant-prefix}-radio-button-wrapper {
+  border-color: var(--border-color) !important;
+  font-size: 0.8rem !important;
+
+  &:not(:first-child) {
+    &::before {
+      background-color: var(--border-color);
+    }
+  }
+
+  &-checked {
+    box-shadow: none !important;
+  }
+}
+
+.@{ant-prefix}-checkbox-wrapper {
+  color: var(--page-text-color) !important;
+
+  .@{ant-prefix}-checkbox-inner {
+    background: var(--checkbox-bg);
+    border-color: var(--checkbox-checked-border-color);
+
+    &::after {
+      border-color: var(--checkbox-checked-color) !important;
+    }
+  }
+
+  .@{ant-prefix}-checkbox-checked {
+    &::after {
+      border: none !important;
+    }
+
+    .@{ant-prefix}-checkbox-inner {
+      background: var(--checkbox-bg);
+      border-color: var(--checkbox-checked-border-color);
+
+      &::after {
+        border-color: var(--primary) !important;
+      }
+    }
+  }
+
+  .@{ant-prefix}-checkbox-disabled {
+    opacity: var(--disabled-checkbox-opacity);
+
+    .@{ant-prefix}-checkbox-inner {
+      background: var(--checkbox-bg);
+
+      &::after {
+        border-color: var(--checkbox-checked-color) !important;
+      }
+    }
+
+    + span {
+      color: var(--page-text-color);
+    }
+  }
+}
+
+&.@{ant-prefix}-input-affix-wrapper {
+  padding: 0 11px !important;
+
+  .@{ant-prefix}-input-suffix {
+    top: 43% !important;
+    color: var(--input-suffix-text) !important;
+    // transform: translateY(-50%) !important;
+  }
+}
+
+&.dropdown-trigger-input {
+  .@{ant-prefix}-input-suffix {
+    top: 50% !important;
+    color: var(--page-text-color);
+    transform: translateY(-50%) !important;
+    right: 12px !important;
+    position: absolute;
+  }
+}
+
+.@{ant-prefix}-calendar-picker {
+  .@{ant-prefix}-calendar-picker-icon {
+    color: var(--page-text-color);
+  }
+}
+
+.@{ant-prefix}-input-group-addon {
+  background-color: var(--page-background-color) !important;
+  border: 1px solid var(--border-color) !important;
+  border-left: 0 !important;
+}
+
+textarea {
+  resize: vertical;
+}
+
+// Combo input + dropdown seamless join
+.@{ant-prefix}-input-group-compact > .@{ant-prefix}-input {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+.@{ant-prefix}-input-group-compact > .@{ant-prefix}-select,
+.@{ant-prefix}-input-group-compact > .@{ant-prefix}-select .@{ant-prefix}-select-selector {
+  width: auto !important;
+  min-height: @icon-size-lg;
+  margin-left: -1px; // avoid double border between input and dropdown
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  background: var(--page-background-color) !important;
+  border-color: var(--border-color) !important;
+}
+
+// Ensure no extra border on the last child in compact input groups
+.@{ant-prefix}-input-group.@{ant-prefix}-input-group-compact > *:last-child {
+  border-inline-end-width: 0 !important;
+}
+
+.input-hover {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  border-radius: 4px;
+
+  &:hover {
+    background-color: var(--neutral-lightest);
+  }
+}
+
+.@{ant-prefix}-select {
+  .@{ant-prefix}-select-arrow {
+    right: 8px !important;
+    z-index: 0 !important;
+  }
+}
+
+// Dropdown picker input padding adjustments - Using specific classes
+.dropdown-trigger-input.@{ant-prefix}-input {
+  // Default padding
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+
+  &.@{ant-prefix}-input-disabled,
+  &[disabled] {
+    background-color: transparent !important;
+  }
+}
+
+// Global rule: Make all inputs inside dropdown-trigger-input wrappers transparent
+.dropdown-trigger-input {
+  .@{ant-prefix}-input {
+    background-color: transparent !important;
+    background: transparent !important;
+
+    &.@{ant-prefix}-input-disabled,
+    &[disabled] {
+      background-color: transparent !important;
+      background: transparent !important;
+    }
+  }
+}
+
+// When input has prefix (color dot)
+.dropdown-trigger-input.@{ant-prefix}-input.has-prefix {
+  padding-left: 30px !important;
+}
+
+// When input has suffix (dropdown arrow)
+.dropdown-trigger-input.@{ant-prefix}-input.has-suffix {
+  padding-right: 30px !important;
+
+  &.@{ant-prefix}-input-disabled,
+  &[disabled] {
+    background-color: transparent !important;
+  }
+}
+
+// The suffix chevron is absolutely positioned (see `&.dropdown-trigger-input` above), so
+// the inner input must reserve room for it and truncate instead of running underneath.
+.dropdown-trigger-input.@{ant-prefix}-input-affix-wrapper:has(.@{ant-prefix}-input-suffix)
+  .@{ant-prefix}-input {
+  padding-right: 12px !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mx-input-wrapper .mx-input {
+  display: inline-block;
+  // box-sizing: border-box;
+  width: 100%;
+  height: 33px;
+  padding: 6px 30px;
+  padding-left: 10px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--input-text-color);
+  background: var(--page-background-color);
+  border: 1px solid;
+  border-color: var(--border-color);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+// "Custom" date in a condition: the form item wraps the dropdown (w-2/5) and the picker, so line
+// its message up under the picker instead of the dropdown.
+.@{ant-prefix}-form-item-control:has(
+    > .@{ant-prefix}-form-item-control-input
+      > .@{ant-prefix}-form-item-control-input-content
+      > .datetime-value-input--custom
+  )
+  .@{ant-prefix}-form-item-explain {
+  margin-left: 40%;
+}
+
+// Typed text the picker could not parse
+.mx-datepicker--invalid .mx-input-wrapper .mx-input {
+  border-color: var(--secondary-red);
+}
+
+// The library's #73879c text is 3.7:1 and its #ccc other-month dates 1.6:1 on white (WCAG 1.4.3).
+.mx-datepicker-main {
+  color: var(--page-text-color);
+  border: 1px solid var(--border-color);
+  // min-width: 300px;
+}
+
+.mx-datepicker-main .mx-btn-text {
+  color: var(--page-text-color);
+}
+
+.mx-datepicker-main .mx-table-date .cell.not-current-month:not(.disabled) {
+  color: color-mix(in srgb, var(--page-text-color) 70%, var(--page-background-color));
+}
+
+.mx-datepicker-main .mx-time-column .mx-time-item.active {
+  color: var(--primary);
+}
+
+// The library sets outline:none on .mx-btn (WCAG 2.4.7). The inner ring keeps it visible on primary backgrounds.
+.mx-datepicker-main :is(.mx-btn, .cell, .mx-time-item):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px var(--page-background-color);
+}
+
+.mx-calendar-content .cell:hover {
+  color: var(--page-text-color);
+  background-color: var(--action-dropdown-hover-bg);
+}
+
+.mx-calendar {
+  width: 100%;
+  max-width: 300px !important;
+  background-color: var(--page-background-color);
+}
+
+.mx-icon-calendar {
+  color: var(--page-text-color);
+}
+
+// vue-datepicker-next ships `.mx-datepicker svg { fill: currentColor }`, written
+// when every icon here was a FontAwesome fill path. CSS outranks the presentation
+// attribute, so it floods Lucide's stroke icons solid — the clock renders as a
+// disc. Restore only what the element itself declared; filled custom glyphs carry
+// fill="currentColor" and are left alone.
+.mx-datepicker svg[fill='none'] {
+  fill: none;
+}
+
+.mx-time-column .mx-time-item:hover {
+  color: var(--page-text-color);
+  background-color: var(--action-dropdown-hover-bg);
+}
+
+.mx-icon-clear {
+  color: var(--page-text-color) !important;
+}
+
+.mx-date-time {
+  width: 100%;
+}
+
+.mx-time {
+  background-color: var(--page-background-color);
+}
+
+.mx-table-date .today {
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+
+.mx-time-header {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.mx-time-column {
+  border-left: 1px solid var(--border-color);
+}
+
+.mx-calendar-content .cell.active {
+  background-color: var(--primary);
+  color: var(--primary-contrast-text, var(--page-background-color));
+}
+
+.mx-datepicker-footer {
+  background-color: var(--page-background-color);
+  border-top: 1px solid var(--border-color);
+}
+
+.mx-calendar-content .cell.disabled {
+  color: var(--button-disabled-text);
+  background-color: var(--button-disabled-bg);
+  border: 1px solid var(--button-disabled-border);
+}
+
+.mx-datepicker-popup {
+  z-index: 9999 !important;
+}
+
+.mx-btn-now {
+  color: var(--page-text-color);
+  border: none;
+}
+
+.mx-btn-select {
+  color: var(--page-text-color);
+  border: none;
+  &:hover {
+    color: var(--primary);
+  }
+}
+
+.mx-btn-now:hover {
+  color: var(--primary);
+}
+.mx-btn:hover {
+  border-color: var(--primary);
+}
+
+.@{ant-prefix}-form-item-control-input {
+  min-height: 0 !important;
+}

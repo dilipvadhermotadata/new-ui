@@ -1,0 +1,65 @@
+#!/bin/sh
+
+# ─── Gather staged files ────────────────────────────────────────────
+STAGED_JS_VUE=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(js|vue)$' | grep '^src/' || true)
+STAGED_ALL=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(js|vue|json|css|less)$' | grep '^src/' || true)
+
+if [ -z "$STAGED_ALL" ]; then
+  exit 0
+fi
+
+HAS_ERRORS=0
+
+# ─── 1. ESLint (errors only, warnings non-blocking) ─────────────────
+if [ -n "$STAGED_JS_VUE" ]; then
+  echo "Running ESLint (errors only)..."
+  npx eslint --no-fix --quiet $STAGED_JS_VUE || HAS_ERRORS=1
+  echo ""
+fi
+
+# ─── 2. Prettier (check only) ───────────────────────────────────────
+echo "Running Prettier check..."
+npx prettier --check $STAGED_ALL || HAS_ERRORS=1
+echo ""
+
+# ─── 3. Semgrep ─────────────────────────────────────────────────────
+SEMGREP_BIN=".venv-semgrep/bin/semgrep"
+if [ -x "$SEMGREP_BIN" ] && [ -n "$STAGED_JS_VUE" ]; then
+  echo "Running Semgrep migration checks..."
+  $SEMGREP_BIN --config .semgrep/ --error $STAGED_JS_VUE || HAS_ERRORS=1
+  echo ""
+elif [ ! -x "$SEMGREP_BIN" ]; then
+  echo "⚠ Semgrep not installed. Run 'npm run prepare' to set it up. Skipping Semgrep checks."
+fi
+
+# ─── 4. If lint/semgrep errors, block BEFORE the expensive build ─────
+if [ $HAS_ERRORS -ne 0 ]; then
+  echo ""
+  echo "══════════════════════════════════════════════════"
+  echo "  Errors found. Commit blocked."
+  echo ""
+  echo "  To auto-fix, run /precommit-fix in Claude Code."
+  echo "══════════════════════════════════════════════════"
+  exit 1
+fi
+
+# ─── 5. Production build (must succeed before commit) ────────────────
+# Developers cannot commit unless the project builds cleanly.
+# Set SKIP_BUILD=1 to bypass (e.g. WIP commits): SKIP_BUILD=1 git commit ...
+if [ "$SKIP_BUILD" = "1" ]; then
+  echo "⚠ SKIP_BUILD=1 set — skipping production build check."
+else
+  echo "Running production build (npm run build)..."
+  if ! npm run build; then
+    echo ""
+    echo "══════════════════════════════════════════════════"
+    echo "  Build FAILED. Commit blocked."
+    echo ""
+    echo "  Fix the build error above, then commit again."
+    echo "  To bypass for a WIP commit: SKIP_BUILD=1 git commit ..."
+    echo "══════════════════════════════════════════════════"
+    exit 1
+  fi
+  echo "✔ Build succeeded."
+  echo ""
+fi

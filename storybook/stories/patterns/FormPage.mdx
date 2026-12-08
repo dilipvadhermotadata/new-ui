@@ -1,0 +1,69 @@
+import { Meta, Canvas, Story } from '@storybook/addon-docs/blocks'
+import { DocTable, Callout } from '../_docs/DocTable'
+import * as FormStories from './FormPage.stories'
+
+<Meta of={FormStories} />
+
+# Form Page
+
+A full-page create form — here *Create Incident*. Use this composition for any "create / edit a record" screen
+that is too large for a drawer. For 1–4 fields, use a drawer or modal form instead.
+
+<Canvas of={FormStories.CreateIncident} sourceState="none" />
+
+The **Interactions** panel replays the test: an empty submit shows inline errors, then the subject and priority
+are filled and the form submits.
+
+## Anatomy
+
+<DocTable rows={[
+  ['Region', 'Component', 'Notes'],
+  ['Header', '`FlotoPageHeader` with `back-link` and `use-divider`', 'Title is the action ("Create Incident"), not the module name.'],
+  ['Form', '`FlotoForm` → `MForm` (vertical layout)', 'Wraps vee-validate. `@submit` fires **only** when every field is valid; otherwise the standard "Validation failed" notification appears.'],
+  ['Fields', '`FlotoFormItem`', 'Without a slot it renders an `MInput` (`type="textarea"` for long text). Pass `rules` ("required", "max:200" …) and the label; the asterisk is automatic.'],
+  ['Pickers', '`FlotoPriorityPicker`, `FlotoStatusPicker`, `FlotoUrgencyPicker`, `FlotoImpactPicker`, `FlotoTechnicianGroupPicker`, `FlotoTechnicianPicker`', 'Put the picker in the `FlotoFormItem` default slot and bind the **same** value to both (`v-model` on each) so the item can validate it. Use `as-input` so pickers look like fields.'],
+  ['Columns', '`MRow` / `MCol :size="6"`', 'Two columns for short fields; full width (`12`) for subject and description. Main form 8 cols, helper panel 4.'],
+  ['Actions', '`#submit` slot of `FlotoForm`', 'Right-aligned; secondary (`variant="default"`) first, primary last. Primary has `type="submit"` and `:loading` while saving.'],
+]} />
+
+```vue
+<FlotoForm @submit="save">
+  <MRow :gutter="16">
+    <MCol :size="12">
+      <FlotoFormItem v-model="form.subject" label="Subject" rules="required|max:200" />
+    </MCol>
+    <MCol :size="6">
+      <FlotoFormItem v-model="form.priorityId" label="Priority" rules="required">
+        <FlotoPriorityPicker v-model="form.priorityId" as-input />
+      </FlotoFormItem>
+    </MCol>
+  </MRow>
+  <template #submit>
+    <div class="flex justify-end gap-2">
+      <MButton variant="default" @click="cancel">Cancel</MButton>
+      <MButton type="submit" :loading="saving">Create Incident</MButton>
+    </div>
+  </template>
+</FlotoForm>
+```
+
+## Pre-filled (edit)
+
+<Story of={FormStories.Prefilled} />
+
+## Guidelines
+
+- **Validate on submit, then live.** `FlotoFormItem` validates aggressively once touched; don't add a separate
+  "check" button. Disable submit only while saving — never to hide why the form is invalid.
+- **Required first.** Order fields by how often they are filled: subject, description, classification
+  (priority/urgency/impact), then assignment.
+- **Defaults.** Pickers emit `set-default-value` and select the admin-configured default (e.g. status *Open*).
+  Don't hard-code defaults in the page.
+- **Labels** are nouns in Title Case ("Technician Group"); placeholders give an example, not the label again.
+- **Success** is a toast ("Incident INC-1042 created") and navigation to the new record. **Failure** from the
+  server is a notification with the server's `userMessage`; keep the user's input.
+- **Loading the form** (edit) — wrap it in `FlotoContentLoader skeleton="form"` (see *Empty, Loading & Error States*).
+- **Library rules.** The vee-validate rules are registered by the product's `src/validations.js`. The product
+  loads it in `main.js`; in a story import it once: `import '@/validations'`.
+
+<Callout tone="info" title="Note:">`FlotoForm` provides `validate`, `validateSilently`, `submit` and `reset` to its slots and via a template ref, so a custom footer can call them directly (e.g. "Save and add another").</Callout>

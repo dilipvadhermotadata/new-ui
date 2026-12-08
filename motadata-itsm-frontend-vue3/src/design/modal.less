@@ -1,0 +1,603 @@
+// Corner radius every dialog draws — the shape the new detail design set.
+@modal-radius: 14px;
+// Horizontal inset the header, body and footer each pay, so their rules run full width.
+@modal-inset: 20px;
+
+// Ant Design v4 Modal & Drawer Styling
+
+// Base Modal styles
+.@{ant-prefix}-modal {
+  &-mask {
+    background-color: rgba(0, 0, 0, 0.45);
+    z-index: 900;
+  }
+
+  &-wrap {
+    z-index: 900;
+  }
+
+  &-content {
+    background: var(--white-regular);
+    border-radius: @modal-radius;
+    box-shadow:
+      0 20px 25px -5px rgba(0, 0, 0, 0.1),
+      0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    padding: 0;
+  }
+
+  &-header {
+    background: var(--white-regular);
+    border-bottom: 1px solid var(--neutral-lighter);
+    border-radius: @modal-radius @modal-radius 0 0;
+    padding: 16px @modal-inset;
+    color: var(--neutral-dark);
+  }
+
+  &-title {
+    font-size: var(--text-base);
+    font-weight: 600;
+    line-height: 22px;
+    color: var(--neutral-dark);
+  }
+
+  &-close {
+    top: 0;
+    right: 0;
+    width: 56px;
+    height: 56px;
+    color: var(--neutral-light);
+
+    &:hover {
+      color: var(--neutral-regular);
+      background: transparent;
+    }
+
+    &-x {
+      display: block;
+      font-size: 16px;
+      font-style: normal;
+      line-height: 56px;
+      text-align: center;
+      text-rendering: auto;
+    }
+  }
+
+  &-body {
+    padding: @modal-inset;
+    font-size: 14px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    color: var(--neutral-dark);
+  }
+
+  &-footer {
+    padding: 12px @modal-inset;
+    text-align: right;
+    background: transparent;
+    border-top: 1px solid var(--neutral-lighter);
+    border-radius: 0 0 @modal-radius @modal-radius;
+
+    .@{ant-prefix}-btn + .@{ant-prefix}-btn:not(.@{ant-prefix}-dropdown-trigger) {
+      margin-left: 8px;
+    }
+  }
+
+  // Centered modal
+  &-centered {
+    text-align: center;
+
+    &::before {
+      display: inline-block;
+      width: 0;
+      height: 100%;
+      vertical-align: middle;
+      content: '';
+    }
+
+    .@{ant-prefix}-modal {
+      top: 0;
+      display: inline-block;
+      padding-bottom: 0;
+      text-align: left;
+      vertical-align: middle;
+    }
+  }
+
+  // Confirm modal
+  &-confirm {
+    .@{ant-prefix}-modal-header {
+      display: none;
+    }
+
+    .@{ant-prefix}-modal-body {
+      padding: 32px 32px 24px;
+    }
+
+    &-body-wrapper {
+      .@{ant-prefix}-modal-confirm-title {
+        display: block;
+        overflow: hidden;
+        color: var(--neutral-dark);
+        font-weight: 500;
+        font-size: 16px;
+        line-height: 1.4;
+      }
+
+      .@{ant-prefix}-modal-confirm-content {
+        margin-top: 8px;
+        color: var(--neutral-regular);
+        font-size: 14px;
+      }
+    }
+
+    &-body .@{ant-prefix}-modal-confirm-body-wrapper {
+      display: flex;
+
+      > .anticon {
+        flex: none;
+        margin-right: 16px;
+        font-size: 22px;
+
+        &.anticon-info-circle {
+          color: var(--primary-alt);
+        }
+
+        &.anticon-check-circle {
+          color: var(--secondary-green);
+        }
+
+        &.anticon-close-circle {
+          color: var(--secondary-red);
+        }
+
+        &.anticon-exclamation-circle {
+          color: var(--secondary-orange);
+        }
+      }
+    }
+
+    &-btns {
+      text-align: right;
+      margin-top: 24px;
+
+      .@{ant-prefix}-btn + .@{ant-prefix}-btn {
+        margin-left: 8px;
+      }
+    }
+  }
+}
+
+// Custom scrollable modal styles (preserving existing)
+.scrollable-modal {
+  .@{ant-prefix}-modal {
+    top: 80px;
+  }
+
+  .@{ant-prefix}-modal-content {
+    border-color: var(--primary-alt);
+  }
+
+  .@{ant-prefix}-modal-body {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 200px);
+    max-height: calc(100vh - 200px);
+    padding: 6px 12px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .@{ant-prefix}-modal-footer {
+    border-top: 1px solid var(--border-color) !important;
+  }
+
+  &.hide-footer {
+    .@{ant-prefix}-modal-footer {
+      display: none;
+      border: none;
+    }
+  }
+
+  &.hide-header {
+    .@{ant-prefix}-modal-header {
+      display: none;
+      border: none;
+    }
+  }
+
+  // For a body that is a detail-v2 shell: it brings its own gutters, and its
+  // dividers must run to the dialog edge like the header/footer rules do.
+  &.flush-body {
+    .@{ant-prefix}-modal-body {
+      padding: 0;
+      // The body is the dialog's top edge once the header is hidden; without
+      // its own radius the shell's square background covers the corners.
+      border-radius: @modal-radius @modal-radius 0 0;
+    }
+  }
+
+  &.restrict-width {
+    .@{ant-prefix}-modal-content {
+      min-width: 1020px;
+      max-width: 1020px;
+    }
+  }
+
+  &.smaller-modal {
+    .@{ant-prefix}-modal-body {
+      height: 50vh;
+    }
+  }
+}
+
+// Custom modal wrapper styles. Ant pays the dialog's horizontal inset on the
+// content box while the header and footer draw their rules on their own boxes,
+// so every rule stops short of both edges. The header, body and footer pay the
+// inset instead, so the rules run the dialog's full width.
+.@{ant-prefix}-modal-wrap {
+  z-index: 900;
+
+  .@{ant-prefix}-modal-content {
+    padding: 0;
+    color: var(--page-text-color);
+    background-color: var(--page-background-color);
+    border: 1px solid var(--border-color-light);
+    border-radius: @modal-radius;
+    box-shadow:
+      rgba(17, 17, 26, 0.1) 0 8px 24px,
+      rgba(17, 17, 26, 0.1) 0 16px 56px,
+      rgba(17, 17, 26, 0.1) 0 24px 80px;
+  }
+
+  .@{ant-prefix}-modal-header {
+    padding: 16px @modal-inset;
+    margin: 0;
+    color: var(--page-text-color);
+    background-color: var(--page-background-color);
+    border-bottom: 1px solid var(--border-color);
+    border-radius: @modal-radius @modal-radius 0 0;
+  }
+
+  // Ant floats the close button over the header, so the title has to stop short
+  // of it — a truncating title otherwise runs under the glyph.
+  .@{ant-prefix}-modal-title {
+    padding-inline-end: 28px;
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--detail-text);
+  }
+
+  // Centre the close (×) against the title and match the header's inset.
+  .@{ant-prefix}-modal-close {
+    top: 16px;
+    inset-inline-end: @modal-inset;
+  }
+
+  .@{ant-prefix}-modal-body {
+    padding: @modal-inset;
+  }
+
+  .@{ant-prefix}-modal-footer {
+    padding: 12px @modal-inset;
+    margin: 0;
+    border-top: 1px solid var(--border-color);
+    border-radius: 0 0 @modal-radius @modal-radius;
+  }
+
+  &.primary-alt {
+    .@{ant-prefix}-modal-content {
+      border-color: var(--primary-alt);
+    }
+  }
+
+  &.success {
+    .@{ant-prefix}-modal-content {
+      border-color: var(--secondary-green);
+    }
+  }
+
+  &.confirm-modal {
+    .pop-content {
+      float: left;
+      width: 80%;
+    }
+
+    .action-container {
+      button:first-child {
+        margin-right: 0.5rem;
+        /* mr-2 */
+      }
+    }
+
+    .@{ant-prefix}-modal-footer {
+      display: none;
+      /* hidden */
+    }
+  }
+
+  & .notification-message {
+    display: inline-block;
+    padding: 0 0 10px;
+  }
+
+  & .audit-table-message {
+    & thead {
+      & tr {
+        & td:nth-child(1) {
+          color: var(--neutral-dark);
+          background: var(--mesasge-success) !important;
+          border-color: var(--page-background-color);
+        }
+
+        & td:nth-child(2) {
+          color: var(--neutral-dark);
+          background: var(--mesasge-error) !important;
+          border-color: var(--page-background-color);
+        }
+      }
+    }
+
+    & tbody {
+      & tr {
+        & td:nth-child(1) {
+          color: var(--neutral-dark);
+          background: var(--mesasge-success) !important;
+          border-color: var(--page-background-color);
+        }
+
+        & td:nth-child(2) {
+          color: var(--neutral-dark);
+          background: var(--mesasge-error) !important;
+          border-color: var(--page-background-color);
+        }
+      }
+    }
+  }
+}
+
+.floto-confirm-modal {
+  z-index: 1050;
+
+  .@{ant-prefix}-modal-content {
+    color: var(--page-text-color);
+    background-color: var(--page-background-color);
+    border: 1px solid var(--border-color-light);
+    border-radius: @modal-radius;
+  }
+
+  & .icon-container {
+    // border: solid 2px @error-color;
+  }
+
+  & .pop-content {
+    float: left;
+    width: 80%;
+  }
+
+  .action-container {
+    button:first-child {
+      margin-right: 0.5rem;
+    }
+  }
+
+  // .@{ant-prefix}-modal-footer {
+  // }
+}
+
+.@{ant-prefix}-modal-root {
+  .@{ant-prefix}-modal-footer {
+    border-top: 1px solid var(--border-color-light) !important;
+  }
+}
+
+// Ant Design v4 Drawer Styling
+.@{ant-prefix}-drawer {
+  &-mask {
+    background-color: rgba(0, 0, 0, 0.45);
+  }
+
+  &-content {
+    background: var(--white-regular);
+  }
+
+  &-wrapper-body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  &-header {
+    position: relative;
+    padding: 16px 24px;
+    color: var(--neutral-dark);
+    background: var(--white-regular);
+    border-bottom: 1px solid var(--neutral-lighter);
+    border-radius: 0;
+
+    &-title {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  &-title {
+    margin: 0;
+    color: var(--neutral-dark);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  &-close {
+    display: inline-block;
+    margin-right: 12px;
+    color: var(--neutral-light);
+    background: transparent;
+    border: 0;
+    outline: 0;
+    cursor: pointer;
+    transition: color 0.3s;
+    text-rendering: auto;
+
+    &:hover {
+      color: var(--neutral-regular);
+    }
+  }
+
+  &-body {
+    flex-grow: 1;
+    padding: 24px;
+    overflow: auto;
+    font-size: 14px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    color: var(--neutral-dark);
+  }
+
+  &-footer {
+    flex-shrink: 0;
+    padding: 10px 16px;
+    border-top: 1px solid var(--neutral-lighter);
+
+    .@{ant-prefix}-btn + .@{ant-prefix}-btn:not(.@{ant-prefix}-dropdown-trigger) {
+      margin-left: 8px;
+    }
+  }
+
+  // Placement variations
+  &-left {
+    .@{ant-prefix}-drawer-content-wrapper {
+      left: 0;
+    }
+  }
+
+  &-right {
+    .@{ant-prefix}-drawer-content-wrapper {
+      right: 0;
+    }
+  }
+
+  &-top {
+    .@{ant-prefix}-drawer-content-wrapper {
+      top: 0;
+    }
+  }
+
+  &-bottom {
+    .@{ant-prefix}-drawer-content-wrapper {
+      bottom: 0;
+    }
+  }
+}
+
+// Dark mode support for Modal and Drawer
+[data-theme='dark-theme'] {
+  .@{ant-prefix}-modal {
+    &-content {
+      background: var(--neutral-darker);
+    }
+
+    &-header {
+      background: var(--neutral-darker);
+      border-bottom-color: var(--border-color);
+      /* fallback for IE11 */
+      border-bottom-color: color-mix(in srgb, var(--white-regular) 10%, transparent);
+
+      .@{ant-prefix}-modal-title {
+        color: var(--white-regular);
+      }
+    }
+
+    &-close {
+      color: color-mix(in srgb, var(--white-regular) 45%, transparent);
+
+      &:hover {
+        color: color-mix(in srgb, var(--white-regular) 65%, transparent);
+      }
+    }
+
+    &-body {
+      color: color-mix(in srgb, var(--white-regular) 85%, transparent);
+    }
+
+    &-footer {
+      border-top-color: color-mix(in srgb, var(--white-regular) 10%, transparent);
+    }
+  }
+
+  .@{ant-prefix}-drawer {
+    &-content {
+      background: var(--neutral-darker);
+    }
+
+    &-header {
+      // background: var(--neutral-darker);
+      border-bottom-color: var(--border-color);
+      /* fallback for IE11 */
+      border-bottom-color: color-mix(in srgb, var(--white-regular) 10%, transparent);
+    }
+
+    &-title {
+      color: var(--white-regular);
+    }
+
+    &-close {
+      color: color-mix(in srgb, var(--white-regular) 45%, transparent);
+
+      &:hover {
+        color: color-mix(in srgb, var(--white-regular) 65%, transparent);
+      }
+    }
+
+    &-body {
+      color: color-mix(in srgb, var(--white-regular) 85%, transparent);
+    }
+
+    &-footer {
+      border-top-color: color-mix(in srgb, var(--white-regular) 10%, transparent);
+    }
+  }
+}
+
+/* Read-only value dialogs — the "View More" on a capped custom-field row. They
+   only display a value, so ant's default OK/Cancel footer is noise; MModal
+   renders it whenever no #footer slot is passed and its root <span> swallows
+   `:footer="null"`, so hide it for this overlay. */
+.field-value-modal {
+  .@{ant-prefix}-modal-footer {
+    display: none;
+  }
+
+  /* Tighter vertical inset than the default body so the value box hugs the header. */
+  .@{ant-prefix}-modal .@{ant-prefix}-modal-body {
+    padding: 12px @modal-inset;
+  }
+
+  /* Scrolls rather than growing the dialog past the viewport; the radius keeps
+     the clipped edge in step with the boxes the sibling field dialogs draw. */
+  .fvm-body {
+    max-height: 60vh;
+    overflow-y: auto;
+    border-radius: 4px;
+    word-break: break-word;
+  }
+}
+
+/* Read-only dialog with no actions. MModal renders ant's OK/Cancel whenever no
+   #footer slot is passed, and its root <span> swallows `:footer="null"`, so the
+   footer has to be hidden in CSS. Opt in with `overlay-class-name="modal-no-footer"`
+   (`dialog-v2--no-footer` is the older name for the same thing). */
+.modal-no-footer,
+.dialog-v2--no-footer {
+  /* No footer to clear, so the strip ant reserves below would only push the
+     dialog off centre. */
+  .@{ant-prefix}-modal {
+    padding-bottom: 0;
+  }
+
+  .@{ant-prefix}-modal-footer {
+    display: none;
+  }
+}

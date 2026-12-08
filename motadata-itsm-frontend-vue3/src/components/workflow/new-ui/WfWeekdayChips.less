@@ -1,0 +1,56 @@
+.wf-weekday-chip,
+.wf-weekday-chip.ant-btn {
+  flex: 1 1 0;
+  min-width: 0; // let chips shrink to fit the row (prevents horizontal scroll)
+  height: 32px;
+  // Ant's .ant-btn is inline-block with its own padding + line-height, so the day
+  // label wasn't truly centred. Centre it with flex and drop the button padding
+  // (the `> span` below is display:contents, so the text is the flex child).
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  font-weight: 500;
+  // MButton variant="transparent" forces bg + border-color transparent !important,
+  // which stripped the chip styling (rendered as plain text) and killed the
+  // selected state below — re-assert them with !important.
+  color: var(--neutral-regular);
+  background: var(--page-background-color) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+// MButton wraps its label in a > span (forced inline-block); flatten so the day
+// label centres exactly as the original <button> did.
+.wf-weekday-chip.ant-btn > span {
+  display: contents;
+}
+
+.wf-weekday-chip:hover:not(:disabled):not(.wf-weekday-chip--active) {
+  color: var(--primary);
+  border-color: var(--primary) !important;
+}
+
+.wf-weekday-chip--active,
+.wf-weekday-chip--active.ant-btn {
+  color: var(--primary-button-text) !important;
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+.wf-weekday-chip:disabled,
+.wf-weekday-chip.ant-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.wf-weekday-chip:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

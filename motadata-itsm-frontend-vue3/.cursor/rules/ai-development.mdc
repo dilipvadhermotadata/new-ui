@@ -1,0 +1,6 @@
+Feature - 1: Text summarsie
+
+URL: https://motadataindia-my.sharepoint.com/:w:/g/personal/ashish_dhamelia_motadata_com/EXmLxNttffNPhi2GQzKkx-QBZTk0FsOWAg_X_I0XKuFlrg?rtime=ZbOq1V0Y3kg
+
+- There will be no or least logic in vue file, all logic will be in provider or js level only to maintain clean code, or code quality.
+- What method you want to access we will call that method from our provider, in case of needs we will create composables.

@@ -1,0 +1,122 @@
+@float-btn: ~'@{ant-prefix}-float-btn';
+
+// Ant's float-button rules sit behind a zero-specificity :where() hash but nest up to
+// four classes deep, so these selectors mirror that depth plus one to win
+
+.m-float-btn-backdrop {
+  position: fixed;
+  inset: 0;
+  // one under Ant's group z-index (99) so the menu stays above its own backdrop
+  z-index: 98;
+  background: var(--overlay-bg);
+}
+
+.@{float-btn}-group.m-float-btn-group {
+  // Ant pins the group to the trigger's width, which would clip labelled items
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: auto;
+  // Ant's 40px floor leaves empty space under our 32px trigger while closed, so the
+  // trigger jumps down onto the group's bottom edge as soon as the menu opens
+  min-height: 0;
+  inset-inline-end: 24px;
+  inset-block-end: 24px;
+
+  .@{float-btn}-group-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 12px;
+
+    .@{float-btn} {
+      margin: 0;
+    }
+
+    .@{float-btn}.m-float-btn-labelled .@{float-btn}-body {
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+    }
+  }
+
+  > .@{float-btn} {
+    width: 32px;
+    height: 32px;
+    box-shadow: var(--shadow-feature-card-hover);
+  }
+}
+
+// Ant draws every float button as a circle; ours are 6px rounded rects
+.m-float-btn-group .@{float-btn}.@{float-btn}-circle,
+.@{float-btn}.@{float-btn}-circle.m-float-btn {
+  border-radius: 6px;
+
+  .@{float-btn}-body {
+    border-radius: 6px;
+  }
+}
+
+.m-float-btn-group .@{float-btn},
+.@{float-btn}.m-float-btn {
+  // Ant sizes the icon at 18px; MIcon is em-based, so match a circle MButton's font
+  .@{float-btn}-body .@{float-btn}-content .@{float-btn}-icon {
+    width: auto;
+    font-size: 12.8px;
+  }
+
+  &.@{float-btn}-primary {
+    background-color: var(--primary-button-bg);
+
+    .@{float-btn}-body,
+    .@{float-btn}-body:hover {
+      background-color: var(--primary-button-bg);
+    }
+
+    .@{float-btn}-body .@{float-btn}-content .@{float-btn}-icon {
+      color: var(--primary-button-text);
+    }
+  }
+
+  &.m-float-btn-labelled {
+    width: auto;
+    height: auto;
+    border: 1px solid var(--page-text-color);
+    border-radius: 8px;
+    box-shadow: none;
+    background: var(--page-background-color);
+
+    .@{float-btn}-body {
+      border-radius: 8px;
+      background: var(--page-background-color);
+    }
+
+    .@{float-btn}-body .@{float-btn}-content {
+      flex-direction: row;
+      gap: 8px;
+      min-height: 0;
+      padding: 8px 14px;
+
+      .@{float-btn}-icon {
+        display: inline-flex;
+        align-items: center;
+        margin: 0;
+        font-size: var(--text-regular);
+        color: var(--page-text-color);
+      }
+
+      .@{float-btn}-description {
+        font-size: var(--text-base);
+        font-weight: 500;
+        line-height: 1.5;
+        white-space: nowrap;
+        color: var(--page-text-color);
+      }
+    }
+
+    &:hover .@{float-btn}-body {
+      background: var(--neutral-lightest);
+    }
+  }
+}

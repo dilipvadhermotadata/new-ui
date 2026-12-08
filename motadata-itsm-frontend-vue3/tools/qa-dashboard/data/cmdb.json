@@ -1,0 +1,330 @@
+{
+  "name": "CMDB (Configuration Management Database)",
+  "stats": { "pages": 4, "features": 150, "tests": 156, "improvements": 36 },
+  "features": [
+    {
+      "id": "ci-list",
+      "title": "CI List (CMDB Browser)",
+      "icon": "&#128269;",
+      "group": "ci-management",
+      "route": "/cmdb/:ciType",
+      "groups": [
+        {
+          "name": "CI Type Tree Sidebar",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "View a split-panel layout on page load \u2014 the left panel (25% width) shows a hierarchical CI Type tree, and the right panel (75% width) shows the CI list table for the currently selected CI type. The tree auto-selects the first root CI type on initial load." },
+            { "tag": "NAV", "text": "See a page header with the title \"CMDB\" and no back link, providing top-level navigation context for the entire CMDB browser." },
+            { "tag": "TOOLBAR", "text": "Type into a search input at the top of the CI Type sidebar to filter the tree \u2014 the searchRecursive function highlights and expands matching nodes in real time. An MIcon \"search\" suffix icon appears inside the input." },
+            { "tag": "TOOLBAR", "text": "Clear the search input to collapse all tree nodes back to their default state via the collapseAll function, restoring the original hierarchy." },
+            { "tag": "TREE", "text": "View CI types displayed as a hierarchical tree (up to 5 levels deep) using the HierarchyExplorer component. Each node shows the CI type name and icon. Nodes are not sortable (drag-and-drop disabled)." },
+            { "tag": "TREE", "text": "Click any CI type node in the tree to select it \u2014 the selected node text turns primary color (blue), and the right panel reloads with CIs of that type. Selecting a new type resets the page state for the previous type." },
+            { "tag": "TREE", "text": "See child CI types nested under their parent nodes with indentation. The tree supports expand/collapse toggling for nodes with children." }
+          ]
+        },
+        {
+          "name": "CI List Table",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "View the CI list table that loads automatically for the selected CI type. The table uses the shared AssetList component with is-ci=true and passes the selected CI type object, filtering results to that specific CI type." },
+            { "tag": "HEADER", "text": "See the page title dynamically display the selected CI type's name (e.g., \"Servers\", \"Desktops\") instead of a generic \"CMDB\" label when a CI type with an ID is selected." },
+            { "tag": "TOOLBAR", "text": "Use the FlotoSearchSelector with saved search support \u2014 click to choose from saved searches, pin frequently-used searches, and persist the current search. For CMDB, a custom filter function filters saved searches by ciTypeId." },
+            { "tag": "TOOLBAR", "text": "Use the FlotoSearchBar with qualification builder to construct advanced search criteria. Supports persist criteria, passes ciTypeId as a search attribute, and refreshes the list when criteria change." },
+            { "tag": "TOOLBAR", "text": "Click the Export button (file-export icon, circle shape) to open the ExportDrawer \u2014 configure export with collapsible column selection, choose columns, and export CI data with ciTypeId qualification filtering." },
+            { "tag": "TOOLBAR", "text": "Click the Download button (download icon, circle shape) to download CI data directly as Excel or CSV. A dropdown lets you choose format. The file is named with the CI type label." },
+            { "tag": "TOOLBAR", "text": "Click the Refresh button (sync icon, circle shape) to reload the CI list table with current data. Tooltip shows \"Refresh\" on hover." },
+            { "tag": "TOOLBAR", "text": "Click the Column Selector button to configure columns \u2014 drag to reorder, toggle visibility with checkboxes. Changes persist to user preferences and the list refreshes automatically." },
+            { "tag": "TOOLBAR", "text": "Click the More Actions menu (ellipsis-v icon) to access: \"CI in Stage\" drawer, \"Import CI\" link navigating to CSV import, and Auto Refresh Interval configuration." },
+            { "tag": "TABLE", "text": "See default columns: ID (ciName, sortable), Name (ciDisplayName, sortable), CI Type (ciTypeId, sortable), Created By (createdById, sortable), Status (ciStatusId, sortable), Impact (impactId, sortable), Managed By, Used By, Managed By Group, CI Approval Status." },
+            { "tag": "TABLE", "text": "Toggle optional columns via Column Selector: Location, Department, IP Address (sortable), Host Name (sortable), Computer UUID, Domain Name, CI Group, Origin, Tags, Assignment Date, Company, Created Date, Last Updated Date, Last Updated By, Agent Last Sync Date." },
+            { "tag": "TABLE", "text": "See hardware-specific property columns for Hardware CI types: Audit Date, Warranty dates, Serial Number, Manufacturer, Architecture, OS info, Memory/Disk/CPU specs, Motherboard info, RAM Size, Last Logged In User." },
+            { "tag": "TABLE", "text": "See custom field columns dynamically added based on the asset form definition \u2014 text, radio, dropdown, dependent, datetime, and number fields appear as optional columns." },
+            { "tag": "TABLE", "text": "Click any row to navigate to the CI detail view page, passing both the CI type and CI ID as route parameters." },
+            { "tag": "TABLE", "text": "See pagination controls at the bottom \u2014 total count on the left and page navigation on the right. Page state is persisted for returning." },
+            { "tag": "TABLE", "text": "See an auto-refresh timer counter in the header when configured \u2014 countdown that triggers automatic list refresh at zero." },
+            { "tag": "ROW ACTION", "text": "Select individual CIs using row checkboxes for bulk operation selection. Multi-select is supported." },
+            { "tag": "BULK ACTION", "text": "Select multiple CIs to reveal bulk actions toolbar: Update, Move to Stage, Sync Warranty (hardware CI types), and Archive." },
+            { "tag": "BULK ACTION", "text": "Click \"Update\" in bulk actions to open the bulk update drawer \u2014 update status, impact, managed by, department, location, and custom fields for all selected CIs. Failed updates show error banner with \"View Error Details\" link." },
+            { "tag": "BULK ACTION", "text": "Click \"Move to Stage\" in bulk actions to change lifecycle stage for all selected CIs using the 'ci' resource type identifier." },
+            { "tag": "BULK ACTION", "text": "Click \"Sync Warranty\" (visible for hardware CI types with items selected) to synchronize warranty information from configured providers." },
+            { "tag": "BULK ACTION", "text": "Click \"Archive\" in bulk actions to archive selected CIs. When viewing archived CIs, actions change to \"Restore\" and \"Delete\" for permanent operations." },
+            { "tag": "MODAL", "text": "See bulk update error alert banner when some items fail \u2014 shows count with \"View Error Details\" link opening BulkUpdateErrorDrawer with CI display names and error reasons. Click X to dismiss." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "create-ci",
+      "title": "Create CI",
+      "icon": "&#10133;",
+      "group": "ci-management",
+      "route": "/cmdb/:ciType/create",
+      "groups": [
+        {
+          "name": "Create CI Form",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "View the Create CI page inside FlotoFixedView with scrollable content. Header shows \"Add CI\" with a back link to CI list." },
+            { "tag": "HEADER", "text": "Click \"Add\" button (primary, loading state) to submit. Click \"Cancel\" (default variant) to navigate back without saving." },
+            { "tag": "FORM", "text": "Fill in Name (ciDisplayName) \u2014 required text input with auto-focus, validated with required|short_text rules." },
+            { "tag": "FORM", "text": "Select CI Type using FlotoCITypePicker (required, required|nonzero) \u2014 browse hierarchical CI type tree." },
+            { "tag": "FORM", "text": "Select Product using ProductPicker (optional unless mandatory by form rules). Conditionally hidden." },
+            { "tag": "FORM", "text": "Select Managed By Group using FlotoTechnicianGroupPicker (optional). Mandatory selection mode enabled." },
+            { "tag": "FORM", "text": "Select Managed By technician using FlotoTechnicianPicker (optional). Filtered by selected Managed By Group." },
+            { "tag": "FORM", "text": "Select Department using FlotoDepartmentPicker (optional unless mandatory)." },
+            { "tag": "FORM", "text": "Select Location using FlotoLocationPicker (optional). Hidden for Software CI type hierarchy." },
+            { "tag": "FORM", "text": "Select CI Group using AssetGroupPicker (optional, uses ciGroupId property)." },
+            { "tag": "FORM", "text": "Select Used By users using FlotoRequesterPicker in multiple mode (optional). Hidden for Software/Consumable types." },
+            { "tag": "FORM", "text": "Select Assignment Date using FlotoDatePicker (date only). Available for non-Software, non-Consumable types." },
+            { "tag": "FORM", "text": "Select Status using FlotoStatusPicker (uses ciStatusId for CMDB). Shows CI-specific statuses." },
+            { "tag": "FORM", "text": "Select Impact using FlotoImpactPicker (optional). Default auto-set by picker." },
+            { "tag": "FORM", "text": "Enter Tags using FlotoTagsPicker (optional, full-width). Type-to-search and free-text." },
+            { "tag": "FORM", "text": "Enter Description using FlotoRichEditor (optional, full-width, 8-row min height, description validation)." },
+            { "tag": "FORM", "text": "See global custom fields via FormConsumer \u2014 custom fields not tied to specific CI types render dynamically." },
+            { "tag": "FORM", "text": "See CI-type-specific custom fields in separate sections below dashed dividers \u2014 each labeled with CI type name in primary color." },
+            { "tag": "FORM", "text": "Upload file attachments using FlotoAttachment (optional). Drag-drop or browse." },
+            { "tag": "FORM", "text": "Form rules execute on load (hide/disable/set values), on field change (cascading), and on submit (validate/block)." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ci-detail",
+      "title": "CI Detail View",
+      "icon": "&#128196;",
+      "group": "ci-management",
+      "route": "/cmdb/:ciType/:id",
+      "groups": [
+        {
+          "name": "Header & Navigation",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "View CI detail with loading skeleton transitioning to full layout. 403 errors show FlotoLoadError authorization view." },
+            { "tag": "NAV", "text": "Click back button (chevron-left) to return to CI list filtered to current CI type." },
+            { "tag": "NAV", "text": "Click Previous/Next buttons to navigate between CIs in the list. Buttons visually joined when both exist. Keyboard shortcuts supported." },
+            { "tag": "HEADER", "text": "See CI name pill with icon + CI reference number (ciName) + display name. Agent status dot: green=active, yellow=inactive." },
+            { "tag": "HEADER", "text": "See creation timestamp with clock icon \u2014 formatted date/time + relative time ago." },
+            { "tag": "HEADER", "text": "See system tags as colored badges \u2014 approval status, scan exclusion, variance detection." },
+            { "tag": "HEADER", "text": "Click Edit (pencil icon) to open Edit Drawer. Hidden when CI is archived." },
+            { "tag": "HEADER", "text": "Click Refresh (sync icon) to reload CI data and active tab." }
+          ]
+        },
+        {
+          "name": "Primary Fields",
+          "items": [
+            { "tag": "DETAIL", "text": "View/edit CI Type via FlotoCITypePicker with AssetTypeIcon. Changing type refreshes property tab." },
+            { "tag": "DETAIL", "text": "View/edit Status via FlotoStatusPicker (ciStatusId with CMDB-specific values)." },
+            { "tag": "DETAIL", "text": "View/edit Impact via FlotoImpactPicker." },
+            { "tag": "DETAIL", "text": "View/edit Managed By Group via FlotoTechnicianGroupPicker." },
+            { "tag": "DETAIL", "text": "View/edit Managed By via FlotoTechnicianPicker with avatar. Filtered by selected group." },
+            { "tag": "DETAIL", "text": "See linked Asset reference when CI has associated hardware asset \u2014 clickable AssetPickerDrawer." }
+          ]
+        },
+        {
+          "name": "Action Menu",
+          "items": [
+            { "tag": "ROW ACTION", "text": "Click Action Menu (ellipsis-v) for: Ask for Approval, Sync Warranty (hardware types), Scan Now, Used By History, Location History, Archive, Print." },
+            { "tag": "ROW ACTION", "text": "Ask for Approval \u2014 opens approval drawer. Requires create.approval permission." },
+            { "tag": "ROW ACTION", "text": "Sync Warranty \u2014 syncs warranty data from providers. Visible for hardware CI types only." },
+            { "tag": "ROW ACTION", "text": "Scan Now / Exclude from Scan \u2014 trigger scan or toggle exclusion for scanned CIs." },
+            { "tag": "ROW ACTION", "text": "Used By History \u2014 drawer showing historical user assignment timeline." },
+            { "tag": "ROW ACTION", "text": "Location History \u2014 drawer showing location change timeline." },
+            { "tag": "ROW ACTION", "text": "Archive \u2014 archive CI with confirmation. Hidden when CI is in review." },
+            { "tag": "ROW ACTION", "text": "Print \u2014 generate printable view using configured print templates." },
+            { "tag": "MODAL", "text": "Pending Approval Alert banner when CI has pending approvals (ciApprovalStatus != pre_approved)." }
+          ]
+        },
+        {
+          "name": "Edit Drawer",
+          "items": [
+            { "tag": "DRAWER", "text": "Edit Drawer with CI Display Name (required), Description (rich text, description rule), Attachments (file upload with progress). Update/Cancel buttons." },
+            { "tag": "DRAWER", "text": "When form rules active, edit opens AssetFormEditModal instead \u2014 full form with all fields and rule processing." }
+          ]
+        },
+        {
+          "name": "Sidebar Properties",
+          "items": [
+            { "tag": "SIDEBAR", "text": "Right-side \"Other Info\" panel with toggle chevron. QR Code at top, updates on data change." },
+            { "tag": "SIDEBAR", "text": "CI Group (ciGroupId) \u2014 AssetGroupPicker for CMDB-specific groups." },
+            { "tag": "SIDEBAR", "text": "Product \u2014 ProductPicker. Disabled when linked to software license." },
+            { "tag": "SIDEBAR", "text": "Used By \u2014 FlotoRequesterPicker (multiple mode). Add/remove users." },
+            { "tag": "SIDEBAR", "text": "Location \u2014 FlotoLocationPicker with full hierarchy path." },
+            { "tag": "SIDEBAR", "text": "Department \u2014 FlotoDepartmentPicker with full hierarchy path." },
+            { "tag": "SIDEBAR", "text": "Company \u2014 CompanyPicker. Visible only in MSP mode." },
+            { "tag": "SIDEBAR", "text": "Host Name, Domain Name, Computer UUID \u2014 text inputs with short_text validation." },
+            { "tag": "SIDEBAR", "text": "IP Address, MAC Address, Subnet Mask \u2014 text inputs with IP/MAC format validation." },
+            { "tag": "SIDEBAR", "text": "Vendor \u2014 VendorPicker for selecting configured vendors." },
+            { "tag": "SIDEBAR", "text": "Business Service \u2014 FlotoBusinessServicePicker to link CI to a service." },
+            { "tag": "SIDEBAR", "text": "Origin \u2014 read-only field showing how CI was created (manual, discovery, agent)." },
+            { "tag": "SIDEBAR", "text": "Assignment Date \u2014 FlotoDatePicker (date only). Editable inline." },
+            { "tag": "SIDEBAR", "text": "Created Time, Last Updated Date \u2014 read-only with formatted date + time ago." },
+            { "tag": "SIDEBAR", "text": "Created By, Last Updated By \u2014 FlotoUserDrawer showing user references." }
+          ]
+        },
+        {
+          "name": "Detail Tabs",
+          "items": [
+            { "tag": "TAB", "text": "Affixed MTab navigation \u2014 tabs stick to top on scroll. Each shows icon + label. Active tab highlighted. Scroll resets on switch." },
+            { "tag": "TAB", "text": "Properties \u2014 property groups from discovery/config. Hidden if no data (falls back to Linked Events)." },
+            { "tag": "TAB", "text": "Hardware \u2014 hardware components (CPU, Memory, Disk, NIC). Only when CI has hardware components." },
+            { "tag": "TAB", "text": "Software \u2014 installed software list. Only with SOFTWARE_COMPONENT. Create disabled without Asset license." },
+            { "tag": "TAB", "text": "Applications \u2014 mobile/web apps. Only with MOBILE_APPLICATION_COMPONENT." },
+            { "tag": "TAB", "text": "Virtual Machines \u2014 VMs on this CI. Only for VMware/Hyper-V servers." },
+            { "tag": "TAB", "text": "Related Clusters / Related Entities \u2014 cluster and entity relationships from discovery config." },
+            { "tag": "TAB", "text": "Users \u2014 discovered user data. Only with USER_COMPONENT." },
+            { "tag": "TAB", "text": "Running Processes \u2014 read-only process list. Only with process_component." },
+            { "tag": "TAB", "text": "Vulnerability \u2014 for Server/Desktop/Laptop CIs with vulnCoverageEnabled + Vulnerability module licensed." },
+            { "tag": "TAB", "text": "Approval \u2014 approval workflow and history. Only when ciApprovalStatus != pre_approved." },
+            { "tag": "TAB", "text": "Relationships \u2014 CI-to-CI relationships (parent, child, depends on) via AssetRelationshipTab." },
+            { "tag": "TAB", "text": "Linked Events (count) \u2014 related tickets/changes/problems via RelationContainer." },
+            { "tag": "TAB", "text": "History \u2014 audit trail with timestamps, users, field-level changes." },
+            { "tag": "TAB", "text": "Notes \u2014 always-editable notes. Supports sticky search." },
+            { "tag": "TAB", "text": "Agent Information \u2014 for agent-discovered CIs with active/inactive agent status." },
+            { "tag": "TAB", "text": "SNMP Custom Properties \u2014 only for SNMP-discovered CIs." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "my-ci-list",
+      "title": "My CI List (Support Portal)",
+      "icon": "&#128100;",
+      "group": "my-cis",
+      "route": "/my-ci",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "PAGE LOAD", "text": "View \"My CIs\" list in support portal \u2014 shows CIs assigned to the current user. Read-only, no bulk actions." },
+            { "tag": "HEADER", "text": "Page title \"My CIs\". No back link as top-level portal page." },
+            { "tag": "TOOLBAR", "text": "Export button (file-export icon) opens ExportDrawer with column selection." },
+            { "tag": "TOOLBAR", "text": "Refresh button (sync icon) reloads the list." },
+            { "tag": "TOOLBAR", "text": "Column Selector to configure visible columns. Preferences stored separately from admin." },
+            { "tag": "TOOLBAR", "text": "FlotoSearchBar with qualification builder. No saved search (allow-save-search=false)." },
+            { "tag": "TABLE", "text": "CI list with CMDB columns. All sorting disabled in support portal mode." },
+            { "tag": "TABLE", "text": "Click CI row to view detail. No selection checkboxes (selectable=false). Rows use is-support-portal flag." },
+            { "tag": "TABLE", "text": "Pagination controls for navigating CI pages. Uses getMyAssetListApi with 'myci' endpoint." }
+          ]
+        }
+      ]
+    }
+  ],
+  "pg": [
+    { "id": "ci-management", "name": "CI Management", "icon": "&#128451;", "color": "var(--ac)" },
+    { "id": "my-cis", "name": "My CIs (Portal)", "icon": "&#128100;", "color": "var(--ac)" }
+  ],
+  "arch": [
+    {
+      "name": "CI Management",
+      "icon": "&#128451;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "CI List (CMDB Browser)",
+          "route": "/cmdb/:ciType",
+          "icon": "&#128269;",
+          "features": 30,
+          "sections": [
+            { "name": "CI Type Tree Sidebar", "count": 7, "tags": "PAGE LOAD:1, NAV:1, TOOLBAR:2, TREE:3" },
+            { "name": "CI List Table", "count": 23, "tags": "PAGE LOAD:1, HEADER:1, TOOLBAR:7, TABLE:7, ROW ACTION:1, BULK ACTION:4, MODAL:1" }
+          ]
+        },
+        {
+          "name": "Create CI",
+          "route": "/cmdb/:ciType/create",
+          "icon": "&#10133;",
+          "features": 20,
+          "sections": [
+            { "name": "Create CI Form", "count": 20, "tags": "PAGE LOAD:1, HEADER:1, FORM:18" }
+          ]
+        },
+        {
+          "name": "CI Detail View",
+          "route": "/cmdb/:ciType/:id",
+          "icon": "&#128196;",
+          "features": 91,
+          "sections": [
+            { "name": "Header & Navigation", "count": 8, "tags": "PAGE LOAD:1, NAV:2, HEADER:5" },
+            { "name": "Primary Fields", "count": 6, "tags": "DETAIL:6" },
+            { "name": "Action Menu", "count": 9, "tags": "ROW ACTION:8, MODAL:1" },
+            { "name": "Edit Drawer", "count": 2, "tags": "DRAWER:2" },
+            { "name": "Sidebar Properties", "count": 15, "tags": "SIDEBAR:15" },
+            { "name": "Detail Tabs", "count": 17, "tags": "TAB:17" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "My CIs (Portal)",
+      "icon": "&#128100;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "My CI List (Support Portal)",
+          "route": "/my-ci",
+          "icon": "&#128100;",
+          "features": 9,
+          "sections": []
+        }
+      ]
+    }
+  ],
+  "tests": [
+    { "id": "S1", "name": "Navigate to CMDB module and verify CI Type tree loads", "steps": "Navigate to /cmdb/:ciType", "expected": "Tree renders with root CI types, first type auto-selected", "priority": "P0", "auto": "Auto" },
+    { "id": "S2", "name": "Select a CI Type in the tree and verify list loads", "steps": "Click different CI type in tree", "expected": "Selected type highlights, list refreshes with that type's CIs", "priority": "P0", "auto": "Auto" },
+    { "id": "S3", "name": "Verify default columns appear", "steps": "Load CI list page", "expected": "ID, Name, CI Type, Created By, Status, Impact columns visible", "priority": "P0", "auto": "Auto" },
+    { "id": "S4", "name": "Create CI form loads", "steps": "Navigate to create page", "expected": "Form renders with Name auto-focused", "priority": "P0", "auto": "Auto" },
+    { "id": "S5", "name": "Create CI with required fields", "steps": "Fill Name + CI Type, click Add", "expected": "CI created, redirects to detail view", "priority": "P0", "auto": "Auto" },
+    { "id": "S6", "name": "CI detail view loads", "steps": "Click CI row", "expected": "Header shows CI name and display name", "priority": "P0", "auto": "Auto" },
+    { "id": "S7", "name": "Primary row fields visible", "steps": "Open CI detail", "expected": "CI Type, Status, Impact, Managed By Group, Managed By shown", "priority": "P0", "auto": "Auto" },
+    { "id": "S8", "name": "Sidebar fields visible", "steps": "Open CI detail", "expected": "CI Group, Product, Used By, Location, Department shown", "priority": "P0", "auto": "Auto" },
+    { "id": "S9", "name": "Tab switching works", "steps": "Click Properties, Linked Events, History, Notes", "expected": "Each tab content renders correctly", "priority": "P0", "auto": "Auto" },
+    { "id": "S10", "name": "Inline-edit CI Status", "steps": "Change status picker on detail", "expected": "Status updates via API", "priority": "P0", "auto": "Auto" },
+    { "id": "1.1", "name": "CI Type tree loads on page entry", "steps": "Navigate to /cmdb/:ciType", "expected": "Tree renders with root CI types, first auto-selected", "priority": "P0", "auto": "Auto" },
+    { "id": "1.2", "name": "Tree shows hierarchical structure", "steps": "Expand CI type nodes", "expected": "Child types nested under parents, up to 5 levels", "priority": "P1", "auto": "Auto" },
+    { "id": "1.3", "name": "Search filters tree nodes", "steps": "Type 'Server' in sidebar search", "expected": "Matching nodes shown with text highlighted", "priority": "P1", "auto": "Auto" },
+    { "id": "1.4", "name": "Clear search restores tree", "steps": "Clear search input", "expected": "All nodes collapse to default state", "priority": "P2", "auto": "Auto" },
+    { "id": "1.5", "name": "Select CI type loads list", "steps": "Click different CI type", "expected": "Highlights in primary color, list refreshes", "priority": "P0", "auto": "Auto" },
+    { "id": "2.1", "name": "Default columns render for CMDB", "steps": "Load CI list", "expected": "ID, Name, CI Type, Created By, Status, Impact, etc.", "priority": "P0", "auto": "Auto" },
+    { "id": "2.2", "name": "Sort by CI Name", "steps": "Click Name column header", "expected": "Rows sort by ciDisplayName asc/desc", "priority": "P1", "auto": "Auto" },
+    { "id": "2.6", "name": "Column selector add column", "steps": "Toggle 'Location' in Column Selector", "expected": "Location column appears, preference saved", "priority": "P1", "auto": "Auto" },
+    { "id": "2.16", "name": "SearchBar qualification builder", "steps": "Build: Status = Active", "expected": "List filters to active CIs with ciTypeId", "priority": "P0", "auto": "Auto" },
+    { "id": "3.1", "name": "Create page loads correctly", "steps": "Navigate to create", "expected": "Form renders with auto-focused Name field", "priority": "P0", "auto": "Auto" },
+    { "id": "3.2", "name": "Submit with required fields", "steps": "Fill Name + CI Type, Add", "expected": "CI created, redirects to detail", "priority": "P0", "auto": "Auto" },
+    { "id": "3.3", "name": "Validation: empty name", "steps": "Submit with empty Name", "expected": "Validation error on Name field", "priority": "P0", "auto": "Auto" },
+    { "id": "3.5", "name": "Validation: no CI Type", "steps": "Submit without CI Type", "expected": "Validation error for required|nonzero", "priority": "P0", "auto": "Auto" },
+    { "id": "3.6", "name": "Cancel returns to list", "steps": "Click Cancel", "expected": "Navigates back without creating", "priority": "P1", "auto": "Auto" },
+    { "id": "4.1", "name": "Detail page loads", "steps": "Navigate to /cmdb/:ciType/:id", "expected": "Header, primary row, sidebar, tabs render", "priority": "P0", "auto": "Auto" },
+    { "id": "4.5", "name": "Inline-edit CI Type", "steps": "Change CI Type on detail", "expected": "API updates, property tab refreshes", "priority": "P0", "auto": "Auto" },
+    { "id": "4.11", "name": "Edit drawer opens", "steps": "Click pencil icon", "expected": "Drawer with CI Display Name, Description, Attachments", "priority": "P0", "auto": "Auto" },
+    { "id": "5.1", "name": "Sidebar shows on load", "steps": "Open CI detail", "expected": "Sidebar visible with Other Info heading", "priority": "P1", "auto": "Auto" },
+    { "id": "6.1", "name": "Action menu opens", "steps": "Click ellipsis-v", "expected": "Dropdown shows CMDB-specific actions", "priority": "P1", "auto": "Auto" },
+    { "id": "6.10", "name": "CMDB-excluded actions not shown", "steps": "Check action menu", "expected": "No barcode, QR, RDP, reconcile, variance actions", "priority": "P1", "auto": "Auto" },
+    { "id": "7.1", "name": "Bulk actions toolbar appears", "steps": "Select 2+ CIs", "expected": "Update, Move to Stage, Archive visible", "priority": "P1", "auto": "Auto" },
+    { "id": "8.1", "name": "Export drawer opens", "steps": "Click export icon", "expected": "ExportDrawer shows with column selection", "priority": "P1", "auto": "Auto" },
+    { "id": "N2", "name": "XSS in CI name", "steps": "Enter script tag in CI name", "expected": "Stored safely, rendered as text", "priority": "P0", "auto": "Auto" },
+    { "id": "N4", "name": "Rapid CI type switching", "steps": "Click types quickly", "expected": "Only last type's data loads", "priority": "P1", "auto": "Auto" },
+    { "id": "R1", "name": "Admin full CMDB access", "steps": "Login as Admin", "expected": "All actions available", "priority": "P0", "auto": "Auto" },
+    { "id": "R5", "name": "My CI list in support portal", "steps": "Login as Requester", "expected": "Only assigned CIs, read-only", "priority": "P0", "auto": "Auto" },
+    { "id": "SEC1", "name": "XSS in CI name field", "steps": "Create CI with XSS payload", "expected": "Escaped text, no script execution", "priority": "P0", "auto": "Auto" },
+    { "id": "SEC3", "name": "IDOR: access unauthorized CI", "steps": "Manipulate CI ID in URL", "expected": "403 error, FlotoLoadError shown", "priority": "P0", "auto": "Auto" }
+  ],
+  "improvements": [
+    { "id": "C1", "category": "Bug", "issue": "handleassetDeleted uses router.back() instead of router.push(backLink)", "where": "view.vue:108", "suggestion": "Replace router.back() with router.push(backLink.value) to prevent navigation to unrelated pages", "impact": "Users may land on unexpected pages after deleting a CI", "severity": "critical" },
+    { "id": "C2", "category": "UX", "issue": "No loading state on CI Type tree during initial API call", "where": "list.vue:117-126", "suggestion": "Add skeleton/spinner to left tree panel while getCiTypes() runs", "impact": "Users see empty sidebar for 1-2 seconds on slow connections", "severity": "critical" },
+    { "id": "C3", "category": "UX", "issue": "No empty state when search filters tree to zero results", "where": "list.vue:104-114", "suggestion": "Show 'No matching CI types' message when searchRecursive returns empty", "impact": "Users think the tree is broken", "severity": "critical" },
+    { "id": "C4", "category": "Security", "issue": "FlotoRichEditor XSS review needed for description rendering", "where": "asset-form.vue:481-489", "suggestion": "Verify DOMPurify or equivalent sanitization on rich editor output", "impact": "Stored XSS could execute when any user views CI detail", "severity": "critical" },
+    { "id": "C5", "category": "UX", "issue": "No unsaved changes warning on Create CI page", "where": "create.vue", "suggestion": "Add beforeRouteLeave guard checking for dirty form state", "impact": "Users accidentally lose partially-filled forms", "severity": "critical" },
+    { "id": "C6", "category": "UX", "issue": "No debounce on CI Type tree search", "where": "list.vue:104-114", "suggestion": "Add 300ms debounce to searchTerm watcher", "impact": "Typing lag on large CI type hierarchies", "severity": "critical" },
+    { "id": "C7", "category": "A11y", "issue": "Missing ARIA labels on CI Type tree items", "where": "list.vue:26-37", "suggestion": "Add role='treeitem' and ARIA attributes", "impact": "CI Type tree not accessible to screen readers", "severity": "critical" },
+    { "id": "R1", "category": "UX", "issue": "CI Type selection not reflected in URL", "where": "list.vue:128-135", "suggestion": "Update route params to include selected CI type ID", "impact": "Users can't bookmark specific CI type views", "severity": "recommended" },
+    { "id": "R2", "category": "UX", "issue": "No keyboard navigation in CI Type tree", "where": "list.vue:24-39", "suggestion": "Add arrow key navigation with Enter to select", "impact": "Power users can't navigate tree efficiently", "severity": "recommended" },
+    { "id": "R3", "category": "Performance", "issue": "CI Type API called on every module mount", "where": "list.vue:143-146", "suggestion": "Cache result in store, refetch only when stale", "impact": "Unnecessary API calls on navigation", "severity": "recommended" },
+    { "id": "R4", "category": "UX", "issue": "No CI count per CI type in tree", "where": "list.vue:24-39", "suggestion": "Add count badge to each CI type node", "impact": "Users can't quickly identify types with most items", "severity": "recommended" },
+    { "id": "R6", "category": "Performance", "issue": "No virtualization on CI list table", "where": "asset/views/list.vue:250-269", "suggestion": "Virtualize rows for 100+ items", "impact": "Table may lag with 200+ rows", "severity": "recommended" },
+    { "id": "R7", "category": "UX", "issue": "Create form does not scroll to first validation error", "where": "create.vue:87-89", "suggestion": "Add auto-scroll to first invalid field", "impact": "Users may not see validation error on long forms", "severity": "recommended" },
+    { "id": "R9", "category": "Code", "issue": "Direct store imports instead of helpers in list.vue", "where": "asset/views/list.vue:327-330", "suggestion": "Use useFormComputed/useFormMethods and other helper composables", "impact": "Inconsistent with project conventions", "severity": "recommended" },
+    { "id": "R15", "category": "Performance", "issue": "Sidebar re-renders QR code on every data change", "where": "detail/sidebar.vue:17", "suggestion": "Only increment qrKey when QR-relevant fields change", "impact": "Unnecessary rendering on every inline edit", "severity": "recommended" },
+    { "id": "O1", "category": "UX", "issue": "No tooltip on CI type tree nodes for long names", "where": "list.vue:26-37", "suggestion": "Add MTooltip to AssetTypeItem for truncated names", "impact": "Users can't see full names that overflow", "severity": "optional" },
+    { "id": "O2", "category": "UX", "issue": "Previous/Next buttons show generic tooltips", "where": "view.vue:32-65", "suggestion": "Add target CI name to tooltip", "impact": "Users don't know which CI they'll navigate to", "severity": "optional" },
+    { "id": "O4", "category": "UX", "issue": "Split view not implemented (TODO in code)", "where": "asset/views/list.vue:511-522", "suggestion": "Implement split/detail view for CI preview without navigation", "impact": "Would improve browsing efficiency", "severity": "optional" },
+    { "id": "O6", "category": "A11y", "issue": "Sidebar toggle lacks descriptive aria-label", "where": "detail/detail.vue:163", "suggestion": "Add aria-label='Toggle sidebar' to chevron link", "impact": "Screen readers can't identify sidebar toggle", "severity": "optional" },
+    { "id": "O7", "category": "UX", "issue": "No create CI button on list page", "where": "list.vue", "suggestion": "Add a Create CI button or keyboard shortcut", "impact": "Users must manually navigate to create URL", "severity": "optional" }
+  ]
+}

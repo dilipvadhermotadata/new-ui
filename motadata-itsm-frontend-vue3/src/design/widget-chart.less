@@ -1,0 +1,126 @@
+.health-box-panel {
+  float: left;
+  width: 99.9%;
+}
+
+.widget-border {
+  border: solid 1px var(--neutral-lighter);
+}
+
+.widget-title {
+  position: relative;
+  top: 2px;
+  font-size: var(--text-sm);
+  font-weight: normal;
+}
+
+.legend-strip {
+  position: relative;
+
+  &::after {
+    position: absolute;
+    top: 10px;
+    left: -1px;
+    width: 6px;
+    height: 30px;
+    content: '';
+    background: var(--secondary-yellow);
+  }
+}
+.@{ant-prefix}-slider {
+  .@{ant-prefix}-slider-track {
+    background-color: var(--primary-alt);
+  }
+  .@{ant-prefix}-slider-handle {
+    border: solid 2px var(--primary-alt);
+  }
+  &:hover div.@{ant-prefix}-slider-track {
+    background-color: var(--primary-alt);
+  }
+  &:hover div.@{ant-prefix}-slider-handle {
+    border: solid 2px var(--primary-alt);
+  }
+  &:hover div.@{ant-prefix}-slider-handle:not(.@{ant-prefix}-tooltip-open) {
+    border: solid 2px var(--primary-alt);
+  }
+}
+
+.health-chart {
+  & .own {
+    float: left;
+    height: 20px;
+  }
+
+  & .round {
+    width: 12px;
+    height: 12px;
+    margin-right: 5px;
+    border-radius: 50%;
+  }
+
+  & .clear {
+    background: var(--secondary-green);
+  }
+
+  & .warning {
+    background: var(--secondary-yellow);
+  }
+
+  & .major {
+    background: var(--secondary-orange);
+  }
+
+  & .critical {
+    background: var(--secondary-red);
+  }
+
+  & .down {
+    background: var(--neutral-regular);
+  }
+
+  & .maintainance {
+    background: var(--primary);
+  }
+
+  & .none {
+    background: var(--neutral-dark);
+  }
+}
+
+.highcharts-container {
+  & .highcharts-contextmenu {
+    hr {
+      border: 1px solid;
+      border-color: var(--border-color);
+    }
+
+    & .highcharts-menu {
+      color: var(--page-text-color) !important;
+      background-color: var(--dropdown-background) !important;
+      border: 1px solid var(--border-color) !important;
+      box-shadow: none !important;
+
+      & .highcharts-menu-item {
+        color: var(--page-text-color) !important;
+        background: var(--dropdown-background) !important;
+
+        &:hover {
+          color: var(--dropdown-selected-text) !important;
+          background: var(--dropdown-hover-bg) !important;
+
+          & > a {
+            color: var(--dropdown-selected-text) !important;
+            background: var(--dropdown-hover-bg) !important;
+          }
+          & > .@{ant-prefix}-checkbox-wrapper {
+            color: var(--dropdown-selected-text) !important;
+          }
+        }
+
+        .@{ant-prefix}icon {
+          margin: 0;
+        }
+      }
+    }
+  }
+}

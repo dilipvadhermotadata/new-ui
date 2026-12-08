@@ -1,0 +1,118 @@
+// Shared type ramps + small primitives for the redesigned detail pages.
+//
+// Scope: things every module's detail page needs to agree on. Anything that is
+// one component's own layout stays in that component's <style scoped> — hoisting
+// it here would only trade scoping for longer, more fragile selectors.
+//
+// The --detail-* colour tokens are NOT here: they must be declared inside both
+// theme blocks in variable.less, because a :root alias would freeze at its light
+// value (data-theme sits on <body>, not <html>).
+
+// ── Gutter ────────────────────────────────────────────
+// One horizontal inset for the whole detail surface, so a page's title row, its
+// meta row and anything else banded across the top all start on the same x.
+// Overridable per module by redeclaring it on that page's root.
+:root {
+  // 24px matches the reference prototype's measured horizontal inset
+  // (px-6) for the v2 detail header, meta row, and tab bar.
+  --detail-gutter: 24px;
+  // Vertical inset between the tab bar and every tab body, all V2 modules alike
+  // (ticket's reference measures 12px). Change it here, never per module.
+  --dv2-tab-body-inset: 12px;
+  // Fixed label-column width for a sidebar-v2 panel's field rows — matches
+  // the reference prototype's own w-[120px] label width exactly (measured on
+  // both patch's and ticket's Fields cards). A percentage split computes a
+  // different absolute label width at every sidebarWidth, so labels never
+  // line up with a constant-width column like the prototype's. Shared so
+  // patch's boxed .sidebar-v2-field-row-label and ticket's denser, pin-aware
+  // field-row.vue (a genuinely different row chrome — stacked mode, hover-
+  // revealed pin slot, tighter padding — so NOT forced onto the same classes)
+  // still agree on this one constant.
+  --sv2-field-label-width: 120px;
+}
+
+// ── Type ramps ────────────────────────────────────────
+// Three ramps carry nearly all detail-page text. They were restated ~17 times
+// across the ticket detail alone; every module added would have restated them
+// again. Use these classes in templates rather than copying the declarations.
+//
+// Where the text is rendered by a shared component (FlotoUserDrawer's name,
+// an anchor) and no class can be attached, a :deep() override in the consuming
+// component is still the right tool — mirror these values there.
+
+// Field/entry labels: the muted caption before a value.
+.detail-label {
+  color: var(--detail-text-muted);
+  font-size: var(--text-caption);
+  line-height: 16.5px;
+}
+
+// Secondary/de-emphasized text — e.g. a card-list section header.
+.detail-text-secondary {
+  color: var(--detail-text-secondary);
+}
+
+// The muted tone alone, without .detail-label's size and leading — for a glyph
+// or a run of text that already has its own type.
+.detail-text-muted {
+  color: var(--detail-text-muted);
+}
+
+// Field/entry values, and any body-weight text that reads as data.
+.detail-value {
+  color: var(--detail-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 18px;
+}
+
+// Card and section headings.
+.detail-title {
+  color: var(--detail-text);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 19.5px;
+}
+
+// Group/section heading rendered as an <h3>: the un-layered h3 rule in text.less
+// beats layered Tailwind text-* utilities, so the ramp has to live here.
+.detail-section-title {
+  margin: 0;
+  color: var(--detail-text);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 21px;
+}
+
+// Size/padding/font shared by every "N" badge on the detail surface. Radius,
+// colour and the active state stay with each consumer — they all differ.
+.detail-count-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1;
+}
+
+// Small bordered card used for a single row item on the detail surface (a
+// file, an affected product, …) — border + radius + surface background, all
+// on tokens with no Tailwind palette entry. First shared by ResourceRowCard;
+// reach for these two instead of re-declaring the same border/bg pair.
+.resource-row-card {
+  border: 1px solid var(--detail-border);
+  background: var(--widget-background, var(--page-background-color));
+}
+
+.resource-row-card:hover {
+  border-color: var(--border-color-hover);
+}
+
+// ── Field grid / field card ───────────────────────────
+// Both used to live here as global classes. They own markup (a wrapper div, a
+// card head/body pair) rather than just a type ramp, so they are components now:
+// src/components/detail-card/detail-field-grid.vue and detail-field-card.vue.
+// Their CSS moved into those components' own <style scoped>.

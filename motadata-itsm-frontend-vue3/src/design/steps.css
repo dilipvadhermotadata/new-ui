@@ -1,0 +1,213 @@
+/* Counter steps styling */
+.counter-steps {
+  width: 100%;
+}
+
+.counter-steps .ant-tag {
+  margin-right: 0 !important;
+}
+
+.counter-steps .ant-steps-item-finish > .ant-steps-item-content > .ant-steps-item-item::after {
+  background: var(--secondary-green) !important;
+}
+
+.counter-steps .ant-steps-item-process > .ant-steps-item-content > .ant-steps-item-item::after {
+  background: var(--neutral-lightest) !important;
+}
+
+.counter-steps .ant-steps-item-wait > .ant-steps-item-content > .ant-steps-item-item::after {
+  background: var(--neutral-lightest) !important;
+}
+
+.counter-steps .ant-steps-item-error > .ant-steps-item-content > .ant-steps-item-item::after {
+  background-color: var(--secondary-red);
+}
+
+.counter-steps .ant-steps-label-vertical .ant-steps-item-content {
+  margin-top: 13px;
+}
+
+.counter-steps .ant-steps-item-description {
+  color: var(--page-text-color) !important;
+}
+
+.counter-steps .ant-steps-item-title {
+  padding: 0;
+  padding-top: 4px;
+  font-size: 12px;
+  color: var(--page-text-color) !important;
+}
+
+.counter-steps .ant-steps-item-title a {
+  color: var(--page-text-color) !important;
+}
+
+.counter-steps .ant-steps-item-title a:hover {
+  color: var(--page-text-color) !important;
+}
+
+.counter-steps .ant-steps-item-title::after {
+  top: 50%;
+  height: 2px;
+}
+
+/* Task stepper specific styles */
+.counter-steps .task-stepper {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between;
+}
+
+/* Ensure horizontal layout for steps items */
+.counter-steps .task-stepper .ant-steps-item {
+  display: flex !important;
+  align-items: center !important;
+  flex: 1;
+  margin-right: 0 !important;
+}
+
+/* Container for icon and tail */
+.counter-steps .task-stepper .ant-steps-item-container {
+  display: flex !important;
+  align-items: center !important;
+  width: 100%;
+}
+
+/* Icon wrapper for ProgressViewer */
+.counter-steps .task-stepper .ant-steps-item-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+/* Tail (separator line) - align to center */
+.counter-steps .task-stepper .ant-steps-item-tail {
+  flex: 1;
+  padding: 0 8px !important;
+  margin-top: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  height: auto !important;
+  position: relative;
+}
+
+.counter-steps .task-stepper .ant-steps-item-tail::after {
+  content: '';
+  height: 2px !important;
+  width: 100%;
+  background-color: var(--steps-neutral-lightest) !important;
+  position: absolute;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  left: 0;
+  right: 0;
+}
+
+/* Hide title and description since we use custom icons */
+.counter-steps .task-stepper .ant-steps-item-content {
+  display: none !important;
+}
+
+/* Last item shouldn't have tail */
+.counter-steps .task-stepper .ant-steps-item:last-child .ant-steps-item-tail {
+  display: none !important;
+}
+
+.counter-steps .ant-steps-item {
+  margin-right: 0 !important;
+}
+
+.counter-steps .ant-steps-dot .ant-steps-item-tail::after,
+.counter-steps .ant-steps-dot.ant-steps-small .ant-steps-item-tail::after {
+  width: calc(100% - 34px);
+  height: 2px;
+  margin-left: 16px;
+}
+
+/* Global ant steps item styles */
+.ant-steps-item-container {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.ant-steps-item-icon {
+  width: auto !important;
+}
+
+.ant-steps-item-custom {
+  padding-inline-start: 0 !important;
+}
+
+/* Tabs styling */
+.ant-tabs-bar:not(.ant-tabs-left-bar) .ant-tabs-nav .ant-tabs-tab {
+  padding-right: 0;
+  padding-bottom: 8px;
+  padding-left: 4px;
+  margin-right: 20px;
+  border-bottom: solid 4px transparent;
+}
+
+.ant-tabs-bar:not(.ant-tabs-left-bar) .ant-tabs-nav .ant-tabs-tab.ant-tabs-tab-active {
+  border-color: var(--primary-alt);
+}
+
+.ant-tabs-bar:not(.ant-tabs-left-bar) .ant-tabs-nav .ant-tabs-tab:hover {
+  border-color: var(--primary-alt);
+}
+
+.ant-tabs-bar:not(.ant-tabs-left-bar) .ant-tabs-nav .ant-tabs-ink-bar {
+  display: none !important;
+}
+
+/* Timeline styles */
+.ant-timeline-item-content {
+  position: relative;
+  top: -0.2rem;
+  margin: 0 0 0 18px;
+}
+
+.ant-timeline-item {
+  padding-bottom: 28px !important;
+}
+
+/* Steps item state colors */
+.ant-steps-item-finish > .ant-steps-item-container > .ant-steps-item-tail::after {
+  background-color: var(--secondary-green) !important;
+}
+
+.ant-steps-item-process > .ant-steps-item-container > .ant-steps-item-tail::after {
+  background-color: var(--steps-neutral-lightest) !important;
+}
+
+.ant-steps-item-wait > .ant-steps-item-container > .ant-steps-item-tail::after {
+  background-color: var(--steps-neutral-lightest) !important;
+}
+
+/* Active and default stage styles for ProgressViewer */
+.active-stage {
+  padding: 2px !important;
+  border: 2px solid var(--primary) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 0 3px rgba(9, 157, 217, 0.2) !important;
+}
+
+.default-stage {
+  border: 2px solid var(--steps-neutral-lighter) !important;
+  border-radius: 50% !important;
+}
+
+/* Utility classes */
+.steps-neutral-lightest {
+  color: var(--steps-neutral-lightest) !important;
+}
+
+.bg-steps-neutral-lightest {
+  background-color: var(--steps-neutral-lightest) !important;
+}
+
+.steps-bordered {
+  border: 1px solid var(--steps-neutral-lightest) !important;
+}

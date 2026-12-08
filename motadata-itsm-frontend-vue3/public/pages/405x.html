@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>405 - Method Not Allowed</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      background: #ffffff;
+      color: #0d0d0d;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* Background grid */
+    .grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,0,0,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.045) 1px, transparent 1px);
+      background-size: 60px 60px;
+      -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 30%, transparent 100%);
+      mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    /* Corner brackets */
+    .corner { position: fixed; width: 40px; height: 40px; }
+    .corner-tl { top: 24px; left: 24px; border-top: 1px solid rgba(0,0,0,0.12); border-left: 1px solid rgba(0,0,0,0.12); }
+    .corner-tr { top: 24px; right: 24px; border-top: 1px solid rgba(0,0,0,0.12); border-right: 1px solid rgba(0,0,0,0.12); }
+    .corner-bl { bottom: 24px; left: 24px; border-bottom: 1px solid rgba(0,0,0,0.12); border-left: 1px solid rgba(0,0,0,0.12); }
+    .corner-br { bottom: 24px; right: 24px; border-bottom: 1px solid rgba(0,0,0,0.12); border-right: 1px solid rgba(0,0,0,0.12); }
+
+    /* Content */
+    .content { position: relative; z-index: 1; text-align: center; padding: 32px; max-width: 520px; }
+
+    /* Logo */
+    .logo { display: flex; align-items: center; justify-content: center; margin-bottom: 56px; }
+    .logo svg { height: 40px; width: auto; }
+
+    /* Status code */
+    .error-block { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 32px; }
+    .err-line { flex: 1; max-width: 60px; height: 1px; background: linear-gradient(to right, transparent, rgba(0,0,0,0.15)); }
+    .err-line.right { background: linear-gradient(to left, transparent, rgba(0,0,0,0.15)); }
+    .err-code { font-size: 96px; font-weight: 900; letter-spacing: -6px; color: #0d0d0d; line-height: 1; position: relative; }
+    .err-code::after {
+      content: '405';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(255,255,255,0.32) 3px, rgba(255,255,255,0.32) 4px);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      pointer-events: none;
+    }
+
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 20px; padding: 4px 12px;
+      font-size: 11px; font-weight: 500; letter-spacing: 1.5px;
+      text-transform: uppercase; color: #9ca3af; margin-bottom: 18px;
+    }
+
+    h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.2; color: #0d0d0d; margin-bottom: 12px; }
+    p { font-size: 14px; color: #6b7280; line-height: 1.75; }
+
+    @media (max-width: 480px) {
+      .err-code { font-size: 64px; letter-spacing: -4px; }
+      h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="grid"></div>
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <div class="content">
+
+    <div class="logo">
+      <svg width="150" height="40" viewBox="0 0 150 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g clip-path="url(#clip0_558_2571)">
+          <path d="M26.3318 21.894V31.6631H22.5466V22.1973C22.5466 19.5269 21.3293 18.04 19.0647 18.04C16.5627 18.04 14.906 19.7979 14.906 22.4009V31.6631H11.1194V22.1973C11.1194 19.5269 9.86841 18.04 7.60376 18.04C5.1355 18.04 3.44653 19.7979 3.44653 22.4009V31.6631H-0.340088V14.9639H3.04077L3.07446 16.9238C4.29175 15.3696 5.91333 14.6255 8.00952 14.6255C10.3752 14.6255 12.3704 15.7402 13.4177 17.5669C14.7361 15.6069 16.7634 14.6255 19.3665 14.6255C23.6599 14.6255 26.3303 17.3633 26.3303 21.894H26.3318Z" fill="black"/>
+          <path d="M49.5598 10.603L53.3127 10.1973V14.9639H58.113V18.1748H53.3127V25.915C53.3127 27.6055 54.0906 28.5518 55.6448 28.5518C56.3215 28.5518 57.0979 28.3496 57.741 28.0449L58.7883 31.0874C57.5037 31.6616 56.4226 31.8989 55.0369 31.8989C51.5886 31.8989 49.5598 29.9053 49.5598 25.915V10.603Z" fill="black"/>
+          <path d="M77.5427 14.9639V31.6631H74.1619L74.1282 29.4321C72.8435 31.0552 70.6125 32.0352 68.0432 32.0352C63.1418 32.0352 59.761 28.4521 59.761 23.3135C59.761 18.1748 63.1418 14.5918 68.0432 14.5918C70.6462 14.5918 72.8435 15.5718 74.1282 17.1948L74.1619 14.9639H77.5427ZM73.7561 23.3135C73.7561 20.2036 71.6599 18.04 68.6511 18.04C65.6423 18.04 63.5461 20.2036 63.5461 23.3135C63.5461 26.4233 65.6423 28.5869 68.6511 28.5869C71.6599 28.5869 73.7561 26.4233 73.7561 23.3135Z" fill="black"/>
+          <path d="M98.0886 8V31.6631H94.7078L94.6741 29.4321C93.3894 31.0552 91.1584 32.0352 88.5217 32.0352C83.7888 32.0352 80.3069 28.5869 80.3069 23.3135C80.3069 18.04 83.7888 14.5918 88.5217 14.5918C90.9211 14.5918 92.9836 15.4033 94.302 16.7554V8H98.0886ZM94.302 23.3135C94.302 20.2036 92.2058 18.04 89.197 18.04C86.1882 18.04 84.092 20.2036 84.092 23.3135C84.092 26.4233 86.1882 28.5869 89.197 28.5869C92.2058 28.5869 94.302 26.4233 94.302 23.3135Z" fill="black"/>
+          <path d="M118.635 14.9639V31.6631H115.254L115.22 29.4321C113.935 31.0552 111.704 32.0352 109.135 32.0352C104.234 32.0352 100.853 28.4521 100.853 23.3135C100.853 18.1748 104.234 14.5918 109.135 14.5918C111.738 14.5918 113.935 15.5718 115.22 17.1948L115.254 14.9639H118.635ZM114.848 23.3135C114.848 20.2036 112.752 18.04 109.743 18.04C106.734 18.04 104.638 20.2036 104.638 23.3135C104.638 26.4233 106.734 28.5869 109.743 28.5869C112.752 28.5869 114.848 26.4233 114.848 23.3135Z" fill="black"/>
+          <path d="M121.677 10.603L125.43 10.1973V14.9639H130.23V18.1748H125.43V25.915C125.43 27.6055 126.208 28.5518 127.762 28.5518C128.439 28.5518 129.215 28.3496 129.858 28.0449L130.906 31.0874C129.621 31.6616 128.54 31.8989 127.154 31.8989C123.706 31.8989 121.677 29.9053 121.677 25.915V10.603Z" fill="black"/>
+          <path d="M149.66 14.9639V31.6631H146.279L146.245 29.4321C144.961 31.0552 142.73 32.0352 140.16 32.0352C135.259 32.0352 131.878 28.4521 131.878 23.3135C131.878 18.1748 135.259 14.5918 140.16 14.5918C142.763 14.5918 144.961 15.5718 146.245 17.1948L146.279 14.9639H149.66ZM145.873 23.3135C145.873 20.2036 143.777 18.04 140.768 18.04C137.76 18.04 135.663 20.2036 135.663 23.3135C135.663 26.4233 137.76 28.5869 140.768 28.5869C143.777 28.5869 145.873 26.4233 145.873 23.3135Z" fill="black"/>
+          <path d="M39.2869 21.8589V14.7119C42.9387 15.3242 45.8215 18.207 46.4338 21.8589H39.2869Z" fill="#F17463"/>
+          <path d="M46.551 23.5024C46.4529 28.231 42.5842 32.0366 37.8323 32.0366C33.0803 32.0366 29.1106 28.1299 29.1106 23.3149C29.1106 22.8198 29.1516 22.3306 29.2307 21.8618C29.9104 17.7983 33.407 14.687 37.6448 14.5977V18.207C35.4211 18.2891 33.5579 19.8037 32.9529 21.8618C32.8181 22.3203 32.7419 22.8081 32.7419 23.3149C32.7419 26.1362 35.0212 28.4229 37.8308 28.4229C38.3347 28.4229 38.8225 28.3511 39.2839 28.2119C41.3274 27.604 42.8332 25.7334 42.9124 23.501H46.551V23.5024Z" fill="black"/>
+        </g>
+        <defs>
+          <clipPath id="clip0_558_2571"><rect width="150" height="40" fill="white"/></clipPath>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="error-block">
+      <div class="err-line"></div>
+      <div class="err-code">405</div>
+      <div class="err-line right"></div>
+    </div>
+
+    <div class="tag">Method not allowed</div>
+
+    <h1>That request isn't allowed here</h1>
+    <p>The method used for this request isn't supported by this resource. Please try a different action.</p>
+
+  </div>
+
+</body>
+</html>

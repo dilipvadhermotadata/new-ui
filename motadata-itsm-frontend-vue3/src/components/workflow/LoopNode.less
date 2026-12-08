@@ -1,0 +1,282 @@
+// Loop accent purples now map to theme-aware design-system tokens:
+//   --chart-neon-purple            (primary loop accent)
+//   --workflow-nested-loop-accent  (nested-loop accent)
+//   --purple-600                   (loop icon glyph, darker purple)
+// Alpha tints use color-mix() since LESS fade() can't operate on a CSS var().
+
+.loop-visual-container {
+  position: relative;
+  display: block;
+  cursor: grab;
+  user-select: none;
+  // No `will-change: transform` — it promoted the loop to its own GPU layer that Vue
+  // Flow's zoom transform scaled (rasterized once → blurry until a repaint). The
+  // transform transition below still works without the hint.
+  pointer-events: none;
+
+  &:not(.is-dragging) {
+    transition: transform 0.2s ease;
+  }
+
+  &.is-dragging {
+    z-index: 10;
+    cursor: grabbing;
+    opacity: 0.9;
+    transform: scale(1.02);
+  }
+}
+
+.loop-square {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--chart-neon-purple) 6%, transparent);
+  border: 1px dashed var(--chart-neon-purple);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  pointer-events: none;
+
+  &.is-expanded::before {
+    content: '';
+    position: absolute;
+    top: 40px;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    background: var(--page-background-color, #ffffff);
+    border-radius: 6px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .nested-loop & {
+    background: color-mix(in srgb, var(--workflow-nested-loop-accent) 4%, transparent);
+    border: 1px dashed var(--workflow-nested-loop-accent);
+    border-radius: 8px;
+  }
+}
+
+.loop-header,
+.loop-actions,
+.loop-expand-btn,
+.loop-add-node-overlay,
+.loop-content-empty,
+.loop-content-collapsed,
+.connection-point {
+  pointer-events: auto !important;
+}
+
+.loop-header {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  left: 8px;
+  z-index: 10;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.loop-actions {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+
+  .loop-visual-container:hover & {
+    opacity: 1;
+  }
+}
+
+.loop-expand-btn,
+.loop-expand-btn.ant-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  padding: 2px;
+  color: var(--chart-neon-purple);
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  box-shadow: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
+
+  &:hover {
+    color: var(--chart-neon-purple);
+    background: color-mix(in srgb, var(--chart-neon-purple) 8%, transparent);
+  }
+
+  // Flatten Ant's > span wrapper so the chevron icon stays centred.
+  > span {
+    display: contents;
+  }
+
+  .m-icon {
+    font-size: var(--text-sm);
+    color: inherit;
+  }
+}
+
+.loop-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  background: color-mix(in srgb, var(--purple-600) 12%, transparent);
+  border-radius: 6px;
+
+  .m-icon {
+    font-size: var(--text-sm);
+    color: var(--purple-600);
+  }
+
+  .nested-loop & {
+    width: 24px;
+    height: 24px;
+    background: color-mix(in srgb, var(--workflow-nested-loop-accent) 12%, transparent);
+
+    .m-icon {
+      font-size: var(--text-sm);
+      color: var(--workflow-nested-loop-accent);
+    }
+  }
+}
+
+// Empty loop = same compact bottom bar as the collapsed state (bottom: 8px, not a
+// full-box fill), so an empty loop reads identically to a closed one.
+.loop-content-empty {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  color: var(--chart-neon-purple);
+}
+
+.loop-content-collapsed {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: auto;
+  color: var(--chart-neon-purple);
+}
+
+.connection-point {
+  pointer-events: auto;
+  cursor: pointer;
+
+  &.output {
+    width: 14px !important;
+    height: 14px !important;
+    background: var(--chart-neon-purple);
+  }
+
+  &.input {
+    width: 10px !important;
+    height: 10px !important;
+    opacity: 0 !important;
+    // background: transparent !important;
+    border: none !important;
+    // Must accept pointer events so a dragged connection can drop ONTO the loop's
+    // input — `none` made the loop un-connectable by dragging.
+    pointer-events: auto !important;
+  }
+}
+
+.loop-source-handle {
+  width: 10px !important;
+  height: 10px !important;
+  min-width: 10px !important;
+  min-height: 10px !important;
+  background: var(--page-background-color) !important;
+  border: 1.5px solid var(--neutral-regular) !important;
+  border-radius: 50% !important;
+  pointer-events: auto !important;
+}
+
+.loop-add-node-overlay {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  margin-left: 22px;
+  z-index: 10;
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+
+// Match the standard WorkflowNode add affordance: a bordered rounded-square "+"
+// with a connector line back to the loop's output port (was an old purple dot).
+.loop-add-node-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  color: var(--neutral-regular);
+  cursor: pointer;
+  background: var(--page-background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: 22px;
+    height: 1px;
+    background: var(--neutral-regular);
+    transform: translateY(-50%);
+  }
+
+  &:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+}
+
+// Visible keyboard-focus indicators for the loop add affordances and expand btn.
+.loop-add-node-btn:focus-visible,
+.loop-empty-add:focus-visible,
+.loop-expand-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.loop-title {
+  color: var(--text-color-common-primery);
+}
+
+.loop-visual-container.is-unconfigured {
+  .loop-square {
+    border: 1px solid var(--secondary-red) !important;
+  }
+}

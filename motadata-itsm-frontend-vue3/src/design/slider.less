@@ -1,0 +1,104 @@
+.ai-threshold-slider {
+  width: 100%;
+}
+
+.slider-container {
+  padding: 0 4px;
+}
+
+.custom-ai-slider {
+  margin: 14px 0 28px 0 !important;
+  padding: 4px 0 !important;
+
+  .ant-slider-dot {
+    width: 1px !important;
+    height: 10px !important;
+    background-color: var(--neutral-light) !important;
+    border-radius: 0 !important;
+    border: none !important;
+    top: 0 !important;
+    margin-left: -1px !important;
+    cursor: pointer;
+
+    &:first-child,
+    &:last-child {
+      display: none !important;
+    }
+  }
+
+  .ant-slider-dot-active {
+    display: none !important;
+  }
+
+  .ant-slider-mark {
+    top: 18px !important;
+  }
+
+  .ant-slider-mark-text {
+    color: var(--neutral-dark) !important;
+    font-size: 12px !important;
+    user-select: none;
+    white-space: nowrap;
+    color: var(--neutral-light) !important;
+  }
+
+  .ant-slider-rail {
+    height: 10px !important;
+    background-color: var(--neutral-lightest) !important;
+    border-radius: 4px !important;
+  }
+
+  .ant-slider-track {
+    height: 10px !important;
+    background-color: var(--primary) !important;
+    border-radius: 4px !important;
+  }
+
+  .ant-slider-handle {
+    width: 20px !important;
+    height: 20px !important;
+    background-color: var(--primary) !important;
+    border: 2px solid var(--primary-contrast-text) !important;
+    border-radius: 6px !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+    margin-top: -7px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    opacity: 1 !important;
+    position: relative;
+
+    /* ---- 4 DOTS INSIDE HANDLE (USING GRADIENTS) ---- */
+    background-image:
+      radial-gradient(circle, var(--primary-contrast-text) 35%, transparent 40%),
+      radial-gradient(circle, var(--primary-contrast-text) 35%, transparent 40%),
+      radial-gradient(circle, var(--primary-contrast-text) 35%, transparent 40%),
+      radial-gradient(circle, var(--primary-contrast-text) 35%, transparent 40%) !important;
+    background-size: 4px 4px !important;
+    background-repeat: no-repeat !important;
+    background-position:
+      calc(50% - 3px) calc(50% - 3px),
+      calc(50% + 3px) calc(50% - 3px),
+      calc(50% - 3px) calc(50% + 3px),
+      calc(50% + 3px) calc(50% + 3px) !important;
+
+    &:hover,
+    &:focus,
+    &:active {
+      border-color: var(--white-regular) !important;
+      transform: scale(1.1);
+      transition: transform 0.1s ease;
+    }
+  }
+
+  &.ant-slider-disabled {
+    .ant-slider-handle {
+      background-color: var(--neutral-light) !important;
+      border-color: var(--neutral-light) !important;
+      background-image: none !important;
+    }
+    .ant-slider-track {
+      background-color: var(--neutral-lightest) !important;
+    }
+  }
+}

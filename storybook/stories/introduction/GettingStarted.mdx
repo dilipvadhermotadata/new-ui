@@ -1,0 +1,104 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { DocTable, CheckList, Callout } from '../_docs/DocTable'
+
+<Meta title="Introduction/Getting Started" />
+
+# Getting Started
+
+## Run it locally
+
+```bash
+cd new-ui/storybook
+npm install          # first time only
+npm run storybook    # → http://localhost:6010
+```
+
+The dev server hot-reloads: edit a story, a product component or a UI-library component and the page updates.
+
+<DocTable rows={[
+  ["Script","What it does"],
+  ["`npm run storybook`","Dev server on port **6010**."],
+  ["`npm run build-storybook`","Static site in `storybook-static/` — host it anywhere (S3, Nginx, GitHub Pages)."],
+  ["`npm run preview-static`","Serves the built site on port 6007 to check it before publishing."],
+  ["`node scripts/smoke-test.mjs [--filter=<id>] [--shots]`","Opens every story headless and reports render errors, exceptions and failing `play` tests; `--shots` saves screenshots to `smoke-shots/`."]
+]} />
+
+## How the workspace is wired
+
+```
+new-ui/
+├─ motadata-ui-vue3/            → M* component library   (@ui, @motadata/ui)
+├─ motadata-itsm-frontend-vue3/ → product + Floto*         (@, @components, @state …)
+└─ storybook/                   → this workspace (stories only, no copied code)
+```
+
+- **Sources are read in place.** `.storybook/main.js` mirrors the product's Vite config: the same path aliases
+  (`@components`, `@ui`, `@state`, `@assets` …), the same Vite plugins loaded from the product's own
+  `node_modules` (`@vitejs/plugin-vue`, `@tailwindcss/vite`, `vite-svg-loader`), and the same LESS globals
+  (`variables.less`, `variable.less`, `design/index.less`).
+- **One copy of each runtime.** `vue`, `ant-design-vue`, `pinia`, `vue-router` and `vue-i18n` are `file:` links
+  to the product's copies and deduped, so the product, the library and Storybook share a single instance.
+- **Same app setup.** `.storybook/preview.js` boots each story like `src/main.js`: Pinia, a memory router,
+  `app.use(ui)`, PortalVue, i18n, plugin components, `registerBaseComponents()` (all `Floto*`), the rich
+  editor and directives — then wraps the story in Ant's `ConfigProvider` with the product's token bridge.
+- **Styles.** `stories/_shared/tailwind.css` imports the product's `src/style.css` and tells Tailwind to scan
+  the product, the library and the stories; then `src/design/app.less` is loaded exactly as in the app.
+- **Icons.** All icon registrations from `src/assets/icons/` are awaited before a story renders, so `<MIcon>`
+  never flashes empty.
+- **Translations** come from the API at runtime in the product. Here a missing key falls back to readable text
+  (`request.due_by` → *Due By*).
+
+`@sb` is an extra alias for `stories/_shared/` (fixtures and helpers).
+
+## API mocking
+
+No story talks to a backend. `stories/_shared/mock-api.js` replaces axios' adapter **before** the product creates
+its API client, so every product request — from stores, pickers, composables — is answered locally.
+
+- **Shared lookups are always on.** Priority, urgency, impact, status, department, location, technician/user
+  and group endpoints return realistic fixtures (`stories/_shared/fixtures.js`: `PRIORITIES`, `STATUSES`,
+  `USERS` …). Pickers just work.
+- **Per-story routes** go in `parameters.mockApi`. Use them for list data, slow responses and failures:
+
+```js
+export const SlowAndFailing = {
+  parameters: {
+    mockApi: [
+      { method: 'post', url: /\/request\/search/, response: { objectList: ROWS, totalCount: 42 } },
+      { url: /\/category\//, delay: 1500, response: { objectList: [] } },               // loading state
+      { url: /\/category\//, status: 500, response: { userMessage: 'Server error' } },  // error state
+    ],
+  },
+}
+```
+
+- `url` is a substring or RegExp; `response` can be a function of the axios config. Unmatched requests get
+  `{ objectList: [], totalCount: 0 }`.
+- Every request made by the current story is recorded in `requestLog` (`window.__sbRequestLog` in the console) —
+  handy for asserting in a `play` function that a component called the right endpoint.
+- Responses must be **server-shaped** — the product's `src/data/*.js` transforms run on them exactly as in the app.
+
+## The User toolbar
+
+Many components behave differently per role, and product stores only fetch lookups when someone is signed in.
+The **User** toolbar patches the auth store before each story:
+
+<DocTable rows={[
+  ["Option","Session"],
+  ["Technician (default)","Aarav Shah, technician portal"],
+  ["Admin","Admin User, technician portal"],
+  ["Requester","Priya Nair, **support portal** (`loginType: 'support-portal'`) — portal-specific labels and endpoints"],
+  ["Signed out","no user / token — public endpoints, login-only UI"]
+]} />
+
+A story can pin its own role with `parameters: { session: 'requester' }`.
+
+## Troubleshooting
+
+- **A component renders empty** — it probably calls an endpoint that isn't mocked. Check `window.__sbRequestLog`
+  and add a `mockApi` route.
+- **"No such validator"** — import the product's rules in the story: `import '@/validations'`.
+- **Popup content not found in a test** — dropdowns, modals and toasts render in `document.body`; query them with
+  `within(document.body)`.
+- **Styles look off only here** — check Dark/RTL toolbar state first, then compare with the product. Do not patch
+  styles in a story; report the difference.

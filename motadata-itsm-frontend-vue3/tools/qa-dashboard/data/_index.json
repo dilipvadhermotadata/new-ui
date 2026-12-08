@@ -1,0 +1,172 @@
+[
+  {
+    "id": "am",
+    "name": "Asset Management (Admin)",
+    "stats": {
+      "pages": 40,
+      "features": 780,
+      "tests": 317,
+      "improvements": 53
+    }
+  },
+  {
+    "id": "asset",
+    "name": "Asset (Main)",
+    "stats": {
+      "pages": 4,
+      "features": 555,
+      "tests": 347,
+      "improvements": 53
+    }
+  },
+  {
+    "id": "ticket",
+    "name": "Ticket",
+    "stats": {
+      "pages": 6,
+      "features": 448,
+      "tests": 165,
+      "improvements": 40
+    }
+  },
+  {
+    "id": "knowledge",
+    "name": "Knowledge Base",
+    "stats": {
+      "pages": 4,
+      "features": 129,
+      "tests": 182,
+      "improvements": 31
+    }
+  },
+  {
+    "id": "remote-deployment",
+    "name": "Remote Deployment",
+    "stats": {
+      "pages": 4,
+      "features": 150,
+      "tests": 181,
+      "improvements": 53
+    }
+  },
+  {
+    "id": "patch",
+    "name": "Patch (Main)",
+    "stats": {
+      "pages": 5,
+      "features": 212,
+      "tests": 128,
+      "improvements": 33
+    }
+  },
+  {
+    "id": "patch-management",
+    "name": "Patch Management (Admin Card)",
+    "stats": {
+      "pages": 5,
+      "features": 353,
+      "tests": 225,
+      "improvements": 50
+    }
+  },
+  {
+    "id": "computer",
+    "name": "Computer (Main)",
+    "stats": {
+      "pages": 3,
+      "features": 127,
+      "tests": 94,
+      "improvements": 26
+    }
+  },
+  {
+    "id": "discovery-agents",
+    "name": "Discovery and Agents (Admin Card)",
+    "stats": {
+      "pages": 7,
+      "features": 410,
+      "tests": 249,
+      "improvements": 48
+    }
+  },
+  {
+    "id": "reports",
+    "name": "Reports",
+    "stats": {
+      "pages": 5,
+      "features": 163,
+      "tests": 130,
+      "improvements": 36
+    }
+  },
+  {
+    "id": "dashboard",
+    "name": "Dashboard",
+    "stats": {
+      "pages": 7,
+      "features": 180,
+      "tests": 145,
+      "improvements": 38
+    }
+  },
+  {
+    "id": "request-mgmt",
+    "name": "Request Management (Admin Settings)",
+    "stats": {
+      "pages": 4,
+      "features": 56,
+      "tests": 120,
+      "improvements": 28
+    }
+  },
+  {
+    "id": "support-portal",
+    "name": "Support Portal (End-User)",
+    "stats": {
+      "pages": 23,
+      "features": 246,
+      "tests": 271,
+      "improvements": 42
+    }
+  },
+  {
+    "id": "cmdb",
+    "name": "CMDB (Configuration Management Database)",
+    "stats": {
+      "pages": 4,
+      "features": 150,
+      "tests": 156,
+      "improvements": 36
+    }
+  },
+  {
+    "id": "aw",
+    "name": "Workflow",
+    "stats": {
+      "pages": 6,
+      "features": 586,
+      "tests": 250,
+      "improvements": 57
+    }
+  },
+  {
+    "id": "ai-suite",
+    "name": "AI Suite (Knowledge, Management, Studio, Chatbot)",
+    "stats": {
+      "pages": 13,
+      "features": 508,
+      "tests": 274,
+      "improvements": 95
+    }
+  },
+  {
+    "id": "project-task",
+    "name": "Project & Task",
+    "stats": {
+      "pages": 18,
+      "features": 298,
+      "tests": 159,
+      "improvements": 47
+    }
+  }
+]

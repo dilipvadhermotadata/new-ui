@@ -1,0 +1,18 @@
+.@{ant-prefix}-dropdown {
+  // 4px standard for the dropdown menu popup.
+  &-menu {
+    border-radius: 4px;
+  }
+
+  &-menu-item {
+    font-size: 0.8rem;
+    &.non-selectable {
+      cursor: default;
+      background-color: transparent;
+
+      &:hover {
+        background-color: transparent;
+      }
+    }
+  }
+}

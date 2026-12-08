@@ -1,0 +1,7 @@
+/* The product's Tailwind v4 entry, plus the folders Tailwind must scan for
+   class names. Storybook runs from this workspace, so without these @source
+   lines Tailwind would only see the stories and miss every product class. */
+@import '../../../motadata-itsm-frontend-vue3/src/style.css';
+@source '../../../motadata-itsm-frontend-vue3/src';
+@source '../../../motadata-ui-vue3/src';
+@source '../';

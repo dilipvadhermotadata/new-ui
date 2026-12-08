@@ -1,0 +1,207 @@
+/* Non-scoped: the MPopover content is teleported to <body> (get-popup-container
+   returns document.body), so scoped styles cannot reach it. Everything here is
+   rooted under the overlay class (.wf-ref-popover-overlay) — the same class
+   passed via overlay-class-name — so NO bare global selectors leak. */
+.wf-ref-popover-overlay {
+  /* Strip Ant's default inner padding and round the card to match the Figma popover. */
+  .ant-popover-inner,
+  .ant-popover-inner-content {
+    padding: 0 !important;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .ant-popover-arrow {
+    display: none;
+  }
+
+  .breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    min-width: max-content;
+  }
+
+  .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .breadcrumb-label {
+    display: inline-block;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+
+  .breadcrumb-chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .breadcrumb-item.active {
+    color: var(--primary);
+  }
+
+  // Option rows styled like a normal searchable-dropdown list: flat, flush rows
+  // with a subtle hover fill — no card outline, no boxed icon, no row gaps.
+  .node-item {
+    display: flex;
+    align-items: center;
+    padding: 0.25rem 0.375rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border-radius: 0.25rem;
+
+    &:hover {
+      background: var(--neutral-lightest);
+    }
+
+    &.node-selected {
+      background: var(--primary-faded-bg);
+
+      .node-chevron,
+      .node-label {
+        color: var(--primary);
+      }
+    }
+
+    &.child-node {
+      margin-left: 20px;
+    }
+
+    &.disabled-node {
+      pointer-events: none;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    &.grandchild-node {
+      margin-left: 30px;
+    }
+
+    .node-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--neutral-light);
+    }
+
+    .node-content {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+
+      .node-label {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
+
+    .node-chevron {
+      display: flex;
+      align-items: center;
+      color: var(--neutral-light);
+    }
+  }
+
+  .action-item {
+    padding: 0.25rem 0.375rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border-radius: 0.25rem;
+
+    > div {
+      min-width: 0;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    span {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    &:hover {
+      background: var(--neutral-lightest);
+    }
+
+    &.disabled-action {
+      pointer-events: none;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .action-chevron {
+      color: var(--neutral-light);
+    }
+  }
+
+  /* ── Reference picker popover (Figma: floating card, single-panel drill-down) ── */
+  .wf-ref-popover {
+    display: flex;
+    flex-direction: column;
+    width: 360px;
+    padding-bottom: 0;
+    /* Fixed height so the popover is the SAME size on every step (node list,
+       attribute list, drilled levels) — the body flexes and scrolls inside it. */
+    height: min(440px, 80vh);
+    background: var(--page-background-color);
+
+    .wf-ref-popover-head {
+      padding: 0.75rem 0.875rem 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    // MButton renders an Ant .ant-btn (default height/min-width/border/shadow,
+    // span wrapper). The header close button is a fixed 24x24 icon square — clear
+    // Ant's box model so the Tailwind w-6/h-6 + centred icon match the original.
+    .wf-ref-close.ant-btn {
+      width: 1.5rem;
+      height: 1.5rem;
+      min-width: 0;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+      background: transparent;
+
+      > span {
+        display: contents;
+      }
+    }
+
+    .wf-ref-popover-body {
+      flex: 1;
+      min-height: 0;
+      padding: 0.25rem 0.5rem;
+    }
+
+    .wf-ref-popover-foot {
+      padding: 0.625rem 0.875rem;
+      border-top: 1px solid var(--border-color);
+      min-width: 0;
+
+      // The NOTE (step 1) must WRAP — never scroll horizontally. Only the
+      // breadcrumb (step 2) keeps the nowrap + horizontal scroll below.
+      .wf-ref-note {
+        display: block;
+        font-size: 0.75rem;
+        line-height: 1.45;
+        color: var(--page-secondary-text-color);
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
+
+      // Breadcrumb path can be long → keep it on one line and scroll horizontally.
+      .breadcrumb {
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+      }
+
+      .breadcrumb-item {
+        cursor: pointer;
+      }
+    }
+  }
+}

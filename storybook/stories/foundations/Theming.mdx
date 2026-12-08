@@ -1,0 +1,102 @@
+import { Meta, Story } from '@storybook/addon-docs/blocks'
+import * as ThemeStories from './Theming.stories'
+
+<Meta of={ThemeStories} />
+
+# Theming
+
+ServiceOps supports **Light** and **Dark** themes, **customer branding** (a custom primary colour) and
+**right-to-left** languages. All three are driven by CSS custom properties and attributes — no component has
+theme-specific code paths.
+
+## Light & dark
+
+1. Every colour is a CSS variable declared in `src/design/variable.less`: light values on `:root`, dark
+   overrides in `[data-theme='dark-theme']`.
+2. `App.vue` watches the user preference (`preferenceStore.theme`) and sets
+   `document.body.setAttribute('data-theme', 'dark-theme')` — or removes the attribute for light. The watcher
+   is `flush: 'sync'` so variables flip in the same tick as Ant's ConfigProvider re-renders.
+3. Components only ever reference `var(--token)` (directly, through LESS variables such as
+   `@text-color: var(--page-text-color)`, or through Tailwind's `@theme inline` mappings), so they recolour
+   automatically.
+
+In this Storybook the **Theme** toolbar sets the same `body[data-theme]` attribute (via `@storybook/addon-themes`),
+so what you see is exactly the product's dark mode.
+
+<Story of={ThemeStories.ThemeScopes} />
+
+Because the selector is an attribute selector, you can scope a subtree to dark (`<div data-theme="dark-theme">`) —
+handy for always-dark panels. The reverse does not work: a light island inside a dark page inherits the dark
+values, because the light values live on `:root`.
+
+<div style={{ padding: '10px 14px', borderLeft: '3px solid #e8b407', background: 'rgba(232,180,7,.08)', borderRadius: 4, fontSize: 13, margin: '16px 0' }}>
+  <strong>Gotcha — restate aliases.</strong> <code>data-theme</code> sits on <code>&lt;body&gt;</code>, not
+  <code>&lt;html&gt;</code>. A token declared on <code>:root</code> as <code>var(--other)</code> is resolved
+  <em>at the root</em>, i.e. against the light value of <code>--other</code>. Any alias that must follow the
+  theme has to be declared again inside the dark block — <code>variable.less</code> does this for the
+  <code>--detail-*</code> family. Use <em>Foundations / Colors → All colour tokens</em> to see which tokens
+  have a dark override.
+</div>
+
+### Checklist for new UI
+
+- Use tokens for every colour, shadow and border. No hex values in components.
+- Check the story with the Theme toolbar on **Dark**. Watch for white boxes (hard-coded `#fff`), invisible
+  borders, and shadows that disappear.
+- Translucent tints: `color-mix(in srgb, var(--token) 12%, transparent)` works in both themes; LESS `fade()`
+  on a literal does not follow the theme.
+- Images and illustrations need a dark variant or a transparent background.
+
+## Ant Design token bridge
+
+Ant Design Vue v4 components (inside every `M*` component) take their text colours from the `ConfigProvider`
+theme. `App.vue` passes CSS variables as token values, so Ant follows the active theme without re-rendering.
+This Storybook's `preview.js` uses the same map.
+
+<Story of={ThemeStories.AntTokenBridge} />
+
+```js
+// App.vue
+const antdTheme = computed(() => ({
+  token: {
+    colorText: 'var(--page-text-color)',
+    colorTextSecondary: 'var(--neutral-regular)',
+    colorTextPlaceholder: 'var(--neutral-light)',
+    // …
+  },
+}))
+// <ConfigProvider :theme="antdTheme"> … </ConfigProvider>
+```
+
+Ant tokens that are **not** bridged (for example `colorBorderSecondary`) keep Ant's light default. Where that
+shows in dark mode, the product overrides the class in `src/design/*.less` (see `.m-interactive-card`).
+
+## Customer branding
+
+Admins can set a brand colour. `_base-theme-component.vue` (`FlotoThemeComponent`) computes a palette and
+injects a `<style>` tag that rewrites `--primary`, `--primary-alt`, the primary button tokens and
+`--primary-contrast-text` for both `:root` and `[data-theme='dark-theme']`. Text placed on a primary surface
+must use `.text-inverse` (which reads `--primary-contrast-text`) so it stays legible for any brand colour.
+`--page-link-color` only follows the brand when it has enough contrast with body text.
+
+## UI library tokens
+
+`motadata-ui-vue3/src/style/variables.less` declares its own semantic set (`--color-primary`, `--bg-surface`,
+`--text-secondary`, `--border-color-input` …) with a dark block on `[data-theme='dark']`. The product sets
+`data-theme="dark-theme"`, so that block does **not** activate inside the product; product tokens from
+`variable.less` (same names for the shared `--neutral-*` / `--border-color`) take precedence. When styling
+inside the product, prefer the product tokens.
+
+## Right-to-left
+
+- The product adds `class="rtl"` to `<body>` when the user's (or organisation's) language is RTL
+  (`authStore.isRtl`); `src/design/layout.less` sets `body.rtl { direction: rtl }` plus layout fixes for the nav.
+- Ant components need `ConfigProvider direction="rtl"` to mirror popups, carets and input addons.
+- The **Direction** toolbar in this Storybook sets `<html dir>` and the ConfigProvider `direction`; it does not
+  add `body.rtl`, so nav-specific rules in `layout.less` are not exercised here.
+
+<Story of={ThemeStories.RtlPreview} />
+
+**Write direction-agnostic CSS:** `margin-inline-start`, `padding-inline-end`, `inset-inline-start`,
+`border-inline-start`, `text-align: start` — and Tailwind's `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`.
+Flip icons that point "forward/back" (`flip="horizontal"`), but not icons of real-world objects (clock, phone).

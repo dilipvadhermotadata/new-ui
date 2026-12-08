@@ -1,0 +1,201 @@
+// stylelint-disable
+
+.__vuescroll {
+  .__view {
+    display: flex;
+    flex-direction: column;
+    width: 100% !important;
+  }
+
+  // .__rail-is-vertical {
+  //   opacity: 0;
+  //   transition: opacity 0.2 linear;
+  // }
+  .__rail-is-horizontal,
+  .__rail-is-vertical {
+    bottom: 0 !important;
+  }
+
+  // &.vBarVisible>.__rail-is-vertical {
+  //   opacity: 1;
+  // }
+
+  // &.hasVBar {
+  //   padding-left: 10px !important;
+  // }
+
+  &.hasHBar > .__rail-is-horizontal .__bar-is-horizontal {
+    opacity: 0.5 !important;
+  }
+
+  // &.hasVBar>.panel {
+  //   .__view {
+  //     padding-right: 10px;
+  //   }
+  // }
+
+  // &.hasHBar {
+  //   .__view {
+  //     padding-bottom: 10px;
+  //   }
+  // }
+
+  .__bar-is-vertical,
+  .__bar-is-horizontal {
+    cursor: default !important;
+
+    // &:hover {
+    //   opacity: 0.5 !important;
+    // }
+  }
+
+  // .hBarDragging {
+  //   .__bar-is-horizontal {
+  //     opacity: 0.5 !important;
+  //   }
+  // }
+
+  // .vBarDragging {
+  //   .__bar-is-vertical {
+  //     opacity: 0.5 !important;
+  //   }
+  // }
+
+  .__rail-is-vertical {
+    right: 0 !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsla(0, 0%, 53.3%, 0.4);
+  border-radius: 10px;
+}
+
+// new styles
+
+* {
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0);
+    border-radius: 10px;
+    scrollbar-color: #7f7f7f white;
+    scrollbar-width: thin;
+  }
+  &:hover {
+    &::-webkit-scrollbar-thumb {
+      background: hsla(0, 0%, 53.3%, 0.4);
+    }
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+// Global scroll behavior fixes - prevent easing and bouncing
+html,
+body {
+  // Disable smooth scrolling globally
+  scroll-behavior: auto !important;
+  // Prevent overscroll bouncing
+  overscroll-behavior: none !important;
+  // Disable momentum scrolling on iOS
+  -webkit-overflow-scrolling: auto !important;
+}
+
+// Specific fixes for PerfectScrollbar
+.ps {
+  // Disable smooth scrolling behavior
+  scroll-behavior: auto !important;
+  // Prevent overscroll bouncing
+  // overscroll-behavior: none !important;
+  // Disable momentum scrolling on iOS
+  -webkit-overflow-scrolling: auto !important;
+  // Ensure the element can always receive wheel events
+  pointer-events: auto !important;
+  // Make sure it's focusable and can receive events
+  outline: none;
+  position: relative;
+  // Ensure wheel events are always captured
+  touch-action: auto !important;
+}
+
+.ps__content {
+  // Ensure no transitions or animations
+  transition: none !important;
+  animation: none !important;
+  // Prevent overscroll bouncing
+  overscroll-behavior: none !important;
+  // Disable momentum scrolling on iOS
+  -webkit-overflow-scrolling: auto !important;
+}
+
+// Ensure proper scroll propagation behavior
+.ps {
+  // When PerfectScrollbar reaches boundaries, allow events to propagate
+  &.ps--active-y {
+    // Ensure wheel events can propagate when at boundaries
+    pointer-events: auto;
+  }
+
+  // Smooth scroll propagation at boundaries
+  &.ps--scrolling-y {
+    // Allow parent scrolling when inner scroll is at boundaries
+    overflow-y: visible;
+  }
+}
+
+.splitpanes__splitter {
+  position: relative;
+  width: 2px;
+  cursor: col-resize;
+}
+.splitpanes__splitter::after {
+  position: absolute;
+  top: 97px;
+  left: 0;
+  z-index: 1;
+  width: 5px;
+  height: 30px;
+  content: '';
+  border: dotted 2px var(--primary) !important;
+}
+
+.menu-invisible {
+  .splitpanes__splitter {
+    display: none;
+  }
+}
+.splitpanes__splitter {
+  position: relative;
+  width: 2px;
+  cursor: col-resize;
+}
+.splitpanes__splitter::after {
+  position: absolute;
+  top: 97px;
+  left: 0;
+  z-index: 1;
+  width: 5px;
+  height: 30px;
+  content: '';
+  border: dotted 1px var(--border-color);
+}
+
+body .crud-scroll-view {
+  .ps__rail-x,
+  .ps__thumb-x {
+    opacity: 0.6 !important;
+  }
+}

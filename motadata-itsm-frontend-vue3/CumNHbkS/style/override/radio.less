@@ -1,0 +1,82 @@
+.@{ant-prefix}-radio-wrapper {
+  &.radio-info {
+    .@{ant-prefix}-radio-checked .@{ant-prefix}-radio-inner {
+      border-color: @info-color;
+
+      &::after {
+        background-color: @info-color !important;
+      }
+    }
+  }
+}
+
+.@{ant-prefix}-radio-group-solid {
+  .@{ant-prefix}-radio-button-wrapper-disabled {
+    background-color: unset;
+  }
+
+  .@{ant-prefix}-radio-button-wrapper-checked {
+    background: @primary-color;
+    opacity: 0.8;
+  }
+}
+
+// variant="white" (Figma "Switch tabs"): the checked segment lifts as a white pill on a light
+// track. Hugs its segments by default; `block` stretches it across the container.
+.@{ant-prefix}-radio-group.radio-segmented.radio-segmented {
+  display: flex;
+  width: fit-content !important;
+  min-width: 0;
+  column-gap: 8px !important;
+  padding: 0 4px !important;
+  background-color: var(--neutral-lightest);
+  border-radius: 6px !important;
+
+  &.radio-segmented-block {
+    width: 100% !important;
+  }
+
+  .@{ant-prefix}-radio-button-wrapper {
+    flex: 1;
+    height: 28px !important;
+    padding: 0 12px !important;
+    border-radius: 6px !important;
+    font-size: 12px;
+    font-weight: 400;
+
+    &,
+    span {
+      color: var(--page-text-color) !important;
+    }
+
+    span {
+      line-height: 28px !important;
+    }
+
+    &:not(&-checked):hover,
+    &:not(&-checked):active {
+      background: transparent !important;
+    }
+
+    &-checked:not(&-disabled) {
+      background: #fff !important;
+      box-shadow: 0 0 4px rgb(54 70 88 / 8%);
+      opacity: 1;
+      font-weight: 500;
+
+      &,
+      span {
+        color: #1a2433 !important;
+      }
+
+      [data-theme='dark-theme'] & {
+        background: color-mix(in srgb, var(--neutral-lightest) 85%, #fff) !important;
+
+        &,
+        span {
+          color: var(--page-text-color) !important;
+        }
+      }
+    }
+  }
+}

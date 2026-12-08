@@ -1,0 +1,32 @@
+# Dependencies and build output
+node_modules/
+dist/
+storybook-static/
+
+# Secrets: never commit. The Font Awesome token lives in Netlify's env vars.
+.env
+.env.*
+!.env.*.example
+.npmrc
+
+# Recreated by the ITSM app's postinstall (a symlink to ../motadata-ui-vue3/src)
+motadata-itsm-frontend-vue3/ui
+
+# Logs, screenshots and local tool output
+*.log
+smoke-shots/
+test-results/
+playwright-report/
+.playwright-mcp/
+.gitnexus/
+.venv-semgrep/
+.claude/settings.local.json
+.DS_Store
+
+# Archives of dependencies
+node_modules.zip
+*.zip
+
+# Not needed to build Storybook; e2e specs hold real keys in comments
+motadata-itsm-frontend-vue3/e2e/
+**/.claude/

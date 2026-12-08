@@ -1,0 +1,143 @@
+{
+  "capturedAt": "2026-09-07T11:37:02.408Z",
+  "baseURL": "http://localhost:4173/dashboard?perf=1",
+  "cpuThrottle": 4,
+  "dashlets": 41,
+  "scroll": {
+    "frameCount": 308,
+    "frameMs": {
+      "p50": 16.7,
+      "p95": 99.9,
+      "p99": 333.3,
+      "max": 1083.4
+    },
+    "longTasks": {
+      "count": 22,
+      "totalMs": 3473,
+      "maxMs": 948
+    }
+  },
+  "dom": {
+    "nodesBefore": 6098,
+    "nodesAfter": 7314,
+    "layoutCount": 307,
+    "recalcStyleCount": 883,
+    "layoutDurationMs": 276,
+    "scriptDurationMs": 390
+  },
+  "heapMB": {
+    "before": 63,
+    "after": 117
+  },
+  "live": {
+    "before": {
+      "tiles": 40,
+      "charts": 0,
+      "requests": 0,
+      "domNodes": 1924,
+      "heapMB": 123
+    },
+    "after": {
+      "tiles": 40,
+      "charts": 0,
+      "requests": 2,
+      "domNodes": 2316,
+      "heapMB": 131
+    }
+  },
+  "switchMs": 672,
+  "switchHeap": {
+    "rounds": 4,
+    "startMB": 117,
+    "endMB": 74
+  },
+  "measures": [
+    {
+      "name": "board:fetch",
+      "ms": 166,
+      "at": 7785
+    },
+    {
+      "name": "board:mount",
+      "ms": 1464.1,
+      "at": 7785
+    },
+    {
+      "name": "series:build",
+      "ms": 0.8,
+      "at": 13965
+    },
+    {
+      "name": "chart:create",
+      "ms": 527,
+      "at": 13997,
+      "chartType": "pie",
+      "series": 1,
+      "points": 4
+    },
+    {
+      "name": "board:fetch",
+      "ms": 980.8,
+      "at": 13582
+    },
+    {
+      "name": "board:switch",
+      "ms": 1008.1,
+      "at": 14564
+    },
+    {
+      "name": "series:build",
+      "ms": 0,
+      "at": 19990
+    },
+    {
+      "name": "series:build",
+      "ms": 0,
+      "at": 19993
+    },
+    {
+      "name": "series:build",
+      "ms": 0.1,
+      "at": 19993
+    },
+    {
+      "name": "series:build",
+      "ms": 0,
+      "at": 19994
+    },
+    {
+      "name": "chart:create",
+      "ms": 991.6,
+      "at": 20009,
+      "chartType": "spline",
+      "series": 2,
+      "points": 34
+    },
+    {
+      "name": "series:build",
+      "ms": 0.1,
+      "at": 21028
+    },
+    {
+      "name": "chart:create",
+      "ms": 324.1,
+      "at": 21045,
+      "chartType": "pie",
+      "series": 1,
+      "points": 4
+    },
+    {
+      "name": "series:build",
+      "ms": 0.6,
+      "at": 21686
+    },
+    {
+      "name": "chart:create",
+      "ms": 925.9,
+      "at": 21709,
+      "chartType": "pie",
+      "series": 1,
+      "points": 33
+    }
+  ]
+}

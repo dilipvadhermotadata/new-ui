@@ -1,0 +1,192 @@
+<!--
+  Proposed Button for the new design system ("Suggested" mode).
+  Not used by the product yet: it is the target API shown to the team.
+
+  variant  primary | secondary | tertiary | link     (default: secondary)
+  tone     default | danger                          (default: default)
+  size     sm 28px | md 32px | lg 40px               (default: md)
+  iconOnly square button; aria-label is required
+  loading, disabled, block
+  slots    default (label), #leading, #trailing (icons)
+
+  Uses the product's own tokens only.
+-->
+<template>
+  <component
+    :is="href ? 'a' : 'button'"
+    :href="href"
+    :type="href ? undefined : type"
+    class="ds-btn"
+    :class="[`ds-btn--${variant}`, `ds-btn--${size}`, tone === 'danger' && 'ds-btn--danger', iconOnly && 'ds-btn--icon', block && 'ds-btn--block', loading && 'ds-btn--loading']"
+    :disabled="href ? undefined : disabled || loading"
+    :aria-disabled="disabled || loading || undefined"
+    :aria-busy="loading || undefined"
+    :data-state="forceState"
+  >
+    <span v-if="loading" class="ds-btn__spinner" aria-hidden="true" />
+    <span v-if="$slots.leading && !loading" class="ds-btn__icon"><slot name="leading" /></span>
+    <span v-if="!iconOnly" class="ds-btn__label"><slot /></span>
+    <span v-else class="ds-btn__icon"><slot /></span>
+    <span v-if="$slots.trailing" class="ds-btn__icon"><slot name="trailing" /></span>
+  </component>
+</template>
+
+<script setup>
+defineOptions({ name: 'DsButton' })
+defineProps({
+  variant: { type: String, default: 'secondary', validator: (v) => ['primary', 'secondary', 'tertiary', 'link'].includes(v) },
+  tone: { type: String, default: 'default', validator: (v) => ['default', 'danger'].includes(v) },
+  size: { type: String, default: 'md', validator: (v) => ['sm', 'md', 'lg'].includes(v) },
+  iconOnly: { type: Boolean, default: false },
+  loading: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
+  block: { type: Boolean, default: false },
+  type: { type: String, default: 'button' },
+  href: { type: String, default: undefined },
+  /** Storybook only: draw a state (hover, focus, active) without interacting. */
+  forceState: { type: String, default: undefined },
+})
+</script>
+
+<style>
+/* Re-based on the product's own button (design/buttons.less, variable.less):
+   30px high, 0.8rem text, 4px corners, the same primary/default/transparent
+   colours. Only the inconsistencies are removed (19 variants -> 4, 6 sizes -> 3). */
+.ds-btn {
+  --ds-h: 30px;
+  --ds-px: 12px;
+  --ds-fs: 0.8rem;
+  --ds-bg: transparent;
+  --ds-fg: var(--page-text-color);
+  --ds-bd: transparent;
+  --ds-bg-hover: var(--neutral-lightest);
+  --ds-fg-hover: var(--ds-fg);
+  --ds-bd-hover: var(--ds-bd);
+  --ds-shadow-hover: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: var(--ds-h);
+  padding: 0 var(--ds-px);
+  font: 500 var(--ds-fs) / 1 var(--font-family, inherit);
+  color: var(--ds-fg);
+  background: var(--ds-bg);
+  border: 1px solid var(--ds-bd);
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  position: relative;
+  vertical-align: middle;
+}
+.ds-btn:hover:not(:disabled),
+.ds-btn[data-state='hover'] {
+  background: var(--ds-bg-hover);
+  color: var(--ds-fg-hover);
+  border-color: var(--ds-bd-hover);
+  box-shadow: var(--ds-shadow-hover);
+}
+.ds-btn:active:not(:disabled),
+.ds-btn[data-state='active'] {
+  filter: brightness(0.94);
+}
+.ds-btn:focus-visible,
+.ds-btn[data-state='focus'] {
+  outline: 2px solid var(--primary-button-bg, var(--primary));
+  outline-offset: 2px;
+}
+.ds-btn:disabled,
+.ds-btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  background: var(--button-disabled-bg);
+  border-color: var(--button-disabled-border);
+  color: var(--button-disabled-text);
+  box-shadow: none;
+}
+.ds-btn--link:disabled,
+.ds-btn--tertiary:disabled {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Sizes: small toolbars 26px (product .button-action-sm), default 30px (product @btn-height), large 36px */
+.ds-btn--sm { --ds-h: 26px; --ds-px: 10px; --ds-fs: 0.75rem; }
+.ds-btn--md { --ds-h: 30px; --ds-px: 12px; --ds-fs: 0.8rem; }
+.ds-btn--lg { --ds-h: 36px; --ds-px: 16px; --ds-fs: 0.875rem; }
+.ds-btn--icon { width: var(--ds-h); padding: 0; }
+.ds-btn--block { display: flex; width: 100%; }
+
+/* Variants: the product's primary, default and transparent buttons */
+.ds-btn--primary {
+  --ds-bg: var(--primary-button-bg);
+  --ds-fg: var(--primary-button-text);
+  --ds-bd: var(--primary-button-bg);
+  --ds-bg-hover: var(--primary-button-hover-bg);
+  --ds-fg-hover: var(--primary-button-hover-text);
+  --ds-bd-hover: var(--primary-button-hover-bg);
+  --ds-shadow-hover: 0 0 8px -2px var(--primary-button-bg);
+}
+.ds-btn--secondary {
+  --ds-bg: var(--default-button-bg);
+  --ds-fg: var(--default-button-text);
+  --ds-bd: var(--default-button-border);
+  --ds-bg-hover: var(--default-button-hover-bg);
+  --ds-fg-hover: var(--default-button-hover-text);
+  --ds-bd-hover: var(--outline-button-hover-border);
+}
+.ds-btn--tertiary {
+  --ds-fg: var(--button-transparent-text);
+  --ds-bg-hover: var(--neutral-lightest);
+  --ds-fg-hover: var(--page-text-color);
+}
+.ds-btn--link {
+  --ds-fg: var(--page-link-color);
+  --ds-bg-hover: transparent;
+  height: auto;
+  padding: 0;
+  border: 0;
+}
+.ds-btn--link:hover:not(:disabled),
+.ds-btn--link[data-state='hover'] { text-decoration: underline; }
+
+/* Danger tone: the product's error button colours */
+.ds-btn--primary.ds-btn--danger {
+  --ds-bg: var(--error-button-bg);
+  --ds-fg: var(--error-button-text);
+  --ds-bd: var(--error-button-bg);
+  --ds-bg-hover: var(--error-button-hover-bg);
+  --ds-fg-hover: var(--error-button-hover-text);
+  --ds-bd-hover: var(--error-button-hover-bg);
+  --ds-shadow-hover: 0 0 8px -2px var(--error-button-bg);
+}
+.ds-btn--secondary.ds-btn--danger {
+  --ds-fg: var(--secondary-red);
+  --ds-bd: var(--secondary-red);
+  --ds-bg-hover: var(--red-50);
+  --ds-fg-hover: var(--secondary-red-dark);
+  --ds-bd-hover: var(--secondary-red-dark);
+}
+.ds-btn--tertiary.ds-btn--danger {
+  --ds-fg: var(--secondary-red);
+  --ds-bg-hover: var(--red-50);
+  --ds-fg-hover: var(--secondary-red-dark);
+}
+.ds-btn--link.ds-btn--danger { --ds-fg: var(--secondary-red); }
+
+/* Loading */
+.ds-btn--loading { cursor: progress; }
+.ds-btn__spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: ds-spin 0.7s linear infinite;
+}
+@keyframes ds-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ds-btn__spinner { animation-duration: 2s; } }
+.ds-btn__icon { display: inline-flex; align-items: center; }
+</style>

@@ -1,0 +1,20 @@
+# PR size check. Azure Repos ignores YAML `pr:` triggers, so this runs through a
+# Build validation branch policy on master, pre-releases/* and releases/*.
+trigger: none
+
+pool:
+  name: Azure_ServiceOps_Agent_Pool # agent needs Node 18+
+
+variables:
+  PR_SIZE_ENFORCE: 'false' # rollout: warn only until enforcement starts, then delete this line
+
+steps:
+  - checkout: self
+    fetchDepth: 0
+  - script: |
+      TARGET="${SYSTEM_PULLREQUEST_TARGETBRANCH#refs/heads/}"
+      git fetch --no-tags origin "$TARGET"
+      node scripts/pr-size-check.mjs "origin/$TARGET" HEAD
+    displayName: PR size check
+    env:
+      SYSTEM_PULLREQUEST_TARGETBRANCH: $(System.PullRequest.TargetBranch)

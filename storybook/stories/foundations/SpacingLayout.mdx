@@ -1,0 +1,58 @@
+import { Meta, Story } from '@storybook/addon-docs/blocks'
+import { DocTable, CheckList, Callout } from '../_docs/DocTable'
+import * as LayoutStories from './SpacingLayout.stories'
+
+<Meta of={LayoutStories} />
+
+# Spacing & Layout
+
+## Spacing scale
+
+ServiceOps uses the **Tailwind v4 spacing scale** (4px base) for padding, margin and gaps. There are no
+separate spacing tokens: write `p-3`, `gap-2`, `mt-4` in templates, or `calc(var(--spacing) * 3)` in LESS.
+The steps below cover almost every layout in the product — `2` (8px) and `1` (4px) are by far the most common.
+
+<Story of={LayoutStories.SpacingScale} />
+
+**Rhythm used in the product**
+
+- **4px** between an icon and its label (`mr-1` / `gap-1`).
+- **8px** between related controls (buttons in a group, a field and its addon).
+- **12px** page-header and panel padding (`p-3`).
+- **16px** card and section padding; also the column gutter in forms.
+- **24px** between unrelated sections on a page.
+
+In RTL, prefer logical utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`) over `ml-*`/`mr-*`. Existing
+`mr-1` icon gaps are common in the codebase; new code should use `me-1`.
+
+## Grid — `MRow` / `MCol`
+
+`MRow` and `MCol` wrap Ant Design's grid. **`MCol :size` is out of 12** — the component doubles it onto Ant's
+24-column grid — and the responsive props (`xs`, `sm`, `md`, `lg`, `xl`, `xxl`) take the same 1–12 values.
+`auto-size` makes a column shrink to its content (`flex: auto`); a column without `size` grows to fill.
+The default gutter is responsive (`{ xs: 8, sm: 24, md: 12, lg: 12 }`); pass `:gutter="0"` for flush rows such as headers.
+
+<Story of={LayoutStories.Grid} />
+
+```vue
+<MRow>
+  <MCol :size="6"><FlotoFormItem label="Subject" v-model="form.subject" /></MCol>
+  <MCol :size="6"><FlotoFormItem label="Requester" v-model="form.requester" /></MCol>
+</MRow>
+```
+
+## Page layout
+
+Every module page follows the same frame: a `FlotoPageHeader` (title, back link, actions in the
+`after-title` slot, optional divider), an optional toolbar, then the content on `--common-main-bg`.
+Wrap content that loads in `FlotoContentLoader` (see *Patterns / Empty, Loading & Error States*).
+
+<Story of={LayoutStories.PageLayout} />
+
+<DocTable rows={[
+  ["Region","Component / class","Spacing"],
+  ["Page header","`FlotoPageHeader` (`use-divider`, `back-link`, `#after-title`)","`p-3`; title truncates at 100 chars with a tooltip"],
+  ["Toolbar","`MRow :gutter=\"8\"` + `MCol auto-size`","`px-3 pb-2`"],
+  ["Content","`FlotoContentLoader` → list / form / detail","`p-3`, cards `p-4`"],
+  ["Side panel","`MCol :size=\"3\"` or `4`","`border-l`, `px-4`"]
+]} />

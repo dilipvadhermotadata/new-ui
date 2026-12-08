@@ -1,0 +1,60 @@
+import { Meta, Story } from '@storybook/addon-docs/blocks'
+import { DocTable, CheckList, Callout } from '../_docs/DocTable'
+import * as TypeStories from './Typography.stories'
+
+<Meta of={TypeStories} />
+
+# Typography
+
+ServiceOps is a dense, data-heavy product: most text is **12–13px**, and hierarchy comes from weight and
+colour more than from size. All values below are measured from the live DOM.
+
+**Sources:** `src/design/variable.less` (`--text-*` tiers), `src/design/text.less` (h1–h6, colour classes),
+`src/design/index.less` (`@font-family`), `src/style.css` (Tailwind tier utilities).
+
+## Font family
+
+The UI font is `var(--app-font-family, 'Inter', sans-serif)`. `--app-font-family` is set at runtime by
+`applyFontFamily()` (`@utils/font-family-map`) when an admin picks another font in *Branding*; the bundled
+families live in `src/design/fonts/` (Inter, Roboto, Open Sans, Noto Sans, Cairo for Arabic, and more).
+Numbers in timers, charts and IDs use `--numeric-font-family` (JetBrains Mono) so digits line up.
+
+<Story of={TypeStories.FontFamily} />
+
+## Type scale
+
+> "Never hardcode a font-size — snap to the nearest tier rather than adding a near-duplicate."
+> — `variable.less`
+
+Use the token (`font-size: var(--text-body)`) in LESS, or the utility class in templates.
+
+<Story of={TypeStories.TypeScale} />
+
+## Headings & body
+
+Global element styles from `text.less`. In product screens, headings are mostly `h4`–`h6` — page titles in
+`FlotoPageHeader` are rendered with the `.h3-div` class and `font-semibold`, not with an `h1`.
+
+<Story of={TypeStories.Headings} />
+
+## Text colour classes
+
+Plain (un-layered) classes from `text.less`. Use these rather than Tailwind `text-[color]` utilities on `span`s:
+the global `span { color: inherit }` rule in `style.css` outranks layered Tailwind utilities.
+
+<Story of={TypeStories.TextClasses} />
+
+## Weights & utilities
+
+<Story of={TypeStories.WeightsAndUtilities} />
+
+## Guidelines
+
+<DocTable rows={[
+  ["Do","Don't"],
+  ["Use `--text-sm` (12px) for form fields, tables and menus — it is the component base size.","Introduce 11.5px / 13.5px one-offs. Pick the nearest tier."],
+  ["Make labels `font-500` and values regular; titles `font-600`.","Use bold (700) for UI text — it is reserved for rich-text content."],
+  ["Use `.text-neutral-light` / `.text-helper` for meta text (timestamps, hints).","Lower opacity to make text \"lighter\" — it breaks contrast in dark mode."],
+  ["Truncate single-line titles with `.text-ellipsis` + a tooltip with the full text (see `FlotoPageHeader`).","Let long subjects wrap inside table cells and cards."],
+  ["Use the numeric font for IDs, durations and metrics.","Use the numeric font for prose."]
+]} />

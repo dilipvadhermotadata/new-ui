@@ -1,0 +1,856 @@
+{
+  "name": "Discovery and Agents (Admin Card)",
+  "stats": { "pages": 7, "features": 410, "tests": 249, "improvements": 48 },
+  "pg": [
+    { "id": "da", "name": "Discovery and Agents", "icon": "&#128225;", "color": "var(--ac)" }
+  ],
+  "features": [
+    {
+      "id": "discovery",
+      "title": "Discovery",
+      "icon": "&#128269;",
+      "group": "da",
+      "route": "/admin/asset-management/discovery",
+      "groups": [
+        {
+          "name": "Page Layout & Tab Visibility",
+          "items": [
+            { "tag": "TAB", "text": "Discovery Service tab visible when Asset OR CMDB module licensed." },
+            { "tag": "TAB", "text": "Network Scan tab visible when Asset OR CMDB module licensed." },
+            { "tag": "TAB", "text": "Cloud Network tab visible when Asset OR CMDB module licensed." },
+            { "tag": "TAB", "text": "Private Cloud Network tab visible when Asset OR CMDB module licensed." },
+            { "tag": "TAB", "text": "Domain Scan tab visible when Asset OR CMDB module licensed." },
+            { "tag": "TAB", "text": "SCCM Scan tab visible when Asset OR CMDB module licensed." },
+            { "tag": "TAB", "text": "ChromeOS Scan tab visible when Asset OR CMDB module licensed." },
+            { "tag": "TAB", "text": "DNS Configuration tab visible only when Asset module licensed." },
+            { "tag": "TAB", "text": "Discovery Preference Rule tab visible only when BOTH Asset AND CMDB modules licensed." }
+          ]
+        },
+        {
+          "name": "Discovery Service",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "Poller Config Picker renders on tab entry — dropdown to select which poller to monitor. Required in SaaS deployments." },
+            { "tag": "TAB", "text": "Three sub-tabs (Pending / Running / Completed Scan) render after poller selection." },
+            { "tag": "HEADER", "text": "Refresh button manually reloads pending discovery progress data." },
+            { "tag": "HEADER", "text": "Stop Discovery Service button disabled when no pending scans exist." },
+            { "tag": "DRAWER", "text": "Pending scan details drawer shows scan name, scan type, start date, submitted by, and progress history (read-only)." },
+            { "tag": "HEADER", "text": "Running-tab Refresh button reloads running scan progress." },
+            { "tag": "HEADER", "text": "Stop Discovery Service button on Running tab halts active scan." },
+            { "tag": "DRAWER", "text": "Running scan details drawer shows full nested progress history with assets/CIs created/updated." },
+            { "tag": "TOOLBAR", "text": "Completed-tab search box filters by scan name; Enter key triggers refresh." },
+            { "tag": "TABLE", "text": "Completed table columns: Scan Name (clickable), Scan Type, Start Date, End Date, Submitted By, Status, Scan Purpose." },
+            { "tag": "ROW ACTION", "text": "View History button opens 75%-width drawer with ProgressHistory component." },
+            { "tag": "DRAWER", "text": "History drawer has Download Report button (export scan report as attachment) and Done button." }
+          ]
+        },
+        {
+          "name": "Network Scan",
+          "items": [
+            { "tag": "TOOLBAR", "text": "Search textbox filters Network Scan list by name (Enter key trigger)." },
+            { "tag": "TOOLBAR", "text": "Import IP Network link-button navigates to import-csv-batch with ipRangeType=entire_network query param." },
+            { "tag": "HEADER", "text": "Create Network Scan button opens inline create form." },
+            { "tag": "TABLE", "text": "Name column — clickable link to edit." },
+            { "tag": "TABLE", "text": "IP Range Type column — translates to Entire Network / Specific Range / Comma-Separated IPs." },
+            { "tag": "TABLE", "text": "Discovery Scan column — shows schedule frequency and enable/disable toggle (toggle disabled when 0 credentials selected)." },
+            { "tag": "TABLE", "text": "Polling Scan column — shows schedule frequency and enable/disable toggle." },
+            { "tag": "TABLE", "text": "Ping Scan column — shows schedule frequency and enable/disable toggle." },
+            { "tag": "TABLE", "text": "Created By column — shows technician + timestamp." },
+            { "tag": "ROW ACTION", "text": "Schedule button (calendar icon) opens ScheduleDrawer with Discovery / Polling / Ping tabs." },
+            { "tag": "ROW ACTION", "text": "Discover New Asset button triggers scan_new_asset with confirmation modal (search-plus icon)." },
+            { "tag": "ROW ACTION", "text": "Poll Existing Asset button triggers update_existing_asset." },
+            { "tag": "ROW ACTION", "text": "Ping Existing Asset button (file-check icon) triggers ping_available_asset." },
+            { "tag": "ROW ACTION", "text": "Ellipsis action menu — Update, Delete, Asset in Stage (if Asset module), CI in Stage (if CMDB module)." },
+            { "tag": "FORM", "text": "Name text input — required, short_text validation." },
+            { "tag": "FORM", "text": "IP Range Type radio — Entire Network / Specific Range / Comma-Separated IPs (disabled on edit)." },
+            { "tag": "FORM", "text": "Authentication Preference radio — Credential-Based / Credential-Less." },
+            { "tag": "FORM", "text": "IP Range Start — required when Entire Network or Specific Range; IP validation." },
+            { "tag": "FORM", "text": "IP Range End — required for Specific Range; must be greater than start IP." },
+            { "tag": "FORM", "text": "IP List — required for Comma-Separated IPs; comma-delimited list." },
+            { "tag": "FORM", "text": "Location Picker (optional)." },
+            { "tag": "FORM", "text": "Department Picker (optional)." },
+            { "tag": "FORM", "text": "Company Picker — visible only when MSP enabled." },
+            { "tag": "FORM", "text": "Exclude IPs field — hidden when IP Range Type is Comma-Separated IPs." },
+            { "tag": "FORM", "text": "Host Resolution Type radio — Static (DNS) / DHCP (disabled on edit)." },
+            { "tag": "FORM", "text": "DNS Configuration Required note — informational, shown when DHCP selected." },
+            { "tag": "FORM", "text": "Description textarea — optional, 5 rows, description validation." },
+            { "tag": "FORM", "text": "Credentials Picker — multi-select, shown when Credential-Based; excludes AWS/Azure/Nutanix/OAuth types." },
+            { "tag": "FORM", "text": "Credential Drawer floating button — create credentials inline without leaving form." },
+            { "tag": "FORM", "text": "Poller Config Picker — required in SaaS; filters options by selected credential type." },
+            { "tag": "FORM", "text": "Test Connection button — visible only in non-SaaS for SSH/WMI types." },
+            { "tag": "FORM", "text": "Save/Update button (dynamic label)." },
+            { "tag": "FORM", "text": "Cancel button." },
+            { "tag": "TOOLBAR", "text": "Bulk Update Error Alert banner displays count of failed updates with drawer link." },
+            { "tag": "DRAWER", "text": "Bulk Update Error Drawer shows detailed error list (module_name + error)." }
+          ]
+        },
+        {
+          "name": "Cloud Network / Private Cloud",
+          "items": [
+            { "tag": "TOOLBAR", "text": "Search textbox filters Cloud Network list by name." },
+            { "tag": "TOOLBAR", "text": "Import Cloud Network link — routes with cloudType=aws / privateCloudType=nutanix." },
+            { "tag": "HEADER", "text": "Create Cloud Network button opens form." },
+            { "tag": "TABLE", "text": "Name, Cloud Type (or Private Cloud Type), Discovery Scan, Polling Scan, Created By, Actions columns." },
+            { "tag": "ROW ACTION", "text": "Schedule, Discover New Asset, Poll Existing Asset, ellipsis menu (Update / Delete / Asset-CI in Stage)." },
+            { "tag": "FORM", "text": "Name — required, short_text." },
+            { "tag": "FORM", "text": "Timeout number input (private cloud only) — range 60-120 seconds." },
+            { "tag": "FORM", "text": "Location / Department / Company pickers (private cloud only; company requires MSP)." },
+            { "tag": "FORM", "text": "IP List (private cloud only) — required, comma-separated." },
+            { "tag": "FORM", "text": "Cloud Type radio (cloud network only) — AWS / Azure (disabled on edit)." },
+            { "tag": "FORM", "text": "Description textarea (optional)." },
+            { "tag": "FORM", "text": "Credentials Picker — required; filtered by cloud type." },
+            { "tag": "FORM", "text": "Credential Drawer floating button." },
+            { "tag": "FORM", "text": "Poller Config Picker — required in SaaS." },
+            { "tag": "FORM", "text": "Proxy Server Picker — visible only when Cloud Type is NOT Azure." },
+            { "tag": "FORM", "text": "Save/Update button (dynamic label)." },
+            { "tag": "FORM", "text": "Cancel button." }
+          ]
+        },
+        {
+          "name": "Domain Scan",
+          "items": [
+            { "tag": "TOOLBAR", "text": "Search textbox filters by scan name." },
+            { "tag": "HEADER", "text": "Create Domain Scan button." },
+            { "tag": "TABLE", "text": "Name, Domain Name, Domain Controller Name, Discovery Scan, Polling Scan, Created By, Actions." },
+            { "tag": "ROW ACTION", "text": "Schedule, Discover New Asset, Poll Existing Asset, ellipsis menu." },
+            { "tag": "FORM", "text": "Name, Domain Controller Name, Domain Name, OU (optional), Username, Password — all required except OU." },
+            { "tag": "FORM", "text": "Company Picker — MSP-only." },
+            { "tag": "FORM", "text": "Location Toggle switch — enables LDAP location mapping." },
+            { "tag": "FORM", "text": "LDAP Location Field (when toggle on) or Location Picker (when toggle off)." },
+            { "tag": "FORM", "text": "Create Location Toggle — auto-create locations from LDAP (visible when LDAP mode)." },
+            { "tag": "FORM", "text": "Department Toggle — same pattern with LDAP Department Field / Department Picker / Create Department Toggle." },
+            { "tag": "FORM", "text": "Used By Toggle — same pattern for LDAP requester/user mapping." },
+            { "tag": "FORM", "text": "Description textarea (optional)." },
+            { "tag": "FORM", "text": "Exclude IPs field — optional comma-separated IP exclusion list." },
+            { "tag": "FORM", "text": "Test Connection button — non-SaaS only." },
+            { "tag": "FORM", "text": "Save/Update and Cancel buttons." }
+          ]
+        },
+        {
+          "name": "SCCM Scan",
+          "items": [
+            { "tag": "TOOLBAR", "text": "Search textbox filters by scan name." },
+            { "tag": "HEADER", "text": "Create SCCM Scan button." },
+            { "tag": "TABLE", "text": "Name, Authentication Type, Host Name, Discovery Scan, Polling Scan, Created By, Actions." },
+            { "tag": "ROW ACTION", "text": "Schedule, Discover New Asset, Poll Existing Asset, ellipsis menu." },
+            { "tag": "FORM", "text": "Name, Authentication Type radio (Windows / SQL Server; disabled on edit)." },
+            { "tag": "FORM", "text": "Username, Password, Database Name, Port (numeric), Host Name — all required." },
+            { "tag": "FORM", "text": "Domain Name — disabled when SQL Server Authentication selected." },
+            { "tag": "FORM", "text": "Description, Location Picker, Department Picker (optional)." },
+            { "tag": "FORM", "text": "Poller Config Picker — SaaS required." },
+            { "tag": "FORM", "text": "Company Picker — MSP-only." },
+            { "tag": "FORM", "text": "Test Connection (non-SaaS only), Save/Update, Cancel buttons." }
+          ]
+        },
+        {
+          "name": "ChromeOS Scan",
+          "items": [
+            { "tag": "TOOLBAR", "text": "Search textbox filters by scan name." },
+            { "tag": "HEADER", "text": "Create ChromeOS Scan button." },
+            { "tag": "TABLE", "text": "Name, Discovery Scan, Polling Scan, Created By, Actions columns." },
+            { "tag": "ROW ACTION", "text": "Schedule, Discover New Asset, Poll Existing Asset (search icon), ellipsis menu." },
+            { "tag": "FORM", "text": "Name (required), Description (optional), Location Picker, Department Picker." },
+            { "tag": "FORM", "text": "Credentials Picker — required; filtered to discovery_type=oauth." },
+            { "tag": "FORM", "text": "Credential Drawer floating button." },
+            { "tag": "FORM", "text": "Poller Config Picker — SaaS required." },
+            { "tag": "FORM", "text": "Save/Update and Cancel buttons." }
+          ]
+        },
+        {
+          "name": "DNS Configuration",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "View mode shows Primary DNS and Secondary DNS (or --- if empty) in a read-only card." },
+            { "tag": "TOOLBAR", "text": "Edit pencil icon toggles to Edit mode." },
+            { "tag": "FORM", "text": "Primary DNS text input — required." },
+            { "tag": "FORM", "text": "Secondary DNS text input — optional." },
+            { "tag": "FORM", "text": "Update button submits DNS changes." },
+            { "tag": "FORM", "text": "Cancel button discards changes and returns to view mode." }
+          ]
+        },
+        {
+          "name": "Discovery Preference Rule",
+          "items": [
+            { "tag": "TOOLBAR", "text": "Asset/CI Creation Preference radio (button-style) — switches active preference." },
+            { "tag": "HEADER", "text": "Add Discovery Preference Rule button opens inline form." },
+            { "tag": "TABLE", "text": "Name (clickable), Asset Type, CI Type, Creation Preference, Actions columns." },
+            { "tag": "ROW ACTION", "text": "Edit pencil button opens form." },
+            { "tag": "ROW ACTION", "text": "Delete button (invisible when item.canDelete is false) with confirmation." },
+            { "tag": "FORM", "text": "Name — required, short_text." },
+            { "tag": "FORM", "text": "Asset Type Picker — required, ASSET_HARDWARE only, disabled on edit." },
+            { "tag": "FORM", "text": "CI Type Picker — required, nonzero." },
+            { "tag": "FORM", "text": "Creation Preference dropdown — required, nonzero." },
+            { "tag": "FORM", "text": "Add/Update and Cancel buttons (dynamic label)." },
+            { "tag": "MODAL", "text": "Asset Preference Confirmation Modal — shown when switching to Asset; Yes/No buttons." },
+            { "tag": "MODAL", "text": "CI Preference Confirmation Modal — shown when switching to CI; Yes/No buttons." }
+          ]
+        },
+        {
+          "name": "Schedule Drawer & Shared Modals",
+          "items": [
+            { "tag": "DRAWER", "text": "Discovery Schedule tab — configures initial scan schedule." },
+            { "tag": "DRAWER", "text": "Polling Schedule tab — configures update scan schedule." },
+            { "tag": "DRAWER", "text": "Ping Schedule tab — visible only for Network Scan (allowed-ping-schedule prop)." },
+            { "tag": "FORM", "text": "Schedule Frequency dropdown — Once / Hourly / Daily / Weekly / Monthly." },
+            { "tag": "FORM", "text": "Time Interval Unit dropdown — Hours / Days / Weeks / Months (default: Hours)." },
+            { "tag": "FORM", "text": "Monthly Schedule Type radio — Date-based vs Day-of-week-based." },
+            { "tag": "FORM", "text": "Enable/Disable toggle per schedule." },
+            { "tag": "FORM", "text": "Last Run Date read-only display." },
+            { "tag": "FORM", "text": "Next Run Date read-only display." },
+            { "tag": "FORM", "text": "Save button (visible only when currently editing schedule)." },
+            { "tag": "FORM", "text": "Cancel button closes drawer." },
+            { "tag": "MODAL", "text": "Discover New Asset modal — Yes / 'No, Add in Stage' / Cancel buttons." },
+            { "tag": "MODAL", "text": "Poll/Ping Existing Asset modal — auto-closes on success." },
+            { "tag": "DRAWER", "text": "Asset In Stage drawer — visible when Asset module available (statusId column hidden)." },
+            { "tag": "DRAWER", "text": "CI In Stage drawer — visible when CMDB module available." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "title": "Agent",
+      "icon": "&#129302;",
+      "group": "da",
+      "route": "/admin/asset-management/agent",
+      "groups": [
+        {
+          "name": "Agent Installation",
+          "items": [
+            { "tag": "TAB", "text": "Visible when Asset OR Patch OR CMDB module licensed." },
+            { "tag": "HEADER", "text": "Create Agent Installation button opens form." },
+            { "tag": "TABLE", "text": "Name (clickable), IP Range Type (Domain/Network/Range/CSV), Created By, Agent Credential Profile, Actions." },
+            { "tag": "FORM", "text": "Name — required, short_text." },
+            { "tag": "FORM", "text": "Fetch from Domain toggle (disabled on edit) — controls conditional form sections." },
+            { "tag": "FORM", "text": "Poller dropdown — required." },
+            { "tag": "FORM", "text": "Agent Credential Profile dropdown — required when secure communication enforced." },
+            { "tag": "FORM", "text": "Communication Type radio — Direct Communication / Poller Communication." },
+            { "tag": "FORM", "text": "Poller URL field — IP or hostname; appears when Poller Communication selected." },
+            { "tag": "FORM", "text": "Domain Controller Name (Fetch from Domain = ON) — required, short_text." },
+            { "tag": "FORM", "text": "Domain Name (Fetch from Domain = ON) — required, short_text." },
+            { "tag": "FORM", "text": "OU (Fetch from Domain = ON) — optional." },
+            { "tag": "FORM", "text": "User Name (Fetch from Domain = ON) — required, short_text." },
+            { "tag": "FORM", "text": "Password (Fetch from Domain = ON) — required, short_text." },
+            { "tag": "FORM", "text": "Computer Selection (Fetch from Domain = ON) — dynamic list with Add Computer button." },
+            { "tag": "FORM", "text": "DNS Configuration Note (Fetch from Domain = ON) — informational text." },
+            { "tag": "FORM", "text": "Scan Type radio (Fetch from Domain = OFF) — Entire Network / Specific Range / Comma-Separated IPs." },
+            { "tag": "FORM", "text": "IP Range Start (OFF mode) — IP validation." },
+            { "tag": "FORM", "text": "IP Range End (OFF mode, Specific Range) — IP range validation." },
+            { "tag": "FORM", "text": "IP Addresses textarea (OFF mode, CSV) — comma-delimited IPs." },
+            { "tag": "FORM", "text": "Exclude IPs textarea — optional." },
+            { "tag": "FORM", "text": "Description textarea — 5 rows, optional." },
+            { "tag": "FORM", "text": "Credentials multi-select picker — required; excludes AWS/Azure/OAuth." },
+            { "tag": "FORM", "text": "Credential Manager action link — opens credential creation drawer." },
+            { "tag": "FORM", "text": "Test Connection button (non-SaaS only) — validates domain/network connectivity; icon with spinner." },
+            { "tag": "FORM", "text": "Save/Update and Cancel buttons." },
+            { "tag": "ROW ACTION", "text": "Execute Installation button — confirmation modal triggers agent installation scan." },
+            { "tag": "ROW ACTION", "text": "Execute Uninstallation button — confirmation modal triggers agent uninstallation." },
+            { "tag": "ROW ACTION", "text": "Ellipsis menu — Update, Delete, Asset in Stage (if Asset module), CI in Stage (if CMDB module)." },
+            { "tag": "TOOLBAR", "text": "Bulk Update Error banner — shows count of failed items with 'View Error Details' drawer link." }
+          ]
+        },
+        {
+          "name": "Agent Build",
+          "items": [
+            { "tag": "TAB", "text": "Visible when Asset OR Patch OR CMDB module licensed." },
+            { "tag": "TABLE", "text": "Platform (Windows/Mac/Unix, clickable), Architecture (32/64-bit), Agent Build (version + check icon), Actions." },
+            { "tag": "FORM", "text": "Platform dropdown — disabled display only." },
+            { "tag": "FORM", "text": "Architecture dropdown — disabled display only." },
+            { "tag": "FORM", "text": "Collapsible build sections per supported agent type with File Attachment Upload (Windows: .msi; Mac/Unix: no extension; max 1 file)." },
+            { "tag": "FORM", "text": "Download Menu dropdown (when build exists) — Normal Build link, Preconfigured Build drawer (agent with credential profile)." },
+            { "tag": "FORM", "text": "Done button closes form (attachment change triggers update)." },
+            { "tag": "MODAL", "text": "Build Override Confirmation Modal — warns when uploading over existing build." }
+          ]
+        },
+        {
+          "name": "Installation History",
+          "items": [
+            { "tag": "TAB", "text": "Visible when Asset OR Patch OR CMDB module licensed." },
+            { "tag": "HEADER", "text": "Poller Selector dropdown — required in SaaS, picks poller to view history for." },
+            { "tag": "TAB", "text": "Sub-tabs: Pending / Running / Completed Agent Installation." },
+            { "tag": "TABLE", "text": "Pending/Completed tables: Scan Name, Agent Credential Profile, Action, Start Date, End Date, Submitted By, Status, Total/Success/Failed counts, Actions." },
+            { "tag": "ROW ACTION", "text": "View History button opens drawer with detailed progress." },
+            { "tag": "ROW ACTION", "text": "Download History Report (when available) — downloads scan report." },
+            { "tag": "HEADER", "text": "Running tab summary card shows Scan Name / Action Type / Start Date / Submitted By (read-only)." },
+            { "tag": "HEADER", "text": "Running tab Refresh button re-fetches status." },
+            { "tag": "HEADER", "text": "Running tab Stop Discovery Service button (when no poller) — confirmation before stop." }
+          ]
+        },
+        {
+          "name": "Discovery Agents",
+          "items": [
+            { "tag": "TAB", "text": "Visible when Asset OR Patch OR CMDB module licensed." },
+            { "tag": "PAGE LOAD", "text": "KPI Dashboard renders when show-agent-kpi='true' — Total Machines, Agent Availability (%), Active Upgrades cards + Refresh KPI icon." },
+            { "tag": "HEADER", "text": "Agent Selector dropdown — All Agents / Agents with Software Installed." },
+            { "tag": "HEADER", "text": "Search bar with advanced criteria." },
+            { "tag": "HEADER", "text": "Filter dropdown — All / Archived." },
+            { "tag": "HEADER", "text": "Refresh button." },
+            { "tag": "HEADER", "text": "Agent Actions Drawer button (primary) — opens drawer when show-agent-actions='true'." },
+            { "tag": "TABLE", "text": "ID/Name with status dot (green=active, yellow=inactive), Host Name, IP Address, Poller, OS, Version, Last Sync Date, Usage Duration, Last Used (relative time), Credential Profile, Architecture, Actions." },
+            { "tag": "ROW ACTION", "text": "Agent Log/Task drawer (eye icon, when not archived) — Agent Info Card + Request Log / Task History sub-tabs." },
+            { "tag": "ROW ACTION", "text": "Archive button (trash icon, when not archived) — confirmation confirm_archive_item." },
+            { "tag": "ROW ACTION", "text": "Restore button (undo icon, when archived) — restores archived agent." },
+            { "tag": "BULK ACTION", "text": "Archive / Restore / Delete / Upgrade (pollers only) operations." },
+            { "tag": "TOOLBAR", "text": "Bulk Update Error banner with drawer link." }
+          ]
+        },
+        {
+          "name": "Mobile Agents",
+          "items": [
+            { "tag": "TAB", "text": "Visible when Asset OR CMDB module licensed." },
+            { "tag": "HEADER", "text": "Search bar with Platform dropdown (Android / iOS)." },
+            { "tag": "HEADER", "text": "Settings button opens Mobile Agent Settings drawer." },
+            { "tag": "DRAWER", "text": "Enable/Disable Mobile Discovery toggle." },
+            { "tag": "FORM", "text": "Discovery Cycle number input (minutes) — required; must be greater than Refresh Cycle." },
+            { "tag": "FORM", "text": "Refresh Cycle number input (minutes) — required; numeric." },
+            { "tag": "DRAWER", "text": "QR Code Display (when enabled) for mobile agent enrollment." },
+            { "tag": "FORM", "text": "Update / Cancel buttons." },
+            { "tag": "TABLE", "text": "ID/Name with status dot, IP Address, OS, Version, Last Sync, Usage Duration, Last Used, Actions." },
+            { "tag": "ROW ACTION", "text": "Delete button — permanent deletion (mobile agents don't archive)." },
+            { "tag": "BULK ACTION", "text": "Delete selected mobile agents." }
+          ]
+        },
+        {
+          "name": "Discovery Poller",
+          "items": [
+            { "tag": "HEADER", "text": "Search bar, Refresh icon, Poller Build button, Poller Settings button." },
+            { "tag": "DRAWER", "text": "Poller Build drawer — Build Configuration / History sub-tabs; file attachment upload (.tar.gz, .zip); download current build link." },
+            { "tag": "DRAWER", "text": "Poller Settings drawer — Refresh Cycle number input (minutes); Update / Cancel." },
+            { "tag": "TABLE", "text": "ID/Name with status dot, Host Name, IP Address, OS, Poller Version, NMAP Status (Enabled/Disabled + version), Last Sync, Credential Profile, Actions." },
+            { "tag": "ROW ACTION", "text": "Delete button — permanent deletion." },
+            { "tag": "BULK ACTION", "text": "Delete / Upgrade selected pollers." },
+            { "tag": "TOOLBAR", "text": "Bulk Update Error banner with drawer." }
+          ]
+        },
+        {
+          "name": "Agent Credential Profile",
+          "items": [
+            { "tag": "HEADER", "text": "Name search input, Filter dropdown (All / Enabled / Disabled / Archived), Refresh icon." },
+            { "tag": "HEADER", "text": "Communication Status Banner — displays 'credential_profile_based_communication: Enforced/Optional'." },
+            { "tag": "HEADER", "text": "Add Credential Profile button." },
+            { "tag": "TABLE", "text": "Name, Description, Enabled toggle (disabled when archived), Actions." },
+            { "tag": "FORM", "text": "Name — required, short_text." },
+            { "tag": "FORM", "text": "Description textarea — 2 rows, optional." },
+            { "tag": "FORM", "text": "Basic Authorization read-only field (post-creation) — auto-generated, with Copy button tooltip." },
+            { "tag": "FORM", "text": "Add/Update button (dynamic label)." },
+            { "tag": "FORM", "text": "Cancel button." },
+            { "tag": "ROW ACTION", "text": "Copy Auth button (copy icon, when not archived and basicAuth exists)." },
+            { "tag": "ROW ACTION", "text": "Edit button (when not archived)." },
+            { "tag": "ROW ACTION", "text": "Restore button (when archived)." },
+            { "tag": "ROW ACTION", "text": "Archive button (trash, when not archived)." },
+            { "tag": "BULK ACTION", "text": "Archive / Restore / Delete selected profiles." }
+          ]
+        },
+        {
+          "name": "Agent Audit",
+          "items": [
+            { "tag": "TAB", "text": "Read-only audit log display filtered by agent module." },
+            { "tag": "TABLE", "text": "Standard audit interface (from organization module) — changes and actions over time." }
+          ]
+        },
+        {
+          "name": "Agent Actions Drawer",
+          "items": [
+            { "tag": "HEADER", "text": "Search bar + Create Agent Action button (plus icon)." },
+            { "tag": "TABLE", "text": "Name, Created By, Created At, Install After Time, Expire Time, Updated Time, Total Installations, Total Successful (green), Total Failed (red), Remote Deploy Stage (draft/ready/published), Actions." },
+            { "tag": "FORM", "text": "Action Name, Target Agents/Groups, Action Type, Schedule Settings, Expiration Settings." },
+            { "tag": "FORM", "text": "Publish (primary), Save as Draft, Cancel buttons." },
+            { "tag": "ROW ACTION", "text": "Edit (draft only)." },
+            { "tag": "ROW ACTION", "text": "View Details drawer (eye icon)." },
+            { "tag": "ROW ACTION", "text": "Cancel Action (when ready_to_deploy or published)." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "credentials",
+      "title": "Credentials",
+      "icon": "&#128273;",
+      "group": "da",
+      "route": "/admin/asset-management/credentials",
+      "groups": [
+        {
+          "name": "List View",
+          "items": [
+            { "tag": "TABLE", "text": "Columns: Name (clickable), Credential Type (WMI/SSH/SNMP/SNMPv3/VMware/AWS/Azure/Nutanix/OAuth), Description, Actions (fixed 120px)." },
+            { "tag": "TABLE", "text": "Prepend-new-item mode (newly added items appear at top)." },
+            { "tag": "TABLE", "text": "Pagination via limit/offset." },
+            { "tag": "TABLE", "text": "Default item state: discoveryType='wmi', securityLevel='private_authentication'." },
+            { "tag": "HEADER", "text": "Import Credentials link-button — routes to import-csv-batch with discoveryType=wmi." },
+            { "tag": "HEADER", "text": "Create Credentials primary button opens form drawer." },
+            { "tag": "ROW ACTION", "text": "Edit pencil button opens form in drawer." },
+            { "tag": "ROW ACTION", "text": "Delete button (hidden when item.canDelete=false) with confirmation modal." }
+          ]
+        },
+        {
+          "name": "Common Form Fields",
+          "items": [
+            { "tag": "FORM", "text": "Credential Name — required, short_text." },
+            { "tag": "FORM", "text": "Credential Type dropdown — required; 9 types (WMI, SSH, SNMP, SNMP V3, VMware, AWS, Azure, Nutanix, OAuth); disabled on edit." },
+            { "tag": "FORM", "text": "Description textarea — 2 rows, optional." }
+          ]
+        },
+        {
+          "name": "WMI Fields",
+          "items": [
+            { "tag": "FORM", "text": "Domain Name/Username — required, short_text." },
+            { "tag": "FORM", "text": "Password — required, short_text (masked, encrypted)." }
+          ]
+        },
+        {
+          "name": "SSH Fields",
+          "items": [
+            { "tag": "FORM", "text": "Username — required, short_text." },
+            { "tag": "FORM", "text": "Port — required, numeric, min 1 (default 22)." },
+            { "tag": "FORM", "text": "Authentication Type radio — Password / SSH Key." },
+            { "tag": "FORM", "text": "Password field (Auth Type = Password) — required, short_text, masked." },
+            { "tag": "FORM", "text": "SSH Key textarea (Auth Type = SSH Key) — required, encrypted." },
+            { "tag": "FORM", "text": "SSH Passphrase (Auth Type = SSH Key) — optional, masked." }
+          ]
+        },
+        {
+          "name": "SNMP v1/v2 Fields",
+          "items": [
+            { "tag": "FORM", "text": "Community String — required, short_text." },
+            { "tag": "FORM", "text": "Port — required, numeric, min 1 (default 161)." }
+          ]
+        },
+        {
+          "name": "SNMP V3 Fields",
+          "items": [
+            { "tag": "FORM", "text": "Security Level dropdown — required, not-clearable; private_authentication / no_private_authentication / no_private_no_authentication." },
+            { "tag": "FORM", "text": "Port — required, numeric, min 1 (default 161)." },
+            { "tag": "FORM", "text": "Authentication Protocol — required, searchable dropdown with 48 options (MD5/SHA/SHA224/SHA256/SHA384/SHA512 variants including DES, 3DES, AES128/192/256 combinations)." },
+            { "tag": "FORM", "text": "Username — required, short_text." },
+            { "tag": "FORM", "text": "Auth Passphrase — required when security level != no_private_no_authentication (masked)." },
+            { "tag": "FORM", "text": "Privacy Passphrase — required only when security level = private_authentication (masked)." }
+          ]
+        },
+        {
+          "name": "VMware Fields",
+          "items": [
+            { "tag": "FORM", "text": "Username — required, short_text." },
+            { "tag": "FORM", "text": "Password — required, short_text, masked." },
+            { "tag": "FORM", "text": "Port — required, numeric, min 1 (default 443)." },
+            { "tag": "FORM", "text": "Connection Timeout — seconds; range 60-120; default 60." }
+          ]
+        },
+        {
+          "name": "Cloud Fields (AWS / Azure / Nutanix)",
+          "items": [
+            { "tag": "FORM", "text": "AWS — Access Key ID (encrypted, required), Secret Key ID (encrypted, required), Regions multi-select from /credential/supportedData (required)." },
+            { "tag": "FORM", "text": "Azure — Subscription ID, Client ID, Client Secret, Tenant ID (all encrypted, required) + Regions multi-select (required)." },
+            { "tag": "FORM", "text": "Nutanix — Username (required, short_text), Password (required, short_text, masked)." }
+          ]
+        },
+        {
+          "name": "OAuth Fields",
+          "items": [
+            { "tag": "FORM", "text": "Client ID — required." },
+            { "tag": "FORM", "text": "Client Secret — required." },
+            { "tag": "FORM", "text": "Auth URL — required, url validation." },
+            { "tag": "FORM", "text": "Token URL — required, url validation." },
+            { "tag": "FORM", "text": "Scope — required; for ChromeOS default is googleapis.com/auth/admin.directory.device.chromeos.readonly (disabled when pre-populated)." },
+            { "tag": "FORM", "text": "Redirect URL read-only with Copy button; value {baseUrl}/oauth/callback." },
+            { "tag": "FORM", "text": "Proxy Server picker — optional." }
+          ]
+        },
+        {
+          "name": "Form Actions",
+          "items": [
+            { "tag": "FORM", "text": "Test Connection (SSH/WMI, non-SaaS) — popover with required IP Address input + Test submit." },
+            { "tag": "FORM", "text": "Test Connection (AWS/Azure, non-SaaS) — direct button calling testCredentialsApi." },
+            { "tag": "FORM", "text": "Save/Update button — dynamic label; for OAuth opens provider window and polls localStorage for code." },
+            { "tag": "FORM", "text": "Cancel button closes drawer without saving." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "discovery-pattern",
+      "title": "Discovery Pattern",
+      "icon": "&#128196;",
+      "group": "da",
+      "route": "/admin/workflow-definition",
+      "groups": [
+        {
+          "name": "List View",
+          "items": [
+            { "tag": "TAB", "text": "Type tabs (sticky): Classification / Discovery — tab change triggers list refresh." },
+            { "tag": "TOOLBAR", "text": "Search box (placeholder 'Search'; Enter key trigger)." },
+            { "tag": "TOOLBAR", "text": "Automation Filter Picker — enabled / disabled / all." },
+            { "tag": "HEADER", "text": "Create Discovery Pattern primary button." },
+            { "tag": "HEADER", "text": "Configure Discovery Settings gear icon — visible only when CMDB licensed." },
+            { "tag": "TABLE", "text": "Name column — numbered list format '1. {name}' with clickable link." },
+            { "tag": "TABLE", "text": "Discovery Type column — visible only on Discovery tab (infrastructure / application)." },
+            { "tag": "TABLE", "text": "Description column (ellipsis)." },
+            { "tag": "TABLE", "text": "Updated Time column with datetime tooltip." },
+            { "tag": "TABLE", "text": "Enabled column — inline toggle switch (small variant)." },
+            { "tag": "ROW ACTION", "text": "Duplicate (copy icon) — creates clone with cloningId query param." },
+            { "tag": "ROW ACTION", "text": "Edit (pencil icon) — permission-gated by item.canEdit." },
+            { "tag": "ROW ACTION", "text": "Delete — permission-gated by item.canDelete; confirmation." },
+            { "tag": "TABLE", "text": "Drag-and-drop reordering with bulk API save." },
+            { "tag": "TABLE", "text": "Pagination (1000 per page); sorting disabled; descending-sorting default." }
+          ]
+        },
+        {
+          "name": "Create / Edit Form",
+          "items": [
+            { "tag": "HEADER", "text": "Dynamic title 'Create/Edit Discovery Pattern' with back link." },
+            { "tag": "FORM", "text": "Name — required, short_text." },
+            { "tag": "FORM", "text": "Type radio — Classification / Discovery (disabled after initial creation)." },
+            { "tag": "FORM", "text": "Discovery Pattern Type radio — Infrastructure / Application (visible only when Type=Discovery; disabled after creation)." },
+            { "tag": "FORM", "text": "Description textarea — 4 rows, optional." },
+            { "tag": "FORM", "text": "Conditions / Qualifications — full AND/OR builder via QualificationList component." },
+            { "tag": "FORM", "text": "Pattern / Content code editor — required; JavaScript/JSON mode; 60vh height." },
+            { "tag": "FORM", "text": "Create/Update button (dynamic label, loading state)." },
+            { "tag": "FORM", "text": "Cancel button navigates back to list." },
+            { "tag": "FORM", "text": "Clone from Existing — via cloningId query param; prefixes 'Copy of {name}', preserves fields except ID." }
+          ]
+        },
+        {
+          "name": "Configure Discovery Drawer",
+          "items": [
+            { "tag": "DRAWER", "text": "Title 'Discovery Settings'." },
+            { "tag": "FORM", "text": "Fetch Running Processes confirm switch — requires confirmation when enabling; warning message." },
+            { "tag": "FORM", "text": "CI Type Picker multi-select (visible when Fetch Running Processes=ON) — required, nonzero; Servers/Desktops/Laptops; excludes Chromebook Laptop." },
+            { "tag": "FORM", "text": "Process Keywords tags picker (visible when Fetch Running Processes=ON) — multi-value input." },
+            { "tag": "FORM", "text": "Save / Cancel buttons." },
+            { "tag": "PAGE LOAD", "text": "Drawer auto-loads current tenant preferences via getTenantPrefrencesApi." }
+          ]
+        },
+        {
+          "name": "Qualification Builder",
+          "items": [
+            { "tag": "FORM", "text": "Add Condition button within group." },
+            { "tag": "FORM", "text": "Remove Condition (X-circle red) per row." },
+            { "tag": "FORM", "text": "Add Condition Group button (primary outline)." },
+            { "tag": "FORM", "text": "Remove All Conditions button (error outline; visible when groups exist)." },
+            { "tag": "FORM", "text": "Within-Group operator (AND/OR) — only first editable." },
+            { "tag": "FORM", "text": "Between-Group operator (AND/OR) — only first editable, applies to all." },
+            { "tag": "FORM", "text": "Condition/Field Picker — required." },
+            { "tag": "FORM", "text": "Operator dropdown — required; options from getOperatorMaps; dynamic based on condition." },
+            { "tag": "FORM", "text": "Value input — hidden for unary operators (is empty / is not empty)." },
+            { "tag": "FORM", "text": "'To' value input — visible only for between-type operators." },
+            { "tag": "FORM", "text": "TransitionGroup animations for add/remove." },
+            { "tag": "FORM", "text": "GUID-based stable re-rendering per condition and group." }
+          ]
+        },
+        {
+          "name": "Trigger Block",
+          "items": [
+            { "tag": "DETAIL", "text": "Trigger block with large icon, title 'Trigger', custom or fallback description(s)." },
+            { "tag": "DETAIL", "text": "Active state styling on selection; hides counter for periodic triggers." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snmp-custom-properties",
+      "title": "SNMP Custom Properties",
+      "icon": "&#128225;",
+      "group": "da",
+      "route": "/admin/asset-management/snmp-custom-properties",
+      "groups": [
+        {
+          "name": "List View",
+          "items": [
+            { "tag": "TABLE", "text": "Name (sortable, clickable) — opens edit." },
+            { "tag": "TABLE", "text": "Asset Type column (visible when Asset module available) — disabled picker." },
+            { "tag": "TABLE", "text": "CI Type column (visible when CMDB module available) — disabled picker." },
+            { "tag": "TABLE", "text": "System OID (sortable, clickable)." },
+            { "tag": "TABLE", "text": "Actions column (280px) — Add Property, Edit, Delete." },
+            { "tag": "TOOLBAR", "text": "Search bar (FlotoSearchBar) — excludes keywords; no save-search; dynamically excludes assetTypeId when CMDB-only / ciTypeId when Asset-only." },
+            { "tag": "HEADER", "text": "Import SNMP Property button — import-csv-batch with moduleName=SNMP_PROPERTY&snmpFieldType=scalar." },
+            { "tag": "HEADER", "text": "Import SNMP Device button — moduleName=SNMP_PROPERTY_DEVICE." },
+            { "tag": "HEADER", "text": "Add SNMP Device primary button — opens inline prepend form." },
+            { "tag": "ROW ACTION", "text": "Add SNMP Property button opens 65%-width drawer with device properties interface." },
+            { "tag": "ROW ACTION", "text": "Edit pencil — opens inline form." },
+            { "tag": "ROW ACTION", "text": "Delete button (invisible when !canDelete) — confirmation confirm_delete_item: snmp_device." }
+          ]
+        },
+        {
+          "name": "Create / Edit Form",
+          "items": [
+            { "tag": "FORM", "text": "Name — required, short_text." },
+            { "tag": "FORM", "text": "System OID — required, system_oid validation." },
+            { "tag": "FORM", "text": "Asset Type Picker (when Asset module available) — required; filtered to snmp_devices." },
+            { "tag": "FORM", "text": "CI Type Picker (when CMDB module available) — required; filtered to Network Devices / Printers." },
+            { "tag": "FORM", "text": "Manufacturer Picker — with refresh drawer capability." },
+            { "tag": "FORM", "text": "Description textarea — 3 rows, optional." },
+            { "tag": "FORM", "text": "Submit button (Add/Update dynamic label)." },
+            { "tag": "FORM", "text": "Cancel button." }
+          ]
+        },
+        {
+          "name": "SNMP Device Properties Drawer",
+          "items": [
+            { "tag": "DRAWER", "text": "Drawer title: 'snmp_device: {name}' (65% width)." },
+            { "tag": "TAB", "text": "Scalar Properties tab." },
+            { "tag": "TAB", "text": "Table Properties tab." },
+            { "tag": "TABLE", "text": "Scalar table columns: Display Name, OID, Actions (120px)." },
+            { "tag": "HEADER", "text": "Add Scalar Property primary button — inline prepend form." },
+            { "tag": "FORM", "text": "Scalar Display Name — required, short_text." },
+            { "tag": "FORM", "text": "Scalar OID — required, system_oid validation." },
+            { "tag": "FORM", "text": "Scalar Add/Update + Cancel buttons." },
+            { "tag": "ROW ACTION", "text": "Scalar Edit / Delete row buttons (confirmation confirm_delete_item: scalar_property)." },
+            { "tag": "DRAWER", "text": "Table Property form drawer (55% width) on Add Table Property." },
+            { "tag": "FORM", "text": "Table Name Picker — required, short_text; filtered by deviceId." },
+            { "tag": "FORM", "text": "Properties multi-row input (MultipleFormItem) — required; per row: Display Name (required, short_text) + OID (required, system_oid)." },
+            { "tag": "FORM", "text": "Add Property Row button (add another row)." },
+            { "tag": "FORM", "text": "Table Property Submit ('Add') + Cancel buttons." },
+            { "tag": "TABLE", "text": "Tabular Property display grouped by tableName with sticky headers." },
+            { "tag": "ROW ACTION", "text": "Edit Table Name drawer — allows renaming and viewing properties (read-only table)." },
+            { "tag": "ROW ACTION", "text": "Delete Table button (bulk removes all properties) — confirmation confirm_delete_item: table." },
+            { "tag": "ROW ACTION", "text": "Edit/Delete individual table property buttons." },
+            { "tag": "DRAWER", "text": "Drawer footer Done button closes drawer." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ip-range-location",
+      "title": "IP Range Location",
+      "icon": "&#128205;",
+      "group": "da",
+      "route": "/admin/asset-management/ipRangeLocation",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "TABLE", "text": "From IP column (IPv4, ellipsis)." },
+            { "tag": "TABLE", "text": "To IP column (IPv4, ellipsis)." },
+            { "tag": "TABLE", "text": "Location column — disabled FlotoLocationPicker (--- placeholder)." },
+            { "tag": "TABLE", "text": "Actions column (120px fixed)." },
+            { "tag": "TOOLBAR", "text": "FlotoSearchBar — no save-search, no persist-criteria, moduleName=IP_RANGE_LOCATION." },
+            { "tag": "HEADER", "text": "Import button (circle, import-csv-batch with moduleName=IPRANGELOCATION) with tooltip." },
+            { "tag": "HEADER", "text": "Export Drawer button (circle) — visible only when items exist." },
+            { "tag": "HEADER", "text": "Download button (circle) — visible only when items exist; Excel/CSV options." },
+            { "tag": "HEADER", "text": "Add IP Range Location primary button — inline prepend form." },
+            { "tag": "ROW ACTION", "text": "Edit pencil button." },
+            { "tag": "ROW ACTION", "text": "Delete button — confirmation confirm_delete_item: ip_range_location." },
+            { "tag": "FORM", "text": "From IP — required, ip validation." },
+            { "tag": "FORM", "text": "To IP — required, ip validation." },
+            { "tag": "FORM", "text": "Location Picker — required; FlotoLocationPicker." },
+            { "tag": "FORM", "text": "Submit (Add/Update dynamic label) + Cancel buttons." },
+            { "tag": "DRAWER", "text": "Export Drawer — custom column selection (default all), Excel/CSV format, optional password protection." },
+            { "tag": "DRAWER", "text": "Export Submit button." },
+            { "tag": "FORM", "text": "Download Format selector modal — Excel/CSV." },
+            { "tag": "HEADER", "text": "Download button triggers file download with specified format." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "relationship-type",
+      "title": "Asset Relationship Type",
+      "icon": "&#128279;",
+      "group": "da",
+      "route": "/admin/asset-management/asset-relationship-types",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "TABLE", "text": "ID column (150px, clickable)." },
+            { "tag": "TABLE", "text": "Direct Relationship Name column." },
+            { "tag": "TABLE", "text": "Inverse Relationship Name column." },
+            { "tag": "TABLE", "text": "Description column." },
+            { "tag": "TABLE", "text": "Action column (150px, right-aligned)." },
+            { "tag": "TOOLBAR", "text": "Search input (MInput, Enter key trigger)." },
+            { "tag": "HEADER", "text": "Add Relationship Type primary button — inline prepend form." },
+            { "tag": "ROW ACTION", "text": "Edit pencil — invisible when item.canEdit=false." },
+            { "tag": "ROW ACTION", "text": "Delete button — invisible when item.canDelete=false; confirmation confirm_remove_item: relationship_type." },
+            { "tag": "FORM", "text": "Direct Relationship Name — required, short_text; auto-focus on create; size 6 (50%)." },
+            { "tag": "FORM", "text": "Inverse Relationship Name — required, short_text; size 6 (50%)." },
+            { "tag": "FORM", "text": "Description textarea — 6 rows; required, description validation; full width (size 12)." },
+            { "tag": "FORM", "text": "Submit (Add/Update dynamic label) + Cancel buttons." }
+          ]
+        }
+      ]
+    }
+  ],
+  "arch": [
+    {
+      "name": "Discovery and Agents",
+      "icon": "&#128225;",
+      "color": "var(--ac)",
+      "pages": [
+        { "name": "Discovery", "route": "/admin/asset-management/discovery", "icon": "&#128269;", "features": 141, "sections": [
+          { "name": "Page Layout & Tab Visibility", "count": 9, "tags": "TAB:9" },
+          { "name": "Discovery Service", "count": 12, "tags": "PAGE LOAD:1, TAB:1, HEADER:4, DRAWER:3, TOOLBAR:1, TABLE:1, ROW ACTION:1" },
+          { "name": "Network Scan", "count": 35, "tags": "TABLE:6, FORM:18, ROW ACTION:5, TOOLBAR:2, HEADER:1, DRAWER:1" },
+          { "name": "Cloud Network / Private Cloud", "count": 17, "tags": "TABLE:1, FORM:12, ROW ACTION:1, TOOLBAR:2, HEADER:1" },
+          { "name": "Domain Scan", "count": 15, "tags": "TABLE:1, FORM:11, ROW ACTION:1, TOOLBAR:1, HEADER:1" },
+          { "name": "SCCM Scan", "count": 11, "tags": "TABLE:1, FORM:7, ROW ACTION:1, TOOLBAR:1, HEADER:1" },
+          { "name": "ChromeOS Scan", "count": 9, "tags": "TABLE:1, FORM:5, ROW ACTION:1, TOOLBAR:1, HEADER:1" },
+          { "name": "DNS Configuration", "count": 6, "tags": "PAGE LOAD:1, TOOLBAR:1, FORM:4" },
+          { "name": "Discovery Preference Rule", "count": 12, "tags": "TABLE:1, FORM:5, ROW ACTION:2, TOOLBAR:1, HEADER:1, MODAL:2" },
+          { "name": "Schedule Drawer & Shared Modals", "count": 15, "tags": "DRAWER:5, FORM:8, MODAL:2" }
+        ] },
+        { "name": "Agent", "route": "/admin/asset-management/agent", "icon": "&#129302;", "features": 95, "sections": [
+          { "name": "Agent Installation", "count": 29, "tags": "TAB:1, HEADER:1, TABLE:1, FORM:21, ROW ACTION:3, TOOLBAR:2" },
+          { "name": "Agent Build", "count": 8, "tags": "TAB:1, TABLE:1, FORM:5, MODAL:1" },
+          { "name": "Installation History", "count": 9, "tags": "TAB:2, HEADER:4, TABLE:1, ROW ACTION:2" },
+          { "name": "Discovery Agents", "count": 13, "tags": "TAB:1, PAGE LOAD:1, HEADER:5, TABLE:1, ROW ACTION:3, BULK ACTION:1, TOOLBAR:1" },
+          { "name": "Mobile Agents", "count": 11, "tags": "TAB:1, HEADER:2, DRAWER:2, FORM:3, TABLE:1, ROW ACTION:1, BULK ACTION:1" },
+          { "name": "Discovery Poller", "count": 7, "tags": "HEADER:1, DRAWER:2, TABLE:1, ROW ACTION:1, BULK ACTION:1, TOOLBAR:1" },
+          { "name": "Agent Credential Profile", "count": 14, "tags": "HEADER:3, TABLE:1, FORM:5, ROW ACTION:4, BULK ACTION:1" },
+          { "name": "Agent Audit", "count": 2, "tags": "TAB:1, TABLE:1" },
+          { "name": "Agent Actions Drawer", "count": 7, "tags": "HEADER:1, TABLE:1, FORM:2, ROW ACTION:3" }
+        ] },
+        { "name": "Credentials", "route": "/admin/asset-management/credentials", "icon": "&#128273;", "features": 50, "sections": [
+          { "name": "List View", "count": 8, "tags": "TABLE:4, HEADER:2, ROW ACTION:2" },
+          { "name": "Common Form Fields", "count": 3, "tags": "FORM:3" },
+          { "name": "WMI Fields", "count": 2, "tags": "FORM:2" },
+          { "name": "SSH Fields", "count": 6, "tags": "FORM:6" },
+          { "name": "SNMP v1/v2 Fields", "count": 2, "tags": "FORM:2" },
+          { "name": "SNMP V3 Fields", "count": 6, "tags": "FORM:6" },
+          { "name": "VMware Fields", "count": 4, "tags": "FORM:4" },
+          { "name": "Cloud Fields (AWS / Azure / Nutanix)", "count": 3, "tags": "FORM:3" },
+          { "name": "OAuth Fields", "count": 7, "tags": "FORM:7" },
+          { "name": "Form Actions", "count": 4, "tags": "FORM:4" }
+        ] },
+        { "name": "Discovery Pattern", "route": "/admin/workflow-definition", "icon": "&#128196;", "features": 46, "sections": [
+          { "name": "List View", "count": 15, "tags": "TAB:1, TOOLBAR:2, HEADER:2, TABLE:7, ROW ACTION:3" },
+          { "name": "Create / Edit Form", "count": 10, "tags": "HEADER:1, FORM:9" },
+          { "name": "Configure Discovery Drawer", "count": 6, "tags": "DRAWER:1, FORM:4, PAGE LOAD:1" },
+          { "name": "Qualification Builder", "count": 12, "tags": "FORM:12" },
+          { "name": "Trigger Block", "count": 2, "tags": "DETAIL:2" }
+        ] },
+        { "name": "SNMP Custom Properties", "route": "/admin/asset-management/snmp-custom-properties", "icon": "&#128225;", "features": 39, "sections": [
+          { "name": "List View", "count": 12, "tags": "TABLE:5, TOOLBAR:1, HEADER:3, ROW ACTION:3" },
+          { "name": "Create / Edit Form", "count": 8, "tags": "FORM:8" },
+          { "name": "SNMP Device Properties Drawer", "count": 19, "tags": "DRAWER:3, TAB:2, TABLE:2, HEADER:1, FORM:6, ROW ACTION:5" }
+        ] },
+        { "name": "IP Range Location", "route": "/admin/asset-management/ipRangeLocation", "icon": "&#128205;", "features": 19, "sections": [] },
+        { "name": "Asset Relationship Type", "route": "/admin/asset-management/asset-relationship-types", "icon": "&#128279;", "features": 13, "sections": [] }
+      ]
+    }
+  ],
+  "tests": [
+    { "id": "S1", "name": "Discovery and Agents card loads 7 tiles", "steps": "Admin > Discovery and Agents card", "expected": "7 tiles visible", "priority": "P0", "auto": "Auto" },
+    { "id": "S2", "name": "Discovery page loads Network Scan tab", "steps": "Navigate to /admin/asset-management/discovery", "expected": "Network Scan list renders", "priority": "P0", "auto": "Auto" },
+    { "id": "S3", "name": "Agent page loads Agent Installation tab", "steps": "Navigate to /admin/asset-management/agent", "expected": "Agent Installation list renders", "priority": "P0", "auto": "Auto" },
+    { "id": "S4", "name": "Credentials page loads", "steps": "Navigate to /admin/asset-management/credentials", "expected": "List with columns visible", "priority": "P0", "auto": "Auto" },
+    { "id": "S5", "name": "Discovery Pattern list loads", "steps": "Navigate to /admin/workflow-definition", "expected": "Classification tab active", "priority": "P0", "auto": "Auto" },
+    { "id": "S6", "name": "SNMP Custom Properties loads", "steps": "Navigate to /admin/asset-management/snmp-custom-properties", "expected": "List renders", "priority": "P0", "auto": "Auto" },
+    { "id": "S7", "name": "IP Range Location loads", "steps": "Navigate to /admin/asset-management/ipRangeLocation", "expected": "List renders", "priority": "P0", "auto": "Auto" },
+    { "id": "S8", "name": "Relationship Type loads", "steps": "Navigate to /admin/asset-management/asset-relationship-types", "expected": "List renders", "priority": "P0", "auto": "Auto" },
+    { "id": "S9", "name": "Create Network Scan happy path", "steps": "Fill required fields + save", "expected": "Appears in list", "priority": "P0", "auto": "Auto" },
+    { "id": "S10", "name": "Create WMI Credential", "steps": "Fill required + save", "expected": "Appears in list", "priority": "P0", "auto": "Auto" },
+    { "id": "S11", "name": "Create SNMP Device with Scalar", "steps": "Full flow", "expected": "Saved in drawer", "priority": "P0", "auto": "Auto" },
+    { "id": "S12", "name": "Create IP Range Location", "steps": "From/To/Location + save", "expected": "Saved", "priority": "P0", "auto": "Auto" },
+    { "id": "S13", "name": "Create Asset Relationship Type", "steps": "Direct/Inverse/Description", "expected": "Saved", "priority": "P0", "auto": "Auto" },
+    { "id": "S14", "name": "Create Classification Pattern", "steps": "Full form + pattern JSON", "expected": "Saved", "priority": "P0", "auto": "Auto" },
+    { "id": "S15", "name": "Edit Network Scan", "steps": "Update name + save", "expected": "Updated", "priority": "P0", "auto": "Auto" },
+    { "id": "S16", "name": "Delete Network Scan with confirmation", "steps": "Click delete + confirm", "expected": "Removed", "priority": "P0", "auto": "Auto" },
+    { "id": "S17", "name": "Toggle Discovery Scan enable", "steps": "Click toggle on list row", "expected": "API patch sent", "priority": "P0", "auto": "Auto" },
+    { "id": "S18", "name": "Schedule drawer 3 tabs (Network Scan)", "steps": "Open Schedule drawer", "expected": "Discovery/Polling/Ping tabs", "priority": "P0", "auto": "Auto" },
+    { "id": "S19", "name": "Execute Installation confirmation", "steps": "Click Execute on row", "expected": "Modal appears", "priority": "P0", "auto": "Semi" },
+    { "id": "S20", "name": "WMI Test Connection popover", "steps": "Click Test on non-SaaS", "expected": "IP input popover", "priority": "P0", "auto": "Manual" },
+    { "id": "S21", "name": "Export IP Range Location CSV", "steps": "Export > CSV", "expected": "File downloads", "priority": "P0", "auto": "Auto" },
+    { "id": "S22", "name": "Archive then Restore Discovery Agent", "steps": "Archive, switch filter, Restore", "expected": "Returns to active", "priority": "P0", "auto": "Auto" },
+    { "id": "1.1.1", "name": "Discovery Service visibility Asset only", "steps": "Login Asset license", "expected": "Tab visible", "priority": "P0", "auto": "Auto" },
+    { "id": "1.1.3", "name": "DNS Config tab Asset-only", "steps": "Login CMDB only", "expected": "DNS tab hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "1.1.4", "name": "Discovery Preference Rule requires both", "steps": "Login Asset only", "expected": "Tab hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "1.2.1", "name": "Poller required in SaaS", "steps": "Open Discovery Service in SaaS", "expected": "Picker required", "priority": "P0", "auto": "Auto" },
+    { "id": "1.3.5", "name": "IP Range Type disabled on edit", "steps": "Edit existing record", "expected": "Radio disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "1.3.8", "name": "Specific Range end > start", "steps": "End < start", "expected": "Validation error", "priority": "P0", "auto": "Auto" },
+    { "id": "1.3.11", "name": "Credentials required when Credential-Based", "steps": "Leave blank", "expected": "Error", "priority": "P0", "auto": "Auto" },
+    { "id": "1.3.15", "name": "Test Connection hidden in SaaS", "steps": "SaaS login", "expected": "Button absent", "priority": "P1", "auto": "Auto" },
+    { "id": "1.3.17", "name": "Schedule drawer 3 tabs Network Scan only", "steps": "Open from Network Scan", "expected": "Discovery/Polling/Ping", "priority": "P0", "auto": "Auto" },
+    { "id": "1.3.18", "name": "Schedule toggle disabled with 0 credentials", "steps": "Empty credentials", "expected": "Toggle disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "1.3.22", "name": "Action menu items conditional on modules", "steps": "Asset only", "expected": "Asset in Stage, CI hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "1.4.2", "name": "Private cloud timeout 60-120", "steps": "Enter 59/121", "expected": "Error", "priority": "P1", "auto": "Auto" },
+    { "id": "1.4.3", "name": "Azure hides Proxy Server", "steps": "Select Azure", "expected": "Hidden", "priority": "P2", "auto": "Auto" },
+    { "id": "1.5.2", "name": "Domain Location toggle switches input", "steps": "Toggle on", "expected": "LDAP field visible", "priority": "P1", "auto": "Auto" },
+    { "id": "1.6.2", "name": "SCCM SQL Auth disables Domain Name", "steps": "Switch to SQL Server", "expected": "Domain disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "1.7.1", "name": "ChromeOS filtered to OAuth creds", "steps": "Open picker", "expected": "Only OAuth", "priority": "P0", "auto": "Auto" },
+    { "id": "1.8.3", "name": "Primary DNS required", "steps": "Submit blank", "expected": "Error", "priority": "P0", "auto": "Auto" },
+    { "id": "1.9.1", "name": "Preference switch shows confirmation modal", "steps": "Asset → CI", "expected": "Modal", "priority": "P0", "auto": "Auto" },
+    { "id": "2.1.1", "name": "Fetch from Domain ON shows domain fields", "steps": "Toggle on", "expected": "Fields visible", "priority": "P0", "auto": "Auto" },
+    { "id": "2.1.11", "name": "Execute Installation confirmation", "steps": "Click row action", "expected": "Modal + API", "priority": "P0", "auto": "Semi" },
+    { "id": "2.2.1", "name": "Windows build accepts only .msi", "steps": "Upload .exe", "expected": "Rejected", "priority": "P1", "auto": "Auto" },
+    { "id": "2.2.4", "name": "Build override confirmation", "steps": "Upload over existing", "expected": "Modal appears", "priority": "P1", "auto": "Auto" },
+    { "id": "2.4.5", "name": "Archive then Restore agent", "steps": "Archive + Restore", "expected": "Returns to active", "priority": "P0", "auto": "Auto" },
+    { "id": "2.5.2", "name": "Discovery Cycle > Refresh Cycle", "steps": "Set discovery < refresh", "expected": "Error", "priority": "P1", "auto": "Auto" },
+    { "id": "2.7.2", "name": "Basic Auth generated on profile create", "steps": "Create profile", "expected": "Basic Auth field appears", "priority": "P0", "auto": "Auto" },
+    { "id": "3.2.3", "name": "SSH Password vs SSH Key switching", "steps": "Switch auth type", "expected": "Correct fields", "priority": "P0", "auto": "Auto" },
+    { "id": "3.2.6", "name": "SNMP v3 no_private_no_auth hides passphrases", "steps": "Select", "expected": "Both hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "3.2.10", "name": "VMware timeout range 60-120", "steps": "Enter 59/121", "expected": "Error", "priority": "P1", "auto": "Auto" },
+    { "id": "3.3.4", "name": "OAuth popup + localStorage polling", "steps": "Save OAuth", "expected": "Window + polling", "priority": "P1", "auto": "Manual" },
+    { "id": "4.2", "name": "Configure Discovery icon requires CMDB", "steps": "No CMDB license", "expected": "Icon hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "4.4", "name": "Fetch Running Processes confirm switch", "steps": "Toggle on", "expected": "Confirmation modal", "priority": "P1", "auto": "Auto" },
+    { "id": "4.7", "name": "Duplicate creates 'Copy of X'", "steps": "Click Duplicate", "expected": "Prefixed name", "priority": "P1", "auto": "Auto" },
+    { "id": "4.10", "name": "Pattern code editor required", "steps": "Submit blank", "expected": "Error", "priority": "P0", "auto": "Auto" },
+    { "id": "4.14", "name": "Unary operators hide value input", "steps": "Select 'is empty'", "expected": "Hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "4.15", "name": "Between operator shows From + To", "steps": "Select between", "expected": "Both visible", "priority": "P1", "auto": "Auto" },
+    { "id": "5.1", "name": "Asset Type col hidden when CMDB-only", "steps": "Load page", "expected": "Hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "5.5", "name": "SNMP properties drawer at 65% width", "steps": "Click row action", "expected": "65% drawer", "priority": "P1", "auto": "Auto" },
+    { "id": "5.11", "name": "Delete Table removes all properties", "steps": "Confirm delete", "expected": "All removed", "priority": "P1", "auto": "Auto" },
+    { "id": "6.1", "name": "From/To IP validation", "steps": "Invalid IP", "expected": "Error", "priority": "P0", "auto": "Auto" },
+    { "id": "6.6", "name": "Export Password Protection", "steps": "Enable", "expected": "Protected file", "priority": "P1", "auto": "Manual" },
+    { "id": "7.1", "name": "Direct and Inverse required", "steps": "Submit blank", "expected": "Errors", "priority": "P0", "auto": "Auto" },
+    { "id": "7.3", "name": "Auto-focus first field on create", "steps": "Click Add", "expected": "Direct Name focused", "priority": "P2", "auto": "Auto" },
+    { "id": "Na2", "name": "IP Range End < Start error", "steps": "Reversed range", "expected": "Error", "priority": "P0", "auto": "Auto" },
+    { "id": "Na5", "name": "IPv6 in IPv4 field rejected", "steps": "::1", "expected": "Error", "priority": "P1", "auto": "Auto" },
+    { "id": "Na8", "name": "SQL injection in name fields", "steps": "'; DROP TABLE", "expected": "Text escaped", "priority": "P0", "auto": "Auto" },
+    { "id": "Nb2", "name": "Delete credential in use blocked/cascade", "steps": "Delete used credential", "expected": "Prevent or cascade", "priority": "P0", "auto": "Auto" },
+    { "id": "Nd3", "name": "OAuth window closed mid-flow", "steps": "Close window", "expected": "Recover + retry", "priority": "P1", "auto": "Manual" },
+    { "id": "R1.1", "name": "Admin sees all 7 tiles", "steps": "Login admin", "expected": "All visible", "priority": "P0", "auto": "Auto" },
+    { "id": "R2.1", "name": "Technician without asset_discovery", "steps": "Remove role", "expected": "Discovery hidden", "priority": "P0", "auto": "Auto" },
+    { "id": "R5.5", "name": "SaaS hides Test Connection", "steps": "SaaS login", "expected": "Hidden", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec1", "name": "XSS in Network Scan Name", "steps": "<script>alert(1)</script>", "expected": "Escaped", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec9", "name": "IDOR — direct URL other tenant", "steps": "Modify ID", "expected": "403/404", "priority": "P0", "auto": "Manual" },
+    { "id": "Sec16", "name": "Password never in GET response", "steps": "GET credential", "expected": "Redacted", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec21", "name": "CSRF token required", "steps": "No token", "expected": "403", "priority": "P0", "auto": "Auto" }
+  ],
+  "improvements": [
+    { "id": "C1", "category": "Security", "issue": "Credential secrets encrypted client-side and decrypted back to UI (AWS/Azure/SSH Key). Reversible obfuscation equivalent to none if attacker has JS access.", "where": "credentials-list.vue", "suggestion": "Use tokenized reference — never decrypt back to UI; require re-entry to modify. Server-side encryption only.", "impact": "Credentials theft via JS access / stored XSS chains.", "severity": "critical" },
+    { "id": "C2", "category": "Security", "issue": "Test Connection may log plaintext credentials in server access logs.", "where": "credentials-list.vue (test flow)", "suggestion": "Ensure backend redacts credentials in audit/access logs; POST body only.", "impact": "Credential leakage past SSO/VPN boundaries.", "severity": "critical" },
+    { "id": "C3", "category": "UX", "issue": "No unsaved-changes guard on complex forms (Network Scan, Discovery Pattern editor, Agent Installation).", "where": "discovery.vue, workflow-definition-form.vue, agent.vue", "suggestion": "beforeRouteLeave + beforeunload guards with confirm dialog.", "impact": "Users lose 5-10 minutes of editing by accident.", "severity": "critical" },
+    { "id": "C4", "category": "UX", "issue": "Archive vs permanent Delete confusing — users accidentally click Delete on archived rows.", "where": "discovery-agents-list, credential-profile-list", "suggestion": "Use red-tinted Delete button + explicit 'This cannot be undone' modal text.", "impact": "Data loss — credential profiles' Basic Auth cannot be regenerated; agents silently fail.", "severity": "critical" },
+    { "id": "C5", "category": "Security", "issue": "OAuth Redirect URL derived from tenantPreferences.baseUrl — if baseUrl is mutable by non-admin, attacker redirects to external site.", "where": "credentials-list.vue", "suggestion": "Lock baseUrl at API tier; allowlist validation.", "impact": "OAuth account takeover.", "severity": "critical" },
+    { "id": "C6", "category": "Performance", "issue": "List pages fetch 1000 items/page without virtualization; slow render on large tenants.", "where": "workflow-definition list.vue, snmp-custom-properties-list.vue", "suggestion": "Windowed rendering or server pagination 50-100 rows/page.", "impact": "10-15s initial render for large deployments.", "severity": "critical" },
+    { "id": "C7", "category": "UX", "issue": "Bulk error drawer has no 'Retry Failed' action.", "where": "Network Scan, Agent Installation, Poller, Credential Profile lists", "suggestion": "Add Retry Failed button to drawer that re-submits only failed records.", "impact": "Admins must hand-edit or re-run whole bulk op.", "severity": "critical" },
+    { "id": "C8", "category": "A11y", "issue": "Status dots (green/yellow) convey agent active/inactive via color only.", "where": "discovery-agents-list, mobile-agents-list, discovery-poller-config-list", "suggestion": "Add aria-label + shape/text marker.", "impact": "WCAG 2.1 AA failure; keyboard users cannot discern health.", "severity": "critical" },
+    { "id": "R1", "category": "UX", "issue": "Test Connection only accepts manual IP — no 'Test with first IP from range'.", "where": "network-scan form", "suggestion": "Add one-click test against first configured IP.", "impact": "Saves copy-paste during setup.", "severity": "recommended" },
+    { "id": "R2", "category": "UX", "issue": "Schedule drawer has 3 tabs with no indicator of enabled schedules.", "where": "schedule-drawer", "suggestion": "Add dot/badge on enabled tab labels.", "impact": "At-a-glance status.", "severity": "recommended" },
+    { "id": "R3", "category": "UX", "issue": "Agent Installation form toggle shows/hides 13+ fields with no animation.", "where": "agent-network-scan-form", "suggestion": "Add Transition collapse.", "impact": "Professional feel; reduces cognitive load.", "severity": "recommended" },
+    { "id": "R4", "category": "UX", "issue": "Discovery Pattern code editor lacks real-time JSON validation.", "where": "workflow-definition-form.vue", "suggestion": "Enable code-mirror JSON lint mode.", "impact": "Users fix syntax inline instead of after failed save.", "severity": "recommended" },
+    { "id": "R5", "category": "UX", "issue": "SNMP nested drawers (65% + 55%) overlap, context lost.", "where": "snmp-custom-property components", "suggestion": "Use master/detail split-panel inside one drawer.", "impact": "Prevents accidental drawer closes.", "severity": "recommended" },
+    { "id": "R6", "category": "UX", "issue": "Credentials default WMI label (Domain/Username) confuses Linux-heavy shops.", "where": "credentials-list.vue", "suggestion": "Default to SSH for non-WMI tenants or based on OS mix.", "impact": "Reduces onboarding confusion.", "severity": "recommended" },
+    { "id": "R7", "category": "UX", "issue": "Disabled IP Range Type radio (on edit) has no explanatory tooltip.", "where": "network-scan form", "suggestion": "Tooltip: 'Cannot be changed after creation'.", "impact": "Users think it's a bug.", "severity": "recommended" },
+    { "id": "R8", "category": "Performance", "issue": "Tenant preferences refetched every time Configure Discovery drawer opens.", "where": "configure-discovery.vue", "suggestion": "Cache 30s or invalidate on save.", "impact": "Reduces network traffic.", "severity": "recommended" },
+    { "id": "R9", "category": "Performance", "issue": "Search bar has no debounce.", "where": "all list pages", "suggestion": "300ms debounce + client filter for lists < 100.", "impact": "Less backend load.", "severity": "recommended" },
+    { "id": "R10", "category": "Performance", "issue": "KPI cards fetch separately — 3 concurrent requests on page load.", "where": "discovery-agents-list.vue", "suggestion": "Batch to single endpoint.", "impact": "~400ms faster render.", "severity": "recommended" },
+    { "id": "R11", "category": "A11y", "issue": "Copy-to-clipboard tooltip change not announced to screen readers.", "where": "credential-profile-form, credentials-list", "suggestion": "aria-live=polite region or toast.", "impact": "Screen reader users don't get confirmation.", "severity": "recommended" },
+    { "id": "R12", "category": "A11y", "issue": "Row toggle has no row-specific aria-label.", "where": "discovery-pattern list, schedule toggles", "suggestion": "aria-label='Enable scan for {item.name}'.", "impact": "Keyboard users hear 'toggle' without context.", "severity": "recommended" },
+    { "id": "R13", "category": "UX", "issue": "Agent Build Download button has no chevron to indicate dropdown.", "where": "agent-build-list", "suggestion": "Add down chevron icon.", "impact": "Users miss the menu.", "severity": "recommended" },
+    { "id": "R14", "category": "Security", "issue": "Import CSV does not verify file magic number.", "where": "import-csv-batch (linked pages)", "suggestion": "Server-side MIME sniff.", "impact": "Defense in depth.", "severity": "recommended" },
+    { "id": "R15", "category": "UX", "issue": "SNMP OID format client validation may diverge from server.", "where": "snmp forms", "suggestion": "Align rules + help text 'e.g., 1.3.6.1.2.1.1.1.0'.", "impact": "Reduces admin guesswork.", "severity": "recommended" },
+    { "id": "R16", "category": "UX", "issue": "Mobile QR has no Download/Copy action.", "where": "mobile-agents-settings-drawer", "suggestion": "Download + copy-URL buttons.", "impact": "Simplifies multi-device rollout.", "severity": "recommended" },
+    { "id": "R17", "category": "UX", "issue": "Preference confirmation modal is redundant.", "where": "discovery-preference-rule-form", "suggestion": "Remove modal or clarify impact.", "impact": "Reduces modal fatigue.", "severity": "recommended" },
+    { "id": "R18", "category": "UX", "issue": "Disabled Credential Type field has no lock indicator.", "where": "credentials-list form", "suggestion": "Add lock icon.", "impact": "Signals OOB constraint.", "severity": "recommended" },
+    { "id": "R19", "category": "UX", "issue": "Discovery View History drawer at 75% width leaves only 25% for list.", "where": "discovery service completed tab", "suggestion": "55-60% width.", "impact": "Preserves list context.", "severity": "recommended" },
+    { "id": "R20", "category": "UX", "issue": "Delete confirmations don't mention dependencies.", "where": "all pages", "suggestion": "Show 'X scans reference this credential' warnings.", "impact": "Prevents broken downstream scans.", "severity": "recommended" },
+    { "id": "R21", "category": "UX", "issue": "Empty ChromeOS credential list has no CTA.", "where": "chromeos-scan-form", "suggestion": "Empty state with 'Create OAuth credential'.", "impact": "Prevents setup dead-end.", "severity": "recommended" },
+    { "id": "R22", "category": "UX", "issue": "Qualification builder has no group cap.", "where": "qualification builder", "suggestion": "maxAllowedGroups=10 + warning at 8.", "impact": "Prevents hard-to-read patterns.", "severity": "recommended" },
+    { "id": "R23", "category": "Code Quality", "issue": "IP validation duplicated across pages.", "where": "various", "suggestion": "Extract useIPValidation composable.", "impact": "DRY.", "severity": "recommended" },
+    { "id": "R24", "category": "Code Quality", "issue": "Field visibility uses dozens of v-if per form.", "where": "agent-network-scan-form, domain-scan-form", "suggestion": "useFormVisibility composable.", "impact": "Testable visibility.", "severity": "recommended" },
+    { "id": "O1", "category": "UX", "issue": "No keyboard shortcut hint for search.", "where": "all list pages", "suggestion": "'Press / to search' placeholder hint.", "impact": "Power users discover faster.", "severity": "low" },
+    { "id": "O2", "category": "UX", "issue": "Bulk toolbar doesn't show selection count.", "where": "agent-discovery-list, credential-profile-list", "suggestion": "'X selected' badge.", "impact": "Prevents accidental bulk ops.", "severity": "low" },
+    { "id": "O3", "category": "UX", "issue": "Relationship Type uses confirm_remove_item (others use confirm_delete_item).", "where": "asset-relationship-types.vue", "suggestion": "Standardize to confirm_delete_item.", "impact": "Consistency.", "severity": "low" },
+    { "id": "O4", "category": "UX", "issue": "IP Range Location Import/Export/Download buttons all circle-shaped.", "where": "ip-range-location.vue", "suggestion": "Distinct icons or labeled Data dropdown.", "impact": "Discoverability.", "severity": "low" },
+    { "id": "O5", "category": "Polish", "issue": "Discovery Pattern clone does not auto-select the Name field.", "where": "create.vue cloning flow", "suggestion": "Focus + select Name after load.", "impact": "Saves friction.", "severity": "low" },
+    { "id": "O6", "category": "Polish", "issue": "Schedule Last/Next Run times lack relative format.", "where": "schedule-drawer", "suggestion": "Add '2h ago / in 3d'.", "impact": "Readability.", "severity": "low" },
+    { "id": "O7", "category": "Polish", "issue": "Same save-success message for create + update.", "where": "all pages", "suggestion": "'X created' vs 'X updated'.", "impact": "Confidence.", "severity": "low" },
+    { "id": "RR1", "category": "UX", "issue": "Technicians see empty sub-tabs with no guidance.", "where": "various", "suggestion": "Informative empty state.", "impact": "Clarity.", "severity": "recommended" },
+    { "id": "RR2", "category": "Security", "issue": "No field-level permissions on credential reads.", "where": "credential API", "suggestion": "Field-level RBAC.", "impact": "Least-privilege.", "severity": "recommended" },
+    { "id": "RR3", "category": "UX", "issue": "No 'view-only mode' banner when edits disabled.", "where": "Technician read-only", "suggestion": "Yellow banner 'Read-only mode'.", "impact": "Reduces confusion.", "severity": "low" },
+    { "id": "T1", "category": "Testing", "issue": "Cypress smoke coverage gap.", "where": "E2E suite", "suggestion": "Add 22 smoke flows.", "impact": "Regression prevention.", "severity": "recommended" },
+    { "id": "T2", "category": "Testing", "issue": "Playwright multi-tab coverage gap.", "where": "E2E suite", "suggestion": "Discovery + Agent pages.", "impact": "Tab state regressions caught.", "severity": "recommended" },
+    { "id": "T3", "category": "Testing", "issue": "No mock OAuth provider in dev.", "where": "dev harness", "suggestion": "Mock provider for test flows.", "impact": "Automated OAuth test coverage.", "severity": "recommended" },
+    { "id": "T4", "category": "Testing", "issue": "No fixture factory for 9 credential types.", "where": "test fixtures", "suggestion": "Centralized factory.", "impact": "Less test boilerplate.", "severity": "low" },
+    { "id": "T5", "category": "Testing", "issue": "No visual regression on Schedule/Export drawers.", "where": "visual tests", "suggestion": "Playwright visual diffs.", "impact": "Prevents UI regressions.", "severity": "recommended" },
+    { "id": "T6", "category": "Testing", "issue": "No integration test for bulk error flows.", "where": "integration tests", "suggestion": "Add harness.", "impact": "Error paths no longer regress silently.", "severity": "recommended" }
+  ]
+}

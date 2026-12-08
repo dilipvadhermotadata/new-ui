@@ -1,0 +1,60 @@
+// FlotoDrawer teleports its body to <body>, so scoped styles can't reach it.
+// Target the node-config body globally, scoped to the workflow node drawer via
+// :has(.wf-config-header) so other drawers are unaffected. Without this the
+// content stretches (flex-1 / min-h-full) and pushes "Next Node Selection" far
+// below the config with a large empty gap.
+.ant-drawer:has(.wf-config-header) .content-fade-in {
+  flex: none !important;
+  min-height: 0 !important;
+}
+
+// The base drawer reserves `w-11/12` on its title <h5> when there's no afterTitle
+// slot (it leaves ~8%/32px for the default close-X). We hide that X (:closable=false)
+// and render our own boxed close inside the header, so reclaim the FULL title width
+// — otherwise a 32px empty gap sits to the right of the header. Scoped to the node
+// drawer's title h5 (the one containing .wf-config-header); base drawer untouched.
+.ant-drawer h5:has(.wf-config-header) {
+  width: 100% !important;
+}
+
+// Edge-to-edge divider before the Next Node Selection (per target). The node
+// drawer body wrapper has 12px horizontal padding, so the divider had a 12px gap
+// on each side. Break out by exactly that with negative side margins so the line
+// touches both drawer edges. width:auto (block) → fills content box + 24px, no
+// overflow-prone width calc. Teleported body → non-scoped, narrowed via :has.
+.ant-drawer:has(.wf-config-header) .wf-edge-divider.ant-divider {
+  width: auto !important;
+  min-width: 0 !important;
+}
+
+.ant-drawer:has(.wf-config-header) .ant-drawer-body .flex-1.min-h-0.overflow-hidden {
+  padding-right: 0 !important;
+}
+.ant-drawer:has(.wf-config-header) .scrolled-drawer-content {
+  padding-right: 12px;
+}
+
+// MButton renders an Ant .ant-btn (inline-block, fixed height, centred). Restore
+// the original full-width dashed "add first node" row look. Drawer body is
+// teleported to <body>, so this lives here (non-scoped), narrowed to the node drawer.
+.ant-drawer:has(.wf-config-header) .wf-loop-add-first.ant-btn {
+  display: flex !important;
+  width: 100% !important;
+  height: auto !important;
+  justify-content: flex-start;
+  text-align: left;
+  // Match the "Next Step" dashed add box (.wf-nns-row) — same 8px padding so both
+  // boxes have identical height. Ant's default btn padding otherwise differed.
+  padding: 8px !important;
+  // MButton's transparent variant forces `border-color: transparent !important`, so the
+  // dashed border was invisible — force the full border (width + style + colour) back.
+  border: 1px dashed var(--border-color) !important;
+  // White fill (matching the "Next Step" add box) so it reads as a control sitting
+  // ON the grey First-Node section card, not blended into it.
+  background: var(--page-background-color) !important;
+  box-shadow: none;
+
+  > span {
+    display: contents;
+  }
+}

@@ -1,0 +1,84 @@
+// stylelint-disable-next-line
+.width100 {
+  float: left;
+  width: 100%;
+}
+.float-l {
+  float: left;
+}
+.float-r {
+  float: right;
+}
+.border-bot {
+  border-bottom: solid 1px var(--border-color);
+}
+.border-top {
+  border-top: solid 1px var(--border-color);
+}
+.border-right {
+  border-right: solid 1px var(--border-color);
+}
+.border-left {
+  border-left: solid 1px var(--border-color);
+}
+.bordered {
+  border: 1px solid var(--border-color);
+}
+.@{ant-prefix}-position-t-2 {
+  position: relative;
+  top: 2px;
+}
+.col-special-wrap {
+  width: 95%;
+}
+.radius-corner {
+  border-radius: 3px;
+}
+.pos-r {
+  position: relative;
+}
+.bord-r {
+  border-right: solid 1px var(--border-color);
+}
+.radius-full {
+  border-radius: @btn-raidus-full !important;
+}
+& .opacity-mid {
+  opacity: 0.7;
+}
+
+// Pairs a --primary background with auto-contrasting text. --primary-contrast-text is
+// computed per palette in _base-theme-component.vue (see getContrastColor in utils/color.js)
+// so text stays legible whether primary is dark, light, or a saturated mid-tone.
+// Usage in any .less: `.on-primary-bg();`  — sets both background and text together.
+.on-primary-bg() {
+  background-color: var(--primary) !important;
+  color: var(--primary-contrast-text, var(--page-background-color)) !important;
+}
+
+// Class form for use directly in templates.
+.on-primary-bg {
+  .on-primary-bg();
+}
+
+// Same idea for the --primary-alt surface (e.g. nav active items). Uses its own
+// contrast token computed against --primary-alt, not --primary.
+.on-primary-alt-bg() {
+  background-color: var(--primary-alt) !important;
+  color: var(--primary-alt-contrast-text, var(--page-background-color)) !important;
+}
+
+.on-primary-alt-bg {
+  .on-primary-alt-bg();
+}
+
+// For elements that follow the primary-button color (--primary-button-bg is set to the
+// live --primary in _base-theme-component.vue, with --primary-button-text as its contrast).
+.on-primary-button-bg() {
+  background-color: var(--primary-button-bg) !important;
+  color: var(--primary-button-text, var(--page-background-color)) !important;
+}
+
+.on-primary-button-bg {
+  .on-primary-button-bg();
+}

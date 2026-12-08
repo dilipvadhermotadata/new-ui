@@ -1,0 +1,39 @@
+.conversation-action-add-box {
+  .main-action-container > .header-left-group {
+    display: block !important;
+
+    > div:nth-child(2) {
+      border-top: 1px solid var(--border-color);
+      align-items: center !important;
+      padding-top: 4px;
+      padding-inline: 4px;
+    }
+  }
+
+  .border-r {
+    padding: 0 10px;
+    border-width: 2px;
+    border-right: 1px solid var(--border-color);
+  }
+
+  // Stack the custom actions row (attachment / template / "consider as first
+  // response") ABOVE the formatting toolbar and give BOTH the full width, so the
+  // toolbar lays out as one horizontal bar instead of being squeezed beside the
+  // actions and wrapping into a cramped grid.
+  .editor-menu-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    margin-left: 0 !important;
+
+    // `:first-child` (not `div:first-child`) — the actions slot renders a <span>.
+    > :first-child {
+      width: 100%;
+    }
+
+    .editor-toolbar-buttons {
+      margin-left: 0 !important;
+      width: 100%;
+    }
+  }
+}

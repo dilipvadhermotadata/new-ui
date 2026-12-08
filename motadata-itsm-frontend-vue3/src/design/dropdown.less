@@ -1,0 +1,284 @@
+.dropdown-trigger-input {
+  // When class is applied directly on input/affix-wrapper
+  cursor: pointer !important;
+  // This is a read-only dropdown trigger, not an editable field — never show
+  // the text caret or let the displayed value be text-selected.
+  caret-color: transparent !important;
+  user-select: none;
+
+  &.@{ant-prefix}-input-disabled {
+    color: var(--input-text-color) !important;
+    cursor: auto !important;
+    background-color: transparent !important;
+
+    + .@{ant-prefix}-input-suffix {
+      i {
+        cursor: auto;
+      }
+    }
+  }
+
+  &.@{ant-prefix}-input-affix-wrapper-disabled {
+    cursor: auto !important;
+    background-color: transparent !important;
+
+    .@{ant-prefix}-input-suffix {
+      i {
+        cursor: auto;
+      }
+    }
+  }
+
+  input {
+    cursor: pointer !important;
+    caret-color: transparent !important;
+    user-select: none;
+
+    &.@{ant-prefix}-input-disabled {
+      color: var(--input-text-color) !important;
+      cursor: auto !important;
+      background-color: transparent !important;
+
+      + .@{ant-prefix}-input-suffix {
+        i {
+          cursor: auto;
+        }
+      }
+    }
+
+    // Remove blue focus ring
+    &:focus,
+    &:focus-visible {
+      outline: none !important;
+      box-shadow: none !important;
+      border-color: var(--border-color) !important;
+    }
+  }
+
+  .@{ant-prefix}-input-suffix {
+    opacity: 0.25;
+    transition: transform 0.5s ease;
+  }
+
+  &.dropdown-open {
+    .@{ant-prefix}-input-suffix {
+      opacity: 0.45;
+      transform: rotate(180deg) translateY(6px);
+    }
+  }
+}
+
+.dropdown-button {
+  border-radius: 4px; /* matches the 4px project button standard */
+
+  display: inline-flex;
+  column-gap: 8px;
+  align-items: center;
+  padding: 7px 15px;
+  color: var(--neutral-lighter-button-text);
+  cursor: pointer;
+  // background: var(--neutral-lighter-button-bg);
+  border: 1px solid var(--neutral-lighter-button-bg);
+  transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+
+  &:focus-visible {
+    outline: 1px solid var(--neutral-lighter-button-hover-text);
+    outline-offset: 2px;
+  }
+
+  &:hover {
+    color: var(--neutral-lighter-button-hover-text);
+    background: var(--neutral-lighter-button-hover-bg) !important;
+    border-color: var(--neutral-lighter-button-hover-bg);
+    box-shadow: none !important;
+  }
+}
+
+.dropdown-button-primary {
+  display: inline-flex;
+  column-gap: 8px;
+  align-items: center;
+  padding: 7px 15px;
+  color: var(--primary-button-text);
+  cursor: pointer;
+  background: var(--primary-button-bg);
+  border-color: var(--primary-button-bg);
+  border-radius: 4px;
+  transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+
+  &:focus-visible {
+    outline: 1px solid var(--primary-button-hover-bg);
+    outline-offset: 2px;
+  }
+
+  &:hover {
+    color: var(--primary-button-hover-text);
+    background: var(--primary-button-hover-bg);
+    border-color: var(--primary-button-hover-bg);
+  }
+}
+
+.dropdown-picker-menu {
+  border-right: none;
+
+  .@{ant-prefix}-menu-item {
+    padding-left: 0 !important; /* px-0 */
+    padding-right: 0 !important;
+  }
+}
+
+.@{ant-prefix}-select-dropdown {
+  max-width: @picker-popover-max-width;
+  max-height: @picker-popover-max-height;
+  background: var(--page-background-color) !important;
+
+  .@{ant-prefix}-select-tree-treenode-disabled {
+    display: none;
+  }
+
+  &-menu-item.disabled,
+  &-menu-item-disabled {
+    display: none !important  ;
+  }
+
+  &-menu-item-selected {
+    display: none;
+  }
+}
+
+.@{ant-prefix}-dropdown-menu {
+  &-item-disabled {
+    display: none !important;
+  }
+}
+
+.dropdown-selected-items-container {
+  min-height: 60px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+.stage-action {
+  .dropdown-trigger-input {
+    // Target the trigger element directly because the class is applied
+    // on the input element itself (no nested input in DOM)
+    max-width: 250px;
+    padding: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer !important;
+    background-color: var(--neutral-lightest) !important;
+    border: none !important;
+    border-radius: 0.25rem !important;
+
+    &.@{ant-prefix}-input-disabled {
+      color: var(--input-text-color) !important;
+      cursor: auto !important;
+
+      + .@{ant-prefix}-input-suffix {
+        i {
+          cursor: auto;
+        }
+      }
+    }
+
+    &:hover:not(.disabled),
+    &:focus:not(.disabled) {
+      background-color: var(--neutral-lightest) !important;
+      border: none !important;
+    }
+
+    &.dropdown-open {
+      .@{ant-prefix}-input-suffix {
+        opacity: 0.45;
+        transform: rotate(180deg) translateY(6px);
+      }
+    }
+  }
+}
+
+// Global fix for unwanted scrolling when dropdown items are selected
+.@{ant-prefix}-dropdown,
+.@{ant-prefix}-popover,
+.picker-overlay {
+  overscroll-behavior: contain;
+}
+
+// Target only dropdown-related scrollIntoView calls
+.@{ant-prefix}-dropdown *,
+.@{ant-prefix}-popover *,
+.picker-overlay * {
+  scroll-behavior: auto;
+}
+
+.@{ant-prefix}-dropdown-menu,
+.@{ant-prefix}-menu {
+  // overscroll-behavior: contain;
+  scroll-behavior: auto;
+}
+
+.scroll-dropdown-menu-item {
+  scroll-margin: 0;
+}
+
+// // Prevent scroll chaining from dropdown components to parent containers
+// .@{ant-prefix}-dropdown-menu-item,
+// .@{ant-prefix}-menu-item {
+//   overscroll-behavior: contain;
+//   padding: 4px 6px;
+//   line-height: 22px;
+//   color: var(--page-text-color);
+// }
+
+// Ensure FlotoScrollView containers don't get affected by dropdown scrolling
+/* stylelint-disable selector-class-pattern */
+.__panel,
+.__view,
+.__content {
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+}
+/* stylelint-enable selector-class-pattern */
+
+// Remove blue focus ring from dropdown triggers
+.dropdown-multiple-trigger {
+  .trigger {
+    &:focus,
+    &:focus-visible,
+    &:focus-within {
+      outline: none !important;
+      box-shadow: none !important;
+      border-color: var(--border-color) !important;
+    }
+  }
+}
+
+// Remove blue focus ring from dropdown pill triggers
+.dropdown-pill-trigger {
+  &:focus,
+  &:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+    ring: none !important;
+  }
+}
+
+// Specific fix for form containers - only target dropdown-related scroll issues
+.form-container,
+.request-service-scroll-container {
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+}
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-selected {
+  color: var(--page-text-color) !important;
+  background-color: var(--dropdown-background) !important;
+  &:hover {
+    color: var(--page-text-color) !important;
+    background-color: var(--dropdown-hover-bg) !important;
+  }
+}
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item {
+  color: var(--page-text-color);
+}

@@ -1,0 +1,17 @@
+.@{ant-prefix}-divider {
+    // background: @neutral-lighter;
+border-block-start: 1px solid var(--border-color);
+    &.dark-variant {
+        background: @neutral-light;
+    }
+
+    .@{ant-prefix}-divider-with-text,
+    .@{ant-prefix}-divider-with-text-right,
+    .@{ant-prefix}-divider-with-text-left {
+        background: transparent;
+    }
+}
+
+.@{ant-prefix}-divider-horizontal {
+    margin: 1rem 0;
+}

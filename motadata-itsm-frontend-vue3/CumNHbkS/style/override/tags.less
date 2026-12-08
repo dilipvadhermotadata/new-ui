@@ -1,0 +1,62 @@
+.@{ant-prefix}-tag {
+  // Base tag radius — 4px field standard, applied to every tag variant.
+  // MTag applies `.rounded` broadly, so that variant is flattened to 4px
+  // below to match rather than reading as a 10px pill.
+  border-radius: 4px;
+
+  .@{ant-prefix}icon {
+    vertical-align: 0;
+  }
+
+  &.neutral-ligher {
+    color: @neutral-regular;
+  }
+
+  &.default {
+    border: 1px solid @neutral-lighter;
+    color: @neutral-regular;
+  }
+
+  &.rounded {
+    border-radius: 4px;
+  }
+
+  &.dropdown-trigger-tag {
+    color: @neutral-dark;
+    background-color: @pill-background-color;
+    border: 1px solid @pill-border-color;
+    border-radius: 4px;
+    cursor: default;
+    height: 24px;
+    line-height: 22px;
+    .@{ant-prefix}icon {
+      font-size: 16px;
+      margin-left: 10px;
+      color: @neutral-regular;
+    }
+  }
+
+  .@{ant-prefix}icon {
+    font-size: 16px;
+    margin-left: 2px;
+    vertical-align: middle !important;
+  }
+}
+
+.remove-tag {
+  // color: var(--tag-neutral-ligher-color) !important;
+  background: var(--tag-neutral-ligher-bg) !important;
+  border-color: var(--tag-neutral-ligher-border) !important;
+  border: 1px solid @pill-border-color;
+  border-radius: 4px;
+  cursor: default;
+  height: 24px;
+  line-height: 22px;
+}
+
+.@{ant-prefix}-tag-checkable {
+  &.disabled {
+    pointer-events: none;
+    color: rgba(0, 0, 0, 0.25);
+  }
+}

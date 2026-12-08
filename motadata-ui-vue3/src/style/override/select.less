@@ -1,0 +1,45 @@
+.@{ant-prefix}-select {
+  // 4px field standard for the select box (single, multiple and search selects).
+  .@{ant-prefix}-select-selector {
+    border-radius: 4px !important;
+  }
+
+  &-selection {
+    border-color: @input-border-color;
+
+    &-disabled:hover {
+      border-color: transparent !important;
+    }
+  }
+
+  &-selection--multiple {
+    .@{ant-prefix}-select-selection__choice__remove {
+      top: calc(50% - 11px)
+    }
+  }
+
+  &-selection__choice {
+    min-height: 26px;
+  }
+
+  .@{ant-prefix}-select-arrow {
+    right: 11px !important;
+  }
+
+  &-clear-icon {
+    color: rgba(0, 0, 0, 0.25);
+  }
+
+  &-disabled &-selection--multiple &-selection__choice {
+    color: @disabled-color
+  }
+
+  &-disabled &-selection {
+    cursor: auto;
+  }
+}
+
+// 4px standard for the select popup (options list). Colours/shadow stay per-app.
+.@{ant-prefix}-select-dropdown {
+  border-radius: 4px;
+}

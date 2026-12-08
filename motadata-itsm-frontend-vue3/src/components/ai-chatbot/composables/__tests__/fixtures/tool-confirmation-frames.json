@@ -1,0 +1,1273 @@
+{
+  "team": {
+    "pause": [
+      {
+        "created_at": 1790803431,
+        "event": "TeamRunStarted",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790803431,
+        "event": "TeamModelRequestStarted",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790803431,
+        "event": "TeamModelRequestCompleted",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      {
+        "created_at": 1790803431,
+        "event": "TeamToolCallStarted",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "tool": {
+          "tool_call_id": "call_delegate_task_to_member",
+          "tool_name": "delegate_task_to_member",
+          "tool_args": {
+            "member_id": "member",
+            "task": "reply"
+          },
+          "tool_call_error": null,
+          "result": null,
+          "metrics": null,
+          "child_run_id": null,
+          "stop_after_tool_call": false,
+          "created_at": 1790803431,
+          "requires_confirmation": null,
+          "confirmed": null,
+          "confirmation_note": null,
+          "requires_user_input": null,
+          "user_input_schema": null,
+          "user_feedback_schema": null,
+          "answered": null,
+          "external_execution_required": null,
+          "external_execution_silent": null,
+          "approval_type": null,
+          "approval_id": null
+        }
+      },
+      {
+        "created_at": 1790803431,
+        "event": "RunStarted",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790803431,
+        "event": "ModelRequestStarted",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790803431,
+        "event": "ModelRequestCompleted",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      {
+        "created_at": 1790803431,
+        "event": "RunContentCompleted",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0
+      },
+      {
+        "created_at": 1790803431,
+        "event": "TeamToolCallCompleted",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "content": "delegate_task_to_member(member_id=member, task=reply) completed in 0.0005s. ",
+        "tool": {
+          "tool_call_id": "call_delegate_task_to_member",
+          "tool_name": "delegate_task_to_member",
+          "tool_args": {
+            "member_id": "member",
+            "task": "reply"
+          },
+          "tool_call_error": false,
+          "result": "Member 'Request Specialist' requires human input before continuing.",
+          "metrics": {
+            "start_time": 1790803431.656637,
+            "end_time": 1790803431.6571724,
+            "duration": 0.0005355620014597662
+          },
+          "child_run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+          "stop_after_tool_call": false,
+          "created_at": 1790803431,
+          "requires_confirmation": null,
+          "confirmed": null,
+          "confirmation_note": null,
+          "requires_user_input": null,
+          "user_input_schema": null,
+          "user_feedback_schema": null,
+          "answered": null,
+          "external_execution_required": null,
+          "external_execution_silent": null,
+          "approval_type": null,
+          "approval_id": null
+        }
+      },
+      {
+        "created_at": 1790803431,
+        "event": "TeamRunPaused",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "content": "I have tools to execute, but I need confirmation.",
+        "tools": [
+          {
+            "tool_call_id": "call_delegate_task_to_member",
+            "tool_name": "delegate_task_to_member",
+            "tool_args": {
+              "member_id": "member",
+              "task": "reply"
+            },
+            "tool_call_error": false,
+            "result": "Member 'Request Specialist' requires human input before continuing.",
+            "metrics": {
+              "start_time": 1790803431.656637,
+              "end_time": 1790803431.6571724,
+              "duration": 0.0005355620014597662
+            },
+            "child_run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+            "stop_after_tool_call": false,
+            "created_at": 1790803431,
+            "requires_confirmation": null,
+            "confirmed": null,
+            "confirmation_note": null,
+            "requires_user_input": null,
+            "user_input_schema": null,
+            "user_feedback_schema": null,
+            "answered": null,
+            "external_execution_required": null,
+            "external_execution_silent": null,
+            "approval_type": null,
+            "approval_id": null
+          }
+        ],
+        "requirements": [
+          {
+            "id": "42c51701-fc63-441c-9657-ad33ea5d3389",
+            "created_at": "2026-09-30T21:23:51.656322+00:00",
+            "member_agent_id": "member",
+            "member_agent_name": "Request Specialist",
+            "member_run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+            "tool_execution": {
+              "tool_call_id": "call_reply_to_requester",
+              "tool_name": "reply_to_requester",
+              "tool_args": {
+                "text": "Hello requester"
+              },
+              "tool_call_error": null,
+              "result": null,
+              "metrics": null,
+              "child_run_id": null,
+              "stop_after_tool_call": false,
+              "created_at": 1790803431,
+              "requires_confirmation": true,
+              "confirmed": null,
+              "confirmation_note": null,
+              "requires_user_input": null,
+              "user_input_schema": null,
+              "user_feedback_schema": null,
+              "answered": null,
+              "external_execution_required": null,
+              "external_execution_silent": null,
+              "approval_type": null,
+              "approval_id": null
+            }
+          }
+        ]
+      }
+    ],
+    "continue": [
+      {
+        "created_at": 1790803431,
+        "event": "RunContinued",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0
+      },
+      {
+        "created_at": 1790803431,
+        "event": "ToolCallStarted",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "tool": {
+          "tool_call_id": "call_reply_to_requester",
+          "tool_name": "reply_to_requester",
+          "tool_args": {
+            "text": "Hello requester"
+          },
+          "tool_call_error": null,
+          "result": null,
+          "metrics": null,
+          "child_run_id": null,
+          "stop_after_tool_call": false,
+          "created_at": 1790803431,
+          "requires_confirmation": true,
+          "confirmed": true,
+          "confirmation_note": null,
+          "requires_user_input": null,
+          "user_input_schema": null,
+          "user_feedback_schema": null,
+          "answered": null,
+          "external_execution_required": null,
+          "external_execution_silent": null,
+          "approval_type": null,
+          "approval_id": null
+        }
+      },
+      {
+        "created_at": 1790803431,
+        "event": "ToolCallCompleted",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "content": "reply_to_requester(text=Hello requester) completed in 0.0003s. ",
+        "tool": {
+          "tool_call_id": "call_reply_to_requester",
+          "tool_name": "reply_to_requester",
+          "tool_args": {
+            "text": "Hello requester"
+          },
+          "tool_call_error": false,
+          "result": "sent: Hello requester",
+          "metrics": null,
+          "child_run_id": null,
+          "stop_after_tool_call": false,
+          "created_at": 1790803431,
+          "requires_confirmation": true,
+          "confirmed": true,
+          "confirmation_note": null,
+          "requires_user_input": null,
+          "user_input_schema": null,
+          "user_feedback_schema": null,
+          "answered": null,
+          "external_execution_required": null,
+          "external_execution_silent": null,
+          "approval_type": null,
+          "approval_id": null
+        }
+      },
+      {
+        "created_at": 1790803431,
+        "event": "ModelRequestStarted",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790803431,
+        "event": "ModelRequestCompleted",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "time_to_first_token": 3.0494004022330046e-5,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      {
+        "created_at": 1790803431,
+        "event": "RunContentCompleted",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0
+      },
+      {
+        "created_at": 1790803431,
+        "event": "RunCompleted",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "content": "Done: sent: Hello requester",
+        "content_type": "str",
+        "session_state": {
+          "current_user_id": "user",
+          "current_session_id": "session",
+          "current_run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47"
+        },
+        "metrics": {
+          "time_to_first_token": 0.0017141650023404509,
+          "duration": 0.002086387001327239,
+          "details": {
+            "model": [
+              {
+                "id": "gpt-4o-mini",
+                "provider": "OpenAI Chat"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "created_at": 1790803431,
+        "event": "TeamRunContinued",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0
+      },
+      {
+        "created_at": 1790803431,
+        "event": "TeamModelRequestStarted",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790803431,
+        "event": "TeamRunContent",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "content": "Done: Member results after human-in-the-loop resolution:\n[Request Specialist]: Done: sent: Hello requester",
+        "content_type": "str",
+        "reasoning_content": ""
+      },
+      {
+        "created_at": 1790803431,
+        "event": "TeamModelRequestCompleted",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "time_to_first_token": 3.6441000702325255e-5,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      {
+        "created_at": 1790803431,
+        "event": "TeamRunContentCompleted",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0
+      },
+      {
+        "created_at": 1790803431,
+        "event": "TeamRunCompleted",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "content": "Done: Member results after human-in-the-loop resolution:\n[Request Specialist]: Done: sent: Hello requester",
+        "content_type": "str",
+        "session_state": {},
+        "member_responses": [
+          {
+            "run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+            "agent_id": "member",
+            "agent_name": "Request Specialist",
+            "session_id": "session",
+            "parent_run_id": "run",
+            "user_id": "user",
+            "content": "Done: sent: Hello requester",
+            "content_type": "str",
+            "model": "gpt-4o-mini",
+            "model_provider": "OpenAI",
+            "session_state": {
+              "current_user_id": "user",
+              "current_session_id": "session",
+              "current_run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47"
+            },
+            "created_at": 1790803431,
+            "status": "COMPLETED",
+            "metrics": {
+              "time_to_first_token": 0.0017141650023404509,
+              "duration": 0.002086387001327239,
+              "details": {
+                "model": [
+                  {
+                    "id": "gpt-4o-mini",
+                    "provider": "OpenAI Chat"
+                  }
+                ]
+              }
+            },
+            "tools": [
+              {
+                "tool_call_id": "call_reply_to_requester",
+                "tool_name": "reply_to_requester",
+                "tool_args": {
+                  "text": "Hello requester"
+                },
+                "tool_call_error": false,
+                "result": "sent: Hello requester",
+                "metrics": null,
+                "child_run_id": null,
+                "stop_after_tool_call": false,
+                "created_at": 1790803431,
+                "requires_confirmation": false,
+                "confirmed": true,
+                "confirmation_note": null,
+                "requires_user_input": null,
+                "user_input_schema": null,
+                "user_feedback_schema": null,
+                "answered": null,
+                "external_execution_required": null,
+                "external_execution_silent": null,
+                "approval_type": null,
+                "approval_id": null
+              }
+            ],
+            "requirements": [
+              {
+                "id": "42c51701-fc63-441c-9657-ad33ea5d3389",
+                "created_at": "2026-09-30T21:23:51.656322+00:00",
+                "confirmation": true,
+                "member_agent_id": "member",
+                "member_agent_name": "Request Specialist",
+                "member_run_id": "2cc73b3b-2265-431c-adaa-b195a8b67e47",
+                "tool_execution": {
+                  "tool_call_id": "call_reply_to_requester",
+                  "tool_name": "reply_to_requester",
+                  "tool_args": {
+                    "text": "Hello requester"
+                  },
+                  "tool_call_error": false,
+                  "result": "sent: Hello requester",
+                  "metrics": null,
+                  "child_run_id": null,
+                  "stop_after_tool_call": false,
+                  "created_at": 1790803431,
+                  "requires_confirmation": false,
+                  "confirmed": true,
+                  "confirmation_note": null,
+                  "requires_user_input": null,
+                  "user_input_schema": null,
+                  "user_feedback_schema": null,
+                  "answered": null,
+                  "external_execution_required": null,
+                  "external_execution_silent": null,
+                  "approval_type": null,
+                  "approval_id": null
+                }
+              }
+            ],
+            "input": {
+              "input_content": "reply"
+            }
+          }
+        ],
+        "metrics": {
+          "time_to_first_token": 0.010637024999596179,
+          "duration": 0.016486411994264927,
+          "details": {
+            "model": [
+              {
+                "id": "gpt-4o-mini",
+                "provider": "OpenAI Chat"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "agent": {
+    "pause": [
+      {
+        "created_at": 1790803431,
+        "event": "RunStarted",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790803431,
+        "event": "ModelRequestStarted",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790803431,
+        "event": "ModelRequestCompleted",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      {
+        "created_at": 1790803431,
+        "event": "RunContentCompleted",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0
+      },
+      {
+        "created_at": 1790803431,
+        "event": "RunPaused",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "content": "I have tools to execute, but I need confirmation.",
+        "tools": [
+          {
+            "tool_call_id": "call_reply_to_requester",
+            "tool_name": "reply_to_requester",
+            "tool_args": {
+              "text": "Hello requester"
+            },
+            "tool_call_error": null,
+            "result": null,
+            "metrics": null,
+            "child_run_id": null,
+            "stop_after_tool_call": false,
+            "created_at": 1790803431,
+            "requires_confirmation": true,
+            "confirmed": null,
+            "confirmation_note": null,
+            "requires_user_input": null,
+            "user_input_schema": null,
+            "user_feedback_schema": null,
+            "answered": null,
+            "external_execution_required": null,
+            "external_execution_silent": null,
+            "approval_type": null,
+            "approval_id": null
+          }
+        ],
+        "requirements": [
+          {
+            "id": "a5c0247c-8f57-4af1-9b49-078e3af0134b",
+            "created_at": "2026-09-30T21:23:51.676649+00:00",
+            "tool_execution": {
+              "tool_call_id": "call_reply_to_requester",
+              "tool_name": "reply_to_requester",
+              "tool_args": {
+                "text": "Hello requester"
+              },
+              "tool_call_error": null,
+              "result": null,
+              "metrics": null,
+              "child_run_id": null,
+              "stop_after_tool_call": false,
+              "created_at": 1790803431,
+              "requires_confirmation": true,
+              "confirmed": null,
+              "confirmation_note": null,
+              "requires_user_input": null,
+              "user_input_schema": null,
+              "user_feedback_schema": null,
+              "answered": null,
+              "external_execution_required": null,
+              "external_execution_silent": null,
+              "approval_type": null,
+              "approval_id": null
+            }
+          }
+        ]
+      }
+    ],
+    "continue": [
+      {
+        "created_at": 1790803431,
+        "event": "RunContinued",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0
+      },
+      {
+        "created_at": 1790803431,
+        "event": "ToolCallStarted",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "tool": {
+          "tool_call_id": "call_reply_to_requester",
+          "tool_name": "reply_to_requester",
+          "tool_args": {
+            "text": "Hello requester"
+          },
+          "tool_call_error": null,
+          "result": null,
+          "metrics": null,
+          "child_run_id": null,
+          "stop_after_tool_call": false,
+          "created_at": 1790803431,
+          "requires_confirmation": true,
+          "confirmed": true,
+          "confirmation_note": null,
+          "requires_user_input": null,
+          "user_input_schema": null,
+          "user_feedback_schema": null,
+          "answered": null,
+          "external_execution_required": null,
+          "external_execution_silent": null,
+          "approval_type": null,
+          "approval_id": null
+        }
+      },
+      {
+        "created_at": 1790803431,
+        "event": "ToolCallCompleted",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "content": "reply_to_requester(text=Hello requester) completed in 0.0002s. ",
+        "tool": {
+          "tool_call_id": "call_reply_to_requester",
+          "tool_name": "reply_to_requester",
+          "tool_args": {
+            "text": "Hello requester"
+          },
+          "tool_call_error": false,
+          "result": "sent: Hello requester",
+          "metrics": null,
+          "child_run_id": null,
+          "stop_after_tool_call": false,
+          "created_at": 1790803431,
+          "requires_confirmation": true,
+          "confirmed": true,
+          "confirmation_note": null,
+          "requires_user_input": null,
+          "user_input_schema": null,
+          "user_feedback_schema": null,
+          "answered": null,
+          "external_execution_required": null,
+          "external_execution_silent": null,
+          "approval_type": null,
+          "approval_id": null
+        }
+      },
+      {
+        "created_at": 1790803431,
+        "event": "ModelRequestStarted",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790803431,
+        "event": "RunContent",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "content": "Done: sent: Hello requester",
+        "workflow_agent": false,
+        "content_type": "str",
+        "reasoning_content": ""
+      },
+      {
+        "created_at": 1790803431,
+        "event": "ModelRequestCompleted",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "time_to_first_token": 2.300799678778276e-5,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      {
+        "created_at": 1790803431,
+        "event": "RunContentCompleted",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0
+      },
+      {
+        "created_at": 1790803431,
+        "event": "RunCompleted",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "content": "Done: sent: Hello requester",
+        "content_type": "str",
+        "session_state": {},
+        "metrics": {
+          "time_to_first_token": 0.0010615639985189773,
+          "duration": 0.0015497040003538132,
+          "details": {
+            "model": [
+              {
+                "id": "gpt-4o-mini",
+                "provider": "OpenAI Chat"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "ask_user_team": {
+    "pause": [
+      {
+        "created_at": 1790804490,
+        "event": "TeamRunStarted",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790804490,
+        "event": "TeamModelRequestStarted",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790804490,
+        "event": "TeamModelRequestCompleted",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      {
+        "created_at": 1790804490,
+        "event": "TeamToolCallStarted",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "tool": {
+          "tool_call_id": "call_delegate_task_to_member",
+          "tool_name": "delegate_task_to_member",
+          "tool_args": {
+            "member_id": "member",
+            "task": "ask"
+          },
+          "tool_call_error": null,
+          "result": null,
+          "metrics": null,
+          "child_run_id": null,
+          "stop_after_tool_call": false,
+          "created_at": 1790804490,
+          "requires_confirmation": null,
+          "confirmed": null,
+          "confirmation_note": null,
+          "requires_user_input": null,
+          "user_input_schema": null,
+          "user_feedback_schema": null,
+          "answered": null,
+          "external_execution_required": null,
+          "external_execution_silent": null,
+          "approval_type": null,
+          "approval_id": null
+        }
+      },
+      {
+        "created_at": 1790804490,
+        "event": "RunStarted",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "894e1f68-ca53-4878-b793-909ca46a0777",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790804490,
+        "event": "ModelRequestStarted",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "894e1f68-ca53-4878-b793-909ca46a0777",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790804490,
+        "event": "ModelRequestCompleted",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "894e1f68-ca53-4878-b793-909ca46a0777",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      {
+        "created_at": 1790804490,
+        "event": "RunContentCompleted",
+        "agent_id": "member",
+        "agent_name": "Request Specialist",
+        "run_id": "894e1f68-ca53-4878-b793-909ca46a0777",
+        "parent_run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0
+      },
+      {
+        "created_at": 1790804490,
+        "event": "TeamToolCallCompleted",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "content": "delegate_task_to_member(member_id=member, task=ask) completed in 0.0003s. ",
+        "tool": {
+          "tool_call_id": "call_delegate_task_to_member",
+          "tool_name": "delegate_task_to_member",
+          "tool_args": {
+            "member_id": "member",
+            "task": "ask"
+          },
+          "tool_call_error": false,
+          "result": "Member 'Request Specialist' requires human input before continuing.",
+          "metrics": {
+            "start_time": 1790804490.3907244,
+            "end_time": 1790804490.3910682,
+            "duration": 0.0003437310006120242
+          },
+          "child_run_id": "894e1f68-ca53-4878-b793-909ca46a0777",
+          "stop_after_tool_call": false,
+          "created_at": 1790804490,
+          "requires_confirmation": null,
+          "confirmed": null,
+          "confirmation_note": null,
+          "requires_user_input": null,
+          "user_input_schema": null,
+          "user_feedback_schema": null,
+          "answered": null,
+          "external_execution_required": null,
+          "external_execution_silent": null,
+          "approval_type": null,
+          "approval_id": null
+        }
+      },
+      {
+        "created_at": 1790804490,
+        "event": "TeamRunPaused",
+        "team_id": "team",
+        "team_name": "Support",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "content": "I have tools to execute, but I need user input.",
+        "tools": [
+          {
+            "tool_call_id": "call_delegate_task_to_member",
+            "tool_name": "delegate_task_to_member",
+            "tool_args": {
+              "member_id": "member",
+              "task": "ask"
+            },
+            "tool_call_error": false,
+            "result": "Member 'Request Specialist' requires human input before continuing.",
+            "metrics": {
+              "start_time": 1790804490.3907244,
+              "end_time": 1790804490.3910682,
+              "duration": 0.0003437310006120242
+            },
+            "child_run_id": "894e1f68-ca53-4878-b793-909ca46a0777",
+            "stop_after_tool_call": false,
+            "created_at": 1790804490,
+            "requires_confirmation": null,
+            "confirmed": null,
+            "confirmation_note": null,
+            "requires_user_input": null,
+            "user_input_schema": null,
+            "user_feedback_schema": null,
+            "answered": null,
+            "external_execution_required": null,
+            "external_execution_silent": null,
+            "approval_type": null,
+            "approval_id": null
+          }
+        ],
+        "requirements": [
+          {
+            "id": "8cd21e61-2a81-47a3-9df8-d79233ec0068",
+            "created_at": "2026-09-30T21:41:30.390419+00:00",
+            "member_agent_id": "member",
+            "member_agent_name": "Request Specialist",
+            "member_run_id": "894e1f68-ca53-4878-b793-909ca46a0777",
+            "tool_execution": {
+              "tool_call_id": "call_ask_user",
+              "tool_name": "ask_user",
+              "tool_args": {
+                "questions": [
+                  {
+                    "question": "Which priority should the ticket get?",
+                    "header": "Priority",
+                    "options": [
+                      {
+                        "label": "High"
+                      },
+                      {
+                        "label": "Low"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "tool_call_error": null,
+              "result": null,
+              "metrics": null,
+              "child_run_id": null,
+              "stop_after_tool_call": false,
+              "created_at": 1790804490,
+              "requires_confirmation": null,
+              "confirmed": null,
+              "confirmation_note": null,
+              "requires_user_input": true,
+              "user_input_schema": null,
+              "user_feedback_schema": [
+                {
+                  "question": "Which priority should the ticket get?",
+                  "header": "Priority",
+                  "multi_select": false,
+                  "selected_options": null,
+                  "options": [
+                    {
+                      "label": "High",
+                      "description": null,
+                      "selected": false
+                    },
+                    {
+                      "label": "Low",
+                      "description": null,
+                      "selected": false
+                    }
+                  ]
+                }
+              ],
+              "answered": null,
+              "external_execution_required": null,
+              "external_execution_silent": null,
+              "approval_type": null,
+              "approval_id": null
+            },
+            "user_feedback_schema": [
+              {
+                "question": "Which priority should the ticket get?",
+                "header": "Priority",
+                "multi_select": false,
+                "selected_options": null,
+                "options": [
+                  {
+                    "label": "High",
+                    "description": null,
+                    "selected": false
+                  },
+                  {
+                    "label": "Low",
+                    "description": null,
+                    "selected": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "get_user_input_agent": {
+    "pause": [
+      {
+        "created_at": 1790804490,
+        "event": "RunStarted",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790804490,
+        "event": "ModelRequestStarted",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI"
+      },
+      {
+        "created_at": 1790804490,
+        "event": "ModelRequestCompleted",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "model": "gpt-4o-mini",
+        "model_provider": "OpenAI",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      {
+        "created_at": 1790804490,
+        "event": "RunContentCompleted",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0
+      },
+      {
+        "created_at": 1790804490,
+        "event": "RunPaused",
+        "agent_id": "agent",
+        "run_id": "run",
+        "session_id": "session",
+        "nested_depth": 0,
+        "content": "I have tools to execute, but I need user input.",
+        "tools": [
+          {
+            "tool_call_id": "call_get_user_input",
+            "tool_name": "get_user_input",
+            "tool_args": {
+              "user_input_fields": [
+                {
+                  "field_name": "email",
+                  "field_type": "str",
+                  "field_description": "Your email"
+                }
+              ]
+            },
+            "tool_call_error": null,
+            "result": null,
+            "metrics": null,
+            "child_run_id": null,
+            "stop_after_tool_call": false,
+            "created_at": 1790804490,
+            "requires_confirmation": null,
+            "confirmed": null,
+            "confirmation_note": null,
+            "requires_user_input": true,
+            "user_input_schema": [
+              {
+                "name": "email",
+                "field_type": "str",
+                "description": "Your email",
+                "value": null
+              }
+            ],
+            "user_feedback_schema": null,
+            "answered": null,
+            "external_execution_required": null,
+            "external_execution_silent": null,
+            "approval_type": null,
+            "approval_id": null
+          }
+        ],
+        "requirements": [
+          {
+            "id": "030448cb-ca4b-452a-a45c-53df4f0bba03",
+            "created_at": "2026-09-30T21:41:30.395904+00:00",
+            "tool_execution": {
+              "tool_call_id": "call_get_user_input",
+              "tool_name": "get_user_input",
+              "tool_args": {
+                "user_input_fields": [
+                  {
+                    "field_name": "email",
+                    "field_type": "str",
+                    "field_description": "Your email"
+                  }
+                ]
+              },
+              "tool_call_error": null,
+              "result": null,
+              "metrics": null,
+              "child_run_id": null,
+              "stop_after_tool_call": false,
+              "created_at": 1790804490,
+              "requires_confirmation": null,
+              "confirmed": null,
+              "confirmation_note": null,
+              "requires_user_input": true,
+              "user_input_schema": [
+                {
+                  "name": "email",
+                  "field_type": "str",
+                  "description": "Your email",
+                  "value": null
+                }
+              ],
+              "user_feedback_schema": null,
+              "answered": null,
+              "external_execution_required": null,
+              "external_execution_silent": null,
+              "approval_type": null,
+              "approval_id": null
+            },
+            "user_input_schema": [
+              {
+                "name": "email",
+                "field_type": "str",
+                "description": "Your email",
+                "value": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

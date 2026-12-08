@@ -1,0 +1,1081 @@
+{
+  "name": "Support Portal (End-User)",
+  "stats": { "pages": 23, "features": 246, "tests": 271, "improvements": 42 },
+  "pg": [
+    { "id": "landing-self-service", "name": "Landing & Self-Service", "icon": "&#127968;", "color": "var(--ac)" },
+    { "id": "my-requests", "name": "My Requests", "icon": "&#128221;", "color": "var(--ac)" },
+    { "id": "my-approvals", "name": "My Approvals", "icon": "&#9989;", "color": "var(--ac)" },
+    { "id": "my-tasks", "name": "My Tasks", "icon": "&#128203;", "color": "var(--ac)" },
+    { "id": "my-changes", "name": "My Changes", "icon": "&#128260;", "color": "var(--ac)" },
+    { "id": "my-assets", "name": "My Assets & CIs", "icon": "&#128187;", "color": "var(--ac)" },
+    { "id": "service-catalog", "name": "Service Catalog", "icon": "&#128722;", "color": "var(--ac)" },
+    { "id": "knowledge", "name": "Knowledge Base", "icon": "&#128218;", "color": "var(--ac)" },
+    { "id": "misc", "name": "Misc & Side", "icon": "&#128172;", "color": "var(--ac)" },
+    { "id": "project", "name": "Project (cross-module)", "icon": "&#128200;", "color": "var(--ac)" }
+  ],
+  "features": [
+    {
+      "id": "landing",
+      "title": "Landing (Home)",
+      "icon": "&#127968;",
+      "group": "landing-self-service",
+      "route": "/support-portal",
+      "groups": [
+        {
+          "name": "Page Layout & Banner",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "View the landing wrapped in FlotoModule + SupportPortalLayout. The page is public so guests can access without login; permission-checked routes redirect to /404 or upgrade-plan when license/config is missing." },
+            { "tag": "HEADER", "text": "View the welcome banner (50% page height, min 250px) with the configured background image (brandingStore.supportPortalBackground or default support-portal-banner.png), centered." },
+            { "tag": "HEADER", "text": "View the greeting message rendered as raw HTML from branding.greetingMessage (admin-customizable rich text). Centered, 2rem font, white." },
+            { "tag": "TOOLBAR", "text": "View the KB search input (auto-focused, 350px min width, large size, magnifier suffix icon) — only visible when allowRequesterToAccessKB is true. Placeholder: 'How can we help you?'" },
+            { "tag": "TOOLBAR", "text": "Press Enter inside the search input to navigate to support-portal.all-articles with the search keyword passed in state.keyword — KB list opens pre-filtered." }
+          ]
+        },
+        {
+          "name": "Quick Action Cards",
+          "items": [
+            { "tag": "HEADER", "text": "View a row of quick-action cards floating below the banner (negative top margin -60px), responsive, wrapping on smaller screens. Each card: 290px min width, neutral border, padded icon + title + tagline." },
+            { "tag": "HEADER", "text": "'New Incident' card — visible if user is logged in and allowRequesterToCreateIncidents is true, OR user is guest and allowGuestToCreateIncident is true. Icon: ticket-alt. Click navigates to support-portal.create-request." },
+            { "tag": "HEADER", "text": "'Request Service' card — visible if logged in + allowRequesterToAccessServiceRequest, OR guest + allowGuestToRequestForService. Icon: shopping-cart. Click navigates to support-portal.service-list." },
+            { "tag": "HEADER", "text": "'AD Self-Service' card — only visible to guests (not logged-in users) when selfServiceSetting is enabled. Icon: ad-self-service, tagline: 'Reset your password'. Click navigates to support-portal.self-service." },
+            { "tag": "HEADER", "text": "'Knowledge' card — visible when allowRequesterToAccessKB is true (regardless of login). Icon: knowledge. Click navigates to support-portal.all-articles." }
+          ]
+        },
+        {
+          "name": "Security Question Configuration Alert",
+          "items": [
+            { "tag": "HEADER", "text": "View an info MAlert banner at the top of the content area when the logged-in user has displaySecurityPopup=true and self-service is configured. Body shows a 'Configure Security Question Answer' link that opens SecurityQuestionAnswerDrawer." },
+            { "tag": "DRAWER", "text": "Click the link to open SecurityQuestionAnswerDrawer — drawer slides in for the user to set up security Q&A answers used for AD Self-Service password recovery. On save, alert refreshes the user profile." },
+            { "tag": "MODAL", "text": "Close the alert via its X button — the page calls updateUserProfileApi({ displaySecurityPopup: false }) so the alert never reappears for that user." }
+          ]
+        },
+        {
+          "name": "Favorite Service Catalog Cards (logged-in only)",
+          "items": [
+            { "tag": "DETAIL", "text": "View a row of 'Favorite Service Catalog' tiles when logged in + hasServiceCatalog license + allowRequesterToAccessServiceRequest + favoriteServiceCalatog.length > 0. Loaded from getServiceCatalogsApi with favouriteItems(SERVICE_CATALOG)." },
+            { "tag": "DETAIL", "text": "Each favorite tile shows the service image (35x35), name (with tooltip on overflow), and category name. Click navigates to support-portal.request-service for that service id." },
+            { "tag": "DETAIL", "text": "Card width adapts to favorite count: ≤3 items = 33.33% each, 4 items = 25%, more = 20%." }
+          ]
+        },
+        {
+          "name": "My Open Requests Card (logged-in only)",
+          "items": [
+            { "tag": "DETAIL", "text": "View 'My Open Request(s)' card on the left when hasRequestModule (REQUEST license). Header shows 'My Open Request(s) <count>' badge and a view-more icon link to /support-portal/request." },
+            { "tag": "DETAIL", "text": "Card body fetches latest 5 open requests via getMyRequestsApi filtered to statusId in 'Open'. Each row shows the request info via RequestItem. Empty state shows FlotoNoData size='small'." },
+            { "tag": "DETAIL", "text": "Card spans 6/12 columns when allowRequesterToAccessMyApprovals is also enabled (so two columns side-by-side); otherwise full 12/12." }
+          ]
+        },
+        {
+          "name": "Pending Approvals Card (logged-in only)",
+          "items": [
+            { "tag": "DETAIL", "text": "View 'Pending Approval(s)' card alongside My Open Requests when allowRequesterToAccessMyApprovals is true. Header shows 'Pending Approval(s) <count>' badge and a view-more icon link to /support-portal/my-approval." },
+            { "tag": "DETAIL", "text": "Card body fetches first 3 pending approvals via getMyApprovalsApi with approverStatus=pending. Each row uses PendignApprovalItem and supports inline approve/reject (subject to approvalSettings)." },
+            { "tag": "DETAIL", "text": "Empty state shows FlotoNoData size='small'." }
+          ]
+        },
+        {
+          "name": "My Assets / My CI Cards",
+          "items": [
+            { "tag": "DETAIL", "text": "View 'My Assets' card below requests when allowReqToAccessMyAsset is on AND ASSET license is available. Card uses MyAssetsCard (module=ASSET) showing recent assets owned by the user." },
+            { "tag": "DETAIL", "text": "View 'My CI' card below assets when allowReqToAccessMyCi is on AND CMDB license is available. Card uses MyAssetsCard with module-name='CMDB'." }
+          ]
+        },
+        {
+          "name": "Sidebar (Announcements / Most-Read / Contact)",
+          "items": [
+            { "tag": "SIDEBAR", "text": "Sidebar visible on the right (3/12 cols when logged in, 12/12 stacked when guest) when at least one of: announcements present, most-read articles present, or branding has email/phone." },
+            { "tag": "SIDEBAR", "text": "'Announcement(s)' card lists up to 4 latest announcements from getAnnouncementForRequesterApi (5 fetched). Each row shows month/date 'time-box', title (clickable → opens drawer), and creator avatar + name." },
+            { "tag": "DRAWER", "text": "Click an announcement to open FlotoDrawer (icon: bullhorn) with AnnouncementView inside. Bottom action: 'Close' button." },
+            { "tag": "SIDEBAR", "text": "'Most Read' articles card shows top 5 most-read KB articles from knowledgeAnalyticsApi. Visible only when allowRequesterToAccessKB is true." },
+            { "tag": "SIDEBAR", "text": "Each most-read row links to support-portal.read for that article. Card header has a view-more icon linking to /support-portal/knowledge." },
+            { "tag": "SIDEBAR", "text": "'Contact Us' card visible when branding.email OR branding.contactNumber is configured. Shows phone (icon: phone, tel: link) and/or email (icon: envelope, mailto: link)." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "self-service",
+      "title": "AD Self-Service (Validate User)",
+      "icon": "&#128272;",
+      "group": "landing-self-service",
+      "route": "/support-portal/self-service",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "NAV", "text": "View page in FlotoFixedView with FlotoPageHeader titled 'Active Directory Self Service' with a back link to landing." },
+          { "tag": "FORM", "text": "Fill in 'Email or Logon' input (id: email, prefix icon: envelope, required). The validation label is 'Email or Logon'; placeholder same." },
+          { "tag": "FORM", "text": "Click 'Reset Password' button (outlined, type=submit) — sets selfServiceType='reset_password' then submits. Calls validateUserApi({ email, selfServiceType }) and routes to question-answer-portal with the configured questions in router state." },
+          { "tag": "FORM", "text": "Click 'Unlock Account' button (outlined, type=submit) — same as above but with selfServiceType='unlock_account'." },
+          { "tag": "FORM", "text": "API failure (user not found / not configured) shows a server toast and stays on the page." }
+        ]}
+      ]
+    },
+    {
+      "id": "qa-portal",
+      "title": "Question & Answer Portal",
+      "icon": "&#10067;",
+      "group": "landing-self-service",
+      "route": "/support-portal/question-answer-portal",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "NAV", "text": "View page header with title 'Reset Password' or 'Unlock Account' depending on selfServiceType from window.history.state. Subtitle: 'Answer Questions :'." },
+          { "tag": "FORM", "text": "View the current question (from configuredQuestions[index]) rendered as a disabled FlotoFormItem labeled 'Question 1', 'Question 2', etc. Index increments after each correct answer." },
+          { "tag": "FORM", "text": "Type the answer in PasswordInput (masked, with reveal toggle). Validation: min:5 | required | short_text. Label: 'Answer'." },
+          { "tag": "FORM", "text": "Click 'Verify' button (outlined, type=submit, loading on inProgress). Calls validateAnswerApi(question, answer, email, selfServiceType)." },
+          { "tag": "FORM", "text": "On success when more questions remain (~400ms delay): index advances and the next question loads." },
+          { "tag": "FORM", "text": "On success on the last question + selfServiceType=reset_password: navigates to support-portal.reset-password with email in router state." },
+          { "tag": "FORM", "text": "On success on the last question + selfServiceType=unlock_account: calls unlockAccountApi({ email }), then navigates to auth.login. Shows loading spinner during unlock." },
+          { "tag": "FORM", "text": "Click 'Cancel' link (outlined FlotoLink as button) to return to support-portal.self-service, abandoning the recovery flow." },
+          { "tag": "FORM", "text": "Wrong answer shows server error toast and stays on the same question; user can retry." }
+        ]}
+      ]
+    },
+    {
+      "id": "reset-password",
+      "title": "Reset Password",
+      "icon": "&#128274;",
+      "group": "landing-self-service",
+      "route": "/support-portal/reset-password",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "NAV", "text": "View page header titled 'Reset Password' with divider." },
+          { "tag": "FORM", "text": "Fill in 'Password' PasswordInput (prefix icon: unlock-alt, required, vid='password'). Masked entry with reveal toggle." },
+          { "tag": "FORM", "text": "Fill in 'Confirm Password' PasswordInput (prefix icon: unlock-alt, validation: required | confirmed:@password). Inline error appears if it does not match the first password." },
+          { "tag": "FORM", "text": "Click 'Submit' button (outlined, type=submit, loading on inProgress) — calls resetPasswordApi({ email, password }) with email pulled from router state." },
+          { "tag": "FORM", "text": "On success, navigates to auth.login so the user can sign in with the new password." },
+          { "tag": "FORM", "text": "Click 'Cancel' link to return to support-portal.self-service without changing the password." }
+        ]}
+      ]
+    },
+    {
+      "id": "home",
+      "title": "Home Redirect",
+      "icon": "&#10162;",
+      "group": "landing-self-service",
+      "route": "/support-portal/home",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "PAGE LOAD", "text": "View the 'Loading...' text briefly while the component computes the destination from auth state and branding.guestUserLandingPage. Logged-in users redirect to support-portal; guests redirect to auth.login if branding is login_page, else support-portal." }
+        ]}
+      ]
+    },
+    {
+      "id": "my-requests",
+      "title": "My Requests (List)",
+      "icon": "&#128221;",
+      "group": "my-requests",
+      "route": "/support-portal/request",
+      "groups": [
+        {
+          "name": "Header & Search Selector",
+          "items": [
+            { "tag": "HEADER", "text": "View page header titled 'Requests' (pluralized via tc('request', 2))." },
+            { "tag": "HEADER", "text": "Click the search-selector dropdown next to the title (chevron-down) to switch the request scope: All Request | All Open / In-Progress | All Pending | All Resolved/Closed. The selection rebuilds the qualification structure and refreshes the list." },
+            { "tag": "HEADER", "text": "The selector is keyboard-accessible (Tab to focus, Space to open)." }
+          ]
+        },
+        {
+          "name": "Toolbar Actions",
+          "items": [
+            { "tag": "TOOLBAR", "text": "'Import' button (icon: file-import, circle, neutral-lighter) — visible when allowRequesterToCreateIncidents. Click navigates to support-portal.import-csv-list with the REQUEST module name." },
+            { "tag": "TOOLBAR", "text": "'Export' button (icon: file-export, circle) — visible only when items > 0. Click opens ExportDrawer with column selector and password options." },
+            { "tag": "DRAWER", "text": "Export drawer lets the user choose: export format (CSV/PDF/Excel), columns to include (defaulting to current defaultSelectedColumns), enable password protection toggle, password input (encrypted using getEncryptedPassword). Submit calls exportDataApi with the active qualification + selected columns." },
+            { "tag": "TOOLBAR", "text": "'Refresh' button (icon: sync, circle, tooltip 'Refresh') — re-runs fetchFn with current criteria." },
+            { "tag": "TOOLBAR", "text": "'Column Selector' — opens dropdown listing all available columns from the request form (filtered to useOnPortal=true fields, excluding requester/template/etc.). Selecting columns calls updateModulePreference({ moduleName: REQUEST, columnsForSupportPortal }) then refreshes." }
+          ]
+        },
+        {
+          "name": "Search Bar",
+          "items": [
+            { "tag": "TOOLBAR", "text": "FlotoSearchBar (module: REQUEST) below header, supports qualification builder. Excludes search params: requesterId, plus approvalStatus (when allowRequesterToAccestTicketApprovalTab off) and dueBy (when allowRequestDueBy off). Search criteria is NOT persisted between sessions." }
+          ]
+        },
+        {
+          "name": "Table Columns",
+          "items": [
+            { "tag": "TABLE", "text": "'Subject' column (default, 250-300px, disabled toggle in column selector) — shows request subject. Clicking a row navigates to support-portal.view-request for that id." },
+            { "tag": "TABLE", "text": "'Created By' column (default, 100-220px) — shows creator name + avatar." },
+            { "tag": "TABLE", "text": "'Created Date' column (default, 100-150px) — formatted date." },
+            { "tag": "TABLE", "text": "'Last Resolved Time' column (optional, 100-220px)." },
+            { "tag": "TABLE", "text": "'Last Closed Time' column (optional, 100-220px)." },
+            { "tag": "TABLE", "text": "'Requester' column (optional, 100-150px)." },
+            { "tag": "TABLE", "text": "'Approval Status' column (optional, 100-220px) — only available when allowRequesterToAccestTicketApprovalTab is on." },
+            { "tag": "TABLE", "text": "'Due By' column (optional, 100-220px) — only available when allowRequestDueBy is on." },
+            { "tag": "TABLE", "text": "Custom field columns dynamically appended for every request form field that is text/radio/dropdown/dependent/datetime/number/SystemFieldRest, has useOnPortal=true, and is accessible to the requester (per field-access.js). Datetime fields get 220px width; others 150px." },
+            { "tag": "TABLE", "text": "Each row uses RequestTableRow rendering custom field values per column. Empty values render as ---." },
+            { "tag": "TABLE", "text": "Click anywhere on a row (or use keyboard with allow-keyboard-navigation) to open the request detail." },
+            { "tag": "TABLE", "text": "Empty list state — when no requests match, the empty FlotoNoData placeholder is shown." },
+            { "tag": "TABLE", "text": "Pagination is built into FlotoCrudContainer (page-size selector, prev/next, total)." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "create-request",
+      "title": "Create Request (Incident / Service Request)",
+      "icon": "&#10133;",
+      "group": "my-requests",
+      "route": "/support-portal/request/create",
+      "groups": [
+        {
+          "name": "Header & Layout",
+          "items": [
+            { "tag": "NAV", "text": "View page in FlotoFixedView with FlotoPageHeader titled 'Create Incident' and a back link: logged-in → my-requests, guest → portal landing." },
+            { "tag": "HEADER", "text": "'Create' button in header (loading on creatingRequest, disabled while data is fetching) — submits the form by calling formRef.submit()." },
+            { "tag": "HEADER", "text": "'Cancel' link rendered as a button — navigates back to backRoute (my-requests for logged-in users, landing for guests)." },
+            { "tag": "PAGE LOAD", "text": "While the form consumer mounts (formConsumerLoaded === false) the entire page shows a FlotoContentLoader with loading true." }
+          ]
+        },
+        {
+          "name": "Form Fields",
+          "items": [
+            { "tag": "FORM", "text": "Form is rendered by FormConsumer reading the request form definition from formStore.getPortalEditableFields(REQUEST). Fields are filtered by getFieldByRequesterAccess(fields, user) so only requester-visible fields show up." },
+            { "tag": "FORM", "text": "'Template' picker (when useTemplate is true and user is logged in) — selecting a template auto-populates Subject, Description, and any pre-filled custom fields. Hidden when useTemplate=false." },
+            { "tag": "FORM", "text": "'Requester' / 'Requester Email' picker — for logged-in users, this is the user picker prefilled with current user's name and disabled unless allowRequesterToCreateIncidentBehalfOfOtherRequester. For guests, this becomes a plain 'Requester Email' text input (label requester_email_field)." },
+            { "tag": "FORM", "text": "'Subject' text field (system field, required for portal users when requesterRequired=true). On blur, the value is sent via subject-blur event for related-knowledge search." },
+            { "tag": "FORM", "text": "'Description' rich-text editor (system field, optional unless required by form rules). On blur, content is sent via description-blur for related-knowledge search." },
+            { "tag": "FORM", "text": "'Category' picker (dependent dropdown if hierarchical) — system or custom field." },
+            { "tag": "FORM", "text": "'Source' picker — defaults to the source flagged as default in admin → request-management → source." },
+            { "tag": "FORM", "text": "'Impact' / 'Urgency' pickers — system fields, conditionally required per form rules." },
+            { "tag": "FORM", "text": "'Priority' picker — HIDDEN when EnablePriorityMatrix tenant preference is true (priority will auto-derive from impact + urgency on save)." },
+            { "tag": "FORM", "text": "'Status' picker — typically defaulted to Open and not editable from create flow on portal." },
+            { "tag": "FORM", "text": "'File Attachments' upload field — multiple files, validated against tenant's allowed extensions and max size. Required when fileAttachments is marked required in form rules." },
+            { "tag": "FORM", "text": "All custom fields (text, dropdown, radio, dependent, datetime, number, multi-select, etc.) defined in the request form with useOnPortal=true — rendered using FormConsumer per field type." },
+            { "tag": "FORM", "text": "Field requesterRequired / requesterCanEdit flags govern required state and editability. Form rules can additionally hide / mandate / disable / pre-fill fields based on field-change events (apply-form-rules)." }
+          ]
+        },
+        {
+          "name": "Link Asset / Link CI",
+          "items": [
+            { "tag": "FORM", "text": "'Link Asset' drawer trigger button — visible when logged in + ASSET license + allowToLinkAsset + requester has access (allowToLinkOthersAsset if creating on behalf of another user). When form rules hide the field, the button is hidden too." },
+            { "tag": "DRAWER", "text": "Open Link Asset drawer to multi-select assets associated with the requester. If autoLinkRequesterAsset is on, the requester's owned assets pre-populate via getAssetCiByLogonEmailApi(ASSET, email)." },
+            { "tag": "FORM", "text": "'Link CI' drawer trigger button — analogous to Link Asset but for CMDB module. Subject to allowToLinkCi and allowToLinkOthersCi. Auto-populates from autoLinkRequesterCi if enabled." }
+          ]
+        },
+        {
+          "name": "Captcha (guests only)",
+          "items": [
+            { "tag": "FORM", "text": "Captcha widget visible only when not logged in. Auto-focused. Action: requestFormCaptcha. Supports both online (server-issued) and offline (image+text) captcha. The form blocks submit if the offline captcha token has no captcha entered." },
+            { "tag": "FORM", "text": "On API failure during create, handleRefreshCaptcha re-renders the captcha widget so the user can try again." }
+          ]
+        },
+        {
+          "name": "Suggested Knowledge",
+          "items": [
+            { "tag": "DETAIL", "text": "When showRelatedKnowledge is on AND the user has typed Subject or Description (subjectText / descriptionText), the right column (4/12) shows the RelatedKnowledge panel listing matching KB articles. Hidden on small screens (m-hide)." },
+            { "tag": "DETAIL", "text": "Each suggested article links to read-article for inline reading without leaving the create flow." }
+          ]
+        },
+        {
+          "name": "Submit Behavior",
+          "items": [
+            { "tag": "FORM", "text": "On submit, if any required Link Asset/Link CI is empty (per form-rule mandatory), an error notification '<field> is required' is shown and submit is blocked." },
+            { "tag": "FORM", "text": "On successful create, logged-in users with the requester id matching their own id → redirect to view-request/{id}. Logged-in users creating on behalf → redirect to my-requests. Guests → redirect to landing with a success toast 'Created successfully: <Module> (<reference>)'." },
+            { "tag": "FORM", "text": "If user is not logged in AND allowGuestToCreateIncident is false, the form redirects to auth.login with redirectFrom query param." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "request-detail",
+      "title": "Request Detail (View Request)",
+      "icon": "&#128196;",
+      "group": "my-requests",
+      "route": "/support-portal/request/:id",
+      "groups": [
+        {
+          "name": "Header",
+          "items": [
+            { "tag": "NAV", "text": "'Back' button in title prefix (FlotoBackButton) navigates to my-requests." },
+            { "tag": "HEADER", "text": "View the request reference number and subject in the title bar." },
+            { "tag": "HEADER", "text": "'Edit' pencil button (top-right of title) opens TicketFormEditModal to edit subject/description/file attachments/custom fields — visible only when ticket is NOT closed and NOT a parent (merged) ticket." },
+            { "tag": "HEADER", "text": "'View Knowledge' lightbulb button — opens InsertKnowledge drawer in disabled mode showing related KB articles. Visible when allowRequesterToAccessKB is true." },
+            { "tag": "HEADER", "text": "Star rating component (RequestRatingView) shows the user's submitted rating (1-5) — only visible when feedback is allowed AND resource.rating > 0." },
+            { "tag": "HEADER", "text": "'Refresh' icon button — calls refreshTicket([activeTabKey], true) to re-fetch and re-render the active tab." },
+            { "tag": "HEADER", "text": "'Status' picker rendered as a tag (read-only via disabled prop) — shows current status colour and label. Hidden if form rules hide statusId." },
+            { "tag": "HEADER", "text": "'Merged with: <parent name>' tag visible when this is a merged (secondary) ticket — clicking opens the parent request in a new tab via view-request?isParentRequest=true." },
+            { "tag": "HEADER", "text": "'Reopen' button visible when ticket is closed/resolved AND allowToReopenClosedReq / allowToReopenResolvedReq is on AND the grace time (closedGraceTime or resolvedGraceTime, in days, or unlimited) has not expired." },
+            { "tag": "HEADER", "text": "'Close' button visible when ticket is NOT closed and allowToCloseReq is true. Opens ConfirmCloseModal if the ticket has secondary tickets." },
+            { "tag": "HEADER", "text": "'Feedback' button visible when feedback is allowed AND (no rating yet OR allowOnlyOneFeedback is false). Opens FeedbackFormDrawer." },
+            { "tag": "HEADER", "text": "'Action Menu' (3-dot icon) — opens a dropdown with at minimum a 'Print' action that opens the print drawer with support-portal-print=true." },
+            { "tag": "DETAIL", "text": "Below header, 'Last resolved time: <datetime> (<timeago>)' appears when the ticket is resolved." }
+          ]
+        },
+        {
+          "name": "Sidebar (Right Column)",
+          "items": [
+            { "tag": "SIDEBAR", "text": "'Status' picker in sidebar — read-only when ticket is closed or disabled; otherwise editable via FlotoStatusPicker as-input. Form-rule states (hidden/disabled/visibleOptionsKeys) are honored." },
+            { "tag": "SIDEBAR", "text": "'Priority' picker — same pattern." },
+            { "tag": "SIDEBAR", "text": "'Urgency' picker." },
+            { "tag": "SIDEBAR", "text": "'Impact' picker." },
+            { "tag": "SIDEBAR", "text": "'Technician Group' picker — if groupId is allowed in portal fields." },
+            { "tag": "SIDEBAR", "text": "'Assigned To' (Technician) picker — filtered by selected groupId; subject to form rules." },
+            { "tag": "SIDEBAR", "text": "'Due By' — read-only display when allowRequestDueBy is on AND ticket is not closed. Shows oldDueBy if dueBy < 0 (paused), else current dueBy, else ---." },
+            { "tag": "SIDEBAR", "text": "'Tags' picker (FlotoTagsPicker) — required state from form rules." },
+            { "tag": "SIDEBAR", "text": "All other sidebar fields rendered by the shared Sidebar component using sidebarInfo — created/updated dates, category, support level, source, location, vendor, escalation level, escalation response level, resolved/closed timestamps, CC emails, estimated time, department, template, file attachments, request type, resolution time, created by, last updated by." },
+            { "tag": "SIDEBAR", "text": "Required-fields are visually marked via field-lable-required class." }
+          ]
+        },
+        {
+          "name": "Additional Information (Inline Editable Description)",
+          "items": [
+            { "tag": "DETAIL", "text": "AdditionalInfoExpandableDescription shows the description and any custom fields above the tab section. Disabled (read-only) but expandable. When expanded, the tabs hide." },
+            { "tag": "DETAIL", "text": "If form rules apply, singleFieldRulesStateFn controls per-field hide/disable state across the additional-info section." }
+          ]
+        },
+        {
+          "name": "Tabs",
+          "items": [
+            { "tag": "TAB", "text": "'Comment(s)' tab (id: work, default) — ConversationContainer with allowed types requestor_to_technician and solution. The requester can post new comments unless ticket is parent-merged. Comments can be deleted only when ticket is not closed." },
+            { "tag": "TAB", "text": "'Linked Asset(s)' tab — visible when (request is service_request + allowRequesterToLinkMyAsset from service catalog config) OR (request is incident + allowToLinkAsset portal config + requester ownership rules). Hidden when form rule hides linkAssetIds. Renders LinkedAssetTab (relation-container) for ASSET module." },
+            { "tag": "TAB", "text": "'Linked CI(s)' tab — analogous to Linked Asset for CMDB module." },
+            { "tag": "TAB", "text": "'Request Information' tab — visible only when resource.serviceCatalogId is set (request was created from a service catalog). Shows the service catalog form values." },
+            { "tag": "TAB", "text": "'Feedback' tab — visible when feedback is allowed AND user has already rated. Renders ConversationContainer filtered to type feedback, fetched via getLatestFeedback." },
+            { "tag": "TAB", "text": "'Approval' tab — visible when allowRequesterToAccestTicketApprovalTab is on AND the request has approval status (excluding pre_approved). Shows ApprovalContainer in disabled mode with comment-on-approval allowed." },
+            { "tag": "TAB", "text": "'Audit Trail' tab — visible when allowRequesterToViewAuditTrail is on. Renders AuditContainer showing chronological audit history." }
+          ]
+        },
+        {
+          "name": "Modals & Drawers",
+          "items": [
+            { "tag": "MODAL", "text": "TicketFormEditModal — opens when user clicks the edit pencil. Allows editing subject, description, file attachments, and additional fields with form-rule validation. Save calls handleSubmitEditFormFn. Cancel resets form-rule state." },
+            { "tag": "MODAL", "text": "ConfirmCloseModal — appears if user closes a ticket that has secondary (linked) tickets. Confirm forces the close; cancel keeps it open." },
+            { "tag": "DRAWER", "text": "NoteRules drawer — opens when user reopens AND mandateCommentToReopenRequest is true. Forces the user to add a note before the status change is applied." },
+            { "tag": "DRAWER", "text": "FeedbackFormDrawer — opens when user clicks Feedback. Shows the feedback form (rating 1-5 default 3 + custom fields from getFeedbackForm) inside a drawer. Submit calls sendFeedbackForm, shows 'Thank you for feedback' toast, then closes." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "my-approvals",
+      "title": "My Approvals (List)",
+      "icon": "&#9989;",
+      "group": "my-approvals",
+      "route": "/support-portal/my-approval",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "PAGE LOAD", "text": "View list of approval items (tickets, changes, releases, purchases, etc. that are pending the user's approval). The page passes view-route-name='view-approval' so each row's view link routes to the support-portal's view-approval." },
+          { "tag": "TABLE", "text": "Table columns include: Reference, Subject, Module Type (request/change/release/purchase/contract), Approval Stage, Approver Status, Created Date." },
+          { "tag": "TOOLBAR", "text": "Search bar to filter by subject/reference/module. Filter pills for status: Pending / Approved / Rejected / All." },
+          { "tag": "ROW ACTION", "text": "Each row has approve/reject quick actions (subject to approval setting allowRequesterToApproveReject). Click row to navigate to detail." }
+        ]}
+      ]
+    },
+    {
+      "id": "approval-detail",
+      "title": "Approval Detail",
+      "icon": "&#128221;",
+      "group": "my-approvals",
+      "route": "/support-portal/my-approval/:id",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "NAV", "text": "View the approval detail with back link to my-approvals." },
+          { "tag": "DETAIL", "text": "Shows the source ticket/change/release reference, subject, requester, justification text, attached files, conversation/comments." },
+          { "tag": "DETAIL", "text": "Renders the original module's read-only form so the approver can review what they are approving." },
+          { "tag": "HEADER", "text": "'Approve' / 'Reject' buttons with comment input (mandatory if approval setting requires comment). On submit, the approval is sent and the page returns to the list." },
+          { "tag": "DETAIL", "text": "Approval stage indicator (sequential vs parallel approval) showing where this approval sits in the flow and who else is/was an approver." }
+        ]}
+      ]
+    },
+    {
+      "id": "my-tasks",
+      "title": "My Tasks (List)",
+      "icon": "&#128203;",
+      "group": "my-tasks",
+      "route": "/support-portal/my-tasks",
+      "groups": [
+        {
+          "name": "Header & Search Selector",
+          "items": [
+            { "tag": "HEADER", "text": "View page header titled 'Tasks'." },
+            { "tag": "HEADER", "text": "Search-selector dropdown next to title: All Open Tasks (default) | Tasks Reported By Me | My Tasks | All Tasks | All Archived Tasks. Each option builds its own qualification (e.g. task.statusId not_in [closed,not_started], task.createdById equal current_user, task.technicianId equal current_user, removed equal true)." },
+            { "tag": "HEADER", "text": "Auto-refresh timer (CallTimer) — counts down to next refresh when AutoRefreshProvider is active. Resets on manual refresh." }
+          ]
+        },
+        {
+          "name": "Toolbar",
+          "items": [
+            { "tag": "TOOLBAR", "text": "'Refresh' icon button." },
+            { "tag": "TOOLBAR", "text": "'Column Selector' — same UX as request list, persists per-user via updateModulePreference." },
+            { "tag": "TOOLBAR", "text": "'Export' drawer — visible when items > 0. Same export options (format, columns, password protection)." },
+            { "tag": "TOOLBAR", "text": "'List Page Action Menu' (ListPageActionMenu) for module-level bulk actions (configurable per project licensing)." }
+          ]
+        },
+        {
+          "name": "Search Bar",
+          "items": [
+            { "tag": "TOOLBAR", "text": "FlotoSearchBar with module=TASK. Excludes technicianId, groupId, createdById for users WITHOUT hasProjectRequesterLicense. With project-requester license, those become available as additional searchable params (assignee, user group, created by)." }
+          ]
+        },
+        {
+          "name": "Table Columns",
+          "items": [
+            { "tag": "TABLE", "text": "'Subject' column (default, 300px, disabled toggle) — task name." },
+            { "tag": "TABLE", "text": "'Reference' column (default, 100px, disabled toggle) — task reference id." },
+            { "tag": "TABLE", "text": "Custom field columns appended for every task form field that is text/radio/dropdown/dependent/datetime/number/SystemFieldRest, has useOnPortal=true, and accessible to the user. Status, Priority, Start Time, End Time are sortable." },
+            { "tag": "TABLE", "text": "Hides 'Technician Group' column (or 'User Group') depending on hasProjectRequesterLicense flag." }
+          ]
+        },
+        {
+          "name": "Row Actions",
+          "items": [
+            { "tag": "ROW ACTION", "text": "'Edit' pencil link — visible when not archived AND not closed AND canUpdateTask. Routes to support-portal.edit-task/{id} (preserves moduleName query if task belongs to a project)." },
+            { "tag": "ROW ACTION", "text": "'View' eye link — opens FlotoTaskDrawer with the task details inline (without leaving the list). Disabled when no permission to edit." },
+            { "tag": "ROW ACTION", "text": "'Delete' trash icon (FlotoDeleteBtn) — visible when allowUserToDeleteTasks AND not archived AND canArchiveTask. Confirmation: 'Are you sure you want to delete this task?'. Disabled for project-bound milestone tasks and when form-rules disable edit." },
+            { "tag": "ROW ACTION", "text": "'Dependencies' view drawer — visible only for project tasks that have predecessors or successors. Shows the dependency graph in read-only mode." },
+            { "tag": "ROW ACTION", "text": "Closed tasks render disabled. Project milestone tasks can never be reopened/edited from this list." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "create-task",
+      "title": "Create Task",
+      "icon": "&#10133;",
+      "group": "my-tasks",
+      "route": "/support-portal/my-tasks/create",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "FORM", "text": "Form fields rendered from the task form (system + custom). System fields: subject, status, priority, start/end time, estimated time, assignee (technician), watcher, parent task, task type." },
+          { "tag": "FORM", "text": "Form rules apply on load and on field changes (hide / disable / mandate / pre-fill)." },
+          { "tag": "FORM", "text": "Save → POST task; cancel → back to my-tasks list." }
+        ]}
+      ]
+    },
+    {
+      "id": "edit-task",
+      "title": "Edit Task",
+      "icon": "&#9999;",
+      "group": "my-tasks",
+      "route": "/support-portal/my-tasks/edit/:id",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "FORM", "text": "Same fields as create, pre-filled with task values. Save updates the task; cancel returns to the list." }
+        ]}
+      ]
+    },
+    {
+      "id": "task-detail",
+      "title": "Task Detail",
+      "icon": "&#128196;",
+      "group": "my-tasks",
+      "route": "/support-portal/my-tasks/:id",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "DETAIL", "text": "View task details (read-only), with tabs for Comments, Attachments, History." },
+          { "tag": "HEADER", "text": "Back link to my-tasks list." }
+        ]}
+      ]
+    },
+    {
+      "id": "my-changes",
+      "title": "My Changes (List)",
+      "icon": "&#128260;",
+      "group": "my-changes",
+      "route": "/support-portal/change",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "PAGE LOAD", "text": "The page initializes the ticket module for CHANGE via useInitTicketModule(CHANGE) then checks allowReqToAccessMyChanges — if false, redirects to /404." },
+          { "tag": "HEADER", "text": "Title 'My Changes'. Search-selector: All Changes (default) | All Open Changes | All Emergency Changes. Open = statusId not_in [closed]. Emergency = changeTypeId in [Emergency type id]." },
+          { "tag": "TOOLBAR", "text": "'Refresh' icon button." },
+          { "tag": "TABLE", "text": "Columns: Subject (clickable to detail view), Created Date, Assigned To (FlotoTechnicianPicker disabled), Status (FlotoStatusPicker disabled, module=CHANGE), Priority (FlotoPriorityPicker disabled), Change Type (FlotoChangeTypePicker disabled), Change Risk (FlotoRiskTypePicker disabled), Approval Status (translated tc(approvalStatus) or ---)." },
+          { "tag": "TABLE", "text": "Click row to navigate to support-portal.view-change/{id}." },
+          { "tag": "TABLE", "text": "Empty state shows FlotoNoData." }
+        ]}
+      ]
+    },
+    {
+      "id": "change-detail",
+      "title": "Change Detail",
+      "icon": "&#128196;",
+      "group": "my-changes",
+      "route": "/support-portal/change/:id",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "NAV", "text": "Back button to my-changes." },
+          { "tag": "HEADER", "text": "View change subject + reference + status. Refresh button on right. Page is read-only on portal (disabled=true)." },
+          { "tag": "DETAIL", "text": "ChangeStagesContainer shows stage navigation (Planning → Approval → Implementation → Review → Close) — read-only on portal, but reflects current stage progress." },
+          { "tag": "DETAIL", "text": "ChangeFormConsumer renders the change-form additional info in disabled mode." },
+          { "tag": "TAB", "text": "'Planning' tab (default) — ChangeActivityTab shows planning details." },
+          { "tag": "TAB", "text": "'Collaboration' tab (id: work) — ConversationContainer with allowedTypes: ['note', 'collaborate']. Always editable, comments can be deleted unless change is closed." },
+          { "tag": "TAB", "text": "'Tasks' tab — TaskContainer shows tasks linked to the change. Sticky search, offset top 38." },
+          { "tag": "TAB", "text": "'Approval' tab — visible unless approval status is pre_approved AND showApprovalTab=false. ApprovalContainer lists current approvals with comment-on-approval." },
+          { "tag": "TAB", "text": "'Relation(s) (<count>)' tab — RelationContainer shows linked tickets, changes, releases. Count fetched from getRelationCountApi." },
+          { "tag": "TAB", "text": "'Work Log' tab — WorkLogContainer for time tracking. Always editable." },
+          { "tag": "TAB", "text": "'Notification(s)' tab — EmailNotificationContainer for email notifications associated with the change." },
+          { "tag": "DRAWER", "text": "NoteRules drawer for forced comments on certain changes (mirrors request behavior)." }
+        ]}
+      ]
+    },
+    {
+      "id": "my-assets",
+      "title": "My Assets (Hierarchy)",
+      "icon": "&#128187;",
+      "group": "my-assets",
+      "route": "/support-portal/asset",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "PAGE LOAD", "text": "The page checks allowReqToAccessMyAsset on mount; if false → /404." },
+          { "tag": "HEADER", "text": "Title 'My Assets'. 'Refresh' icon button on right." },
+          { "tag": "TABLE", "text": "AssetSelectionList shows assigned assets. Module name defaults to Constants.ASSET. Client-side pagination, no search bar, hidden column assignedUserIds. Shows barcode/QR code column. Rows are not linkable (read-only)." },
+          { "tag": "DETAIL", "text": "If asset list fetch fails, an error state shows FlotoLoadError with a 'Reload' button that calls reset() to retry." }
+        ]}
+      ]
+    },
+    {
+      "id": "my-assets-list",
+      "title": "My Asset List (by Type)",
+      "icon": "&#128202;",
+      "group": "my-assets",
+      "route": "/support-portal/asset/:assetType",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "NAV", "text": "View typed asset list (assetType param: hardware, non-it, or CMDB). Page redirects to /404 if assetType is not in the valid list." },
+          { "tag": "HEADER", "text": "Title is 'My <Module>' (e.g. 'My Hardware Assets' or 'My CI'). Back link configurable." },
+          { "tag": "TOOLBAR", "text": "'Export' drawer (when items > 0) with collapsible column selection. 'Refresh' button. 'Column Selector' persists preferences per module." },
+          { "tag": "TOOLBAR", "text": "FlotoSearchBar with module-specific search attributes (CI type id when on CMDB) — hidden in dashboard mode." },
+          { "tag": "TABLE", "text": "Custom asset table (ListTable + TableRow from asset module, is-support-portal flag) — columns include the asset's custom fields plus optional Barcode/QR code column when allowRequesterToViewBarcodeAndQRCode is on (220px width)." },
+          { "tag": "TABLE", "text": "All columns are sortable=false in this view." },
+          { "tag": "TABLE", "text": "Empty state shows FlotoNoData." }
+        ]}
+      ]
+    },
+    {
+      "id": "my-ci",
+      "title": "My CI List",
+      "icon": "&#127757;",
+      "group": "my-assets",
+      "route": "/support-portal/ci",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "PAGE LOAD", "text": "Loads my-CI list page from CMDB module. Subject to CMDB license — without it, route redirects to upgrade-plan. Subject to allowReqToAccessMyCi." },
+          { "tag": "TABLE", "text": "Table columns mirror the CMDB list customization — typically Name, CI Type, Status, Owner." },
+          { "tag": "TOOLBAR", "text": "Search, filter, refresh, column selector, export — depending on CMDB module configuration." }
+        ]}
+      ]
+    },
+    {
+      "id": "service-list",
+      "title": "Service List",
+      "icon": "&#128722;",
+      "group": "service-catalog",
+      "route": "/support-portal/request-service",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "NAV", "text": "View all available service catalogs grouped by category. The route is gated by SERVICE_CATALOG license (else upgrade-plan) AND by allowRequesterToAccessServiceRequest (logged-in) or allowGuestToRequestForService (guest)." },
+          { "tag": "TOOLBAR", "text": "'Search' bar to filter services by name/description/category. Categories appear as left-side navigation or filter chips." },
+          { "tag": "TABLE", "text": "Each service tile shows icon/image, name, category, short description. Click navigates to support-portal.request-service/{id}." },
+          { "tag": "DETAIL", "text": "'Favorite' toggle on each tile — adds to user's favorites (visible on landing page)." }
+        ]}
+      ]
+    },
+    {
+      "id": "request-service",
+      "title": "Request Service",
+      "icon": "&#128221;",
+      "group": "service-catalog",
+      "route": "/support-portal/request-service/:id",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "NAV", "text": "View the service catalog form for the selected service. Back link returns to service-list. On successful create, navigates to support-portal.view-request/{newId}." },
+          { "tag": "FORM", "text": "Form is dynamically built from the service catalog's field definition — text inputs, dropdowns, file uploads, date pickers, custom fields, dependent fields, all per the service template." },
+          { "tag": "FORM", "text": "Costing/quantity selector (if the service supports tiered pricing or multi-quantity)." },
+          { "tag": "FORM", "text": "Asset selector (if the service requires linking an asset)." },
+          { "tag": "FORM", "text": "Approval workflow info — shown if the service requires approvals so the requester knows the request will go through approval before fulfillment." },
+          { "tag": "FORM", "text": "Captcha for guest submissions." }
+        ]}
+      ]
+    },
+    {
+      "id": "all-articles",
+      "title": "All Articles",
+      "icon": "&#128218;",
+      "group": "knowledge",
+      "route": "/support-portal/knowledge",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "NAV", "text": "Browse all published KB articles. If accessed via landing search, the keyword pre-populates the search input. Subject to allowRequesterToAccessKB config (else /404)." },
+          { "tag": "TOOLBAR", "text": "Search input with full-text search across title/content. Folder/category tree navigation in left sidebar." },
+          { "tag": "TABLE", "text": "Article tiles show title, snippet, folder name, last updated date, and read count. Click to read." }
+        ]}
+      ]
+    },
+    {
+      "id": "read-article",
+      "title": "Read Article",
+      "icon": "&#128214;",
+      "group": "knowledge",
+      "route": "/support-portal/knowledge/:id",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "NAV", "text": "View the article in read mode with back link to all-articles." },
+          { "tag": "DETAIL", "text": "Article body rendered with rich text. Shows title, author, last updated date, read count." },
+          { "tag": "DETAIL", "text": "Up/down vote (helpfulness) buttons; comment section if enabled." },
+          { "tag": "DETAIL", "text": "Related articles sidebar." }
+        ]}
+      ]
+    },
+    {
+      "id": "my-team",
+      "title": "My Team",
+      "icon": "&#128101;",
+      "group": "misc",
+      "route": "/support-portal/my-team",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "PAGE LOAD", "text": "Lists requesters in the current user's team(s) — useful for managers viewing their direct reports' requests. Passes view-route-name='view-my-team' so detail navigates within support-portal." },
+          { "tag": "TABLE", "text": "Columns include Member name, email, designation, recent activity." }
+        ]}
+      ]
+    },
+    {
+      "id": "all-announcements",
+      "title": "All Announcements",
+      "icon": "&#128227;",
+      "group": "misc",
+      "route": "/support-portal/announcements",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "NAV", "text": "View all announcements visible to the requester. Back link to landing." },
+          { "tag": "TABLE", "text": "Each announcement shows title, owner avatar + name, date posted, snippet. Click opens the full announcement." },
+          { "tag": "DRAWER", "text": "Open a single announcement to read full content." }
+        ]}
+      ]
+    },
+    {
+      "id": "chat-history",
+      "title": "My Chat History",
+      "icon": "&#128172;",
+      "group": "misc",
+      "route": "/support-portal/chat-history",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "HEADER", "text": "View page titled 'My Chat History'." },
+          { "tag": "HEADER", "text": "Filter dropdown next to title — channels: All | Technician Chat | AI Bot | Slack | Teams | Telegram | Facebook Messenger | WhatsApp | Viber | Line | Google Chat. Selecting a channel filters the list." },
+          { "tag": "TOOLBAR", "text": "Date range picker form: 'From' (max-date validates against to), 'To' (min-date validates against from). Defaults: from = 6 months ago, to = today end-of-day." },
+          { "tag": "TOOLBAR", "text": "'Search' button (loading state on searchLoading) submits the date+channel filter." },
+          { "tag": "TOOLBAR", "text": "'Reset' button restores defaults (last 6 months) and re-submits." },
+          { "tag": "TABLE", "text": "Columns: Requester (FlotoUserAvatar + name), Date (datetime + timeago), Source (channel label), Action (250px)." },
+          { "tag": "ROW ACTION", "text": "'View' eye icon — opens ChatHistory drawer/component for that chat room. AI bot rooms get ai-bot=true (except completed ones)." },
+          { "tag": "DRAWER", "text": "ChatHistory drawer shows full conversation history with messages, timestamps, attachments." }
+        ]}
+      ]
+    },
+    {
+      "id": "import-csv-list",
+      "title": "Import CSV List",
+      "icon": "&#128229;",
+      "group": "misc",
+      "route": "/support-portal/import-csv-list",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "PAGE LOAD", "text": "View list of CSV import batches the user has submitted (typically for bulk request creation). Supports view-route-name='view-import-csv-list'." },
+          { "tag": "TABLE", "text": "Columns: Batch name, module name, status (pending/processing/completed/failed), uploaded at, processed records / total records, success / failed counts." },
+          { "tag": "ROW ACTION", "text": "View batch detail with row-by-row results, error logs, downloadable error file." },
+          { "tag": "TOOLBAR", "text": "'Import CSV' button — opens upload drawer (file picker, module selector, mapping wizard)." }
+        ]}
+      ]
+    },
+    {
+      "id": "project-list",
+      "title": "Project List",
+      "icon": "&#128200;",
+      "group": "project",
+      "route": "/support-portal/project",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "PAGE LOAD", "text": "View list of projects the user is a stakeholder/requester on. Subject to PROJECT license + hasProjectRequesterLicense." },
+          { "tag": "TABLE", "text": "Columns: Project name, status, manager, start/end date, progress %." }
+        ]}
+      ]
+    },
+    {
+      "id": "project-create",
+      "title": "Project Create",
+      "icon": "&#10133;",
+      "group": "project",
+      "route": "/support-portal/project/create",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "FORM", "text": "Project create form: name, description, manager, members, start/end date, budget, priority, attachments. Rendered from project module's standard create view." }
+        ]}
+      ]
+    },
+    {
+      "id": "project-edit",
+      "title": "Project Edit (Planning)",
+      "icon": "&#9999;",
+      "group": "project",
+      "route": "/support-portal/project/edit/:id",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "FORM", "text": "Edit project planning fields: scope, milestones, tasks, dependencies, Gantt view." }
+        ]}
+      ]
+    },
+    {
+      "id": "project-view",
+      "title": "Project View",
+      "icon": "&#128196;",
+      "group": "project",
+      "route": "/support-portal/project/:id",
+      "groups": [
+        { "name": null, "items": [
+          { "tag": "DETAIL", "text": "Project detail with tabs: Overview, Tasks, Milestones, Members, Time Sheet, Documents, Audit." }
+        ]}
+      ]
+    }
+  ],
+  "arch": [
+    {
+      "name": "Landing & Self-Service",
+      "icon": "&#127968;",
+      "color": "var(--ac)",
+      "pages": [
+        { "name": "Landing (Home)", "route": "/support-portal", "icon": "&#127968;", "features": 30, "sections": [
+          { "name": "Page Layout & Banner", "count": 5, "tags": "PAGE LOAD:1, HEADER:2, TOOLBAR:2" },
+          { "name": "Quick Action Cards", "count": 5, "tags": "HEADER:5" },
+          { "name": "Security Question Alert", "count": 3, "tags": "HEADER:1, DRAWER:1, MODAL:1" },
+          { "name": "Favorite Service Catalog", "count": 3, "tags": "DETAIL:3" },
+          { "name": "My Open Requests Card", "count": 3, "tags": "DETAIL:3" },
+          { "name": "Pending Approvals Card", "count": 3, "tags": "DETAIL:3" },
+          { "name": "My Assets / My CI", "count": 2, "tags": "DETAIL:2" },
+          { "name": "Sidebar", "count": 6, "tags": "SIDEBAR:5, DRAWER:1" }
+        ]},
+        { "name": "AD Self-Service", "route": "/support-portal/self-service", "icon": "&#128272;", "features": 5, "sections": [{ "name": "Form", "count": 5, "tags": "NAV:1, FORM:4" }] },
+        { "name": "Question & Answer Portal", "route": "/support-portal/question-answer-portal", "icon": "&#10067;", "features": 9, "sections": [{ "name": "Q&A Steps", "count": 9, "tags": "NAV:1, FORM:8" }] },
+        { "name": "Reset Password", "route": "/support-portal/reset-password", "icon": "&#128274;", "features": 6, "sections": [{ "name": "Form", "count": 6, "tags": "NAV:1, FORM:5" }] },
+        { "name": "Home Redirect", "route": "/support-portal/home", "icon": "&#10162;", "features": 1, "sections": [{ "name": "Redirect", "count": 1, "tags": "PAGE LOAD:1" }] }
+      ]
+    },
+    {
+      "name": "My Requests",
+      "icon": "&#128221;",
+      "color": "var(--ac)",
+      "pages": [
+        { "name": "My Requests (List)", "route": "/support-portal/request", "icon": "&#128221;", "features": 22, "sections": [
+          { "name": "Header & Search Selector", "count": 3, "tags": "HEADER:3" },
+          { "name": "Toolbar Actions", "count": 5, "tags": "TOOLBAR:4, DRAWER:1" },
+          { "name": "Search Bar", "count": 1, "tags": "TOOLBAR:1" },
+          { "name": "Table Columns", "count": 13, "tags": "TABLE:13" }
+        ]},
+        { "name": "Create Request", "route": "/support-portal/request/create", "icon": "&#10133;", "features": 27, "sections": [
+          { "name": "Header & Layout", "count": 4, "tags": "NAV:1, HEADER:2, PAGE LOAD:1" },
+          { "name": "Form Fields", "count": 13, "tags": "FORM:13" },
+          { "name": "Link Asset / CI", "count": 3, "tags": "FORM:2, DRAWER:1" },
+          { "name": "Captcha", "count": 2, "tags": "FORM:2" },
+          { "name": "Suggested Knowledge", "count": 2, "tags": "DETAIL:2" },
+          { "name": "Submit Behavior", "count": 3, "tags": "FORM:3" }
+        ]},
+        { "name": "Request Detail", "route": "/support-portal/request/:id", "icon": "&#128196;", "features": 36, "sections": [
+          { "name": "Header", "count": 13, "tags": "NAV:1, HEADER:11, DETAIL:1" },
+          { "name": "Sidebar", "count": 10, "tags": "SIDEBAR:10" },
+          { "name": "Additional Info", "count": 2, "tags": "DETAIL:2" },
+          { "name": "Tabs", "count": 7, "tags": "TAB:7" },
+          { "name": "Modals & Drawers", "count": 4, "tags": "MODAL:2, DRAWER:2" }
+        ]}
+      ]
+    },
+    {
+      "name": "My Approvals",
+      "icon": "&#9989;",
+      "color": "var(--ac)",
+      "pages": [
+        { "name": "My Approvals (List)", "route": "/support-portal/my-approval", "icon": "&#9989;", "features": 4, "sections": [{ "name": "List", "count": 4, "tags": "PAGE LOAD:1, TABLE:1, TOOLBAR:1, ROW ACTION:1" }] },
+        { "name": "Approval Detail", "route": "/support-portal/my-approval/:id", "icon": "&#128221;", "features": 5, "sections": [{ "name": "Detail", "count": 5, "tags": "NAV:1, DETAIL:3, HEADER:1" }] }
+      ]
+    },
+    {
+      "name": "My Tasks",
+      "icon": "&#128203;",
+      "color": "var(--ac)",
+      "pages": [
+        { "name": "My Tasks (List)", "route": "/support-portal/my-tasks", "icon": "&#128203;", "features": 17, "sections": [
+          { "name": "Header & Search Selector", "count": 3, "tags": "HEADER:3" },
+          { "name": "Toolbar", "count": 4, "tags": "TOOLBAR:4" },
+          { "name": "Search Bar", "count": 1, "tags": "TOOLBAR:1" },
+          { "name": "Table Columns", "count": 4, "tags": "TABLE:4" },
+          { "name": "Row Actions", "count": 5, "tags": "ROW ACTION:5" }
+        ]},
+        { "name": "Create Task", "route": "/support-portal/my-tasks/create", "icon": "&#10133;", "features": 3, "sections": [{ "name": "Form", "count": 3, "tags": "FORM:3" }] },
+        { "name": "Edit Task", "route": "/support-portal/my-tasks/edit/:id", "icon": "&#9999;", "features": 1, "sections": [{ "name": "Form", "count": 1, "tags": "FORM:1" }] },
+        { "name": "Task Detail", "route": "/support-portal/my-tasks/:id", "icon": "&#128196;", "features": 2, "sections": [{ "name": "Detail", "count": 2, "tags": "DETAIL:1, HEADER:1" }] }
+      ]
+    },
+    {
+      "name": "My Changes",
+      "icon": "&#128260;",
+      "color": "var(--ac)",
+      "pages": [
+        { "name": "My Changes (List)", "route": "/support-portal/change", "icon": "&#128260;", "features": 6, "sections": [{ "name": "List", "count": 6, "tags": "PAGE LOAD:1, HEADER:1, TOOLBAR:1, TABLE:3" }] },
+        { "name": "Change Detail", "route": "/support-portal/change/:id", "icon": "&#128196;", "features": 12, "sections": [{ "name": "Detail", "count": 12, "tags": "NAV:1, HEADER:1, DETAIL:2, TAB:7, DRAWER:1" }] }
+      ]
+    },
+    {
+      "name": "My Assets & CIs",
+      "icon": "&#128187;",
+      "color": "var(--ac)",
+      "pages": [
+        { "name": "My Assets (Hierarchy)", "route": "/support-portal/asset", "icon": "&#128187;", "features": 4, "sections": [{ "name": "List", "count": 4, "tags": "PAGE LOAD:1, HEADER:1, TABLE:1, DETAIL:1" }] },
+        { "name": "My Asset List (by Type)", "route": "/support-portal/asset/:assetType", "icon": "&#128202;", "features": 7, "sections": [{ "name": "List", "count": 7, "tags": "NAV:1, HEADER:1, TOOLBAR:2, TABLE:3" }] },
+        { "name": "My CI List", "route": "/support-portal/ci", "icon": "&#127757;", "features": 3, "sections": [{ "name": "List", "count": 3, "tags": "PAGE LOAD:1, TABLE:1, TOOLBAR:1" }] }
+      ]
+    },
+    {
+      "name": "Service Catalog",
+      "icon": "&#128722;",
+      "color": "var(--ac)",
+      "pages": [
+        { "name": "Service List", "route": "/support-portal/request-service", "icon": "&#128722;", "features": 4, "sections": [{ "name": "List", "count": 4, "tags": "NAV:1, TOOLBAR:1, TABLE:1, DETAIL:1" }] },
+        { "name": "Request Service", "route": "/support-portal/request-service/:id", "icon": "&#128221;", "features": 6, "sections": [{ "name": "Form", "count": 6, "tags": "NAV:1, FORM:5" }] }
+      ]
+    },
+    {
+      "name": "Knowledge Base",
+      "icon": "&#128218;",
+      "color": "var(--ac)",
+      "pages": [
+        { "name": "All Articles", "route": "/support-portal/knowledge", "icon": "&#128218;", "features": 3, "sections": [{ "name": "List", "count": 3, "tags": "NAV:1, TOOLBAR:1, TABLE:1" }] },
+        { "name": "Read Article", "route": "/support-portal/knowledge/:id", "icon": "&#128214;", "features": 4, "sections": [{ "name": "Read", "count": 4, "tags": "NAV:1, DETAIL:3" }] }
+      ]
+    },
+    {
+      "name": "Misc & Side",
+      "icon": "&#128172;",
+      "color": "var(--ac)",
+      "pages": [
+        { "name": "My Team", "route": "/support-portal/my-team", "icon": "&#128101;", "features": 2, "sections": [{ "name": "List", "count": 2, "tags": "PAGE LOAD:1, TABLE:1" }] },
+        { "name": "All Announcements", "route": "/support-portal/announcements", "icon": "&#128227;", "features": 3, "sections": [{ "name": "List", "count": 3, "tags": "NAV:1, TABLE:1, DRAWER:1" }] },
+        { "name": "My Chat History", "route": "/support-portal/chat-history", "icon": "&#128172;", "features": 8, "sections": [{ "name": "List", "count": 8, "tags": "HEADER:2, TOOLBAR:3, TABLE:1, ROW ACTION:1, DRAWER:1" }] },
+        { "name": "Import CSV List", "route": "/support-portal/import-csv-list", "icon": "&#128229;", "features": 4, "sections": [{ "name": "List", "count": 4, "tags": "PAGE LOAD:1, TABLE:1, ROW ACTION:1, TOOLBAR:1" }] }
+      ]
+    },
+    {
+      "name": "Project (cross-module)",
+      "icon": "&#128200;",
+      "color": "var(--ac)",
+      "pages": [
+        { "name": "Project List", "route": "/support-portal/project", "icon": "&#128200;", "features": 2, "sections": [{ "name": "List", "count": 2, "tags": "PAGE LOAD:1, TABLE:1" }] },
+        { "name": "Project Create", "route": "/support-portal/project/create", "icon": "&#10133;", "features": 1, "sections": [{ "name": "Form", "count": 1, "tags": "FORM:1" }] },
+        { "name": "Project Edit (Planning)", "route": "/support-portal/project/edit/:id", "icon": "&#9999;", "features": 1, "sections": [{ "name": "Form", "count": 1, "tags": "FORM:1" }] },
+        { "name": "Project View", "route": "/support-portal/project/:id", "icon": "&#128196;", "features": 1, "sections": [{ "name": "Detail", "count": 1, "tags": "DETAIL:1" }] }
+      ]
+    }
+  ],
+  "tests": [
+    { "id": "S1", "name": "Guest lands on customizable banner", "steps": "Open /support-portal as guest", "expected": "Banner with greeting + KB search visible", "priority": "P0", "auto": "Auto" },
+    { "id": "S2", "name": "Logged-in user lands with personalized cards", "steps": "Login + open /support-portal", "expected": "My Open Requests + Pending Approvals + sidebar render", "priority": "P0", "auto": "Auto" },
+    { "id": "S3", "name": "KB search push to all-articles", "steps": "Type 'vpn', Enter", "expected": "Navigates to all-articles with state.keyword set", "priority": "P0", "auto": "Auto" },
+    { "id": "S4", "name": "New Incident card navigates", "steps": "Click card", "expected": "Navigates to create-request", "priority": "P0", "auto": "Auto" },
+    { "id": "S5", "name": "Create Request form loads", "steps": "Open create-request", "expected": "Form mounts with required fields and submit button", "priority": "P0", "auto": "Auto" },
+    { "id": "S6", "name": "Logged-in create incident", "steps": "Submit valid form", "expected": "Redirects to view-request", "priority": "P0", "auto": "Auto" },
+    { "id": "S7", "name": "Guest create incident with captcha", "steps": "Submit valid form as guest", "expected": "Success toast, redirects to landing", "priority": "P0", "auto": "Semi" },
+    { "id": "S8", "name": "My Requests list loads", "steps": "Open my-requests", "expected": "Table with default columns visible", "priority": "P0", "auto": "Auto" },
+    { "id": "S9", "name": "Open / In Progress filter", "steps": "Pick filter", "expected": "Quals rebuilt, list refreshed", "priority": "P0", "auto": "Auto" },
+    { "id": "S10", "name": "Click row opens detail", "steps": "Click row", "expected": "Navigates to view-request/{id}", "priority": "P0", "auto": "Auto" },
+    { "id": "S11", "name": "Request Detail renders sidebar + tabs", "steps": "Open detail", "expected": "Sidebar + Comments tab default", "priority": "P0", "auto": "Auto" },
+    { "id": "S12", "name": "Add comment", "steps": "Type + send", "expected": "Comment posts and appears", "priority": "P0", "auto": "Auto" },
+    { "id": "S13", "name": "Refresh re-fetches active tab", "steps": "Click sync", "expected": "Active tab content reloads", "priority": "P0", "auto": "Auto" },
+    { "id": "S14", "name": "Reopen visible only within grace", "steps": "Closed ticket within grace", "expected": "Reopen button visible", "priority": "P0", "auto": "Auto" },
+    { "id": "S15", "name": "Close opens ConfirmCloseModal for parent", "steps": "Close ticket with secondaries", "expected": "Confirm modal appears", "priority": "P0", "auto": "Auto" },
+    { "id": "S16", "name": "Feedback drawer submits", "steps": "Open drawer + submit", "expected": "Feedback saved", "priority": "P0", "auto": "Auto" },
+    { "id": "S17", "name": "My Approvals list loads", "steps": "Open my-approval", "expected": "Pending items visible", "priority": "P0", "auto": "Auto" },
+    { "id": "S18", "name": "Approve from detail", "steps": "Click Approve", "expected": "Status updates", "priority": "P0", "auto": "Auto" },
+    { "id": "S19", "name": "Service List loads tiles", "steps": "Open request-service", "expected": "Service tiles with categories", "priority": "P0", "auto": "Auto" },
+    { "id": "S20", "name": "Request Service form submits", "steps": "Fill + submit", "expected": "New service request created", "priority": "P0", "auto": "Auto" },
+    { "id": "S21", "name": "All Articles loads + search filters", "steps": "Open + search", "expected": "Articles filter live", "priority": "P0", "auto": "Auto" },
+    { "id": "S22", "name": "Read article", "steps": "Click tile", "expected": "Body, votes, related render", "priority": "P0", "auto": "Auto" },
+    { "id": "S23", "name": "My Tasks load with Reported By Me", "steps": "Open my-tasks", "expected": "Filtered list visible", "priority": "P0", "auto": "Auto" },
+    { "id": "S24", "name": "Self-Service flow", "steps": "Email → Q&A → reset → login", "expected": "Full e2e", "priority": "P0", "auto": "Semi" },
+    { "id": "S25", "name": "Asset license missing redirects", "steps": "License off, open /asset", "expected": "Redirected to upgrade-plan", "priority": "P0", "auto": "Auto" },
+    { "id": "1.1", "name": "Banner background loads", "steps": "Open landing", "expected": "Custom or default banner rendered", "priority": "P1", "auto": "Auto" },
+    { "id": "1.2", "name": "Greeting renders rich text", "steps": "Set HTML greeting", "expected": "Bold rendered, centered", "priority": "P2", "auto": "Manual" },
+    { "id": "1.3", "name": "KB search hidden when KB off", "steps": "Toggle off", "expected": "Input + subtitle hidden", "priority": "P0", "auto": "Auto" },
+    { "id": "1.4", "name": "KB search auto-focused", "steps": "Open landing", "expected": "Cursor in input", "priority": "P3", "auto": "Auto" },
+    { "id": "1.5", "name": "KB search Enter pushes keyword", "steps": "Type + Enter", "expected": "all-articles route with keyword", "priority": "P0", "auto": "Auto" },
+    { "id": "1.6", "name": "Search icon suffix renders", "steps": "Inspect", "expected": "Magnifier visible", "priority": "P3", "auto": "Auto" },
+    { "id": "1.7", "name": "New Incident — logged-in", "steps": "Login + flag on", "expected": "Card visible, navigates", "priority": "P0", "auto": "Auto" },
+    { "id": "1.8", "name": "New Incident — guest with allow", "steps": "Logout + allowGuest on", "expected": "Card visible", "priority": "P0", "auto": "Auto" },
+    { "id": "1.9", "name": "New Incident — both off", "steps": "Toggle off", "expected": "Card hidden", "priority": "P0", "auto": "Auto" },
+    { "id": "1.10", "name": "Request Service per config", "steps": "Toggle each combo", "expected": "Card shows per flags", "priority": "P0", "auto": "Auto" },
+    { "id": "1.11", "name": "AD Self-Service — guest only", "steps": "Logout + selfService on", "expected": "Card visible to guest only", "priority": "P0", "auto": "Auto" },
+    { "id": "1.12", "name": "Knowledge card", "steps": "KB on", "expected": "Visible to both", "priority": "P1", "auto": "Auto" },
+    { "id": "1.13", "name": "All four cards together", "steps": "All on", "expected": "Wraps responsively", "priority": "P2", "auto": "Manual" },
+    { "id": "1.14", "name": "Alert visible when popup flagged", "steps": "Profile flag on", "expected": "Info alert at top", "priority": "P1", "auto": "Auto" },
+    { "id": "1.15", "name": "Click link opens drawer", "steps": "Click", "expected": "SecurityQuestionAnswerDrawer opens", "priority": "P1", "auto": "Auto" },
+    { "id": "1.16", "name": "Save in drawer refreshes profile", "steps": "Save", "expected": "Profile re-fetched", "priority": "P1", "auto": "Auto" },
+    { "id": "1.17", "name": "Close alert sets flag false", "steps": "Click X", "expected": "PATCH user profile", "priority": "P1", "auto": "Auto" },
+    { "id": "1.18", "name": "Favorites load when present", "steps": "4 favorites", "expected": "4 tiles at 25% width", "priority": "P1", "auto": "Auto" },
+    { "id": "1.19", "name": "No favorites = no row", "steps": "0 favorites", "expected": "Row hidden", "priority": "P2", "auto": "Auto" },
+    { "id": "1.20", "name": "Tile click navigates to service", "steps": "Click tile", "expected": "request-service/{id}", "priority": "P0", "auto": "Auto" },
+    { "id": "1.21", "name": "Width adapts to count", "steps": "Try 3/4/5 favorites", "expected": "Widths swap", "priority": "P3", "auto": "Manual" },
+    { "id": "1.22", "name": "My Open Requests with REQUEST license", "steps": "License on", "expected": "Card visible", "priority": "P0", "auto": "Auto" },
+    { "id": "1.23", "name": "Lists 5 open", "steps": "Seed 5", "expected": "5 items shown", "priority": "P1", "auto": "Auto" },
+    { "id": "1.24", "name": "View-more links to my-requests", "steps": "Click eye", "expected": "Navigates", "priority": "P1", "auto": "Auto" },
+    { "id": "1.25", "name": "Empty state", "steps": "No open requests", "expected": "FlotoNoData", "priority": "P2", "auto": "Auto" },
+    { "id": "1.26", "name": "Card hidden without REQUEST license", "steps": "License off", "expected": "Card not rendered", "priority": "P0", "auto": "Auto" },
+    { "id": "1.27", "name": "Pending Approvals card", "steps": "allowMyApprovals on", "expected": "Card visible", "priority": "P0", "auto": "Auto" },
+    { "id": "1.28", "name": "Lists first 3", "steps": "Seed 5 pending", "expected": "First 3 shown", "priority": "P1", "auto": "Auto" },
+    { "id": "1.29", "name": "Inline approve/reject works", "steps": "Click action", "expected": "Item processed", "priority": "P1", "auto": "Auto" },
+    { "id": "1.30", "name": "Sidebar hidden when nothing", "steps": "No data, no contact", "expected": "Sidebar not rendered", "priority": "P2", "auto": "Auto" },
+    { "id": "1.31", "name": "Announcements card", "steps": "3 announcements", "expected": "Up to 4 rendered", "priority": "P1", "auto": "Auto" },
+    { "id": "1.32", "name": "Click announcement opens drawer", "steps": "Click title", "expected": "Drawer with view + Close", "priority": "P1", "auto": "Auto" },
+    { "id": "2.1", "name": "Self-Service loads with email input", "steps": "Open page", "expected": "Email + 2 buttons", "priority": "P0", "auto": "Auto" },
+    { "id": "2.2", "name": "Required validation", "steps": "Submit empty", "expected": "'required' error", "priority": "P0", "auto": "Auto" },
+    { "id": "2.3", "name": "Reset Password flow", "steps": "Email + click", "expected": "validateUserApi → Q&A portal", "priority": "P0", "auto": "Semi" },
+    { "id": "2.4", "name": "Unlock Account flow", "steps": "Email + click", "expected": "Same with unlock type", "priority": "P0", "auto": "Semi" },
+    { "id": "2.5", "name": "User not found error", "steps": "Unknown email", "expected": "Server toast, stays", "priority": "P1", "auto": "Auto" },
+    { "id": "2.6", "name": "Q&A portal first question", "steps": "Land", "expected": "Question 1 + answer", "priority": "P0", "auto": "Auto" },
+    { "id": "2.7", "name": "Answer min 5 chars", "steps": "Type 'abc'", "expected": "min:5 error", "priority": "P1", "auto": "Auto" },
+    { "id": "2.8", "name": "Correct answer advances", "steps": "Verify correct", "expected": "Q2 loads after 400ms", "priority": "P0", "auto": "Auto" },
+    { "id": "2.9", "name": "Wrong answer", "steps": "Wrong response", "expected": "Toast error, stays", "priority": "P1", "auto": "Auto" },
+    { "id": "2.10", "name": "Last Q reset_password", "steps": "Last correct", "expected": "Navigates to reset-password", "priority": "P0", "auto": "Semi" },
+    { "id": "2.11", "name": "Last Q unlock_account", "steps": "Last correct", "expected": "unlockAccountApi → login", "priority": "P0", "auto": "Semi" },
+    { "id": "2.12", "name": "Cancel returns to self-service", "steps": "Click Cancel", "expected": "Returns, no API", "priority": "P1", "auto": "Auto" },
+    { "id": "2.13", "name": "Reset Password — match", "steps": "Mismatched", "expected": "'confirmed' error", "priority": "P0", "auto": "Auto" },
+    { "id": "2.14", "name": "Reset Password — required", "steps": "Submit empty", "expected": "Both 'required'", "priority": "P0", "auto": "Auto" },
+    { "id": "2.15", "name": "Reset Password success", "steps": "Submit valid match", "expected": "resetPasswordApi → login", "priority": "P0", "auto": "Semi" },
+    { "id": "3.1", "name": "List loads with default columns", "steps": "Open list", "expected": "Subject/Created By/Created Date visible", "priority": "P0", "auto": "Auto" },
+    { "id": "3.2", "name": "Selector All Request", "steps": "Pick All", "expected": "Lists all", "priority": "P0", "auto": "Auto" },
+    { "id": "3.3", "name": "Selector Open/In-Progress", "steps": "Pick filter", "expected": "Quals applied", "priority": "P0", "auto": "Auto" },
+    { "id": "3.4", "name": "Selector Pending", "steps": "Pick", "expected": "Quals applied", "priority": "P0", "auto": "Auto" },
+    { "id": "3.5", "name": "Selector Resolved/Closed", "steps": "Pick", "expected": "Quals applied", "priority": "P0", "auto": "Auto" },
+    { "id": "3.6", "name": "Selector keyboard accessible", "steps": "Tab + Space", "expected": "Opens via keyboard", "priority": "P2", "auto": "Auto" },
+    { "id": "3.7", "name": "Import button visible", "steps": "Flag on", "expected": "Icon visible, navigates", "priority": "P1", "auto": "Auto" },
+    { "id": "3.8", "name": "Import hidden", "steps": "Flag off", "expected": "Icon hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "3.9", "name": "Export drawer opens", "steps": "Click export", "expected": "Drawer with options", "priority": "P1", "auto": "Auto" },
+    { "id": "3.10", "name": "Export submit", "steps": "Submit", "expected": "exportDataApi called", "priority": "P1", "auto": "Auto" },
+    { "id": "3.11", "name": "Export hidden when empty", "steps": "0 items", "expected": "Icon not rendered", "priority": "P2", "auto": "Auto" },
+    { "id": "3.12", "name": "Refresh icon", "steps": "Click", "expected": "Re-fetch", "priority": "P1", "auto": "Auto" },
+    { "id": "3.13", "name": "Column selector lists all", "steps": "Open", "expected": "All available columns shown", "priority": "P1", "auto": "Auto" },
+    { "id": "3.14", "name": "Toggle column persists", "steps": "Toggle + reload", "expected": "Still on", "priority": "P1", "auto": "Auto" },
+    { "id": "3.15", "name": "Approval Status column hidden by config", "steps": "Flag off", "expected": "Not in selector", "priority": "P0", "auto": "Auto" },
+    { "id": "3.16", "name": "Due By column hidden by config", "steps": "Flag off", "expected": "Not in selector", "priority": "P0", "auto": "Auto" },
+    { "id": "3.17", "name": "Search bar applies criteria", "steps": "Build qual + search", "expected": "List refreshes with merged quals", "priority": "P1", "auto": "Auto" },
+    { "id": "3.18", "name": "Search bar excludes requesterId", "steps": "Inspect params", "expected": "requesterId not selectable", "priority": "P1", "auto": "Auto" },
+    { "id": "3.19", "name": "Click row opens detail", "steps": "Click", "expected": "view-request/{id}", "priority": "P0", "auto": "Auto" },
+    { "id": "3.20", "name": "Empty state", "steps": "No matches", "expected": "FlotoNoData", "priority": "P2", "auto": "Auto" },
+    { "id": "3.21", "name": "Pagination", "steps": "Seed 50", "expected": "Page-size + nav + total", "priority": "P1", "auto": "Auto" },
+    { "id": "3.22", "name": "Custom field column", "steps": "Add custom field", "expected": "Column appears + values render", "priority": "P1", "auto": "Auto" },
+    { "id": "4.1", "name": "Page loads with form", "steps": "Open create", "expected": "Form mounts", "priority": "P0", "auto": "Auto" },
+    { "id": "4.5", "name": "Required Subject", "steps": "Submit empty", "expected": "Inline error blocks submit", "priority": "P0", "auto": "Auto" },
+    { "id": "4.8", "name": "Logged-in requester locked", "steps": "Login", "expected": "Field disabled unless behalf-of", "priority": "P0", "auto": "Auto" },
+    { "id": "4.10", "name": "Guest requester email", "steps": "Logout + create", "expected": "Email text input", "priority": "P0", "auto": "Auto" },
+    { "id": "4.11", "name": "Priority hidden when matrix on", "steps": "Toggle EnablePriorityMatrix", "expected": "Picker not rendered", "priority": "P0", "auto": "Auto" },
+    { "id": "4.16", "name": "Link Asset visible", "steps": "Logged-in + ASSET + flag", "expected": "Button visible", "priority": "P1", "auto": "Auto" },
+    { "id": "4.19", "name": "Captcha for guest", "steps": "Logout + create", "expected": "Captcha auto-focused", "priority": "P0", "auto": "Semi" },
+    { "id": "4.23", "name": "Mandatory link asset blocks submit", "steps": "Form rule mandatory + 0 selected", "expected": "Error toast, blocks", "priority": "P0", "auto": "Auto" },
+    { "id": "4.24", "name": "Successful create logged-in own", "steps": "Submit valid", "expected": "Redirects to view-request/{id}", "priority": "P0", "auto": "Auto" },
+    { "id": "4.25", "name": "Successful create on behalf", "steps": "Submit with other requester", "expected": "Redirects to my-requests", "priority": "P0", "auto": "Auto" },
+    { "id": "4.26", "name": "Successful create guest", "steps": "Submit as guest", "expected": "Redirects to landing + toast", "priority": "P0", "auto": "Semi" },
+    { "id": "5.1", "name": "Detail loads via getApi", "steps": "Open /request/:id", "expected": "Sidebar + tabs render", "priority": "P0", "auto": "Auto" },
+    { "id": "5.4", "name": "Edit pencil opens edit modal", "steps": "Click", "expected": "TicketFormEditModal opens", "priority": "P1", "auto": "Auto" },
+    { "id": "5.11", "name": "Reopen visible within grace", "steps": "Closed + grace not expired", "expected": "Reopen visible", "priority": "P0", "auto": "Auto" },
+    { "id": "5.12", "name": "Reopen hidden after grace", "steps": "Grace expired", "expected": "Reopen hidden", "priority": "P0", "auto": "Auto" },
+    { "id": "5.14", "name": "Reopen mandates note", "steps": "mandateComment=true", "expected": "NoteRules drawer opens", "priority": "P0", "auto": "Auto" },
+    { "id": "5.16", "name": "Close ConfirmCloseModal for parent", "steps": "Close ticket with secondaries", "expected": "Confirm modal", "priority": "P1", "auto": "Auto" },
+    { "id": "5.20", "name": "Feedback submit", "steps": "Submit valid", "expected": "Toast + drawer closes", "priority": "P0", "auto": "Auto" },
+    { "id": "5.27", "name": "Linked Asset tab visibility", "steps": "Service request + flag on", "expected": "Tab visible", "priority": "P1", "auto": "Auto" },
+    { "id": "5.31", "name": "Audit Trail tab", "steps": "allowAuditTrail on", "expected": "Tab visible", "priority": "P1", "auto": "Auto" },
+    { "id": "6.1", "name": "Approvals list loads", "steps": "Open page", "expected": "Pending listed", "priority": "P0", "auto": "Auto" },
+    { "id": "6.3", "name": "Quick approve from row", "steps": "Click", "expected": "Approval submitted", "priority": "P0", "auto": "Auto" },
+    { "id": "6.5", "name": "Open approval detail", "steps": "Click row", "expected": "Detail loads", "priority": "P0", "auto": "Auto" },
+    { "id": "6.6", "name": "Approve with mandatory comment", "steps": "Setting requires comment", "expected": "Submit blocked without comment", "priority": "P1", "auto": "Auto" },
+    { "id": "6.8", "name": "Hidden when feature off", "steps": "Toggle off", "expected": "/my-approval → /404", "priority": "P0", "auto": "Auto" },
+    { "id": "7.1", "name": "Task list loads", "steps": "Open my-tasks", "expected": "Default selector + table", "priority": "P0", "auto": "Auto" },
+    { "id": "7.2", "name": "Search-selector options", "steps": "Open dropdown", "expected": "5 options visible", "priority": "P0", "auto": "Auto" },
+    { "id": "7.6", "name": "Edit row link", "steps": "Open task", "expected": "Pencil visible", "priority": "P0", "auto": "Auto" },
+    { "id": "7.7", "name": "View row opens drawer", "steps": "Click eye", "expected": "TaskDrawer opens", "priority": "P0", "auto": "Auto" },
+    { "id": "7.8", "name": "Delete row icon", "steps": "allowDelete + canArchive", "expected": "Trash visible, deletes", "priority": "P0", "auto": "Auto" },
+    { "id": "7.14", "name": "Create Task", "steps": "Submit", "expected": "createTaskApi", "priority": "P0", "auto": "Auto" },
+    { "id": "7.15", "name": "Edit Task", "steps": "Save", "expected": "updateTaskApi", "priority": "P0", "auto": "Auto" },
+    { "id": "8.1", "name": "Page redirects without config", "steps": "Toggle off", "expected": "/404", "priority": "P0", "auto": "Auto" },
+    { "id": "8.2", "name": "List loads default", "steps": "Open", "expected": "All Changes shown", "priority": "P0", "auto": "Auto" },
+    { "id": "8.3", "name": "Open Changes filter", "steps": "Pick", "expected": "Quals applied", "priority": "P1", "auto": "Auto" },
+    { "id": "8.5", "name": "Click row opens detail", "steps": "Click", "expected": "view-change/{id}", "priority": "P0", "auto": "Auto" },
+    { "id": "8.6", "name": "Detail loads tabs", "steps": "Open detail", "expected": "All tabs render", "priority": "P0", "auto": "Auto" },
+    { "id": "8.10", "name": "Read-only enforcement", "steps": "All inputs", "expected": "Disabled", "priority": "P0", "auto": "Auto" },
+    { "id": "9.1", "name": "Page redirects without config", "steps": "Toggle off", "expected": "/404", "priority": "P0", "auto": "Auto" },
+    { "id": "9.2", "name": "Hierarchy view loads", "steps": "Open /asset", "expected": "Owned assets shown", "priority": "P0", "auto": "Auto" },
+    { "id": "9.5", "name": "Bad type redirects", "steps": "/asset/foobar", "expected": "/404", "priority": "P0", "auto": "Auto" },
+    { "id": "9.8", "name": "My CI route uses CMDB", "steps": "/ci", "expected": "myci-list loads", "priority": "P0", "auto": "Auto" },
+    { "id": "10.1", "name": "Service list loads", "steps": "Open", "expected": "Tiles by category", "priority": "P0", "auto": "Auto" },
+    { "id": "10.4", "name": "License off blocks", "steps": "License missing", "expected": "/upgrade-plan", "priority": "P0", "auto": "Auto" },
+    { "id": "10.5", "name": "Logged-in service form", "steps": "Submit", "expected": "Created → view-request", "priority": "P0", "auto": "Auto" },
+    { "id": "10.6", "name": "Guest captcha required", "steps": "Guest submit", "expected": "Captcha shown", "priority": "P0", "auto": "Semi" },
+    { "id": "10.7", "name": "Required custom field", "steps": "Submit empty", "expected": "Error blocks", "priority": "P0", "auto": "Auto" },
+    { "id": "11.1", "name": "All Articles loads", "steps": "Open /knowledge", "expected": "Tiles render", "priority": "P0", "auto": "Auto" },
+    { "id": "11.2", "name": "Pre-filled keyword from landing", "steps": "Land via search", "expected": "Filtered list", "priority": "P0", "auto": "Auto" },
+    { "id": "11.4", "name": "Read article", "steps": "Click tile", "expected": "Body renders", "priority": "P0", "auto": "Auto" },
+    { "id": "11.7", "name": "KB hidden when allow off", "steps": "Toggle off", "expected": "/knowledge → /404", "priority": "P0", "auto": "Auto" },
+    { "id": "12.1", "name": "All Announcements loads", "steps": "Open /announcements", "expected": "List visible", "priority": "P1", "auto": "Auto" },
+    { "id": "12.2", "name": "Click opens drawer", "steps": "Click", "expected": "Drawer with full content", "priority": "P1", "auto": "Auto" },
+    { "id": "12.4", "name": "Chat history default 6 months", "steps": "Open", "expected": "Date range pre-filled", "priority": "P1", "auto": "Auto" },
+    { "id": "12.5", "name": "Channel filter Slack", "steps": "Pick Slack", "expected": "Only Slack rooms", "priority": "P1", "auto": "Auto" },
+    { "id": "12.7", "name": "Reset returns defaults", "steps": "Click reset", "expected": "Date reset, refresh", "priority": "P2", "auto": "Auto" },
+    { "id": "12.8", "name": "View opens chat history", "steps": "Click eye", "expected": "ChatHistory opens", "priority": "P1", "auto": "Auto" },
+    { "id": "13.1", "name": "Project visible with license", "steps": "License on", "expected": "List loads", "priority": "P1", "auto": "Auto" },
+    { "id": "13.2", "name": "License missing redirects", "steps": "Toggle off", "expected": "/404", "priority": "P0", "auto": "Auto" },
+    { "id": "Na.3", "name": "Subject XSS", "steps": "Submit <script>", "expected": "Escaped, no XSS on detail", "priority": "P0", "auto": "Auto" },
+    { "id": "Na.5", "name": "File oversize", "steps": "Upload > limit", "expected": "Inline error", "priority": "P1", "auto": "Auto" },
+    { "id": "Na.6", "name": "Disallowed extension", "steps": ".exe upload", "expected": "Inline error", "priority": "P1", "auto": "Auto" },
+    { "id": "Nc.1", "name": "500 my-requests", "steps": "Seed", "expected": "Loads <2s", "priority": "P2", "auto": "Auto" },
+    { "id": "R.1", "name": "Requester full access", "steps": "Login as requester", "expected": "All allowed pages visible", "priority": "P0", "auto": "Auto" },
+    { "id": "R.2", "name": "Cannot see admin routes", "steps": "/admin/request-management", "expected": "/404", "priority": "P0", "auto": "Auto" },
+    { "id": "R.5", "name": "Cannot delete others' tasks", "steps": "View other-created task", "expected": "Trash hidden", "priority": "P0", "auto": "Auto" },
+    { "id": "R.9", "name": "Guest creates if allowed", "steps": "allowGuestToCreateIncident=true", "expected": "Form accessible with captcha", "priority": "P0", "auto": "Semi" },
+    { "id": "R.10", "name": "Guest blocked if not allowed", "steps": "Toggle off", "expected": "Redirects to login", "priority": "P0", "auto": "Auto" },
+    { "id": "R.12", "name": "Guest cannot access my-requests", "steps": "/request as guest", "expected": "Redirects to login", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.1", "name": "XSS in subject", "steps": "<script>", "expected": "Escaped on detail/list", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.2", "name": "XSS in description", "steps": "Inject HTML", "expected": "Sanitized", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.4", "name": "IDOR — view other's request", "steps": "GET /request/{otherId}", "expected": "403/404", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.7", "name": "CSRF on create", "steps": "Replay from third-party", "expected": "Blocked by SameSite", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.8", "name": "Self-service email enumeration", "steps": "Try unknown email", "expected": "Generic error (no info leak)", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.9", "name": "Captcha bypass attempt", "steps": "Submit without captcha", "expected": "Blocked", "priority": "P0", "auto": "Semi" },
+    { "id": "Sec.10", "name": "Asset link escalation", "steps": "Link non-owned asset", "expected": "Blocked unless allowed", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.12", "name": "Sensitive fields hidden on portal", "steps": "useOnPortal=false", "expected": "Field NOT visible", "priority": "P0", "auto": "Auto" }
+  ],
+  "improvements": [
+    { "id": "C1", "category": "Security", "issue": "branding.greetingMessage rendered with v-html on landing — admin-controlled but XSS risk if compromised admin or untrusted sub-tenant.", "where": "views/landing.vue:22", "suggestion": "Sanitize greetingMessage server-side and on client (DOMPurify). Whitelist a small tag set.", "impact": "Compromised admin can inject script into every requester's portal experience.", "severity": "critical" },
+    { "id": "C2", "category": "UX", "issue": "Create Request has no unsaved-changes guard. Cancel or browser nav silently discards in-progress incident.", "where": "views/create-request.vue Cancel + beforeRouteLeave", "suggestion": "Add beforeunload + beforeRouteLeave confirm guard on dirty forms.", "impact": "Requesters lose work on long forms; common when interrupted mid-creation.", "severity": "critical" },
+    { "id": "C3", "category": "UX", "issue": "Request Detail has no 'Last refreshed at' timestamp — async refresh leaves users uncertain about staleness.", "where": "views/request-detail.vue header", "suggestion": "Show 'Last refreshed: <X seconds ago>' next to refresh button.", "impact": "Requesters re-click refresh repeatedly because they don't know it succeeded.", "severity": "critical" },
+    { "id": "C4", "category": "UX", "issue": "Reopen grace-period rejection happens silently — button just disappears with no explanation.", "where": "views/request-detail.vue:749-781 (canReopen)", "suggestion": "Show button disabled with tooltip 'Reopen window expired on <date>'.", "impact": "Users wonder if they have permissions; they don't realize time-window blocks them.", "severity": "critical" },
+    { "id": "C5", "category": "A11y", "issue": "Landing quick-action cards are non-semantic divs inside FlotoLink. No role='button', no aria-labels.", "where": "views/landing.vue:51-128", "suggestion": "Wrap each card in <button role='link' aria-label='...tagline'>. Make entire card focusable.", "impact": "Screen reader users get incomplete context for quick actions.", "severity": "critical" },
+    { "id": "C6", "category": "UX", "issue": "KB search on landing has no recent searches memory and no autocomplete.", "where": "views/landing.vue:28-43", "suggestion": "Cache last 5 KB searches in localStorage and show as suggestions on focus. Optionally typeahead API.", "impact": "Reduces friction for the most common portal action (search KB).", "severity": "critical" },
+    { "id": "C7", "category": "Performance", "issue": "Landing fires multiple sequential API calls onMounted: announcements, most-read, profile, favorites.", "where": "views/landing.vue:493-503", "suggestion": "Wrap in Promise.all. Skip calls when results aren't visible.", "impact": "TTI for landing can be 4-5x slower than necessary on cold cache.", "severity": "critical" },
+    { "id": "C8", "category": "UX", "issue": "Self-Service email enumeration leak — 'User not found' error reveals email validity.", "where": "views/self-service.vue validateUser", "suggestion": "Always return generic 'If your email is registered, instructions have been sent'.", "impact": "Account enumeration vulnerability — attackers can build a valid-user list.", "severity": "critical" },
+    { "id": "C9", "category": "UX", "issue": "Captcha for guest create-request reloads only the widget on failure but doesn't tell the user WHY.", "where": "support-portal-ticket-form.vue:322 handleRefreshCaptcha", "suggestion": "Show specific error message returned by server above captcha.", "impact": "Frustrated guests abandon the request when captcha keeps failing without explanation.", "severity": "critical" },
+    { "id": "C10", "category": "A11y", "issue": "Search-selector dropdowns in My Requests and My Changes lack proper aria-haspopup and aria-expanded state.", "where": "views/my-requests.vue:23-46, views/my-changes.vue", "suggestion": "Use real combobox role, manage aria-expanded, add aria-controls pointing to menu list.", "impact": "Screen reader users can't tell that the title-bar dropdown is interactive.", "severity": "critical" },
+    { "id": "R1", "category": "UX", "issue": "Suggested Knowledge only fires on subject/description blur. Slow typists get no real-time suggestions.", "where": "views/create-request.vue:184-198", "suggestion": "Debounce subject/description input to 500ms with incremental queries.", "impact": "Reduces duplicate ticket creation by surfacing existing answers earlier.", "severity": "recommended" },
+    { "id": "R2", "category": "UX", "issue": "My Requests has no 'Recently viewed' section. Returning users have to search again.", "where": "views/my-requests.vue", "suggestion": "Add a small 'Last viewed' pill row above the table linking to 3 most recent (cached in localStorage).", "impact": "Faster re-entry into in-progress tickets.", "severity": "recommended" },
+    { "id": "R3", "category": "UX", "issue": "Reopen never auto-suggests creating a new ticket when grace period expired.", "where": "views/request-detail.vue header", "suggestion": "When grace expired, show 'Create new request' button instead of hiding.", "impact": "Closes the loop instead of leaving the user stranded.", "severity": "recommended" },
+    { "id": "R4", "category": "UX", "issue": "Create Request lacks 'Save as draft' — requesters must complete in one go.", "where": "views/create-request.vue", "suggestion": "Add 'Save Draft' button POSTing to draft endpoint, listable in My Requests with 'Draft' badge.", "impact": "Major workflow improvement for large/complex service requests.", "severity": "recommended" },
+    { "id": "R5", "category": "UX", "issue": "Feedback drawer always defaults rating to 3 (middle). Many requesters click Send without changing it.", "where": "components/feedback-form-drawer.vue:91-93", "suggestion": "Default rating to 0 (un-rated) and disable Send until rating selected.", "impact": "More accurate satisfaction metrics.", "severity": "recommended" },
+    { "id": "R6", "category": "UX", "issue": "My Open Requests card on landing always shows 5; cannot expand or scroll.", "where": "components/landing-page/my-open-requests.vue:81", "suggestion": "Make limit configurable per user OR add 'Show more' expand state up to 10.", "impact": "Power users want a bigger glance without leaving home.", "severity": "recommended" },
+    { "id": "R7", "category": "UX", "issue": "Pending Approvals card hard-coded to 3 items.", "where": "components/landing-page/pending-approvals.vue:62-64", "suggestion": "Same as R6 — configurable.", "impact": "Approvers with high volume can't see queue from landing.", "severity": "recommended" },
+    { "id": "R8", "category": "UX", "issue": "Announcement card limits to 4 latest with no filter.", "where": "components/landing-page/announcement-card.vue:96-101", "suggestion": "Add filter dropdown (Latest / Important / By Category).", "impact": "Important announcements get buried by routine ones.", "severity": "recommended" },
+    { "id": "R9", "category": "UX", "issue": "Contact-Us card only shows email/phone. No 'Open chat' entry even when chat is enabled.", "where": "components/landing-page/contact-us-card.vue", "suggestion": "Add 'Live chat' row that opens chat widget when chat config enabled.", "impact": "Users miss live chat entry point.", "severity": "recommended" },
+    { "id": "R10", "category": "UX", "issue": "My Chat History date range defaults to last 6 months but has no presets.", "where": "views/my-chat-history.vue:184-185", "suggestion": "Add quick-range pills: Today / 7 days / 30 days / 6 months.", "impact": "Faster filtering.", "severity": "recommended" },
+    { "id": "R11", "category": "UX", "issue": "My Tasks list disables auto-refresh timer when row drawer is open, but doesn't communicate it.", "where": "views/task-list.vue", "suggestion": "Show 'Auto-refresh paused (drawer open)' in timer area.", "impact": "Users wonder why list isn't updating.", "severity": "recommended" },
+    { "id": "R12", "category": "UX", "issue": "Service catalog favorites limit to 4 — can't pin more even on wide screens.", "where": "views/landing.vue:471", "suggestion": "Increase limit to 8 (or paginate).", "impact": "Power users have 10+ favorite services.", "severity": "recommended" },
+    { "id": "R13", "category": "UX", "issue": "Reset Password page accepts any password strength.", "where": "views/reset-password.vue:13-23", "suggestion": "Enforce password rules from tenant policy with inline strength meter.", "impact": "Weak passwords created via self-service.", "severity": "recommended" },
+    { "id": "R14", "category": "UX", "issue": "Suggested Knowledge panel disappears jarringly after typing more.", "where": "views/create-request.vue:34-43", "suggestion": "Keep panel visible once shown and update incrementally.", "impact": "Reduces flicker during composition.", "severity": "recommended" },
+    { "id": "R15", "category": "A11y", "issue": "Landing search input has auto-focus — bad for screen readers.", "where": "views/landing.vue:31", "suggestion": "Make autofocus opt-in via tenant config; default off.", "impact": "Screen reader users lose orientation.", "severity": "recommended" },
+    { "id": "R16", "category": "A11y", "issue": "Self-Service Q&A doesn't announce question changes via aria-live.", "where": "views/question-answer-portal.vue:21-28", "suggestion": "Wrap question text in <div aria-live='polite'>.", "impact": "Blind users miss when question advances.", "severity": "recommended" },
+    { "id": "R17", "category": "A11y", "issue": "Detail page icon-only buttons (refresh, edit, action menu) sometimes lack aria-label.", "where": "views/request-detail.vue", "suggestion": "Audit every icon button for aria-label prop.", "impact": "Screen reader users hear 'button' with no purpose.", "severity": "recommended" },
+    { "id": "R18", "category": "Performance", "issue": "My Requests rebuilds columns on every form/preference change without memoization.", "where": "views/my-requests.vue:285-321 (prepareAvailableColumns)", "suggestion": "Memoize column derivation; recompute only when form/preferences change.", "impact": "Unnecessary re-renders on every reactive trigger.", "severity": "recommended" },
+    { "id": "R19", "category": "Performance", "issue": "Request Detail issues separate API calls for feedback settings, request, service catalog, form rules, requester details.", "where": "views/request-detail.vue:1297-1304 (onMounted)", "suggestion": "Parallelize with Promise.all; pre-fetch feedback settings at module level.", "impact": "Slower TTI for detail page.", "severity": "recommended" },
+    { "id": "R20", "category": "Code Quality", "issue": "views/request-detail.vue is 1,317 lines with 30+ computed properties.", "where": "views/request-detail.vue", "suggestion": "Split into useRequestDetail composable + Sidebar/Tabs/Header sub-components.", "impact": "Hard to maintain; new tabs require touching whole file.", "severity": "recommended" },
+    { "id": "R21", "category": "Code Quality", "issue": "support-portal-ticket-form.vue is 624 lines with mixed concerns.", "where": "components/support-portal-ticket-form.vue", "suggestion": "Break into composables: useFieldMapping, useGuestCaptcha, useLinkedResource.", "impact": "Easier testing and reuse for service-catalog form.", "severity": "recommended" },
+    { "id": "O1", "category": "UX", "issue": "Landing banner uses min-height: 250px but height: 50% — ratio breaks on portrait monitors.", "where": "views/landing.vue:14-19", "suggestion": "Use aspect-ratio or fixed banner height with responsive breakpoints.", "impact": "Banner looks weird on certain viewports.", "severity": "minor" },
+    { "id": "O2", "category": "Code Quality", "issue": "Landing has commented-out gradient code blocks.", "where": "views/landing.vue style block", "suggestion": "Remove dead code; finalize branding gradient option.", "impact": "Dead code.", "severity": "minor" },
+    { "id": "O4", "category": "UX", "issue": "My Chat History columns have no width hints — Source column may overflow.", "where": "views/my-chat-history.vue:173-178", "suggestion": "Add column widths/text-ellipsis.", "impact": "Layout drift on small viewports.", "severity": "minor" },
+    { "id": "O5", "category": "Performance", "issue": "Project page-group routes mounted but most requesters won't have project license.", "where": "support-portal-routes.js:201-221", "suggestion": "Lazy-load project chunks separately to keep main bundle small.", "impact": "Smaller initial bundle for non-project users.", "severity": "minor" },
+    { "id": "O6", "category": "UX", "issue": "All Articles page hides approvalStatus column via prop — but column selector still shows it.", "where": "views/all-articles.vue + knowledge list.vue", "suggestion": "Pass force-hide prop that filters from selector too.", "impact": "Column selector clutter.", "severity": "minor" },
+    { "id": "O7", "category": "UX", "issue": "'Merged with' tag opens NEW tab but no external-link icon.", "where": "views/request-detail.vue:99-118", "suggestion": "Add external-link icon to tag.", "impact": "UX clarity.", "severity": "minor" },
+    { "id": "O8", "category": "UX", "issue": "My Tasks delete confirmation reuses generic template.", "where": "views/task-list.vue:274-278", "suggestion": "Use 'Delete task <name>? This cannot be undone.'", "impact": "Less ambiguous.", "severity": "minor" },
+    { "id": "O9", "category": "UX", "issue": "Self-service forces ALL configured questions to be answered.", "where": "views/question-answer-portal.vue", "suggestion": "Allow N out of M correct answers per tenant policy.", "impact": "Common AD self-service pattern.", "severity": "minor" },
+    { "id": "O10", "category": "UX", "issue": "Landing favorites tile has fixed 35x35 image; some service icons look pixelated.", "where": "views/landing.vue:178", "suggestion": "Support 64x64 or SVG icons.", "impact": "Visual quality.", "severity": "minor" },
+    { "id": "O11", "category": "UX", "issue": "Reset Password screen has no 'Back to login' link.", "where": "views/reset-password.vue", "suggestion": "Add 'Back to login' link below the form.", "impact": "Easier escape hatch.", "severity": "minor" },
+    { "id": "Role.1", "category": "UX", "issue": "Manager (My Team) sees a list but can't bulk-act on team requests.", "where": "views/my-team-list.vue", "suggestion": "Add bulk-action toolbar (assign to me, escalate, reopen) for managers.", "impact": "Efficiency for team leads.", "severity": "recommended" }
+  ]
+}

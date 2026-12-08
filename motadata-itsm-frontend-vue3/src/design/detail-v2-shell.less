@@ -1,0 +1,299 @@
+// Shell-only classes shared by every module's detail-v2.vue; header/meta CONTENT
+// stays local. Global classes, applied directly in the template, not via :deep().
+
+.detail-v2-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--page-background-color);
+}
+
+.detail-v2-header {
+  display: flex;
+  align-items: center;
+  padding: 16px var(--detail-gutter) 1px;
+  flex-shrink: 0;
+}
+
+.detail-v2-header-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.detail-v2-title {
+  font-size: var(--text-lg);
+  line-height: 27px;
+  font-weight: 600;
+  color: var(--detail-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  // Shrink-only: if it grows to fill the row, its tooltip centres on that
+  // empty width instead of the title text.
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+// Scoped to this header so the listing's own .resource-name-pill chips keep
+// the global neutral look.
+.detail-v2-header .resource-name-pill {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: var(--text-body);
+  line-height: 19.5px;
+  font-weight: 600;
+}
+
+// gap, not per-child margin: a child's margin depends on it forwarding the class
+// to its root, which wrappers like FlotoActionMenuWrapper don't do.
+.detail-v2-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: 12px;
+
+  // A fully v-if'd-off component still renders its wrapper: zero width, but a real
+  // flex item earning a full gap. :empty ignores the comment node Vue leaves behind.
+  > *:empty {
+    display: none;
+  }
+}
+
+// Prev/next read as ONE segmented pill, the shared edge collapsing to a single rule.
+// MTooltip is wrapper-less, so the buttons are the group's direct children.
+.detail-v2-nav-group {
+  display: flex;
+  align-items: center;
+
+  > button {
+    // Required, not defensive: buttons.less flattens every shape="circle" button
+    // with `border-radius: 4px !important`.
+    &:not(:first-child) {
+      margin-inline-start: -1px;
+      border-start-start-radius: 0 !important;
+      border-end-start-radius: 0 !important;
+    }
+
+    &:not(:last-child) {
+      border-start-end-radius: 0 !important;
+      border-end-end-radius: 0 !important;
+    }
+
+    // Keep the hovered/focused button's own border on top of its neighbour's,
+    // so the shared edge doesn't look half-lit.
+    &:hover,
+    &:focus-visible {
+      position: relative;
+      z-index: 1;
+    }
+  }
+}
+
+.detail-v2-meta {
+  display: flex;
+  align-items: center;
+  padding: 4px var(--detail-gutter) 14px;
+  gap: 10px;
+  border-bottom: 1px solid var(--detail-border);
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.detail-v2-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+// MDivider's vertical default is a full-height rule with its own margins;
+// the meta row uses a short 12px tick and lets the row gap do the spacing.
+.detail-v2-meta .detail-v2-meta-sep {
+  height: 12px;
+  margin: 0;
+  border-inline-start-color: var(--detail-border);
+}
+
+// Mirrors the .detail-label/.detail-value ramp for shared-component text that
+// cannot take a class — FlotoUserDrawer's name IS the entry's value.
+.detail-v2-meta-item .user-name,
+.detail-v2-meta-item a {
+  font-size: var(--text-sm);
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--detail-text);
+}
+
+// SentimentIndicator emits a .text-lg element, and 18px stands a head taller than
+// the 12px values beside it, pushing the whole band's height up.
+.detail-v2-meta-item .text-lg {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 13px;
+}
+
+.detail-v2-body {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  // Query container for the sidebar's collapse-to-icon-rail rule; without it the
+  // sidebar's fixed width just overflows this clipped box at narrow widths.
+  container: dv2-body / inline-size;
+}
+
+.detail-v2-left {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.detail-v2-tabs-wrap {
+  flex-shrink: 0;
+}
+
+.detail-v2-tab-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  // Deliberately NOT the `dv2-body` container above, which spans the sidebar too —
+  // a ~490px pane measured ~850px there and two-up stack rules never fired.
+  container: dv2-content / inline-size;
+  // No bottom inset: tab bodies that scroll here supply their own trailing space,
+  // and a pb left a dead band under short tabs.
+  padding: var(--dv2-tab-body-inset) var(--detail-gutter);
+  display: flex;
+  flex-direction: column;
+}
+
+// Task/Approval/Audit/Relation reuse V1 containers whose own `p-2` IS the pane
+// inset; the gutter above already provides it, so those tabs sat 8px in.
+.detail-v2-tab-content > .p-2 {
+  padding: 0;
+}
+
+// Single-outer-scroller variant, for modules with content above the tabs that must
+// scroll away WITH the tab body. Wrap it all in `.detail-v2-left-scroll`.
+
+.detail-v2-left-scroll {
+  flex: 1;
+  min-height: 0;
+  // The element is a FlotoScrollView: PerfectScrollbar owns the overflow and rails.
+  // Containing block for popups anchored into this column: static, they resolved
+  // against the non-scrolling .dsv-detail-body and hung in place while it scrolled.
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  // Static fallback for the rendered tab-bar height (12+21+12 padding/line-height
+  // plus the 2px underline); a consumer that can measure the bar should.
+  --dv2-tabbar-h: 47px;
+}
+
+.detail-v2-left-header {
+  flex-shrink: 0;
+}
+
+// On the bar itself, not .detail-v2-tabs-wrap: Affix pins an inner element,
+// so the wrapper's background would stay behind in the scroll.
+.detail-v2-tab-bar--sticky {
+  background: var(--page-background-color);
+}
+
+// The level must sit on Affix's own box: it goes position:fixed when pinned,
+// which makes it a stacking context that traps any z-index set inside it.
+.detail-v2-tabs-wrap .@{ant-prefix}-affix {
+  z-index: 20;
+}
+
+// Overrides the base .detail-v2-tab-content's flex/overflow: this variant grows
+// inside .detail-v2-left-scroll instead of scrolling on its own.
+.detail-v2-tab-content.detail-v2-tab-content--in-scroll-col {
+  flex: 1 0 auto;
+  overflow-y: visible;
+}
+
+// The tab body's single child inherits the stretch, so anything relying on a
+// definite parent height (V1 ConversationContainer) still resolves.
+.detail-v2-tab-content--in-scroll-col > * {
+  flex: 1 0 auto;
+  min-height: 0;
+}
+
+// The .detail-v2-tab-bar look lives in tabs.less; only what couples the bar to THIS
+// shell stays here — flex behaviour, Affix sticky background, --dv2-tabbar-h.
+
+// V1 panes claim `min-height: 100%` for a pane that WAS the scroller; here that is
+// pure overflow. `flex: 1` keeps an empty tab's centered empty state centered.
+.detail-v2-tab-content--in-scroll-col .min-h-full {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+// Same claim one level out, from FlotoCrudContainer's FlotoFixedView root. Inert on
+// V1 pages, where that pane IS the scroller and the height must still resolve.
+.detail-v2-tab-content--in-scroll-col .dv2-pane-auto-height {
+  height: auto;
+}
+
+// Opt-in for a tab body that scrolls INSIDE itself: the pane is capped at the
+// scroller's height. `:has` keeps the default grow behaviour for every other tab.
+.detail-v2-tab-content--in-scroll-col:has(.detail-v2-tab-fill) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+
+  > * {
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+}
+
+// Creator row + description block above the tab bar (.detail-v2-left-header).
+// Shared by ticket and project; the layout is utilities on the elements, these
+// are the design-token typography and the overrides utilities cannot express.
+// The creator reads as a heading in the prototype, not a link; the user drawer
+// defaults to --page-link-color, which stands out far more than 14px/600.
+.dv2-desc-header a,
+.dv2-desc-header .user-name {
+  font-size: var(--text-base);
+  line-height: 21px;
+  font-weight: 600;
+  color: var(--detail-text);
+}
+
+.dv2-desc-time {
+  font-size: var(--text-sm);
+  line-height: 18px;
+  color: var(--detail-text-secondary);
+  white-space: nowrap;
+}
+
+// The channel is what a technician scans for, so it carries the emphasis.
+.dv2-desc-source {
+  font-weight: 500;
+  color: var(--detail-text);
+}
+
+.dv2-desc-attachments {
+  font-size: var(--text-sm);
+  color: var(--neutral-regular);
+}
+
+.dv2-desc-attachments:hover {
+  color: var(--primary);
+}
+
+.dv2-desc-text {
+  font-size: var(--text-base);
+  color: var(--detail-text);
+  line-height: 1.625;
+}

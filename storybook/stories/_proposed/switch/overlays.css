@@ -1,0 +1,59 @@
+/*
+ * Suggested refinements for the product's overlays (MModal, MDrawer, MPopover,
+ * MTooltip, MConfirmBtn). The adapters render the product component itself
+ * (same triggers, refs, events) and add a ds-sg-* class; these rules only fix
+ * inconsistencies on top of design/modal.less, drawer.less and popover.less.
+ */
+
+/* Dialog: 3 widths (set by the adapter), a visible 32px close button, title 16px,
+   same 20px inset, footer actions 8px apart. Radius and colours stay the product's. */
+.ds-sg-modal .ant-modal-header { padding: 14px 56px 14px 20px; }
+.ds-sg-modal .ant-modal-title { font-size: 16px; line-height: 24px; color: var(--page-text-color); }
+.ds-sg-modal .ant-modal-close {
+  top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 4px;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--neutral-regular);
+}
+.ds-sg-modal .ant-modal-close:hover { background: var(--neutral-lightest); color: var(--page-text-color); }
+.ds-sg-modal .ant-modal-close-x { line-height: 32px; font-size: 14px; }
+.ds-sg-modal .ant-modal-body { padding: 16px 20px 20px; font-size: 14px; line-height: 20px; }
+.ds-sg-modal .ant-modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; }
+.ds-sg-modal .ant-modal-footer .ant-btn + .ant-btn:not(.ant-dropdown-trigger) { margin-left: 0; }
+
+/* Drawer: 3 widths (set by the adapter), header like the dialog, body with the
+   same 20px inset, actions in a sticky footer. */
+.ds-sg-drawer .ant-drawer-header { padding: 14px 56px 14px 20px !important; border-bottom: 1px solid var(--border-color); }
+.ds-sg-drawer .ant-drawer-title { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--page-text-color); }
+.ds-sg-drawer .ant-drawer-close {
+  width: 32px !important; height: 32px !important; right: 12px !important; inset-inline-end: 12px !important;
+  border-radius: 4px; color: var(--neutral-regular);
+}
+.ds-sg-drawer .ant-drawer-close:hover { background: var(--neutral-lightest); color: var(--page-text-color); }
+.ds-sg-drawer .ant-drawer-body { padding: 20px !important; font-size: 14px !important; line-height: 20px; }
+.ds-sg-drawer .ant-drawer-footer {
+  position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px;
+  padding: 12px 20px; border-top: 1px solid var(--border-color); background: var(--drawer-background-color);
+}
+
+/* Popover: one surface. The product's own 4px radius and content classes stay;
+   adds the card border and shadow so every popover looks the same, no arrow. */
+.ds-sg-popover .ant-popover-inner {
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card), 0 4px 12px rgb(0 0 0 / 0.08);
+}
+.ds-sg-popover .ant-popover-arrow { display: none; }
+.ds-sg-popover .ant-popover-title { padding: 0 0 6px; margin: 0; min-height: 0; font-size: 14px; font-weight: 600; border-bottom: 0; }
+
+/* Tooltip: the product's dark bubble, but short (max 240px instead of half the
+   screen), 12px text and the same padding everywhere. */
+.ds-sg-tooltip { max-width: 240px !important; }
+.ds-sg-tooltip .ant-tooltip-inner {
+  max-width: 240px !important; min-height: 0; padding: 6px 8px; font-size: 12px; line-height: 16px;
+  border-radius: 4px; color: var(--tooltip-text-color) !important; background: var(--tooltip-background-color) !important;
+}
+
+/* Confirm button popup (MConfirmBtn sets its own overlay class). */
+html[data-design='suggested'] .confirm-btn-overlay .ant-popover-inner { border: 1px solid var(--border-color); box-shadow: var(--shadow-card), 0 4px 12px rgb(0 0 0 / 0.08); }
+html[data-design='suggested'] .confirm-btn-overlay .ant-popover-arrow { display: none; }
+html[data-design='suggested'] .confirm-btn-overlay .ant-popconfirm-message { gap: 8px; font-size: 14px; }
+html[data-design='suggested'] .confirm-btn-overlay .ant-popconfirm-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+html[data-design='suggested'] .confirm-btn-overlay .ant-popconfirm-buttons .ant-btn { margin-inline-start: 0; }

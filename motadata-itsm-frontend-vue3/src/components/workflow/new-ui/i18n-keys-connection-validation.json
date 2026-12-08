@@ -1,0 +1,17 @@
+{
+  "_comment": "Connection-validation messages from WorkflowProvider.vue. Module-scoped — the runtime resolves them as 'advance-workflow-module.<key>'. There is no English fallback in the code, so these keys MUST exist in the bundle before release or the raw key is shown to the user.",
+  "_module": "advance-workflow-module",
+  "_source": "src/components/workflow/WorkflowProvider.vue",
+  "keys": {
+    "if_else_max_two_connections": "An IF/ELSE node can only have two outgoing connections",
+    "if_else_both_branches_connected": "Both YES and NO branches are already connected",
+    "wait_node_max_connections": "Wait node has reached its maximum connections",
+    "wait_node_all_labels_used": "All wait node labels are already used",
+    "configure_branches_before_connecting": "Configure branches on this branch node before connecting",
+    "branch_all_branches_connected": "All branches of this branch node are already connected",
+    "connection_same_loop_only": "A node inside a loop can only connect to nodes in the same loop",
+    "connection_would_create_loop": "This connection would create a loop",
+    "node_already_has_input_connection": "This node already has an input connection",
+    "node_already_has_output_connection": "This node already has an output connection."
+  }
+}

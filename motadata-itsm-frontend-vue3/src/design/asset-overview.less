@@ -1,0 +1,595 @@
+/* Shared chrome for the asset detail Overview tab. Imported by the layout shell
+   and by each asset type's overview so slotted sections match the built-in ones
+   (scoped styles don't cross the slot boundary). */
+.asset-overview {
+  gap: 1.5rem;
+}
+
+.overview-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Capped at the design's column count, but wrapping on the GRID's own width
+   rather than the viewport's — this Overview also renders in the split panel. */
+.overview-grid--stats {
+  /* Escaped, or Less evaluates the mixed-unit math at compile time. */
+  grid-template-columns: repeat(auto-fill, minmax(~'max(220px, (100% - 2rem) / 3)', 1fr));
+}
+
+.overview-grid--one {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.overview-grid--four {
+  grid-template-columns: repeat(auto-fill, minmax(~'max(220px, (100% - 3rem) / 4)', 1fr));
+}
+
+.overview-grid--three {
+  grid-template-columns: repeat(auto-fill, minmax(~'max(300px, (100% - 2rem) / 3)', 1fr));
+}
+
+.overview-grid--two {
+  grid-template-columns: repeat(auto-fill, minmax(~'max(300px, (100% - 1rem) / 2)', 1fr));
+}
+
+/* A wide main card beside a narrow aside (software: details 60 / snapshot 40);
+   stacks once the aside would drop under its minimum. */
+.overview-grid--wide-aside {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+
+  @media (max-width: 1100px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.overview-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: var(--widget-background);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+
+  // The visible padding lives on .ant-card-head/.ant-card-body (the actual
+  // content boxes). Prototype fact cards: p-5 with a 16px head-to-body gap.
+  .ant-card-head {
+    min-height: 0;
+    padding: 20px 20px 0;
+    border-bottom: none;
+  }
+
+  .ant-card-head-wrapper {
+    min-height: 0;
+  }
+
+  .ant-card-body {
+    padding: 16px 20px 20px;
+  }
+}
+
+// Back-to-back counter rows read as one grid: close the section gap down to
+// the grid's own 1rem.
+.overview-stats + .overview-stats {
+  margin-top: -0.5rem;
+}
+
+// Headline counters are the prototype's tighter p-4 / rounded-xl tiles.
+.overview-stat {
+  position: relative;
+  color: var(--detail-text);
+  border-radius: 12px;
+
+  // Hover reveal stays here: the UI kit's un-layered .opacity-0 beats layered
+  // group-hover utilities.
+  .overview-stat-action {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  &:hover .overview-stat-action,
+  &:focus-within .overview-stat-action {
+    opacity: 1;
+  }
+
+  .ant-card-body {
+    padding: 16px;
+  }
+}
+
+.overview-stat-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+// Spans two counter columns only once the content column is wide enough for
+// two — a single-column grid can't span.
+@container dv2-content (min-width: 480px) {
+  .overview-stat-related--wide {
+    grid-column: span 2;
+  }
+}
+
+.overview-stat-label {
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--secondary-text-color);
+  text-transform: capitalize;
+}
+
+.overview-stat-value {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.overview-stat-unit {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.overview-stat-hint {
+  margin-top: 8px;
+  font-size: var(--text-sm);
+  color: var(--detail-text-faint);
+}
+
+// An MButton (variant="default") wearing chip chrome, so Ant's fixed height,
+// accent hover and always-pointer cursor all have to be unwound here.
+.overview-chip.@{ant-prefix}-btn {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  height: auto;
+  padding: 10px 12px 10px 8px;
+  color: inherit;
+  cursor: default;
+  background: var(--detail-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  box-shadow: none;
+  transition:
+    background-color 0.2s linear,
+    box-shadow 0.2s linear;
+
+  &.is-clickable {
+    cursor: pointer;
+
+    &:hover {
+      background: var(--widget-background);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+  }
+
+  // A chip is never the accent colour Ant gives a hovered/focused default button.
+  &:hover,
+  &:focus {
+    color: inherit;
+    border-color: var(--border-color);
+  }
+}
+
+.overview-chip-count {
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.overview-chip-label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--detail-text-secondary);
+}
+
+.overview-card-head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+
+  // FlotoAnchorLink renders a plain <a> with no href, so browsers don't give it
+  // the pointer cursor for free. Covers every "View more" in a card head.
+  a {
+    cursor: pointer;
+  }
+}
+
+// The one "View more" link style for every overview card. Card #extra links
+// are matched by selector because they're often slotted in without the class.
+.overview-view-more,
+.overview-card .ant-card-extra a {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  // The chevron glyph sits inside its own padded box, so 2px reads as ~8px.
+  gap: 2px;
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--page-link-color);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--page-link-color);
+    text-decoration: underline;
+  }
+
+  // A global `small { font-size: 0.75rem !important }` would otherwise shrink
+  // the label below the link's own size.
+  small {
+    font-size: inherit !important;
+    line-height: inherit !important;
+  }
+}
+
+.overview-card-title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--detail-text);
+}
+
+.overview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.overview-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Detail cards with many short facts read as a 4-up grid of stacked
+   label/value pairs (the prototype's Software Details: 12px/24px gaps). */
+.overview-rows--split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 24px;
+}
+
+// Fixed 100px label column, as the prototype's rows have.
+.overview-row {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  font-size: var(--text-body);
+  color: var(--detail-text);
+}
+
+.overview-rows--split .overview-row {
+  display: block;
+  min-width: 0;
+
+  .overview-row-label,
+  .overview-row-value {
+    display: block;
+  }
+
+  .overview-row-label {
+    margin-bottom: 2px;
+  }
+}
+
+.overview-row-label {
+  font-size: var(--text-sm);
+  color: var(--detail-text-secondary);
+}
+
+.overview-row-value {
+  font-weight: 500;
+}
+
+.overview-location {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.overview-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.overview-tile {
+  padding: 12px;
+  color: var(--detail-text);
+  background: var(--detail-surface);
+  border-radius: 10px;
+}
+
+.overview-tile-label {
+  margin-bottom: 4px;
+  font-size: var(--text-sm);
+  color: var(--secondary-text-color);
+}
+
+.overview-tile-value {
+  font-size: var(--text-title);
+  font-weight: 600;
+}
+
+.overview-users {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Cards nested inside an overview card (user accounts, current location):
+   a flat tinted tile with an avatar/icon, a title and a muted sub-line. */
+.overview-inner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.overview-inner-card {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 8px 10px;
+  background: var(--detail-surface);
+  border-radius: 10px;
+}
+
+.overview-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: var(--text-micro);
+  font-weight: 600;
+  color: var(--white-regular);
+  border-radius: 6px;
+}
+
+.overview-inner-title {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--detail-text);
+}
+
+.overview-inner-sub {
+  font-size: var(--text-caption);
+  color: var(--secondary-text-color);
+}
+
+// Donut/bar/progress breakdown cards. Plain bordered divs measured off the
+// prototype, deliberately not MCard/antd chrome.
+.ob-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px;
+  background: var(--widget-background);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.ob-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Truncates rather than shoving "View more" off the card's right edge.
+.ob-card-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--text-body);
+  font-weight: normal;
+  color: var(--neutral-regular);
+}
+
+.ob-body {
+  margin-top: 12px;
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+
+.ob-body--donut {
+  gap: 16px;
+  min-width: 0;
+}
+
+.ob-body--linear {
+  flex-direction: column;
+  align-items: stretch;
+  // The reference clears ~34px between the total and the first bar; our total
+  // row's line box is ~1.5px shorter than its own, so 32px measures to match.
+  gap: 32px;
+}
+
+// Deliberately not shrinkable: a narrowed card takes the space out of the legend
+// labels, which ellipsize, rather than out of the ring.
+.ob-donut {
+  position: relative;
+  flex-shrink: 0;
+  width: 160px;
+  height: 160px;
+}
+
+.ob-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+// Same display/600 and caption the linear cards' total uses — one treatment
+// for "big number + Total" across all three breakdown variants.
+.ob-donut-total {
+  font-size: var(--text-display);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--detail-text);
+}
+
+.ob-donut-label {
+  font-size: var(--text-caption);
+  color: var(--neutral-regular);
+}
+
+// One grid for the whole legend, so every count starts on the same line just
+// past the longest label instead of being pushed to the card's far edge.
+.ob-legend {
+  display: grid;
+  flex: 1;
+  grid-template-columns: max-content minmax(0, max-content) max-content;
+  align-content: center;
+  align-items: center;
+  justify-content: start;
+  gap: 8px;
+  min-width: 0;
+  margin-left: 8px;
+}
+
+// Separated by spacing alone — the reference draws no fill behind these, and
+// the grey pills read as buttons beside the donut they annotate.
+.ob-legend-row {
+  display: contents;
+}
+
+.ob-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+// Shrinkable, so a long label ellipsizes instead of forcing its count outside
+// the card.
+.ob-legend-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--text-sm);
+  color: var(--detail-text-secondary);
+}
+
+.ob-legend-count {
+  // On top of the 8px column gap: the reference clears ~32px before the count.
+  margin-left: 24px;
+  font-size: var(--text-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--detail-text);
+}
+
+// No margin of its own — .ob-body above already sets the gap under the card
+// header, and stacking the two pushed the number too far down.
+.ob-stat-box {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.ob-stat-box-value {
+  font-size: var(--text-display);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--detail-text);
+}
+
+.ob-stat-box-label {
+  font-size: var(--text-caption);
+  color: var(--neutral-regular);
+}
+
+// The layout's default chrome: the Purchase Details section card, so every
+// Overview tab's cards match a DetailCard variant="section" beside them.
+.asset-overview--banded {
+  .ob-card,
+  .overview-card {
+    padding: 0;
+    overflow: hidden;
+    background: var(--page-background-color);
+    border-color: var(--detail-border);
+    border-radius: 14px;
+  }
+
+  .ob-card-head,
+  .overview-stat-head,
+  .overview-card .ant-card-head {
+    padding: var(--detail-card-head-padding);
+    margin: 0;
+    background: var(--detail-card-head-bg);
+    border-bottom: 1px solid var(--detail-border-soft);
+  }
+
+  // Same ramp as .detail-title, which the section card's own heading uses.
+  .ob-card-title,
+  .overview-stat-label,
+  .overview-card-title {
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: 19.5px;
+    color: var(--detail-text);
+  }
+
+  .ob-body,
+  .ob-card > .overview-empty,
+  .overview-card .ant-card-body {
+    padding: 20px;
+    margin: 0;
+  }
+
+  // The stat's band sits inside its body, so the body itself goes edge to edge.
+  .overview-stat .ant-card-body {
+    padding: 0;
+  }
+
+  .overview-stat-value {
+    padding: 20px 20px 0;
+  }
+
+  .overview-stat-hint,
+  .overview-stat-related .overview-chips,
+  .overview-stat-related .overview-empty {
+    padding: 0 20px 20px;
+  }
+
+  .overview-stat-related .overview-chips,
+  .overview-stat-related .overview-empty {
+    padding-top: 20px;
+  }
+
+  .overview-stat .overview-stat-action {
+    top: 10px;
+    right: 16px;
+  }
+}
+
+/* Placeholder for a value this asset has no data for. */
+.is-empty {
+  font-weight: 400;
+  color: var(--neutral-regular);
+}
+
+.overview-empty {
+  font-size: var(--text-body);
+  color: var(--neutral-regular);
+}

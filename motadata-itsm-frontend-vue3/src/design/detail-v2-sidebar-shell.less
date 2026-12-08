@@ -1,0 +1,195 @@
+// ── V2 sidebar shell ──────────────────────────────────
+// Structural classes shared by every module's <module>/components/detail/
+// sidebar-v2/index.vue (resizable panel column + icon rail). First extracted
+// from ticket's sidebar-v2-* / patch's patch-sv2-* rules, which had restated
+// the same box model under two different prefixes.
+//
+// Icon rail sizing (--sv2-icon-size/--sv2-rail-width/--sv2-icon-radius) is
+// unified here at ticket's measured 36px/56px/6px — patch previously
+// overrode these to its own prototype's 32px/49px/4px via a local .patch-sv2
+// class, but the two were reconciled to one shared size so every module's
+// sidebar rail looks and behaves identically. A module that genuinely needs
+// a different rail size can still override these on its own root class —
+// just none currently do.
+//
+// The icon-rail collapse below (both its 700px and 50vw triggers) is also
+// unified for every module — ticket's extra 50vw trigger used to be local
+// CSS only it had; it now applies everywhere since the underlying
+// .detail-v2-body container-query context is identical across modules.
+// A panel's own CONTENT (which fields, pinning, SLA cards, …) stays local —
+// this file only agrees on the shell around it.
+//
+// Usage: apply `.sidebar-v2-shell` etc. directly in a module's sidebar-v2/
+// index.vue template (global, not :deep() — these are plain global classes,
+// not scoped-style selectors). Depends on detail-v2-shell.less's
+// `dv2-body` container query context (declared on .detail-v2-body there).
+
+.sidebar-v2-shell {
+  --sv2-icon-size: 36px;
+  --sv2-rail-width: 56px;
+  --sv2-icon-radius: 6px;
+  // One inset/rhythm for every panel's content, whichever panel the rail
+  // switches to — taken from the Properties panel's collapse cards, which the
+  // design signs off on. Panels used to each carry their own (10/12/16px),
+  // so cards jumped sideways on every rail switch.
+  --sv2-panel-inset: 10px;
+  --sv2-panel-gap: 12px;
+  // Gap between cards, and from a panel's top row to its first card — the same
+  // whether the panel is the Properties collapse or a plain card stack.
+  --sv2-card-gap: 8px;
+  // Card corner for every panel, not just the Properties collapse cards it was
+  // first measured on — the notes/stack cards are the same card.
+  --sv2-card-radius: 10px;
+  // The resize handle on the panel's left is 10px wide with its divider line
+  // centered in it (resize-handle.vue), so half of it reads as the panel's own
+  // left gutter. On the right the icon rail's border sits flush with nothing to
+  // balance it, which is why content looked pushed right. Half a handle of
+  // padding here squares the two edges up.
+  --sv2-panel-edge-compensation: 5px;
+
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  height: 100%;
+  background: var(--page-background-color);
+  transition: width 0.25s ease;
+}
+
+.sidebar-v2-shell--resizing {
+  transition: none;
+}
+
+.sidebar-v2-shell-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: opacity 0.15s ease;
+}
+
+.sidebar-v2-shell-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  // No rule under the title, and only 2px beneath it: a panel's first row (the
+  // Properties panel's sticky search) sits directly under the title in this
+  // design, and a border here drew the first half of a double line against the
+  // search row's own. Measured off the ticket sidebar, which every module's
+  // panel now matches.
+  padding: 10px 14px 2px;
+  padding-right: calc(14px + var(--sv2-panel-edge-compensation));
+  flex-shrink: 0;
+}
+
+.sidebar-v2-shell-panel-title {
+  font-size: var(--text-title);
+  line-height: 22.5px;
+  font-weight: 600;
+  color: var(--detail-text);
+}
+
+// Primary-colored icon action in the panel header (e.g. ticket's "Send
+// Email" compose trigger on the Notifications panel) — a structural style any
+// module's header can reuse; which action (if any) it renders stays local to
+// that module's own sidebar-v2/index.vue.
+.sidebar-v2-shell-panel-body {
+  flex: 1;
+  padding-right: var(--sv2-panel-edge-compensation);
+  // Without this a panel whose body is its own scroller (asset's properties
+  // panel) is sized by its content instead of the column, and overflows.
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.sidebar-v2-shell-icons {
+  width: var(--sv2-rail-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 8px;
+  gap: 12px;
+  border-left: 1px solid var(--border-color);
+  background: var(--grid-header-hover-bg);
+}
+
+// NOTE: this class falls through onto MButton's own root element (the
+// rendered .ant-btn) — it is the SAME node, not a wrapper. `!important` is
+// required throughout: `variant="transparent"` applies Ant's own
+// `.button-transparent` (buttons.less), which forces background/color/
+// border-color `!important` at rest AND on :hover.
+.sidebar-v2-shell-icon-btn {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sv2-icon-size) !important;
+  height: var(--sv2-icon-size) !important;
+  padding: 0;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--sv2-icon-radius) !important;
+  box-shadow: none;
+  background: var(--page-background-color) !important;
+  // --detail-text, not --neutral-regular: the reference rail's glyphs are the
+  // same dark slate as body text, and #7186a8 read washed out against the
+  // white rail. Safe in dark theme too — --detail-text flips to
+  // --page-text-color there, unlike --neutral-dark (#172336), which all but
+  // vanished against the #07101f rail.
+  color: var(--detail-text) !important;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.sidebar-v2-shell-icon-btn:hover {
+  // background: var(--grid-header-hover-bg) !important;
+  // border-color: var(--primary) !important;
+  color: var(--detail-text) !important;
+}
+
+.sidebar-v2-shell-icon-btn.active {
+  background: var(--primary-faded) !important;
+  color: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+// Collapse the sidebar to just its icon rail when the detail body's
+// container query (declared on .detail-v2-body in detail-v2-shell.less)
+// gets narrow, so the main content column stays readable instead of the
+// sidebar panel getting clipped off-screen by the body's overflow:hidden.
+// Two independent triggers, not one OR'd condition: 700px is the general
+// floor every module collapses at; 50vw is an earlier trigger that also
+// fires once a split-view panel is dragged to half the screen (the common
+// wide-monitor case) — narrower than 700px on a small viewport, so both
+// stay listed rather than folded into a single condition.
+//
+// Written as two separate @container rules rather than one comma-separated
+// container-query-list — lightningcss's minifier (used by Vite's prod build)
+// fails to parse a named container repeated across a comma list ("Unexpected
+// token Comma"), even though it's valid CSS. Two rules produce the identical
+// OR'd result and sidestep the parser bug.
+@container dv2-body (max-width: 700px) {
+  .sidebar-v2-shell {
+    width: var(--sv2-rail-width) !important;
+  }
+
+  .sidebar-v2-shell-panel {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@container dv2-body (max-width: 50vw) {
+  .sidebar-v2-shell {
+    width: var(--sv2-rail-width) !important;
+  }
+
+  .sidebar-v2-shell-panel {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

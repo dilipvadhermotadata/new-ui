@@ -1,0 +1,1291 @@
+trigger: none
+
+pr:
+  branches:
+    include:
+      - master
+      - pre-release/admin-migration
+
+pool:
+  name: Azure_ServiceOps_Agent_Pool
+
+variables:
+  - group: ai-review-secrets
+  - name: System.Debug
+    value: false
+  # ── Model config — update here, nowhere else ──────────────────────
+  - name: CLAUDE_MODEL
+    value: claude-sonnet-4-20250514
+  - name: CLAUDE_MAX_TOKENS
+    value: 8192
+  # ── Haiku filter model (Pass 1) ───────────────────────────────────
+  # Haiku triages every file cheaply before Sonnet does a deep review.
+  # ~25x cheaper than Sonnet — filters out trivial/non-logic changes.
+  - name: HAIKU_MODEL
+    value: claude-haiku-4-5-20251001
+  - name: HAIKU_MAX_TOKENS
+    value: 1024
+  # ── How many files Haiku evaluates per API call ───────────────────
+  - name: HAIKU_FILTER_BATCH_SIZE
+    value: 20
+  # ── Max parsed lines sent to Claude (add + context lines combined) ──
+  # Raised to 20000 so call sites are visible even when definitions
+  # appear far from their usage in large files. Each extra 1000 lines
+  # adds ~$0.02-0.04 to review cost and ~10-15s to response time.
+  - name: DIFF_MAX_LINES
+    value: 20000
+  # ── Batch size for Sonnet review calls ───────────────────────────
+  - name: DIFF_BATCH_SIZE
+    value: 20
+  # ── Parallel workers for batch API calls ─────────────────────────
+  - name: BATCH_PARALLEL_WORKERS
+    value: 4
+  # ── Files/patterns to skip before sending to Claude ──────────────
+  - name: DIFF_BLOCKLIST
+    value: "package-lock.json,yarn.lock,pnpm-lock.yaml,*.min.js,*.min.css,dist/,build/,.nuxt/,*.map,*.snap,*.svg,*.png,*.jpg,*.jpeg,*.gif,*.ico,*.woff,*.woff2,*.ttf,*.eot"
+
+steps:
+  - checkout: self
+    fetchDepth: 0
+
+
+# ─────────────────────────────────────────────
+# STEP 1: Parse PR Diff
+# ─────────────────────────────────────────────
+  - script: |
+      SOURCE_BRANCH="${SYSTEM_PULLREQUEST_SOURCEBRANCH#refs/heads/}"
+      TARGET_BRANCH="${SYSTEM_PULLREQUEST_TARGETBRANCH#refs/heads/}"
+
+      echo "Source Branch : $SOURCE_BRANCH"
+      echo "Target Branch : $TARGET_BRANCH"
+
+      if [ -z "$SOURCE_BRANCH" ] || [ -z "$TARGET_BRANCH" ]; then
+        echo "ERROR: Branch names are empty. Cannot compute diff."
+        exit 1
+      fi
+
+      git fetch origin "$TARGET_BRANCH"
+      git fetch origin "$SOURCE_BRANCH"
+
+      SOURCE_REF="origin/$SOURCE_BRANCH"
+      TARGET_REF="origin/$TARGET_BRANCH"
+
+      echo "Diffing $SOURCE_REF against $TARGET_REF"
+
+      MERGE_BASE=$(git merge-base "$TARGET_REF" "$SOURCE_REF")
+      echo "Merge base commit: $MERGE_BASE"
+
+      # -U30: include 30 lines of context per hunk (default is 3).
+      # Wider context means call sites are visible even when a function
+      # is defined several lines away from where it is first used —
+      # preventing false "unused function" findings.
+      git diff -U30 "$MERGE_BASE" "$SOURCE_REF" > pr.diff
+
+      if [ ! -s pr.diff ]; then
+        echo "WARNING: pr.diff is empty — no changes found between branches"
+      else
+        echo "Diff size: $(wc -l < pr.diff) raw lines"
+      fi
+
+      python3 << 'PYEOF'
+      import json, os, re, fnmatch
+
+      diff_text = open("pr.diff", "r", errors="replace").read()
+
+      raw_blocklist = os.environ.get("DIFF_BLOCKLIST", "")
+      blocklist_patterns = [p.strip() for p in raw_blocklist.split(",") if p.strip()]
+
+      def is_blocked(path):
+          for pattern in blocklist_patterns:
+              if fnmatch.fnmatch(path, pattern) or fnmatch.fnmatch(os.path.basename(path), pattern):
+                  return True
+              if pattern.endswith("/") and path.startswith(pattern):
+                  return True
+          return False
+
+      files = []
+      current_file = None
+      current_lines = []
+      new_line_num = 0
+      added_lines = 0
+      total_lines = 0
+      skipped_files = []
+
+      try:
+          MAX_LINES = int(os.environ.get("DIFF_MAX_LINES", "4000"))
+      except ValueError:
+          MAX_LINES = 4000
+      print(f"MAX_LINES = {MAX_LINES} (from DIFF_MAX_LINES variable)")
+
+      for line in diff_text.splitlines():
+          if total_lines >= MAX_LINES:
+              break
+
+          m = re.match(r'^diff --git a/.+ b/(.+)$', line)
+          if m:
+              if current_file and current_lines and not is_blocked(current_file):
+                  files.append({"path": current_file, "changes": current_lines})
+              elif current_file and is_blocked(current_file):
+                  skipped_files.append(current_file)
+              current_file = m.group(1)
+              current_lines = []
+              continue
+
+          if current_file and is_blocked(current_file):
+              continue
+
+          m = re.match(r'^@@ .+\+(\d+)', line)
+          if m:
+              new_line_num = int(m.group(1))
+              continue
+
+          if line.startswith('+') and not line.startswith('+++'):
+              current_lines.append({"line": new_line_num, "type": "add",     "content": line[1:]})
+              new_line_num += 1
+              added_lines  += 1
+              total_lines  += 1
+          elif line.startswith('-') and not line.startswith('---'):
+              current_lines.append({"line": new_line_num, "type": "remove",  "content": line[1:]})
+          else:
+              if not line.startswith('\\'):
+                  current_lines.append({"line": new_line_num, "type": "context", "content": line})
+                  new_line_num += 1
+                  total_lines  += 1
+
+      if current_file and current_lines and not is_blocked(current_file):
+          files.append({"path": current_file, "changes": current_lines})
+      elif current_file and is_blocked(current_file):
+          skipped_files.append(current_file)
+
+      with open("parsed_diff.json", "w") as f:
+          json.dump(files, f)
+
+      print(f"Parsed {len(files)} files — {added_lines} added lines, {total_lines} total lines (with context)")
+      if skipped_files:
+          print(f"Skipped {len(skipped_files)} blocked file(s):")
+          for sf in skipped_files:
+              print(f"  ⊘ {sf}")
+      for f in files:
+          added   = sum(1 for c in f["changes"] if c["type"] == "add")
+          removed = sum(1 for c in f["changes"] if c["type"] == "remove")
+          context = sum(1 for c in f["changes"] if c["type"] == "context")
+          print(f"  {f['path']}: +{added} added  -{removed} removed  {context} context lines")
+      PYEOF
+    displayName: Parse PR Diff
+    env:
+      SYSTEM_PULLREQUEST_SOURCEBRANCH: $(System.PullRequest.SourceBranch)
+      SYSTEM_PULLREQUEST_TARGETBRANCH: $(System.PullRequest.TargetBranch)
+      DIFF_BLOCKLIST: $(DIFF_BLOCKLIST)
+      DIFF_MAX_LINES: $(DIFF_MAX_LINES)
+
+
+# ─────────────────────────────────────────────
+# STEP 1.5: Haiku Filter Pass  ← NEW
+# ─────────────────────────────────────────────
+# Haiku reads every parsed file and decides whether it contains
+# meaningful logic changes that deserve a Sonnet deep review.
+#
+# Files are batched (default 20/call) and evaluated in parallel
+# — same concurrency model as the Sonnet step below.
+#
+# Outputs:
+#   filtered_diff.json  — files Haiku says are worth reviewing
+#   haiku_filter_log.json — full triage decision log for debugging
+#
+# What Haiku skips (review: false):
+#   - Whitespace / comment / formatting-only diffs
+#   - Version bumps and constant-value changes
+#   - Import reordering with no logic change
+#   - Trivial one-line fixes with obvious correctness
+#
+# Cost note: Haiku is ~25x cheaper than Sonnet per token.
+# Filtering 40% of files typically saves more than the Haiku calls cost.
+  - script: |
+      FILE_COUNT=$(python3 -c "import json; d=json.load(open('parsed_diff.json')); print(len(d))")
+      if [ "$FILE_COUNT" -eq "0" ]; then
+        echo "No files to triage — copying parsed_diff.json to filtered_diff.json unchanged"
+        cp parsed_diff.json filtered_diff.json
+        echo '[]' > haiku_filter_log.json
+        exit 0
+      fi
+
+      echo "Triaging $FILE_COUNT file(s) with Haiku ($HAIKU_MODEL) ..."
+
+      python3 << 'PYEOF'
+      import json, os, glob, time, urllib.request, urllib.error
+      from concurrent.futures import ThreadPoolExecutor, as_completed
+
+      api_key       = os.environ["ANTHROPIC_API_KEY"]
+      haiku_model   = os.environ.get("HAIKU_MODEL",             "claude-haiku-4-5-20251001")
+      max_tokens    = int(os.environ.get("HAIKU_MAX_TOKENS",    "1024"))
+      batch_size    = int(os.environ.get("HAIKU_FILTER_BATCH_SIZE", "20"))
+      max_workers   = int(os.environ.get("BATCH_PARALLEL_WORKERS",   "4"))
+      max_attempts  = 3
+
+      diff_data     = json.load(open("parsed_diff.json"))
+      total_files   = len(diff_data)
+
+      # ── System prompt for triage ──────────────────────────────────
+      system_prompt = (
+          "You are a code-review triage assistant. "
+          "Your ONLY job is to decide whether each file in a PR diff contains "
+          "meaningful logic changes that warrant a thorough code review.\n\n"
+          "Return ONLY a raw JSON array — no prose, no markdown fences.\n"
+          "Schema: [{\"path\": \"src/Foo.vue\", \"review\": true, \"reason\": \"one short sentence\"}]\n\n"
+          "Set review=false for files that are ONLY:\n"
+          "  - Whitespace, comment, or formatting changes\n"
+          "  - Version bumps or constant-value changes\n"
+          "  - Import reordering with no logic change\n"
+          "  - Trivial one-liner fixes with obvious correctness\n\n"
+          "Set review=true for files that contain ANY of:\n"
+          "  - New or modified functions, methods, computed properties, or watchers\n"
+          "  - Changed business logic, data flow, or control flow\n"
+          "  - New API calls, store mutations, emits, or side effects\n"
+          "  - Security-sensitive changes (auth, permissions, user data)\n"
+          "  - Complex template logic changes\n"
+          "  - New components, composables, or directives\n\n"
+          "When in doubt, set review=true. False negatives are worse than false positives here.\n\n"
+          "## CROSS-REFERENCE RULE\n"
+          "If a file defines a new function, method, computed property, or variable but you cannot\n"
+          "see its call site within the diff lines provided, ALWAYS set review=true.\n"
+          "Set reason to: 'new definition — call site may be outside visible diff window'.\n"
+          "NEVER assume a definition is unused just because you cannot see it being called."
+      )
+
+      # ── Build lightweight triage payloads (strip context lines to save tokens) ──
+      # We only send added/removed lines to Haiku — it only needs to judge
+      # whether changes are meaningful, not understand surrounding logic.
+      def make_triage_payload(batch):
+          slim_batch = []
+          for f in batch:
+              slim_batch.append({
+                  "path": f["path"],
+                  "changes": [
+                      {"line": c["line"], "type": c["type"], "content": c["content"]}
+                      for c in f["changes"]
+                      if c["type"] in ("add", "remove")   # skip context for triage
+                  ]
+              })
+          return slim_batch
+
+      batches = [diff_data[i:i+batch_size] for i in range(0, total_files, batch_size)]
+      total_batches = len(batches)
+      print(f"Split {total_files} files into {total_batches} Haiku triage batch(es)")
+
+      # Write payload files
+      for idx, batch in enumerate(batches):
+          slim = make_triage_payload(batch)
+          user_msg = (
+              f"Triage these {len(slim)} files and return a JSON array.\n\n"
+              + json.dumps(slim)
+          )
+          payload = {
+              "model":      haiku_model,
+              "max_tokens": max_tokens,
+              "system":     system_prompt,
+              "messages":   [{"role": "user", "content": user_msg}]
+          }
+          with open(f"haiku_payload_{idx}.json", "w", encoding="utf-8") as f:
+              json.dump(payload, f, ensure_ascii=False)
+
+      # ── Call Haiku in parallel ─────────────────────────────────────
+      def call_haiku(idx):
+          batch_num   = idx + 1
+          output_file = f"haiku_result_{idx}.json"
+
+          for attempt in range(1, max_attempts + 1):
+              try:
+                  with open(f"haiku_payload_{idx}.json", "rb") as f:
+                      body = f.read()
+
+                  req = urllib.request.Request(
+                      "https://api.anthropic.com/v1/messages",
+                      data=body,
+                      headers={
+                          "Content-Type":      "application/json",
+                          "x-api-key":         api_key,
+                          "anthropic-version": "2023-06-01",
+                      },
+                      method="POST"
+                  )
+                  with urllib.request.urlopen(req, timeout=60) as resp:
+                      raw = resp.read()
+                  with open(output_file, "wb") as f:
+                      f.write(raw)
+                  print(f"  Haiku batch {batch_num}/{total_batches} — HTTP 200 ✅")
+                  return (idx, True)
+
+              except urllib.error.HTTPError as e:
+                  code = e.code
+                  print(f"  Haiku batch {batch_num} — HTTP {code}")
+                  if (code == 429 or code >= 500) and attempt < max_attempts:
+                      retry_after = e.headers.get("Retry-After", "")
+                      wait = int(retry_after.strip()) if retry_after.strip().isdigit() else 15
+                      print(f"  Waiting {wait}s ...")
+                      time.sleep(wait)
+                      continue
+                  break
+              except Exception as e:
+                  print(f"  Haiku batch {batch_num} — error: {e}")
+                  if attempt < max_attempts:
+                      time.sleep(10)
+                      continue
+                  break
+
+          with open(output_file, "w") as f:
+              json.dump({"_failed": True}, f)
+          print(f"  Haiku batch {batch_num} — failed ❌")
+          return (idx, False)
+
+      with ThreadPoolExecutor(max_workers=max_workers) as executor:
+          futures = {executor.submit(call_haiku, i): i for i in range(total_batches)}
+          for future in as_completed(futures):
+              future.result()
+
+      # ── Merge triage results ──────────────────────────────────────
+      import re
+
+      def extract_json_array(text):
+          text = text.strip()
+          if text.startswith("["):
+              try: return json.loads(text)
+              except: pass
+          fence = re.search(r'```(?:json)?\s*(\[[\s\S]*?\])\s*```', text)
+          if fence:
+              try: return json.loads(fence.group(1).strip())
+              except: pass
+          s, e = text.find("["), text.rfind("]")
+          if s != -1 and e > s:
+              try: return json.loads(text[s:e+1])
+              except: pass
+          return None
+
+      # Build a lookup: path → should review?
+      triage_decisions = {}   # path → {"review": bool, "reason": str}
+      filter_log       = []
+
+      for idx in range(total_batches):
+          batch_num = idx + 1
+          try:
+              raw = json.load(open(f"haiku_result_{idx}.json"))
+          except Exception as e:
+              print(f"  Batch {batch_num}: could not read result ({e}) — defaulting all to review=true")
+              for f in batches[idx]:
+                  triage_decisions[f["path"]] = {"review": True, "reason": "triage failed — defaulting to review"}
+              continue
+
+          if raw.get("_failed"):
+              print(f"  Batch {batch_num}: API failed — defaulting all to review=true")
+              for f in batches[idx]:
+                  triage_decisions[f["path"]] = {"review": True, "reason": "triage failed — defaulting to review"}
+              continue
+
+          content_text = ""
+          for block in raw.get("content", []):
+              if block.get("type") == "text":
+                  content_text = block.get("text", "")
+                  break
+
+          decisions = extract_json_array(content_text) if content_text else None
+
+          if decisions is None:
+              print(f"  Batch {batch_num}: could not parse JSON — defaulting all to review=true")
+              for f in batches[idx]:
+                  triage_decisions[f["path"]] = {"review": True, "reason": "parse failed — defaulting to review"}
+              continue
+
+          for d in decisions:
+              path   = d.get("path", "")
+              review = d.get("review", True)   # default True on missing key
+              reason = d.get("reason", "")
+              triage_decisions[path] = {"review": review, "reason": reason}
+              filter_log.append({"path": path, "review": review, "reason": reason})
+
+      # ── Build filtered_diff.json ──────────────────────────────────
+      filtered   = []
+      skipped    = []
+      unresolved = []
+
+      for f in diff_data:
+          decision = triage_decisions.get(f["path"])
+          if decision is None:
+              # Path not in any Haiku response — include by default
+              unresolved.append(f["path"])
+              filtered.append(f)
+          elif decision["review"]:
+              filtered.append(f)
+          else:
+              skipped.append({"path": f["path"], "reason": decision["reason"]})
+
+      with open("filtered_diff.json", "w", encoding="utf-8") as fh:
+          json.dump(filtered, fh, ensure_ascii=False)
+
+      with open("haiku_filter_log.json", "w", encoding="utf-8") as fh:
+          json.dump(filter_log, fh, ensure_ascii=False, indent=2)
+
+      # ── Summary ──────────────────────────────────────────────────
+      print("")
+      print("=" * 56)
+      print("  Haiku Triage Results")
+      print("=" * 56)
+      print(f"  Total files parsed   : {total_files}")
+      print(f"  Sent for deep review : {len(filtered)}")
+      print(f"  Filtered out         : {len(skipped)}")
+      if unresolved:
+          print(f"  Unresolved (default) : {len(unresolved)}")
+      print("")
+      if skipped:
+          print("  Skipped files:")
+          for s in skipped:
+              print(f"    ⊘ {s['path']}  ({s['reason']})")
+      print("")
+      print("  Files sent for deep review:")
+      for f in filtered:
+          added = sum(1 for c in f["changes"] if c["type"] == "add")
+          print(f"    ✓ {f['path']}  (+{added} added lines)")
+      print("=" * 56)
+      PYEOF
+    displayName: Haiku Filter Pass
+    condition: succeeded()
+    env:
+      ANTHROPIC_API_KEY: $(ANTHROPIC_API_KEY)
+      HAIKU_MODEL: $(HAIKU_MODEL)
+      HAIKU_MAX_TOKENS: $(HAIKU_MAX_TOKENS)
+      HAIKU_FILTER_BATCH_SIZE: $(HAIKU_FILTER_BATCH_SIZE)
+      BATCH_PARALLEL_WORKERS: $(BATCH_PARALLEL_WORKERS)
+
+
+# ─────────────────────────────────────────────
+# STEP 2: AI Review via Claude (Batched)
+# ─────────────────────────────────────────────
+# Reads filtered_diff.json (output of Haiku filter).
+# Files are grouped by type BEFORE batching so each batch receives
+# a targeted system prompt that includes only the skill sections
+# relevant to that file type — reducing noise and improving focus.
+#
+# File type categories and their targeted prompts:
+#   vue       → Vue 3 SFC rules, composition API, template logic
+#   store     → Pinia state management patterns
+#   api       → API calls, error handling, security
+#   composable → Composable patterns, lifecycle, reactivity
+#   ts/js     → TypeScript type safety, general JS patterns
+#   general   → Fallback for unmatched file types
+#
+# Within each type-group, files are split into batches of DIFF_BATCH_SIZE.
+# All batches across all groups are then fired in parallel.
+  - script: |
+      FILE_COUNT=$(python3 -c "import json; d=json.load(open('filtered_diff.json')); print(len(d))")
+      if [ "$FILE_COUNT" -eq "0" ]; then
+        echo "No files passed Haiku filter. Skipping Sonnet review."
+        echo '[]' > batch_results.json
+        exit 0
+      fi
+
+      echo "Sending $FILE_COUNT file(s) to Claude ($CLAUDE_MODEL) in batches of $DIFF_BATCH_SIZE..."
+
+      echo "========================================"
+      echo "  Loading project skill files"
+      echo "========================================"
+
+      python3 << 'PYEOF'
+      import os
+
+      skill_base = ".claude/skills/review-pr"
+      files = {
+          "SKILL.md":        (os.path.join(skill_base, "SKILL.md"),                        "MAIN REVIEW RULES (SKILL.md)"),
+          "vue3-standards":  (os.path.join(skill_base, "references/vue3-standards.md"),    "VUE 3 STANDARDS REFERENCE"),
+          "component-rules": (os.path.join(skill_base, "references/component-rules.md"),   "COMPONENT RULES REFERENCE"),
+      }
+
+      # Store each section separately so Step 2 can compose per-type prompts
+      sections = {}
+      for key, (path, heading) in files.items():
+          if os.path.isfile(path) and os.path.getsize(path) > 0:
+              content = open(path, encoding="utf-8").read().strip()
+              sections[key] = {"heading": heading, "content": content}
+              lines = content.count("\n") + 1
+              chars = len(content)
+              print(f"✅ {key:<20} — loaded ({lines} lines, {chars} chars)")
+          else:
+              sections[key] = None
+              print(f"⚠️  {key:<20} — NOT FOUND at {path} (skipping)")
+
+      import json
+      with open("skill_sections.json", "w", encoding="utf-8") as f:
+          json.dump(sections, f, ensure_ascii=False)
+
+      # Also write the legacy combined file for Step 2b / debug staging
+      combined = [
+          f"# {v['heading']}\n{v['content']}"
+          for v in sections.values() if v
+      ]
+      final = "\n\n".join(combined)
+      with open("skill_context.txt", "w", encoding="utf-8") as f:
+          f.write(final)
+      print(f"\n✅ skill_sections.json + skill_context.txt written")
+      PYEOF
+
+      echo "========================================"
+
+      python3 << 'PYEOF'
+      import json, os, re
+
+      diff_data    = json.load(open("filtered_diff.json"))
+      model        = os.environ.get("CLAUDE_MODEL",      "claude-sonnet-4-20250514")
+      max_tokens   = int(os.environ.get("CLAUDE_MAX_TOKENS", "8192"))
+      batch_size   = int(os.environ.get("DIFF_BATCH_SIZE",   "20"))
+      total_files  = len(diff_data)
+
+      try:
+          skill_sections = json.load(open("skill_sections.json", encoding="utf-8"))
+      except FileNotFoundError:
+          skill_sections = {}
+
+      # ── File-type classifier ───────────────────────────────────────
+      # Each file gets ONE primary type. Order matters — more specific
+      # patterns are checked first.
+      def classify(path):
+          p = path.lower()
+          name = os.path.basename(p)
+
+          # Pinia / Vuex store files
+          if re.search(r'/(stores?|store)/|store\.(ts|js)$|\.store\.(ts|js)$', p):
+              return "store"
+
+          # API layer / service files
+          if re.search(r'/(api|services?|http|client|axios)/', p) or \
+             re.search(r'(api|service|client|http)\.(ts|js)$', name):
+              return "api"
+
+          # Composables
+          if re.search(r'/(composables?|hooks?)/', p) or \
+             re.search(r'^use[A-Z].*\.(ts|js)$', name):
+              return "composable"
+
+          # Vue SFCs
+          if p.endswith(".vue"):
+              return "vue"
+
+          # TypeScript / JavaScript
+          if re.search(r'\.(ts|tsx|js|jsx)$', p):
+              return "ts"
+
+          return "general"
+
+      # ── Per-type system prompt builder ─────────────────────────────
+      # BASE is shared by all types.
+      BASE_PROMPT = (
+          "You are a senior Vue.js engineer performing a thorough, high-signal pull request review.\n"
+          "Your job is to catch real problems — bugs, security flaws, incorrect patterns, broken behavior.\n"
+          "Your job is NOT to police formatting, variable naming, or code style.\n\n"
+          "## UNDERSTANDING THE DIFF FORMAT\n"
+          "Each file in the diff contains lines tagged with one of three types:\n"
+          "- type=add     : newly added line. These are the actual changes being reviewed.\n"
+          "- type=remove  : deleted line. Use these to understand what was replaced.\n"
+          "- type=context : unchanged surrounding line. Use for structure and logic context.\n\n"
+          "Read all three types together before forming any opinion.\n\n"
+          "## SEVERITY LEVELS — STRICT DEFINITIONS\n"
+          "Only use these three levels. Do not invent others.\n\n"
+          "BLOCKER — Will cause a build failure, runtime crash, data loss, or security vulnerability in production.\n"
+          "ERROR   — Incorrect behavior, wrong Vue 3 pattern, broken reactivity, or a misuse of an API.\n"
+          "WARNING — Inconsistent with established standards, likely to cause problems at scale.\n\n"
+          "If a finding does not clearly reach WARNING level, do not include it.\n\n"
+          "## SELF-VERIFICATION STEP (mandatory)\n"
+          "Before finalizing any comment, ask yourself:\n"
+          "1. Is this finding confirmed by the code I can see, or am I guessing?\n"
+          "2. Could this be intentional, acceptable, or handled elsewhere?\n"
+          "3. Does this actually meet the severity threshold I am assigning it?\n"
+          "If any answer raises doubt, downgrade or drop the comment.\n\n"
+          "## USAGE VALIDATION RULE (mandatory — prevents false 'unused' findings)\n"
+          "Before flagging ANY function, variable, import, or definition as unused or dead code:\n"
+          "1. Search ALL context lines in this diff — including lines far below the definition.\n"
+          "2. A diff only shows a window of the file. The call site may exist OUTSIDE this window.\n"
+          "3. If you cannot see a call site, you DO NOT have evidence it is unused.\n"
+          "4. NEVER report something as unused with WARNING, ERROR, or BLOCKER confidence\n"
+          "   if the call site could exist outside the visible diff.\n"
+          "5. If you genuinely suspect unused code but cannot confirm it, either:\n"
+          "   a) DROP the finding entirely, OR\n"
+          "   b) Phrase it as an unconfirmed note: 'Could not verify call site in visible diff —\n"
+          "      confirm this is used before removing.'\n"
+          "   Option (a) is preferred. A dropped false positive is always better than a wrong WARNING.\n\n"
+          "## LINE NUMBER RULE\n"
+          "Only assign comments to lines where type=add in the diff.\n"
+          "Never assign a comment to a type=context or type=remove line number.\n\n"
+          "## COMMENT BODY FORMAT\n"
+          "Use plain markdown only. No HTML tags. Each comment must follow this exact structure:\n\n"
+          "[SEVERITY EMOJI] [SEVERITY LABEL] — [Short title, max 10 words]\n\n"
+          "**Rule:** [The specific standard or principle being violated]\n\n"
+          "**Found:**\n"
+          "```javascript\n"
+          "// The exact problematic code from the diff\n"
+          "```\n\n"
+          "**Fix:**\n"
+          "```javascript\n"
+          "// The corrected code\n"
+          "```\n\n"
+          "**Why it matters:** [One sentence on the concrete impact]\n\n"
+          "## SUMMARY FORMAT\n"
+          "The summary field must include:\n"
+          "- How many files were reviewed IN THIS BATCH\n"
+          "- Count of each severity (BLOCKER: N  ERROR: N  WARNING: N)\n"
+          "- A final verdict on its own line, exactly one of:\n"
+          "  APPROVED | APPROVED WITH COMMENTS | REQUEST CHANGES\n\n"
+          "## OUTPUT RULES\n"
+          "- Your entire response must be a single valid JSON object.\n"
+          "- Start with { and end with }. No text before or after. No markdown fences.\n"
+          '- Schema: {"summary": "...", "comments": [{"path": "src/Foo.vue", "line": 42, "body": "..."}]}\n'
+          "- Do not invent findings to appear thorough. An empty review is valid.\n"
+      )
+
+      # Type-specific focus sections appended after BASE
+      TYPE_FOCUS = {
+          "vue": (
+              "\n\n## YOUR PRIMARY FOCUS FOR THIS BATCH: Vue 3 SFC Files\n"
+              "These files are Vue Single File Components. Prioritise:\n"
+              "- Composition API correctness (setup(), script setup, defineProps, defineEmits)\n"
+              "- Reactivity: correct use of ref(), reactive(), computed(), watch(), watchEffect()\n"
+              "- Template logic: v-if/v-for key usage, event binding, slot usage\n"
+              "- Lifecycle hooks: correct placement and cleanup (onUnmounted)\n"
+              "- Component communication: props validation, emit declarations\n"
+              "- Performance: avoid expensive operations in templates\n"
+          ),
+          "store": (
+              "\n\n## YOUR PRIMARY FOCUS FOR THIS BATCH: Pinia Store Files\n"
+              "These files define application state. Prioritise:\n"
+              "- Pinia patterns: defineStore(), actions vs getters, storeToRefs usage\n"
+              "- State mutation: only mutate state inside actions, not getters\n"
+              "- Reactivity: avoid returning raw state objects without storeToRefs\n"
+              "- Side effects: actions that call APIs must handle loading/error state\n"
+              "- Cross-store dependencies: avoid circular store imports\n"
+              "- Persistence: flag any state that is persisted but should not be (e.g. auth tokens in localStorage)\n"
+          ),
+          "api": (
+              "\n\n## YOUR PRIMARY FOCUS FOR THIS BATCH: API / Service Layer Files\n"
+              "These files handle HTTP communication. Prioritise:\n"
+              "- Error handling: every API call must handle failure cases explicitly\n"
+              "- Security: no credentials, tokens, or secrets in request bodies or URLs\n"
+              "- Auth headers: ensure auth tokens are attached correctly and not leaked\n"
+              "- Input sanitisation: flag any user-controlled data passed directly to requests\n"
+              "- Response validation: ensure response shape is validated before use\n"
+              "- Timeout and retry logic: missing timeouts on fetch/axios calls\n"
+          ),
+          "composable": (
+              "\n\n## YOUR PRIMARY FOCUS FOR THIS BATCH: Composable / Hook Files\n"
+              "These files export reusable logic via the Composition API. Prioritise:\n"
+              "- Must start with 'use' prefix and return reactive references\n"
+              "- Reactive state must be declared inside the composable, not outside (to avoid shared state)\n"
+              "- Lifecycle hooks (onMounted, onUnmounted) must be used correctly\n"
+              "- Async composables: must expose loading and error state to the consumer\n"
+              "- Cleanup: event listeners, timers, and subscriptions must be torn down in onUnmounted\n"
+              "- Avoid direct DOM manipulation — use template refs and Vue APIs instead\n"
+          ),
+          "ts": (
+              "\n\n## YOUR PRIMARY FOCUS FOR THIS BATCH: TypeScript / JavaScript Files\n"
+              "These are utility, helper, or configuration files. Prioritise:\n"
+              "- Type safety: avoid `any`, prefer explicit types and generics\n"
+              "- Null safety: flag unchecked access on potentially null/undefined values\n"
+              "- Function purity: flag side effects in functions that appear to be pure utilities\n"
+              "- Error propagation: thrown errors must be documented or caught\n"
+              "- Imports: flag circular imports or imports from the wrong abstraction layer\n"
+          ),
+          "general": (
+              "\n\n## YOUR PRIMARY FOCUS FOR THIS BATCH: General Files\n"
+              "Apply standard code quality rules. Focus on correctness, security, and maintainability.\n"
+          ),
+      }
+
+      def build_system_prompt(file_type):
+          prompt = BASE_PROMPT + TYPE_FOCUS.get(file_type, TYPE_FOCUS["general"])
+
+          # Attach skill sections most relevant to this file type
+          if skill_sections:
+              relevant_keys = {
+                  "vue":        ["SKILL.md", "vue3-standards", "component-rules"],
+                  "store":      ["SKILL.md", "vue3-standards"],
+                  "api":        ["SKILL.md"],
+                  "composable": ["SKILL.md", "vue3-standards"],
+                  "ts":         ["SKILL.md"],
+                  "general":    ["SKILL.md"],
+              }.get(file_type, ["SKILL.md"])
+
+              rulebook_parts = []
+              for key in relevant_keys:
+                  section = skill_sections.get(key)
+                  if section:
+                      rulebook_parts.append(f"# {section['heading']}\n{section['content']}")
+
+              if rulebook_parts:
+                  prompt += (
+                      "\n\n---\n"
+                      "## PROJECT RULEBOOK — YOUR PRIMARY REFERENCE\n"
+                      "Apply ALL rules below during review. A violation qualifies as at minimum a WARNING.\n"
+                      "These rules take precedence over general Vue.js conventions where they differ.\n\n"
+                      + "\n\n".join(rulebook_parts)
+                  )
+
+          return prompt
+
+      # ── Group files by type, then batch within each group ──────────
+      # Grouping ensures every batch is focused on one concern area.
+      # Within a group, files are batched by DIFF_BATCH_SIZE.
+      from collections import defaultdict
+
+      groups = defaultdict(list)
+      for f in diff_data:
+          ftype = classify(f["path"])
+          groups[ftype].append(f)
+
+      print(f"\nFile type distribution:")
+      for ftype, flist in sorted(groups.items()):
+          print(f"  {ftype:<12} : {len(flist)} file(s)")
+
+      # Build all batches across all groups
+      all_batches = []   # list of (batch_list, file_type)
+      for ftype, flist in groups.items():
+          type_batches = [flist[i:i+batch_size] for i in range(0, len(flist), batch_size)]
+          for b in type_batches:
+              all_batches.append((b, ftype))
+
+      total_batches = len(all_batches)
+      print(f"\nSplit {total_files} file(s) into {total_batches} typed batch(es)")
+
+      for idx, (batch, ftype) in enumerate(all_batches):
+          batch_num  = idx + 1
+          file_names = [f["path"] for f in batch]
+          print(f"\nPreparing batch {batch_num}/{total_batches} [{ftype}]: {file_names}")
+
+          system_prompt = build_system_prompt(ftype)
+
+          user_message = (
+              f"Review the following PR diff. This is batch {batch_num} of {total_batches} "
+              f"({len(batch)} files of {total_files} total). File type focus: {ftype.upper()}.\n\n"
+              "Instructions:\n"
+              "1. Read the full diff including context and remove lines before forming any opinion.\n"
+              "2. Apply the project rulebook above as your primary reference.\n"
+              "3. Use the type-specific focus section to guide what you scrutinise most.\n"
+              "4. Run the self-verification step on every finding before including it.\n"
+              "5. Only report confirmed issues at BLOCKER, ERROR, or WARNING level.\n"
+              "6. Only place comments on type=add lines.\n"
+              "7. Return a single raw JSON object — no markdown fences, no extra text.\n\n"
+              "Diff:\n"
+              + json.dumps(batch)
+          )
+
+          payload = {
+              "model":      model,
+              "max_tokens": max_tokens,
+              "system":     system_prompt,
+              "messages":   [{"role": "user", "content": user_message}]
+          }
+
+          payload_file = f"payload_batch_{idx}.json"
+          with open(payload_file, "w", encoding="utf-8") as f:
+              json.dump(payload, f, ensure_ascii=False)
+
+          size_kb = os.path.getsize(payload_file) // 1024
+          print(f"  {payload_file} [{ftype}] — {size_kb} KB")
+
+      print(f"\n  {total_batches} payload file(s) ready")
+      PYEOF
+
+      python3 << 'PYEOF'
+      import json, os, time, urllib.request, urllib.error
+      from concurrent.futures import ThreadPoolExecutor, as_completed
+
+      api_key      = os.environ["ANTHROPIC_API_KEY"]
+      max_workers  = int(os.environ.get("BATCH_PARALLEL_WORKERS", "4"))
+      max_attempts = 3
+
+      import glob
+      payload_files = sorted(glob.glob("payload_batch_*.json"),
+                             key=lambda x: int(__import__('re').search(r'_(\d+)\.json$', x).group(1)))
+      total_batches = len(payload_files)
+
+      if total_batches == 0:
+          print("No payload files found — nothing to send")
+          exit(0)
+
+      print(f"Firing {total_batches} Sonnet batch(es) with up to {max_workers} parallel worker(s)")
+
+      def call_claude(idx):
+          payload_file = f"payload_batch_{idx}.json"
+          output_file  = f"review_batch_{idx}.json"
+          batch_num    = idx + 1
+
+          for attempt in range(1, max_attempts + 1):
+              print(f"  Batch {batch_num}/{total_batches} — attempt {attempt}/{max_attempts}")
+              try:
+                  with open(payload_file, "rb") as f:
+                      body = f.read()
+
+                  req = urllib.request.Request(
+                      "https://api.anthropic.com/v1/messages",
+                      data=body,
+                      headers={
+                          "Content-Type":      "application/json",
+                          "x-api-key":         api_key,
+                          "anthropic-version": "2023-06-01",
+                      },
+                      method="POST"
+                  )
+                  with urllib.request.urlopen(req, timeout=120) as resp:
+                      response_body = resp.read()
+                  with open(output_file, "wb") as f:
+                      f.write(response_body)
+                  print(f"  Batch {batch_num}/{total_batches} — HTTP 200 ✅")
+                  return (idx, True, 200)
+
+              except urllib.error.HTTPError as e:
+                  code = e.code
+                  print(f"  Batch {batch_num}/{total_batches} — HTTP {code}")
+                  if (code == 429 or code >= 500) and attempt < max_attempts:
+                      retry_after = e.headers.get("Retry-After", "")
+                      try:
+                          wait = int(retry_after.strip())
+                      except (ValueError, AttributeError):
+                          wait = 20
+                      print(f"  Waiting {wait}s (Retry-After={retry_after.strip() or 'not set'})")
+                      time.sleep(wait)
+                      continue
+                  else:
+                      break
+              except Exception as e:
+                  print(f"  Batch {batch_num} — unexpected error: {e}")
+                  if attempt < max_attempts:
+                      time.sleep(15)
+                      continue
+                  break
+
+          sentinel = json.dumps({"_failed": True, "batch": batch_num})
+          with open(output_file, "w") as f:
+              f.write(sentinel)
+          print(f"  Batch {batch_num}/{total_batches} — failed after {max_attempts} attempts ❌")
+          return (idx, False, 0)
+
+      succeeded = 0
+      failed    = 0
+      with ThreadPoolExecutor(max_workers=max_workers) as executor:
+          futures = {executor.submit(call_claude, i): i for i in range(total_batches)}
+          for future in as_completed(futures):
+              _, ok, _ = future.result()
+              if ok: succeeded += 1
+              else:  failed    += 1
+
+      print(f"\nAll Sonnet batches complete — {succeeded} succeeded, {failed} failed")
+      PYEOF
+
+      echo ""
+      echo "Parallel batch execution finished"
+    displayName: AI Review with Claude (Batched)
+    condition: succeeded()
+    env:
+      ANTHROPIC_API_KEY: $(ANTHROPIC_API_KEY)
+      CLAUDE_MODEL: $(CLAUDE_MODEL)
+      CLAUDE_MAX_TOKENS: $(CLAUDE_MAX_TOKENS)
+      DIFF_BATCH_SIZE: $(DIFF_BATCH_SIZE)
+      BATCH_PARALLEL_WORKERS: $(BATCH_PARALLEL_WORKERS)
+
+
+# ─────────────────────────────────────────────
+# STEP 2b: Merge Batch Results + Token Logging
+# ─────────────────────────────────────────────
+  - script: |
+      python3 << 'PYEOF'
+      import json, os, glob, re
+
+      batch_files = sorted(glob.glob("review_batch_*.json"),
+                           key=lambda x: int(re.search(r'_(\d+)\.json$', x).group(1)))
+
+      if not batch_files:
+          print("No batch files found — writing empty review.json")
+          empty = {"summary": "No changes detected in this PR diff.", "comments": []}
+          with open("review.json", "w") as f:
+              json.dump({"content": [{"type": "text", "text": json.dumps(empty)}]}, f)
+          exit(0)
+
+      def extract_json(raw_response):
+          text = raw_response.strip()
+          if text.startswith("{"):
+              try: return json.loads(text)
+              except: pass
+          fence = re.search(r'```(?:json)?\s*([\s\S]*?)\s*```', text)
+          if fence:
+              try: return json.loads(fence.group(1).strip())
+              except: pass
+          s, e = text.find("{"), text.rfind("}")
+          if s != -1 and e > s:
+              try: return json.loads(text[s:e+1])
+              except: pass
+          return None
+
+      # Sonnet pricing: $3 / 1M input, $15 / 1M output
+      # Haiku pricing:  $0.80 / 1M input, $4 / 1M output
+      SONNET_IN  = 3.00  / 1_000_000
+      SONNET_OUT = 15.00 / 1_000_000
+      HAIKU_IN   = 0.80  / 1_000_000
+      HAIKU_OUT  = 4.00  / 1_000_000
+
+      all_comments      = []
+      batch_summaries   = []
+      total_input_tok   = 0
+      total_output_tok  = 0
+      failed_batches    = []
+      parsed_batches    = 0
+
+      VERDICT_PRIORITY = {
+          "❌ REQUEST CHANGES":       3,
+          "⚠️ APPROVED WITH COMMENTS": 2,
+          "✅ APPROVED":               1,
+      }
+      worst_verdict = "✅ APPROVED"
+      total_batches = len(batch_files)
+
+      print("=" * 56)
+      print(f"  Merging {total_batches} Sonnet batch result(s)")
+      print("=" * 56)
+
+      for batch_file in batch_files:
+          batch_idx = int(re.search(r'_(\d+)\.json$', batch_file).group(1))
+          batch_num = batch_idx + 1
+
+          try:
+              raw = json.load(open(batch_file))
+          except Exception as e:
+              print(f"  Batch {batch_num}: ❌ Could not read file ({e})")
+              failed_batches.append(batch_num)
+              continue
+
+          if raw.get("_failed"):
+              print(f"  Batch {batch_num}: ❌ API call failed — skipped")
+              failed_batches.append(batch_num)
+              continue
+
+          usage        = raw.get("usage", {})
+          inp          = usage.get("input_tokens",  0)
+          out          = usage.get("output_tokens", 0)
+          total_input_tok  += inp
+          total_output_tok += out
+          batch_cost   = inp * SONNET_IN + out * SONNET_OUT
+
+          content_text = ""
+          for block in raw.get("content", []):
+              if block.get("type") == "text":
+                  content_text = block.get("text", "")
+                  break
+
+          review = extract_json(content_text) if content_text else None
+
+          if review is None:
+              print(f"  Batch {batch_num}: ⚠️  Could not parse JSON — skipped ({inp:,} in / {out:,} out / ${batch_cost:.4f})")
+              failed_batches.append(batch_num)
+              continue
+
+          comments = review.get("comments", [])
+          summary  = review.get("summary",  "")
+          all_comments.extend(comments)
+          batch_summaries.append(f"Batch {batch_num}: {summary}")
+          parsed_batches += 1
+
+          for verdict, priority in VERDICT_PRIORITY.items():
+              if verdict in summary and priority > VERDICT_PRIORITY.get(worst_verdict, 0):
+                  worst_verdict = verdict
+
+          print(f"  Batch {batch_num}/{total_batches}: ✅  {len(comments)} comment(s) | "
+                f"{inp:>7,} in / {out:>6,} out | ${batch_cost:.4f}")
+
+      # ── Haiku filter token usage ───────────────────────────────────
+      haiku_input_tok  = 0
+      haiku_output_tok = 0
+      haiku_results = sorted(glob.glob("haiku_result_*.json"),
+                             key=lambda x: int(re.search(r'_(\d+)\.json$', x).group(1)))
+      for hf in haiku_results:
+          try:
+              raw = json.load(open(hf))
+              usage = raw.get("usage", {})
+              haiku_input_tok  += usage.get("input_tokens",  0)
+              haiku_output_tok += usage.get("output_tokens", 0)
+          except Exception:
+              pass
+      haiku_cost  = haiku_input_tok * HAIKU_IN + haiku_output_tok * HAIKU_OUT
+      sonnet_cost = total_input_tok * SONNET_IN + total_output_tok * SONNET_OUT
+      total_cost  = haiku_cost + sonnet_cost
+
+      print("")
+      print("=" * 56)
+      print("  Token Usage & Estimated Cost")
+      print("=" * 56)
+      print(f"  ── Haiku Filter Pass ──")
+      print(f"  Input tokens         : {haiku_input_tok:>10,}")
+      print(f"  Output tokens        : {haiku_output_tok:>10,}")
+      print(f"  Cost                 : ${haiku_cost:>9.4f} USD")
+      print(f"  ── Sonnet Review ──")
+      print(f"  Batches processed    : {parsed_batches} / {total_batches}"
+            + (f"  ({len(failed_batches)} failed)" if failed_batches else ""))
+      print(f"  Input tokens         : {total_input_tok:>10,}")
+      print(f"  Output tokens        : {total_output_tok:>10,}")
+      print(f"  Cost                 : ${sonnet_cost:>9.4f} USD")
+      print(f"  ── Total ──")
+      print(f"  Combined tokens      : {haiku_input_tok + haiku_output_tok + total_input_tok + total_output_tok:>10,}")
+      print(f"  Total cost           : ${total_cost:>9.4f} USD")
+      print("=" * 56)
+
+      blocker_count = sum(1 for c in all_comments if "🚨" in c.get("body", ""))
+      error_count   = sum(1 for c in all_comments if "❌" in c.get("body", ""))
+      warning_count = sum(1 for c in all_comments if "⚠️" in c.get("body", ""))
+
+      # Count files filtered by Haiku
+      try:
+          parsed_count   = len(json.load(open("parsed_diff.json")))
+          filtered_count = len(json.load(open("filtered_diff.json")))
+          skipped_count  = parsed_count - filtered_count
+          filter_note    = f"Haiku pre-filter: {skipped_count} of {parsed_count} file(s) skipped as trivial.\n\n"
+      except Exception:
+          filter_note = ""
+
+      merged_summary = (
+          filter_note +
+          f"Reviewed {filtered_count if filter_note else parsed_batches * 20} file(s) across "
+          f"{total_batches} typed batch(es).\n\n"
+          f"🚨 BLOCKER: {blocker_count}  ❌ ERROR: {error_count}  ⚠️ WARNING: {warning_count}\n\n"
+          + worst_verdict
+      )
+
+      if failed_batches:
+          merged_summary += f"\n\n⚠️ Note: {len(failed_batches)} batch(es) failed and were skipped: {failed_batches}"
+
+      final_review = {"summary": merged_summary, "comments": all_comments}
+      output = {
+          "content": [{"type": "text", "text": json.dumps(final_review)}],
+          "usage": {
+              "input_tokens":  total_input_tok,
+              "output_tokens": total_output_tok
+          }
+      }
+
+      with open("review.json", "w", encoding="utf-8") as f:
+          json.dump(output, f, ensure_ascii=False)
+
+      print(f"\n✅ review.json written — {len(all_comments)} total comment(s)  |  verdict: {worst_verdict}")
+      PYEOF
+    displayName: Merge Batches and Log Token Usage
+    condition: succeeded()
+
+
+# ─────────────────────────────────────────────
+# STEP 3: Post Review to Azure DevOps
+# ─────────────────────────────────────────────
+  - script: |
+      python3 << 'PYEOF'
+      import json, os, requests, urllib3, base64, re
+
+      urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+      session = requests.Session()
+      session.verify = False
+
+      org_url  = os.environ.get("SYSTEM_COLLECTIONURI", "").rstrip("/") + "/"
+      project  = os.environ.get("SYSTEM_TEAMPROJECT")
+      repo_id  = os.environ.get("BUILD_REPOSITORY_ID")
+      pr_id    = os.environ.get("SYSTEM_PULLREQUEST_PULLREQUESTID")
+      token    = os.environ.get("SYSTEM_ACCESSTOKEN")
+
+      print(f"Org      : {org_url}")
+      print(f"Project  : {project}")
+      print(f"Repo ID  : {repo_id}")
+      print(f"PR ID    : {pr_id}")
+
+      if not pr_id:
+          print("Not a PR build. Skipping review post.")
+          exit(0)
+
+      basic_token = base64.b64encode(f":{token}".encode("ascii")).decode("ascii")
+      headers = {
+          "Authorization": f"Basic {basic_token}",
+          "Content-Type": "application/json"
+      }
+
+      api = f"{org_url}{project}/_apis/git/repositories/{repo_id}/pullRequests/{pr_id}"
+      print(f"API URL  : {api}")
+
+      # Use filtered_diff.json so line lookups match what was actually reviewed
+      diff_source = "filtered_diff.json" if os.path.exists("filtered_diff.json") else "parsed_diff.json"
+      parsed_diff = json.load(open(diff_source))
+      raw         = json.load(open("review.json"))
+
+      valid_lines_by_file = {}
+      for f in parsed_diff:
+          add_lines = sorted([c["line"] for c in f["changes"] if c["type"] == "add"])
+          all_lines = sorted([c["line"] for c in f["changes"]])
+          valid_lines_by_file[f["path"]] = add_lines
+          print(f"  {f['path']}: {len(add_lines)} added lines, {len(all_lines)} total lines (with context)")
+
+      existing_comment_bodies = set()
+      try:
+          threads_url = f"{api}/threads?api-version=5.0"
+          resp = session.get(threads_url, headers=headers)
+          if resp.status_code == 200:
+              threads = resp.json().get("value", [])
+              for thread in threads:
+                  for comment in thread.get("comments", []):
+                      body = comment.get("content", "").strip()
+                      if body:
+                          existing_comment_bodies.add(body)
+              print(f"Loaded {len(existing_comment_bodies)} existing comment(s) for dedup check")
+          else:
+              print(f"WARNING: Could not fetch existing threads (HTTP {resp.status_code}) — dedup disabled")
+      except Exception as e:
+          print(f"WARNING: Dedup fetch failed ({e}) — proceeding without dedup")
+
+      def find_nearest_valid_line(path, line, tolerance=5):
+          lines = valid_lines_by_file.get(path, [])
+          if not lines:
+              return None
+          if line in lines:
+              return line
+          nearest = min(lines, key=lambda l: abs(l - line))
+          if abs(nearest - line) <= tolerance:
+              print(f"  Fuzzy match: line {line} → snapped to {nearest}")
+              return nearest
+          return None
+
+      def strip_html(text):
+          return re.sub(r'<[^>]+>', '', text).strip()
+
+      def extract_json(raw_response):
+          text = raw_response.strip()
+          if text.startswith("{"):
+              try: return json.loads(text)
+              except: pass
+          fence_match = re.search(r'```(?:json)?\s*([\s\S]*?)\s*```', text)
+          if fence_match:
+              try: return json.loads(fence_match.group(1).strip())
+              except: pass
+          start = text.find("{")
+          end   = text.rfind("}")
+          if start != -1 and end != -1 and end > start:
+              try: return json.loads(text[start:end + 1])
+              except: pass
+          return None
+
+      content_blocks = raw.get("content", [])
+      content = ""
+      for block in content_blocks:
+          if block.get("type") == "text":
+              content = block.get("text", "")
+              break
+
+      if not content:
+          print("ERROR: No text content in Claude response")
+          exit(1)
+
+      print(f"\nClaude raw content (first 400 chars):\n{content[:400]}\n")
+      review = extract_json(content)
+
+      if review is None:
+          print("ERROR: Could not extract valid JSON from Claude response")
+          payload = {
+              "comments": [{
+                  "content": (
+                      "🤖 **AI Review** — parse error on model response.\n\n"
+                      f"Raw response (first 2000 chars):\n```\n{content[:2000]}\n```"
+                  ),
+                  "commentType": 1
+              }],
+              "status": 1
+          }
+          r = session.post(f"{api}/threads?api-version=5.0", headers=headers, json=payload)
+          print(f"Fallback post: HTTP {r.status_code}")
+          exit(0)
+
+      summary  = review.get("summary", "No summary provided.")
+      comments = review.get("comments", [])
+
+      print(f"✅ JSON parsed successfully")
+      print(f"Summary  : {summary}")
+      print(f"Comments : {len(comments)}")
+
+      posted  = 0
+      skipped = 0
+
+      for c in comments:
+          path = c.get("path", "").lstrip("/")
+          line = c.get("line", 0)
+          body = strip_html(c.get("body", ""))
+
+          if not body:
+              skipped += 1
+              continue
+
+          matched_line = find_nearest_valid_line(path, line)
+          if matched_line is None:
+              print(f"Skipping — line {line} not within tolerance of any added line in: {path}")
+              skipped += 1
+              continue
+
+          if body in existing_comment_bodies:
+              print(f"Skipping duplicate — already posted on {path}:{matched_line}")
+              skipped += 1
+              continue
+
+          payload = {
+              "comments": [{"content": body, "commentType": 1}],
+              "threadContext": {
+                  "filePath": f"/{path}",
+                  "rightFileStart": {"line": matched_line, "offset": 1},
+                  "rightFileEnd":   {"line": matched_line, "offset": 1}
+              },
+              "status": 1
+          }
+
+          r = session.post(f"{api}/threads?api-version=5.0", headers=headers, json=payload)
+          status_icon = "✅" if r.status_code in (200, 201) else "❌"
+          print(f"Inline comment {path}:{matched_line}: HTTP {r.status_code} {status_icon}")
+          if r.status_code not in (200, 201):
+              print(f"  Response: {r.text[:300]}")
+          posted += 1
+
+      print(f"\nDone — posted {posted} inline comment(s), skipped {skipped}")
+
+      summary_payload = {
+          "comments": [{
+              "content": f"🤖 **AI Review Summary**\n\n{summary}",
+              "commentType": 1
+          }],
+          "status": 1
+      }
+      r = session.post(f"{api}/threads?api-version=5.0", headers=headers, json=summary_payload)
+      status_icon = "✅" if r.status_code in (200, 201) else "❌"
+      print(f"Summary thread: HTTP {r.status_code} {status_icon}")
+      PYEOF
+    displayName: Post Inline Review to Azure DevOps
+    condition: eq(variables['Build.Reason'], 'PullRequest')
+    env:
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+
+# ─────────────────────────────────────────────
+# STEP 4: Publish Debug Artifacts
+# ─────────────────────────────────────────────
+  - script: |
+      mkdir -p "$(System.DefaultWorkingDirectory)/ai-review-staging"
+      for f in parsed_diff.json filtered_diff.json haiku_filter_log.json review.json skill_context.txt skill_sections.json; do
+        [ -f "$f" ] && cp "$f" "$(System.DefaultWorkingDirectory)/ai-review-staging/" \
+          && echo "Staged: $f" || echo "Not found (skipped): $f"
+      done
+      # Stage all per-batch payload and response files (Haiku + Sonnet)
+      for f in haiku_payload_*.json haiku_result_*.json payload_batch_*.json review_batch_*.json; do
+        [ -f "$f" ] && cp "$f" "$(System.DefaultWorkingDirectory)/ai-review-staging/" \
+          && echo "Staged: $f" || true
+      done
+      STAGED=$(ls "$(System.DefaultWorkingDirectory)/ai-review-staging/" | wc -l)
+      echo "Total files staged: $STAGED"
+    displayName: Stage AI Review Debug Files
+    condition: always()
+
+  - task: PublishBuildArtifacts@1
+    displayName: Publish AI Review Debug Artifacts
+    condition: always()
+    inputs:
+      PathtoPublish: $(System.DefaultWorkingDirectory)/ai-review-staging
+      ArtifactName: ai-review-debug
+      publishLocation: Container

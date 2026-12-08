@@ -1,0 +1,185 @@
+.@{ant-prefix}-tag:not(.dropdown-pill-trigger) {
+  font-size: var(--font-size-sm);
+  // height: 26px !important;
+  // padding: 0 14px;
+  // line-height: 26px !important;
+  // background: var(--default-tag-color) !important;
+  // border-color: var(--border-color) !important;
+  // margin-bottom: 2px;
+  // tag radius (4px) is owned by the UI library — override/tags.less.
+  // This !important override was shadowing it on every tag; removed.
+
+  &.@{ant-prefix}-tag-checkable.disabled {
+    color: var(--page-text-color) !important;
+  }
+
+  &.user-drawer-tag {
+    display: inline-flex;
+    align-items: center;
+
+    a {
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  &.default {
+    color: var(--tag-color);
+    background: var(--default-tag-bg) !important;
+    border-color: var(--tag-border) !important;
+  }
+
+  &.neutral-ligher {
+    color: var(--tag-neutral-ligher-color) !important;
+    background: var(--tag-neutral-ligher-bg) !important;
+    border-color: var(--tag-neutral-ligher-border) !important;
+  }
+
+  // &.used-count-pill {
+  //   background: var(--tag-bg) !important;
+  //   border: none;
+  //   border-color: var(--tag-border) !important;
+  // }
+  // &.new {
+  //   color: var(--secondary-green);
+  //   background-color: rgba(137, 197, 64, 0.2) !important;
+  //   border-color: rgba(137, 197, 64, 0.5) !important;
+  // }
+  // &.provision {
+  //   color: var(--primary);
+  //   background-color: rgba(9, 157, 217, 0.2) !important;
+  //   border-color: rgba(9, 157, 217, 0.5) !important;
+  // }
+  // &.unprovision {
+  //   color: var(--secondary-orange);
+  //   background-color: rgba(245, 133, 24, 0.2) !important;
+  //   border-color: rgba(245, 133, 24, 0.5) !important;
+  // }
+}
+
+.@{ant-prefix}-tag a,
+.@{ant-prefix}-tag a:hover {
+  color: inherit !important;
+}
+
+// .tag-green {
+//   color: var(--secondary-green);
+//   background: rgba(137, 197, 64, 0.2) !important;
+//   border-color: rgba(137, 197, 64, 0.5) !important;
+// }
+// .tag-red {
+//   color: var(--secondary-red);
+//   background: rgba(240, 78, 62, 0.2) !important;
+//   border-color: rgba(240, 78, 62, 0.5) !important;
+// }
+// .tag-yellow {
+//   color: var(--secondary-yellow);
+//   background-color: rgba(245, 188, 24, 0.2) !important;
+//   border-color: rgba(245, 188, 24, 0.5) !important;
+// }
+// .tag-primary {
+//   color: var(--primary);
+//   background-color: rgba(9, 157, 217, 0.2) !important;
+//   border-color: rgba(9, 157, 217, 0.5) !important;
+// }
+// .tag-orange {
+//   color: var(--secondary-orange);
+//   background-color: rgba(245, 133, 24, 0.2) !important;
+//   border-color: rgba(245, 133, 24, 0.5) !important;
+// }
+
+.@{ant-prefix}-tag.dropdown-trigger-tag {
+  max-width: 168px;
+  height: 21px !important;
+  line-height: 19px !important;
+  color: var(--tag-neutral-ligher-color) !important;
+  background: var(--tag-neutral-ligher-bg) !important;
+  border-color: var(--tag-neutral-ligher-border) !important;
+}
+
+.@{ant-prefix}-tag-red {
+  color: var(--secondary-red) !important;
+  background: var(--tag-red-bg) !important;
+  border: none !important;
+}
+
+.@{ant-prefix}-tag-orange,
+.@{ant-prefix}-tag-warning {
+  color: var(--secondary-orange) !important;
+  background: var(--tag-orange-bg) !important;
+  border: none !important;
+}
+
+.@{ant-prefix}-tag-green {
+  color: var(--secondary-green) !important;
+  background: var(--tag-green-bg) !important;
+  border: none !important;
+}
+
+.@{ant-prefix}-tag-primary {
+  color: var(--primary) !important;
+  background: rgba(61, 139, 208, 0.12) !important;
+  border: none !important;
+}
+
+// .@{ant-prefix}-tag {
+//   padding: 4px 8px !important;
+// }
+.approval-header,
+.page-header {
+  .@{ant-prefix}-tag {
+    padding: 4px 8px !important;
+    line-height: normal !important;
+  }
+}
+
+.notification-drawer {
+  .@{ant-prefix}-tag {
+    padding: 3px 8px !important;
+  }
+}
+
+.tags-row {
+  .@{ant-prefix}-tag {
+    padding: 2px 10px !important;
+  }
+}
+
+// Fix for Ant Design v4 tag close icon spacing
+.@{ant-prefix}-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--page-text-color);
+
+  // Style the close icon to match Ant Design v4 standards
+  .@{ant-prefix}-tag-close-icon {
+    margin-left: 3px;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    // Ensure the icon is properly sized
+    svg {
+      width: 12px;
+      height: 12px;
+      vertical-align: middle;
+    }
+
+    &:hover {
+      color: var(--error-color, #ff4d4f);
+    }
+  }
+}
+
+// Ensure removable tags maintain proper spacing
+.removable-tag {
+  .@{ant-prefix}-tag-close-icon {
+    width: 14px;
+    height: 14px;
+  }
+}

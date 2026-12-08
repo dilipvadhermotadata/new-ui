@@ -1,0 +1,267 @@
+// One connected box: the group owns the single outer border + radius (rounded-lg +
+// overflow-hidden clip the children's corners); the value fills it borderless and the ƒx
+// switcher sits at the right end. Without this border the combo had no outline → broken
+// radius on the value.
+.selector-combo-group {
+  border: 1px solid var(--border-color);
+}
+
+// A value picker's dropdown OVERLAY (ant-popover / picker-overlay) can mount INSIDE the
+// combo group — its popup container is the nearest scroll parent, which sits within the
+// group — so the borderless-input rules below bleed into the overlay's OWN controls (its
+// search box, nested pickers). Un-strip them so the overlay keeps its normal borders.
+.selector-combo-group .picker-overlay,
+.selector-combo-value .picker-overlay {
+  .ant-input-affix-wrapper {
+    border: 1px solid var(--border-color) !important;
+    border-radius: 4px !important;
+  }
+
+  .dropdown-trigger-input,
+  .dropdown-multiple-trigger .trigger,
+  .ant-select-selector {
+    border: 1px solid var(--border-color) !important;
+  }
+}
+
+// The value fills the area; the combo GROUP supplies the single outer box, so every
+// inner trigger (dropdown affix-wrapper, ant-select, plain input, tags) is borderless
+// + transparent. This avoids double borders (value border + group border) and white
+// gaps, and reads consistently across all value types (tags, dropdown, reference).
+// (The value is now the FIRST element in the group — no left divider; the type chip
+// moved to the ƒx button on the right.)
+.selector-combo-value {
+  > div:first-child {
+    height: stretch;
+    width: 100%;
+  }
+
+  .dropdown-trigger-input,
+  .dropdown-multiple-trigger,
+  // The MInput used by the ExpressionBuilder + plain inputs renders an
+  // .ant-input-affix-wrapper with its OWN border, which sat inside the group box
+  // and read as a DOUBLE line for the Expression/Direct duration states. Strip it
+  // (previously commented out) so only the group's single outer box shows.
+  .ant-input-affix-wrapper,
+  .ant-select-selector,
+  .ant-input-number,
+  .expression-builder > input,
+   > div > input {
+    width: 100% !important;
+    height: stretch;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  // The group box owns the single outline now, so the inner input is borderless.
+  .mx-input-wrapper > input {
+    width: 100% !important;
+    height: stretch;
+    border-width: 0;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  // The multiple-value picker nests an inner `.trigger` that carries its OWN border
+  // (.border-neutral-lighter) + background, which sat inside the group's box and read
+  // as a double outline. Strip it so only the group's single outer box shows.
+  .dropdown-multiple-trigger .trigger {
+    border: none !important;
+    border-radius: 0 !important;
+  }
+}
+
+// Pending-picker host: mounts a not-yet-committed Reference/Expression component just to
+// host its popover. It overlays the value area but is fully invisible + click-through, so
+// the committed input underneath stays visible; the picker's popover (teleported to body)
+// anchors to this region. We open it by programmatically clicking its trigger.
+.selector-combo-group .sc-pending-host {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+// Reference / Expression values read as tinted chips so the origin is obvious at a
+// glance (Figma): reference = lavender box / purple text, expression = peach box /
+// orange text. The ƒx + clear buttons sit OUTSIDE .selector-combo-value, so they stay
+// neutral. The joined-pill CSS already strips inner borders/backgrounds, so only the
+// text colour + the box tint need setting here.
+// The WHOLE value cell (group) carries the tint — a faded translucent brand colour set
+// inline (see valueOriginStyle) so it adapts to light AND dark mode. Every inner surface
+// is transparent so that single group tint shows through uniformly (the value text, the ⊗
+// clear, and the gaps all share one colour with no alpha stacking).
+.selector-combo-value.sc-value--reference,
+.selector-combo-value.sc-value--expression {
+  background: transparent !important;
+
+  input,
+  .ant-input,
+  .ant-input-affix-wrapper,
+  .dropdown-trigger-input,
+  .ant-select-selector,
+  .mx-input {
+    background: transparent !important;
+  }
+}
+.selector-combo-value.sc-value--reference {
+  input,
+  .ant-input,
+  .dropdown-trigger-input,
+  .ant-select-selection-item {
+    color: var(--purple-600) !important;
+  }
+  input::placeholder {
+    color: var(--purple-600) !important;
+    opacity: 0.65;
+  }
+}
+.selector-combo-value.sc-value--expression {
+  input,
+  .ant-input,
+  .dropdown-trigger-input,
+  .ant-select-selection-item {
+    color: var(--secondary-orange) !important;
+  }
+  input::placeholder {
+    color: var(--secondary-orange) !important;
+    opacity: 0.65;
+  }
+}
+
+// Clear (⊗): reverts to a Direct input. Plain subtle gray times-circle icon matching the
+// base dropdown picker's clear (no button chrome). Sits just left of the ƒx chip.
+.selector-combo-group .sc-clear-btn {
+  align-self: center;
+  margin: 0 4px 0 2px;
+  color: var(--neutral-light);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--secondary-red);
+  }
+}
+
+// ƒx origin switcher: a compact neutral chip floating at the right end of the value
+// box (matches Figma — #ecf1f9 chip, 4px radius, ~24px). MDropdown puts these classes
+// straight on the trigger button (no wrapper), so this targets the button directly.
+// Scoped to the .selector-combo-group class (NOT the #id — consumers override the id,
+// e.g. id="from-value-input") so it out-specifies MButton's own transparent
+// (ant-btn-primary) variant background; !important strips its border / rounded / size.
+.selector-combo-group .sc-fx-btn.ant-btn {
+  align-self: center;
+  height: 24px !important;
+  width: 24px !important;
+  min-width: 24px !important;
+  margin: 0 6px;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 4px !important;
+  background: var(--neutral-lightest) !important;
+  color: var(--page-text-color) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+
+  // Ant wraps button content in a > span; flatten it so the icon centres cleanly.
+  > span {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  &:hover {
+    background: var(--neutral-lighter) !important;
+  }
+}
+
+.selector-combo-group .sc-fx-btn--active.ant-btn {
+  background: color-mix(in srgb, var(--primary) 12%, transparent) !important;
+  color: var(--primary) !important;
+  // background: transparent !important;
+}
+
+.selector-combo-value .floto-tags-input__control {
+  min-height: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+
+  // The group renders the focus/error affordance; the inner box must stay flat.
+  &:focus-within {
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+#selector-combo-group {
+  .ant-select-selector {
+    width: 100% !important;
+    height: stretch;
+    border-width: 0 0 0 1px !important;
+    border-radius: 0 !important;
+    // background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+// =========================================
+// Vertical (stacked) layout: the Direct/Reference chip sits ABOVE a full-width value,
+// so tall/wide inputs (rich-text editors, textareas, tag pickers) get the whole card
+// width instead of a squeezed cell. Opt in by adding the `sc-vertical` class + the
+// `type-full-width` prop to <SelectorCombo>. Lives here (non-scoped) so every consumer
+// shares it — was previously duplicated in update-action-input.less.
+.selector-combo-group.sc-vertical {
+  border-top: 0 !important;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  flex-direction: column !important;
+  align-items: stretch;
+
+  .submit-button-container {
+    margin-right: 0 !important;
+  }
+
+  .selector-combo-value {
+    width: 100%;
+    // Sit flush below the chip; the value's own top border is the divider.
+    margin-top: 0;
+    border-left: 0 !important;
+
+    // Stretch the stacked value's content (rich-text editor / textarea) to the full
+    // card width. Without this a non-flex-grow child (e.g. the conversation add-box)
+    // stays content-width, rendering the editor narrow and wrapping its toolbar into
+    // a cramped grid.
+    > * {
+      width: 100%;
+      min-width: 0;
+    }
+
+    // Inner controls must NOT draw their own border/radius — the group is the single
+    // outer box (an inner border doubled the edge / fought the group's radius).
+    .dropdown-trigger-input,
+    .ant-select-selector,
+    .ant-input,
+    input,
+    .aie-container {
+      border: none !important;
+      border-radius: 0 !important;
+    }
+  }
+
+  .tag-input-container {
+    width: 100%;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+}
+
+// The rich editor mounts its toolbar popups (table / font / colour menus) inside itself and its
+// toolbar sits at the bottom edge, so under the group's overflow-hidden they open outside the
+// box and are clipped. The editor rounds its own bottom corners, so the clip isn't needed here.
+.selector-combo-group.sc-vertical:has(.aie-container) {
+  overflow: visible;
+}

@@ -1,0 +1,288 @@
+{
+  "objectList": [
+    {
+      "id": 1,
+      "name": "Customer Support Agent",
+      "description": "AI-powered customer support agent that handles common inquiries and provides instant responses to customer questions.",
+      "enabled": true,
+      "status": "published",
+      "icon": "headset",
+      "iconColor": "#1890ff",
+      "modelProvider": "openai",
+      "modelType": "gpt-4",
+      "modelName": "gpt-4-turbo",
+      "updatebleOob": true,
+      "deleteableOob": true,
+      "tags": [
+        {
+          "id": 1,
+          "name": "Customer Service",
+          "color": "#52c41a"
+        },
+        {
+          "id": 2,
+          "name": "Support",
+          "color": "#1890ff"
+        }
+      ],
+      "createdById": 101,
+      "createdTime": 1704067200000,
+      "lastUpdatedDate": 1704153600000,
+      "lastUpdatedBy": 102,
+      "lastUpdatedByData": {
+        "id": 102,
+        "name": "John Doe",
+        "email": "john.doe@example.com"
+      },
+      "moduleName": "Support Portal"
+    },
+    {
+      "id": 2,
+      "name": "IT Helpdesk Assistant",
+      "description": "Intelligent IT helpdesk assistant that helps resolve technical issues and provides troubleshooting guidance.",
+      "enabled": true,
+      "status": "published",
+      "icon": "laptop",
+      "iconColor": "#52c41a",
+      "modelProvider": "anthropic",
+      "modelType": "claude",
+      "modelName": "claude-3-opus",
+      "updatebleOob": true,
+      "deleteableOob": false,
+      "tags": [
+        {
+          "id": 3,
+          "name": "IT Support",
+          "color": "#faad14"
+        },
+        {
+          "id": 4,
+          "name": "Technical",
+          "color": "#722ed1"
+        }
+      ],
+      "createdById": 103,
+      "createdTime": 1703980800000,
+      "lastUpdatedDate": 1704067200000,
+      "lastUpdatedBy": 103,
+      "lastUpdatedByData": {
+        "id": 103,
+        "name": "Jane Smith",
+        "email": "jane.smith@example.com"
+      },
+      "moduleName": "IT Management"
+    },
+    {
+      "id": 3,
+      "name": "Sales Inquiry Bot",
+      "description": "Automated sales inquiry bot that answers product questions and helps qualify leads.",
+      "enabled": false,
+      "status": "draft",
+      "icon": "shopping-cart",
+      "iconColor": "#faad14",
+      "modelProvider": "openai",
+      "modelType": "gpt-3.5",
+      "modelName": "gpt-3.5-turbo",
+      "updatebleOob": true,
+      "deleteableOob": true,
+      "tags": [
+        {
+          "id": 5,
+          "name": "Sales",
+          "color": "#eb2f96"
+        }
+      ],
+      "createdById": 104,
+      "createdTime": 1703894400000,
+      "lastUpdatedDate": 1703894400000,
+      "lastUpdatedBy": 104,
+      "lastUpdatedByData": {
+        "id": 104,
+        "name": "Mike Johnson",
+        "email": "mike.johnson@example.com"
+      },
+      "moduleName": "Sales"
+    },
+    {
+      "id": 4,
+      "name": "HR Assistant",
+      "description": "Human resources assistant that helps with employee queries, policy information, and leave management.",
+      "enabled": true,
+      "status": "published",
+      "icon": "users",
+      "iconColor": "#722ed1",
+      "modelProvider": "openai",
+      "modelType": "gpt-4",
+      "modelName": "gpt-4",
+      "updatebleOob": true,
+      "deleteableOob": true,
+      "tags": [
+        {
+          "id": 6,
+          "name": "HR",
+          "color": "#13c2c2"
+        },
+        {
+          "id": 7,
+          "name": "Employee Services",
+          "color": "#fa8c16"
+        }
+      ],
+      "createdById": 105,
+      "createdTime": 1703808000000,
+      "lastUpdatedDate": 1704153600000,
+      "lastUpdatedBy": 106,
+      "lastUpdatedByData": {
+        "id": 106,
+        "name": "Sarah Williams",
+        "email": "sarah.williams@example.com"
+      },
+      "moduleName": "Human Resources"
+    },
+    {
+      "id": 5,
+      "name": "Documentation Helper",
+      "description": "AI assistant that helps create and maintain technical documentation, FAQs, and knowledge base articles.",
+      "enabled": true,
+      "status": "published",
+      "icon": "file-text",
+      "iconColor": "#13c2c2",
+      "modelProvider": "anthropic",
+      "modelType": "claude",
+      "modelName": "claude-3-sonnet",
+      "updatebleOob": true,
+      "deleteableOob": true,
+      "tags": [
+        {
+          "id": 8,
+          "name": "Documentation",
+          "color": "#1890ff"
+        },
+        {
+          "id": 9,
+          "name": "Knowledge Base",
+          "color": "#52c41a"
+        }
+      ],
+      "createdById": 107,
+      "createdTime": 1703721600000,
+      "lastUpdatedDate": 1704067200000,
+      "lastUpdatedBy": 107,
+      "lastUpdatedByData": {
+        "id": 107,
+        "name": "David Brown",
+        "email": "david.brown@example.com"
+      },
+      "moduleName": "Knowledge Base"
+    },
+    {
+      "id": 6,
+      "name": "Incident Response Agent",
+      "description": "Specialized agent for handling incident reports and emergency situations with automated response protocols.",
+      "enabled": false,
+      "status": "draft",
+      "icon": "exclamation-triangle",
+      "iconColor": "#f5222d",
+      "modelProvider": "openai",
+      "modelType": "gpt-4",
+      "modelName": "gpt-4",
+      "updatebleOob": true,
+      "deleteableOob": true,
+      "tags": [
+        {
+          "id": 10,
+          "name": "Incident Management",
+          "color": "#f5222d"
+        },
+        {
+          "id": 11,
+          "name": "Emergency",
+          "color": "#fa8c16"
+        }
+      ],
+      "createdById": 108,
+      "createdTime": 1703635200000,
+      "lastUpdatedDate": 1703635200000,
+      "lastUpdatedBy": 108,
+      "lastUpdatedByData": {
+        "id": 108,
+        "name": "Emily Davis",
+        "email": "emily.davis@example.com"
+      },
+      "moduleName": "Incident Management"
+    },
+    {
+      "id": 7,
+      "name": "Feedback Analyzer",
+      "description": "AI agent that analyzes customer feedback, reviews, and survey responses to extract insights and sentiment.",
+      "enabled": true,
+      "status": "published",
+      "icon": "chart-line",
+      "iconColor": "#eb2f96",
+      "modelProvider": "openai",
+      "modelType": "gpt-4",
+      "modelName": "gpt-4-turbo",
+      "updatebleOob": true,
+      "deleteableOob": true,
+      "tags": [
+        {
+          "id": 12,
+          "name": "Analytics",
+          "color": "#722ed1"
+        },
+        {
+          "id": 13,
+          "name": "Feedback",
+          "color": "#13c2c2"
+        }
+      ],
+      "createdById": 109,
+      "createdTime": 1703548800000,
+      "lastUpdatedDate": 1704153600000,
+      "lastUpdatedBy": 110,
+      "lastUpdatedByData": {
+        "id": 110,
+        "name": "Robert Wilson",
+        "email": "robert.wilson@example.com"
+      },
+      "moduleName": "Analytics"
+    },
+    {
+      "id": 8,
+      "name": "Onboarding Assistant",
+      "description": "Helps new employees with onboarding process, orientation, and initial setup questions.",
+      "enabled": true,
+      "status": "published",
+      "icon": "user-plus",
+      "iconColor": "#52c41a",
+      "modelProvider": "anthropic",
+      "modelType": "claude",
+      "modelName": "claude-3-haiku",
+      "updatebleOob": true,
+      "deleteableOob": false,
+      "tags": [
+        {
+          "id": 14,
+          "name": "Onboarding",
+          "color": "#1890ff"
+        },
+        {
+          "id": 15,
+          "name": "HR",
+          "color": "#13c2c2"
+        }
+      ],
+      "createdById": 111,
+      "createdTime": 1703462400000,
+      "lastUpdatedDate": 1704067200000,
+      "lastUpdatedBy": 111,
+      "lastUpdatedByData": {
+        "id": 111,
+        "name": "Lisa Anderson",
+        "email": "lisa.anderson@example.com"
+      },
+      "moduleName": "Human Resources"
+    }
+  ],
+  "totalCount": 8
+}

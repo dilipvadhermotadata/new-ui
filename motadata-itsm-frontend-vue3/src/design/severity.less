@@ -1,0 +1,145 @@
+.generateSeverity(@color) {
+  &:not(.text)&:not(.bg)&:not(.hovered) {
+    color: white;
+    background: @color;
+  }
+  &.hovered {
+    &:hover {
+      color: white;
+      background: @color;
+    }
+  }
+  &.text {
+    color: @color;
+  }
+}
+
+.neutral-severity {
+  .generateSeverity(var(--primary-alt));
+}
+.down {
+  .generateSeverity(var(--severity-down));
+}
+.unreachable {
+  .generateSeverity(var(--severity-unreachable));
+}
+.critical {
+  .generateSeverity(var(--severity-critical));
+}
+.major {
+  .generateSeverity(var(--severity-major));
+}
+.warning {
+  .generateSeverity(var(--severity-warning));
+}
+.clear {
+  .generateSeverity(var(--severity-clear));
+}
+.up {
+  .generateSeverity(var(--severity-clear));
+}
+.unknown {
+  .generateSeverity(var(--severity-unknown));
+}
+.disable {
+  .generateSeverity(var(--severity-disable));
+}
+.none {
+  .generateSeverity(var(--severity-none));
+}
+.maintenance {
+  .generateSeverity(var(--severity-maintenance));
+}
+.stop {
+  .generateSeverity(var(--severity-stop));
+}
+
+.generateSeverityBg(@bg, @border) {
+  &:not(.hovered) {
+    background: @bg;
+  }
+  &.hovered {
+    &:hover {
+      background: @bg;
+    }
+  }
+  &.border {
+    border: 1px solid @border;
+  }
+}
+.bg {
+  &.up {
+    .generateSeverityBg(var(--severity-clear-lighter), var(--severity-clear));
+  }
+  &.down {
+    .generateSeverityBg(var(--severity-down-lighter), var(--severity-down));
+  }
+  &.unreachable {
+    .generateSeverityBg(
+      var(--severity-unreachable-lighter),
+      var(--severity-unreachable)
+    );
+  }
+  &.critical {
+    .generateSeverityBg(
+      var(--severity-critical-lighter),
+      var(--severity-critical)
+    );
+  }
+  &.major {
+    .generateSeverityBg(var(--severity-major-lighter), var(--severity-major));
+  }
+  &.warning {
+    .generateSeverityBg(
+      var(--severity-warning-lighter),
+      var(--severity-warning)
+    );
+  }
+  &.clear {
+    .generateSeverityBg(var(--severity-clear-lighter), var(--severity-clear));
+  }
+  &.maintenance {
+    .generateSeverityBg(
+      var(--severity-maintenance-lighter),
+      var(--severity-maintenance)
+    );
+  }
+  &.unknown {
+    .generateSeverityBg(
+      var(--severity-unknown-lighter),
+      var(--severity-unknown)
+    );
+  }
+  &.disable {
+    .generateSeverityBg(
+      var(--severity-disable-lighter),
+      var(--severity-disable)
+    );
+  }
+  &.none {
+    .generateSeverityBg(var(--severity-none-lighter), var(--severity-none));
+  }
+  &.stop {
+    .generateSeverityBg(var(--severity-stop-lighter), var(--severity-stop));
+  }
+}
+
+.severity-dot-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  .severity-dot-shadow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    padding: 3px;
+    border-radius: 50%;
+  }
+  .severity-dot {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+}

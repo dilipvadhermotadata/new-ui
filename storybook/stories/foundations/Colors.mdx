@@ -1,0 +1,101 @@
+import { Meta, Story } from '@storybook/addon-docs/blocks'
+import * as ColorStories from './Colors.stories'
+
+<Meta of={ColorStories} />
+
+# Colors
+
+Every swatch on this page is read **live** from the running stylesheet with `getComputedStyle`, so it is
+always exactly what the product renders. Switch the **Theme** toolbar to *Dark* and the values update.
+Click any token name to copy `var(--token)`.
+
+**Source of truth:** `motadata-itsm-frontend-vue3/src/design/variable.less`. The light values sit in `:root`;
+the dark overrides live in `[data-theme='dark-theme']` (from about line 745). Tailwind utilities
+(`bg-primary`, `text-secondary-red`, `border-line` …) are mapped onto the same variables in `src/style.css`
+(`@theme inline`), so a utility class and a `var()` always agree.
+
+<div style={{ padding: '10px 14px', borderLeft: '3px solid #e8b407', background: 'rgba(232,180,7,.08)', borderRadius: 4, fontSize: 13, margin: '16px 0' }}>
+  <strong>Rule of thumb:</strong> never hard-code a hex value in a component. Use a token with a matching
+  <em>role</em> (surface, text, border, status). If no token fits, add one to <code>variable.less</code> in
+  <strong>both</strong> the light and dark blocks.
+</div>
+
+## Text contrast at a glance
+
+Contrast of the main text tokens against `--page-background-color` in the current theme (WCAG 2.1: 4.5 : 1 for body text, 3 : 1 for large text and icons).
+
+<Story of={ColorStories.KeyPairs} />
+
+## Brand & primary
+
+The default ServiceOps theme is monochrome: `--primary` is near-black in light mode and near-white in dark mode.
+Customers can re-brand it (Admin → Branding); `_base-theme-component.vue` then rewrites `--primary`, the
+button tokens and `--primary-contrast-text` at runtime. So **use `--primary` for interactive emphasis, never for
+plain text**, and use `--page-link-color` for links.
+
+<Story of={ColorStories.Brand} />
+
+## Neutrals
+
+The neutral ramp carries most of the UI — text hierarchy, borders, hover and disabled states.
+
+<Story of={ColorStories.Neutrals} />
+
+## Status (secondary) colours
+
+Semantic colours for success, warning and error. They are aliases of the severity ramp, so a "critical" chart
+and an error message always match. Tailwind: `text-secondary-red`, `bg-secondary-green` …
+
+<Story of={ColorStories.StatusColors} />
+
+## Severity
+
+Monitoring / health states. Each state has a base colour (dots, chart series, icons) and a `-lighter` tint
+(chip backgrounds, cell fills). Use them via the `.severity-*` classes in `src/design/severity.less` or the tokens directly.
+
+<Story of={ColorStories.Severity} />
+
+### Status tags on detail pages
+
+Tinted chips used in the ticket header meta row. These are deliberately softer than the severity ramp.
+
+<Story of={ColorStories.StatusTags} />
+
+## Chart palette
+
+Categorical series colours for Highcharts widgets, in their default order. Use them in sequence — do not pick
+colours for meaning (use the severity ramp for that).
+
+<Story of={ColorStories.ChartPalette} />
+
+## Surfaces
+
+<Story of={ColorStories.Surfaces} />
+
+## Text
+
+<Story of={ColorStories.TextColors} />
+
+## Borders
+
+<Story of={ColorStories.Borders} />
+
+## All colour tokens
+
+Every colour custom property declared on `:root` or `[data-theme='dark-theme']`, discovered from the loaded
+stylesheets. Tokens **without** the *dark* badge keep their light value in dark mode — check those before using
+them on a surface that must work in both themes.
+
+<Story of={ColorStories.AllTokens} />
+
+## Notes for engineers
+
+- Reference tokens as `var(--token)` in CSS/LESS and inline styles; in templates prefer the Tailwind mappings
+  (`bg-page-bg`, `border-line`, `text-primary`) or the plain classes in `src/design/text.less`
+  (`.text-neutral-light`, `.text-helper`, `.text-detail` …).
+- LESS functions (`fade()`, `tint()`) cannot read `var()` values. For a translucent variant use
+  `color-mix(in srgb, var(--token) 12%, transparent)` or declare a dedicated token.
+- `[data-theme]` is set on `<body>`, so a token aliased with `var()` in `:root` is resolved against the
+  light value unless it is **restated** in the dark block. See *Foundations / Theming*.
+- `src/style.css` still contains a temporary `:root` block (FullCalendar demo) that re-declares some
+  neutrals. Whichever loads last wins — another reason to trust the live values on this page over reading the files.

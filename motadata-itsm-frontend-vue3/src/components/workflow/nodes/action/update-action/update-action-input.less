@@ -1,0 +1,377 @@
+.action-input-container {
+  // Figma: light tinted card (border-color @ 20%), NO outer border, 8px padding.
+  // Symmetric padding (was bottom:0) so the tint reads with equal breathing room above
+  // and below the field row — the field's own margin used to pool extra tint at the
+  // bottom (collapsed via `.action-cond-box .ant-form-item` below).
+  border-radius: 9px;
+  padding: 0.5rem;
+  margin-bottom: 0.75rem;
+
+  margin-bottom: 8px;
+  background-color: var(--neutral-lightest-fade) !important;
+}
+
+// Tag validation surfaced from the picker, rendered BELOW the joined pill (the picker's own
+// inner error is trapped inside the value's clipped border — hidden just below).
+.action-value-error {
+  margin-top: 4px;
+  padding: 0 2px;
+  color: var(--secondary-red);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.action-cond-box :deep(.floto-tags-input .ant-form-item-explain) {
+  display: none !important;
+}
+
+.action-cond-box :deep(.floto-tags-input__message--hint) {
+  display: none !important;
+}
+
+.action-cond-box :deep(.floto-tags-input__control) {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+// `.action-cell .ant-select-selector { min-height: 30px }` (below) is meant to align the
+// attribute / plain-select pill cells. It leaks onto the tags autocomplete nested inside
+// FlotoTagsInput, forcing it to 30px → the tag box read 40px vs the if-else 34px (whose
+// selector sizes to its 24px content). Release the floor for the tags control so both match.
+.action-cond-box .action-cell :deep(.floto-tags-input__control .ant-select-selector) {
+  min-height: 0 !important;
+}
+
+.action-cond-box :deep(.ant-input-group-compact),
+.action-cond-box :deep(.ant-input-group-compact),
+.action-cond-box :deep(.ant-input-group-compact .ant-input-number) {
+  height: 30px !important;
+}
+
+.action-value-hint {
+  margin-top: 4px;
+  padding: 0 2px;
+  text-align: right;
+  color: var(--secondary-color, var(--neutral-regular));
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+// Joined pill: Attribute | Value share ONE continuous border — the first cell rounds
+// on the left, the last on the right; the inner edge collapses to a single hairline.
+// The picker internals live in child components, so this scoped style needs :deep().
+.action-cond-box {
+  // Fields carry no bottom margin — the card's own symmetric padding provides the
+  // breathing room. Ant's default form-item margin-bottom otherwise pooled extra tinted
+  // space below the row, making the card look bottom-heavy vs. the top.
+  :deep(.ant-form-item) {
+    margin-bottom: 0 !important;
+  }
+
+  .action-cell {
+    :deep(.dropdown-trigger-input),
+    :deep(.dropdown-multiple-trigger),
+    :deep(.ant-select-selector),
+    :deep(.selector-combo-group) {
+      border: 1px solid var(--border-color) !important;
+      border-radius: 0 !important;
+      min-height: 30px !important;
+    }
+
+    :deep(.ant-input-affix-wrapper) {
+      align-items: center !important;
+    }
+    :deep(.ant-input-affix-wrapper .ant-input) {
+      min-height: 0 !important;
+      height: 20px !important;
+      line-height: 20px !important;
+    }
+  }
+
+  // The value group's inner control renders ~1px taller than the attribute's shrunk input,
+  // so the side-by-side joined pill reads uneven. In the non-stacked layout the value is
+  // always a single-line control, so pin the group to 30px to match the attribute exactly.
+  // Scoped to :not(.is-tall) so tall values (tags / rich-text) keep growing.
+  &:not(.is-tall) .action-cell:last-child :deep(.selector-combo-group) {
+    height: 30px !important;
+  }
+
+  // Drop the left border on cells after the first so they share a single hairline.
+  .action-cell:not(:first-child) {
+    :deep(.dropdown-trigger-input),
+    :deep(.dropdown-multiple-trigger),
+    :deep(.ant-select-selector),
+    :deep(.selector-combo-group) {
+      border-left: 0 !important;
+    }
+  }
+
+  // Round only the outer ends of the joined row.
+  .action-cell:first-child {
+    :deep(.dropdown-trigger-input),
+    :deep(.dropdown-multiple-trigger),
+    :deep(.ant-select-selector),
+    :deep(.selector-combo-group) {
+      border-top-left-radius: 8px !important;
+      border-bottom-left-radius: 8px !important;
+    }
+  }
+  .action-cell:last-child {
+    :deep(.dropdown-trigger-input),
+    :deep(.dropdown-multiple-trigger),
+    :deep(.ant-select-selector),
+    :deep(.selector-combo-group) {
+      border-top-right-radius: 8px !important;
+      border-bottom-right-radius: 8px !important;
+    }
+  }
+
+  // The value cell's control IS the SelectorCombo group box — it owns the border, so
+  // its inner pickers stay borderless (else a stray divider before the ƒx chip).
+  :deep(.selector-combo-group) {
+    .dropdown-trigger-input,
+    .dropdown-multiple-trigger,
+    .ant-select-selector {
+      border: none !important;
+    }
+  }
+
+  // Tall values (rich-text / description) can't share the half-width pill — the row
+  // wraps so the Attribute is line 1 and the value drops to a full-width NEW line.
+  // The two stack into ONE continuous vertical pill: Attribute rounds the TOP, the
+  // value editor rounds the BOTTOM, and they share a single hairline (no gap between).
+  &.is-tall {
+    // The MRow keeps an 8px row-gap even at gutter:0 — kill it so the stacked attribute
+    // and editor touch (seamless pill, no band above the editor).
+    row-gap: 0 !important;
+
+    // MCol's ant-col span class is computed once and doesn't react to a :size change,
+    // so force each cell to full width here — with the row's flex-wrap the Attribute is
+    // line 1 and the value drops to its own full-width line 2.
+    .action-cell {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+    }
+
+    // Fully collapse ALL Ant form-item internal spacing in the attribute cell
+    // so the value editor sits flush below with no gap.
+    .action-cell:first-child :deep(.ant-form-item) {
+      margin-bottom: 0 !important;
+      padding-bottom: 0 !important;
+    }
+    .action-cell:first-child :deep(.ant-form-item-control-input) {
+      min-height: 0 !important;
+    }
+    .action-cell:first-child :deep(.ant-form-item-explain-holder),
+    .action-cell:first-child :deep(.ant-form-item-margin-offset),
+    .action-cell:first-child :deep(.ant-form-item-explain) {
+      display: none !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    // Attribute (line 1): round the TOP corners only; its bottom border is the shared
+    // hairline with the editor below.
+    .action-cell:first-child {
+      :deep(.dropdown-trigger-input),
+      :deep(.dropdown-multiple-trigger),
+      :deep(.ant-select-selector),
+      :deep(.ant-input-affix-wrapper) {
+        border: 1px solid var(--border-color) !important;
+        border-radius: 8px 8px 0 0 !important;
+        height: 30px !important;
+        box-shadow: none !important;
+
+        &:hover,
+        &:focus,
+        &:focus-within {
+          border: 1px solid var(--border-color) !important;
+          box-shadow: none !important;
+        }
+      }
+    }
+
+    // Value editor (line 2): round the BOTTOM corners only and drop its TOP border so
+    // the seam with the attribute is a single hairline, not a doubled 2px line.
+
+    .action-cell:last-child :deep(.selector-combo-group) {
+      border: 1px solid var(--border-color) !important;
+      border-top: 0 !important;
+      border-radius: 0 0 8px 8px !important;
+      margin-top: -1px !important;
+    }
+  }
+
+  // Narrow drawer (pane resized below ~500px — see WorkflowBuilder `container: wf-pane`):
+  // the half-width Attribute | Value pill is too cramped, so stack it like `.is-tall` —
+  // Attribute on line 1, Value on a full-width line 2, joined into one vertical pill.
+  // (Genuinely tall values already stack via `.is-tall`; this only covers the normal,
+  // non-tall value that would otherwise stay squeezed on one line.)
+  @container wf-pane (max-width: 500px) {
+    &:not(.is-tall) {
+      // The row is `flex-no-wrap` in the normal case — force it to wrap so the cells stack.
+      flex-wrap: wrap !important;
+      row-gap: 0 !important;
+
+      .action-cell {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+      }
+      // Fully collapse ALL Ant form-item internal spacing in the attribute cell
+      // so the value cell sits flush below with no gap.
+      .action-cell:first-child :deep(.ant-form-item) {
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+      }
+      .action-cell:first-child :deep(.ant-form-item-control-input) {
+        min-height: 0 !important;
+      }
+      .action-cell:first-child :deep(.ant-form-item-explain-holder),
+      .action-cell:first-child :deep(.ant-form-item-margin-offset),
+      .action-cell:first-child :deep(.ant-form-item-explain) {
+        display: none !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .action-cell:first-child {
+        :deep(.dropdown-trigger-input),
+        :deep(.dropdown-multiple-trigger),
+        :deep(.ant-select-selector),
+        :deep(.ant-input-affix-wrapper) {
+          border: 1px solid var(--border-color) !important;
+          border-radius: 8px 8px 0 0 !important;
+          height: 32px !important;
+          box-shadow: none !important;
+
+          &:hover,
+          &:focus,
+          &:focus-within {
+            border: 1px solid var(--border-color) !important;
+            box-shadow: none !important;
+          }
+        }
+      }
+      .action-cell:last-child :deep(.selector-combo-group) {
+        border: 1px solid var(--border-color) !important;
+        border-top: 0 !important;
+        border-radius: 0 0 8px 8px !important;
+      }
+    }
+  }
+}
+
+.action-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  :deep(div:has(> .dropdown-trigger-input)) {
+    width: 100%;
+  }
+
+  .action-input-dropdown {
+    flex: 1;
+    margin-right: 8px;
+  }
+
+  // Mandatory attribute (and any disabled field-action dropdown) renders disabled —
+  // fill it with neutral-lightest so it reads as a locked/read-only control.
+  :deep(.dropdown-trigger-input.ant-input-affix-wrapper-disabled) {
+    background-color: var(--neutral-lightest) !important;
+  }
+}
+
+// Tall/wide value inputs (rich text, tags): stack the Direct selector above the
+// full-width value, so the editor/tag area gets the full card width.
+// NOTE: `sc-vertical` is applied to SelectorCombo's ROOT (= .selector-combo-group),
+// so it must be targeted on the SAME element, not as a descendant.
+:deep(.selector-combo-group.sc-vertical) {
+  position: relative !important;
+  flex-direction: column !important;
+  align-items: stretch;
+
+  // Stacked layout would drop the ƒx toggle (and clear button) below the editor. Float
+  // them into the box's top-right corner instead. `> *:last-child` is the ƒx
+  // MDropdown/button; the clear button (when a non-direct origin is active) sits to its
+  // left. The value area is the first child.
+  > *:last-child {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 2;
+  }
+  > .sc-clear-btn {
+    position: absolute;
+    top: 4px;
+    right: 34px;
+    z-index: 2;
+  }
+}
+
+.sc-vertical :deep(.selector-combo-value) {
+  width: 100%;
+  // Sit flush below the Direct selector — any gap here inflates the Direct row's
+  // visual height above the 32px attribute row. The value's own border separates.
+  margin-top: 0;
+  // When stacked, the value sits on its own line — restore a clean full box
+  // (the horizontal-layout left divider no longer applies).
+  border-left: 0 !important;
+  // Divider between the Direct chip and the value — the bordered group (which has
+  // overflow:hidden + the bottom radius) is the single outer box.
+  border-top: 1px solid var(--border-color);
+
+  // The value content must NOT draw its own border: an inner border doubled the
+  // group's bottom edge and added corner radii that fought the group's radius
+  // (e.g. rich-text editor showed 3 rounded + 1 square corner; tags showed a
+  // rounded top + a doubled bottom border).
+  .dropdown-trigger-input,
+  .ant-select-selector,
+  .ant-input,
+  input,
+  .aie-container {
+    border: none !important;
+    border-radius: 0 !important;
+  }
+}
+
+.sc-vertical .tag-input-container {
+  width: 100%;
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+// In the horizontal (connected) layout the box already owns the outline, so the
+// tag/switch/email value must NOT add its own border — that caused a doubled
+// border along the top edge for switch & tag fields.
+.tag-input-container {
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+
+  > div:first-child {
+    row-gap: 6px;
+    margin-block: 4px;
+  }
+
+  // Boolean value (e.g. Spam) renders an MSwitch which otherwise stretches to fill
+  // the flex cell as a full-width bar. Pin it to its natural compact size, inset from
+  // the left — same fix as .trigger-combined-box. (Needs :deep(): the switch lives in
+  // a child component and never receives this scoped style's data-v attribute.)
+  // No vertical margin — the container centers it (align-items:center) so the Spam
+  // row stays the same 30px height as the text-value rows; only inset horizontally.
+  :deep(.ant-switch) {
+    width: auto !important;
+    min-width: 44px;
+    flex: none !important;
+    margin: 0 7px !important;
+  }
+}

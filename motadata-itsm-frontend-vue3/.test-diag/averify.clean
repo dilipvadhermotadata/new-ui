@@ -1,0 +1,50 @@
+
+ RUN  v4.1.8 /home/krinal/Development/projects/motadata-itsm-frontend-vue3
+
+[@vue/compiler-sfc] `defineProps` is a compiler macro and no longer needs to be imported.
+
+··························stderr | src/modules/patch-management/components/patch-settings/__tests__/last-sync-tag.test.js > LastSyncTag > status pill (Pill 2) > failed + manual → red pill with warning-triangle icon and "Last Sync: failed · manual" label
+[Vue warn]: Property "statusIconClass" was accessed during render but is not defined on instance. 
+  at <MTag closable=false style= {
+  backgroundColor: '#f04e3e',
+  color: '#f04e3e',
+  borderColor: 'transparent'
+} class="cursor-default inline-flex items-center"  ... > 
+  at <MPopover key=1 trigger="hover" placement="bottomRight"  ... > 
+  at <LastSyncTag status="failed" isEnableSchedule=false ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+·stderr | src/modules/patch-management/components/patch-settings/__tests__/last-sync-tag.test.js > LastSyncTag > failure popover > renders MPopover only when status is failed
+[Vue warn]: Property "statusIconClass" was accessed during render but is not defined on instance. 
+  at <MTag closable=false style= {
+  backgroundColor: '#f04e3e',
+  color: '#f04e3e',
+  borderColor: 'transparent'
+} class="cursor-default inline-flex items-center"  ... > 
+  at <MPopover key=1 trigger="hover" placement="bottomRight"  ... > 
+  at <LastSyncTag status="failed" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+····stderr | src/modules/patch-management/components/patch-settings/__tests__/last-sync-tag.test.js > LastSyncTag > failure popover > shows title + both resolution paths in the popover
+[Vue warn]: Property "statusIconClass" was accessed during render but is not defined on instance. 
+  at <MTag closable=false style= {
+  backgroundColor: '#f04e3e',
+  color: '#f04e3e',
+  borderColor: 'transparent'
+} class="cursor-default inline-flex items-center"  ... > 
+  at <MPopover key=1 trigger="hover" placement="bottomRight"  ... > 
+  at <LastSyncTag status="failed" isEnableSchedule=true ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+········································································································································································································································································································································································[@vue/compiler-sfc] `defineEmits` is a compiler macro and no longer needs to be imported.
+
+[@vue/compiler-sfc] `defineExpose` is a compiler macro and no longer needs to be imported.
+
+····················
+
+ Test Files  16 passed (16)
+      Tests  411 passed (411)
+   Start at  14:59:16
+   Duration  48.53s (transform 29.21s, setup 12.61s, import 40.07s, tests 4.31s, environment 24.27s)
+
+EXIT=0

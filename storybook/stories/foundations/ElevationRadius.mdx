@@ -1,0 +1,46 @@
+import { Meta, Story } from '@storybook/addon-docs/blocks'
+import { DocTable, CheckList, Callout } from '../_docs/DocTable'
+import * as ElevStories from './ElevationRadius.stories'
+
+<Meta of={ElevStories} />
+
+# Elevation & Radius
+
+ServiceOps is a **flat** interface. Surfaces are separated by `1px` borders in `--border-color` and by the
+change from `--common-main-bg` (canvas) to `--page-background-color` (cards). Shadows are reserved for things
+that float **above** the page: popovers, tooltips, drawers and hover-lift on interactive cards.
+All values below are measured from the rendered elements in the current theme.
+
+## Shadows
+
+<Story of={ElevStories.Shadows} />
+
+<DocTable rows={[
+  ["Level","Use","Token / class"],
+  ["0 — flat","Cards, widgets, tables, forms","`.bordered` / `border border-line`"],
+  ["1 — raised","Feature cards at rest","`var(--shadow-feature-card)`"],
+  ["2 — lifted","Hovered interactive cards","`var(--shadow-feature-card-hover)`"],
+  ["3 — floating","Popovers, dropdowns, pickers","`.shadow-popover` (Ant popups bring their own)"],
+  ["4 — overlay","Drawers, floating panels","`.shadow-overlay-panel`"]
+]} />
+
+Dark mode restates `--shadow-feature-card*` and `--tooltip-box-shadow` with stronger black alphas — a light
+shadow is invisible on a dark surface. If you add a shadow, add it as a token in **both** theme blocks.
+
+## Radius
+
+<Story of={ElevStories.Radius} />
+
+- **4px** (`rounded`) is the default for inputs, tags and small containers — the most-used radius in the codebase.
+- **8px** (`rounded-lg`) for cards, panels and buttons (`@btn-radius: 8px` in `index.less`).
+- **12px** (`rounded-xl`) for large interactive cards (`.m-interactive-card`) and modal shells.
+- **Full** for avatars, status dots and pill counters.
+- Nested corners: inner radius = outer radius − padding. A 4px chip inside an 8px card is correct.
+
+## Borders
+
+<Story of={ElevStories.Borders} />
+
+Always use the tokens — `--border-color` (default), `--border-color-hover` (interactive hover),
+`--secondary-red` (error) — never a literal grey. Ant components already read the same colours through the
+LESS overrides in `src/design/*.less`.

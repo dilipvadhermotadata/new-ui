@@ -1,0 +1,149 @@
+.vue-flow__edge-path {
+  stroke: var(--wf-edge-color) !important;
+  stroke-width: 2px !important;
+  fill: none;
+  marker-start: none !important;
+}
+
+/* The edge-label layer (where the label + delete affordance render) must sit
+   ABOVE the connector lines — otherwise the line draws over the delete icon.
+   Per-element z-index can't cross this layer boundary, so lift the whole layer. */
+.vue-flow__edge-labels {
+  z-index: 5;
+}
+
+/* Connector lines are never highlighted (no recolour/thickening on hover or
+   select) — the design calls for a calm, uniform line. Hovering/selecting still
+   reveals the delete affordance via the overlay rules below. */
+
+/* The label is the FIXED anchor at the edge midpoint. It must NOT move when the
+   delete affordance appears — previously the overlay was a flex-column whose
+   height grew on hover, lifting the centred label and breaking the line. Now the
+   overlay only wraps the label; the delete button is absolutely positioned below
+   it (out of flow), so revealing it never shifts the label. */
+.workflow-edge-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Lift the whole overlay (label + delete) above the connector line. */
+  z-index: 50;
+}
+
+.workflow-edge-overlay .connection-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  font-family: Poppins, sans-serif;
+  font-size: var(--wf-text-10);
+  color: var(--text-color-common-primery);
+  background: var(--page-background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Cap the connected-edge label pill so a long branch name (e.g. "Branch 2 sdasdasdsa")
+   doesn't stretch it across the canvas. FlotoPill's `truncate` already sets max-width:10rem
+   (160px) via `.floto-pill.floto-pill--truncate`, so match that specificity + !important to
+   pull it tighter; the pill's `truncate` then ellipsises the overflow. */
+.wf-edge-label-pill.floto-pill {
+  max-width: 120px !important;
+}
+
+/* Edge hover toolbar (Figma): two SEPARATE tiles (no combined container) — the
+   add ("+") and delete buttons sit side by side with a gap, each its own white
+   card. Hidden by default, revealed on edge/overlay hover. Absolutely positioned
+   out of flow so revealing it never shifts the fixed label. */
+.workflow-edge-overlay .connection-edge-toolbar {
+  display: none;
+  position: absolute;
+  left: 50%;
+  z-index: 999;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Unlabeled edges: centre the toolbar on the midpoint (sits just over the line). */
+.workflow-edge-overlay:not(.has-label) .connection-edge-toolbar {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Labeled edges (if/else / branch / wait): float the toolbar ABOVE the label
+   pill (Figma), so the label stays the fixed anchor on the line. */
+.workflow-edge-overlay.has-label .connection-edge-toolbar {
+  bottom: 100%;
+  margin-bottom: 6px;
+  transform: translateX(-50%);
+}
+
+/* Each tile is its own white rounded card with a light border + soft shadow
+   (Figma) — NOT a flat button inside a container. */
+.workflow-edge-overlay .connection-tool-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  min-width: 25px;
+  height: 25px;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 6px;
+  /* MButton's `variant="transparent"` forces bg/border transparent !important —
+     restore the white card surface so each tile reads as its own button. */
+  background: var(--page-background-color) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease;
+}
+
+/* Subtle, consistent hover (both tiles are plain divs now — no Ant button hover).
+   Soft OPAQUE fill + an intent-coloured border: red for delete, primary for add.
+   Must stay opaque — --list-hover-color is empty in this theme, which made the
+   fill transparent and let the edge line show through the tile. */
+.workflow-edge-overlay .connection-tool-btn:hover {
+  background: var(--neutral-lighter) !important;
+}
+
+.workflow-edge-overlay .connection-tool-add:hover {
+  border-color: var(--primary) !important;
+}
+
+.workflow-edge-overlay .connection-tool-delete:hover {
+  border-color: var(--secondary-red) !important;
+}
+
+.workflow-edge-overlay .connection-tool-btn > span {
+  display: contents;
+}
+
+.workflow-edge-overlay .connection-tool-delete .connection-tool-icon {
+  color: var(--secondary-red);
+}
+
+/* Add ("+") icon: dark primary text (Figma), not a muted secondary grey. */
+.workflow-edge-overlay .connection-tool-add .connection-tool-icon {
+  color: var(--text-color-common-primery);
+}
+
+.workflow-edge-overlay .connection-tool-icon {
+  /* Tight line-height + flex centring removes the font descent space that nudged
+     the glyph; keep the icon at its natural size. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* Reveal the toolbar when the edge (path + wide hit area) is hovered or selected,
+   or the overlay itself is hovered (prevents flicker while moving to the buttons). */
+.vue-flow__edge:hover .workflow-edge-overlay .connection-edge-toolbar,
+.vue-flow__edge.selected .workflow-edge-overlay .connection-edge-toolbar,
+.workflow-edge-overlay:hover .connection-edge-toolbar,
+.workflow-edge-overlay.is-visible .connection-edge-toolbar {
+  display: flex;
+}

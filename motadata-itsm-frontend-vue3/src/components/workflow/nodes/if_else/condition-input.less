@@ -1,0 +1,463 @@
+@import '../../../qualification/archived-qualification.less';
+
+.wf-cond-box {
+  position: relative;
+  margin-bottom: 0.75rem;
+  padding-left: 4px !important;
+
+  .dropdown-trigger-input,
+  .dropdown-multiple-trigger,
+  .ant-select-selector,
+  .selector-combo-group {
+    border: 1px solid var(--border-color) !important;
+    border-radius: 0 !important;
+    // Match the trigger box's row height (30px) for a tight, consistent field height.
+    min-height: 30px !important;
+  }
+
+  .wf-cond-cell:not(:first-child) {
+    .dropdown-trigger-input,
+    .dropdown-multiple-trigger,
+    .ant-select-selector,
+    .selector-combo-group {
+      border-left: 0 !important;
+    }
+  }
+
+  // Round only the outer ends of the joined row.
+  .wf-cond-cell:first-child {
+    .dropdown-trigger-input,
+    .dropdown-multiple-trigger,
+    .ant-select-selector,
+    .selector-combo-group {
+      border-top-left-radius: 8px !important;
+      border-bottom-left-radius: 8px !important;
+    }
+  }
+  .wf-cond-cell:last-child {
+    .dropdown-trigger-input,
+    .dropdown-multiple-trigger,
+    .ant-select-selector,
+    .selector-combo-group {
+      border-top-right-radius: 8px !important;
+      border-bottom-right-radius: 8px !important;
+    }
+  }
+
+  .wf-cond-cell:first-child {
+    .ant-form-item,
+    .ant-form-item-row,
+    .ant-form-item-control,
+    .ant-form-item-control-input,
+    .ant-form-item-control-input-content {
+      height: 100%;
+    }
+  }
+
+  .wf-cond-cell:first-child .wf-ref-selector {
+    border: 1px solid var(--border-color) !important;
+    border-radius: 8px 0 0 8px !important;
+    min-height: 30px !important;
+    height: 100% !important;
+    display: flex;
+    align-items: stretch;
+
+    .ant-input,
+    .ant-input-affix-wrapper {
+      height: 100% !important;
+      min-height: 28px !important;
+      background: transparent !important;
+    }
+  }
+
+  .selector-combo-group {
+    .dropdown-trigger-input,
+    .dropdown-multiple-trigger,
+    .ant-select-selector {
+      border: none !important;
+    }
+  }
+
+  .floto-tags-input__control {
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    // The group box owns the outline; the tags box's own focus/error ring would be
+    // clipped by the group's overflow:hidden and read as a broken half-ring.
+    box-shadow: none !important;
+  }
+
+  .floto-tags-input__message--hint {
+    display: none !important;
+  }
+
+  .ant-input-group-compact {
+    .ant-input-number,
+    .ant-input-number-input,
+    .ant-select,
+    .ant-select-selector {
+      height: 30px !important;
+      min-height: 30px !important;
+      background: transparent !important;
+    }
+  }
+
+  // Range (between) operators wrap to two lines: Condition + Operator (cells 1–2) on
+  // line 1, the two values (cells 3–4) on line 2. Restore the pill rounding for the
+  // NEW visual ends the wrap creates — operator (line-1 right) rounds right; the first
+  // value (line-2 left) regains its left border + rounds left. Cells 1 & 4 already get
+  // their outer rounding from the :first-child / :last-child rules above.
+  &.is-two-row {
+    // MCol's ant-col span class is computed once and doesn't react to a :size change,
+    // so force each of the four cells to half-width here. With the row's flex-wrap that
+    // puts Condition + Operator on line 1 and both values on line 2.
+    .wf-cond-cell {
+      flex: 0 0 50% !important;
+      max-width: 50% !important;
+    }
+
+    // Seamless 2-row box (no gap): round only the OUTER corners of the whole block —
+    // top-left (Condition) + top-right (Operator) on line 1, bottom-left + bottom-right
+    // (the two values) on line 2 — and straighten the inner corners so they don't pinch
+    // where the lines meet. The two values also drop their TOP border so the middle is a
+    // single hairline shared with line 1, not a doubled 2px line.
+    .wf-cond-cell:nth-child(1) {
+      .dropdown-trigger-input,
+      .dropdown-multiple-trigger,
+      .ant-select-selector,
+      .selector-combo-group,
+      .wf-ref-selector {
+        border-bottom-left-radius: 0 !important;
+      }
+    }
+    .wf-cond-cell:nth-child(2) {
+      .dropdown-trigger-input,
+      .dropdown-multiple-trigger,
+      .ant-select-selector,
+      .selector-combo-group {
+        border-top-right-radius: 8px !important;
+        border-bottom-right-radius: 0 !important;
+      }
+    }
+    .wf-cond-cell:nth-child(3) {
+      .dropdown-trigger-input,
+      .dropdown-multiple-trigger,
+      .ant-select-selector,
+      .selector-combo-group {
+        border-left: 1px solid var(--border-color) !important;
+        border-top: 0 !important;
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 8px !important;
+      }
+    }
+    .wf-cond-cell:nth-child(4) {
+      .dropdown-trigger-input,
+      .dropdown-multiple-trigger,
+      .ant-select-selector,
+      .selector-combo-group {
+        border-top: 0 !important;
+        border-top-right-radius: 0 !important;
+      }
+    }
+  }
+
+  // Mixin to wrap the 3-cell layout (Condition + Operator on line 1, Value on line 2)
+  .wrap-three-cell-layout() {
+    &:not(.is-two-row):has(.wf-cond-cell:nth-child(3)) {
+      .ant-row {
+        flex-wrap: wrap !important;
+      }
+      .wf-cond-cell:nth-child(1),
+      .wf-cond-cell:nth-child(2) {
+        flex: 0 0 50% !important;
+        max-width: 50% !important;
+      }
+      .wf-cond-cell:nth-child(3) {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+      }
+      // Condition (line-1 left): straighten the bottom-left seam corner.
+      .wf-cond-cell:nth-child(1) {
+        .dropdown-trigger-input,
+        .dropdown-multiple-trigger,
+        .ant-select-selector,
+        .selector-combo-group,
+        .wf-ref-selector {
+          border-bottom-left-radius: 0 !important;
+        }
+      }
+      // Operator (line-1 right): regain the top-right radius, straighten the seam.
+      .wf-cond-cell:nth-child(2) {
+        .dropdown-trigger-input,
+        .dropdown-multiple-trigger,
+        .ant-select-selector,
+        .selector-combo-group {
+          border-top-right-radius: 8px !important;
+          border-bottom-right-radius: 0 !important;
+        }
+      }
+      // Value (full line 2): restore its left border, drop the top border so the seam
+      // is a single shared hairline, and round only the two BOTTOM corners.
+      .wf-cond-cell:nth-child(3) {
+        .dropdown-trigger-input,
+        .dropdown-multiple-trigger,
+        .ant-select-selector,
+        .selector-combo-group {
+          border-left: 1px solid var(--border-color) !important;
+          border-top: 0 !important;
+          border-top-left-radius: 0 !important;
+          border-top-right-radius: 0 !important;
+          border-bottom-left-radius: 8px !important;
+          border-bottom-right-radius: 8px !important;
+        }
+      }
+    }
+  }
+
+  // Force wrap for tall value pickers (e.g. Tags, Rich Text) regardless of container size
+  &.is-tall-value {
+    .wrap-three-cell-layout();
+
+    &:not(.is-two-row):has(.wf-cond-cell:nth-child(3))
+      .wf-cond-cell:nth-child(3)
+      .floto-tags-input {
+      .ant-select-selector,
+      .ant-select-selection-search,
+      .ant-input,
+      .ant-input-affix-wrapper {
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+    }
+  }
+
+  @container wf-pane (max-width: 500px) {
+    .wrap-three-cell-layout();
+  }
+
+  // Duration / estimated-time value (e.g. "between → 1 Hours / 12 Days"): the
+  // FlotoEstimatedTimePicker renders a compact group of an MInputNumber + a unit
+  // MSelect, each carrying its OWN border (the unit select even hard-codes border
+  // classes via input-classes). Inside the group box that read as a DOUBLE box for
+  // the Hours/Days unit — strip those inner borders so only the group box shows.
+  .ant-input-number,
+  .ant-input-number-input,
+  .ant-input-group-compact,
+  .estimated-time-picker .ant-select,
+  .estimated-time-picker .ant-select-selector,
+  .ant-input-group-compact .ant-select,
+  .ant-input-group-compact .ant-select-selector,
+  .ant-input-group-compact .ant-input-number {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  // Keep a single hairline divider between the number and the unit select so they
+  // still read as two segments (like the Direct | value divider), not one blob.
+  .ant-input-group-compact .ant-select {
+    border-left: 1px solid var(--border-color) !important;
+  }
+
+  .ant-input-number,
+  .ant-input-number-input,
+  .ant-input-group-compact {
+    height: 30px !important;
+  }
+
+  // Date / datetime values (e.g. "Created Time → less_than → Select 🕐") render an
+  // Ant picker (.ant-picker) with its OWN border, which read as a DOUBLE box inside
+  // the group. Strip it so only the group box shows. (Duration/estimated-time use
+  // the .ant-input-group-compact path above.)
+  .ant-picker {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  // Date-variable value ("Custom" mode selector followed by the date picker): the date
+  // sits in a .pl-4 wrapper after the mode selector, and the .ant-picker strip above
+  // removed its border. Restore the hairline on the date control's left. Scoped to .pl-4
+  // so a plain date (no mode selector, not wrapped) stays flush.
+  .selector-combo-value .pl-4 .ant-picker {
+    border-left: 1px solid var(--border-color) !important;
+  }
+
+  // Vertically centre the cell content at the taller height (Ant inputs/affix
+  // wrappers otherwise top-align their text in a taller box).
+  .dropdown-trigger-input,
+  .ant-select-selector,
+  .ant-input-affix-wrapper,
+  .selector-combo-value {
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  // ── Long selected values (e.g. "First Response Overdue") truncate with a visible
+  //    "…" that stops BEFORE the chevron; the full name shows via the native tooltip
+  //    (title) on hover (set in DropdownTrigger.vue).
+  //
+  //    CRITICAL: for the picker to SHRINK (and truncate) instead of forcing the whole
+  //    box wider than the drawer, every flex ancestor from the row down to the input
+  //    needs min-width: 0. Without it the input keeps its full intrinsic text width
+  //    and pushes the box past the drawer edge (content then scrolls / clips left).
+  .ant-row,
+  .ant-col,
+  .wf-cond-cell,
+  .ant-form-item,
+  .ant-form-item-control,
+  .ant-form-item-control-input,
+  .ant-form-item-control-input-content,
+  .dropdown-trigger-input {
+    min-width: 0 !important;
+  }
+
+  //    The <input> shrinks within the affix row and truncates. Keep its width driven
+  //    by flex (do NOT force width:auto — that lets intrinsic text width win and blows
+  //    out the layout).
+  .dropdown-trigger-input .ant-input {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // The chevron stays a fixed-size sibling on the right with a solid cell-coloured
+  // background, so even if a long value reaches it the chevron sits cleanly on top of
+  // the "…" (never chevron-over-text). Small left pad separates the "…" from it.
+  .dropdown-trigger-input .ant-input-suffix {
+    flex: 0 0 auto !important;
+    margin-left: 0;
+    padding-left: 6px;
+    background: var(--page-background-color);
+    z-index: 1;
+  }
+
+  // ant-select value pickers: value is a <span> (.ant-select-selection-item), chevron
+  // is the absolutely-positioned .ant-select-arrow. Reserve room on the span so its
+  // "…" stops before the arrow.
+  .ant-select-selection-item {
+    min-width: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 20px !important;
+  }
+
+  .ant-select-arrow {
+    right: 8px;
+  }
+
+  // Tall/wide value (rich text, tags): stack the Direct chip above a full-width
+  // value instead of squeezing it into the narrow right cell.
+  // NOTE: `sc-vertical` is on SelectorCombo's ROOT (= .selector-combo-group), so
+  // the column direction must be set on the element itself, not a descendant.
+  .sc-vertical {
+    flex-direction: column !important;
+    align-items: stretch;
+
+    .selector-combo-value {
+      width: 100%;
+      // Flush below the Direct selector (any gap inflates the Direct row's
+      // visual height above the attribute row).
+      margin-top: 0;
+      border-left: 0 !important;
+
+      .dropdown-trigger-input,
+      .ant-select-selector,
+      .ant-input,
+      input {
+        border: 1px solid var(--border-color) !important;
+        border-radius: 6px !important;
+      }
+    }
+    .tag-input-container {
+      width: 100%;
+      border: 1px solid var(--border-color) !important;
+      border-radius: 6px;
+    }
+  }
+
+  // Per-field inline messages are hidden (hide-message on each FlotoFormItem) — the
+  // single combined message renders below the box via .wf-cond-error. Belt-and-braces:
+  // hide any explain element that might still render.
+  .ant-form-item-explain {
+    display: none !important;
+  }
+}
+
+// One common validation message per condition box (e.g. "Condition and Operator are
+// required."). Sits just below the box, pulled up snug under it.
+.wf-cond-error {
+  // Sit on its own line directly below the condition box (the box's own 0.75rem bottom
+  // margin provides the gap) — no negative pull, which crammed it against the box.
+  margin: -8px 0 1rem 6px;
+  color: var(--secondary-red);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.wf-cond-hint {
+  margin: -0.9rem 0 1rem;
+  margin-top: -8px !important;
+  text-align: right;
+  color: var(--secondary-color);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+// This sheet is unscoped, so skip the shared condition box or it loses its border and background.
+// :where() leaves the specificity unchanged for workflow conditions.
+.qualification-input:where(:not(.shared-qualification-input)) {
+  background: none !important;
+  border: none !important ;
+  // Constrain the whole component to its container so a long picker value can never
+  // widen the box past the drawer edge (which made the drawer scroll/clip left).
+  min-width: 0;
+  max-width: 100%;
+
+  > .flex-1 {
+    min-width: 0;
+  }
+
+  .ant-form-item {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  // The connected box already owns the outline; the tag/switch/email value must
+  // NOT add its own border (that doubled the top edge for switch & tag fields).
+  .tag-input-container {
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+
+    > div:first-child {
+      row-gap: 6px;
+      margin-block: 4px;
+    }
+
+    .ant-form-item .ant-switch {
+      margin: 0;
+    }
+  }
+}
+
+// A deleted custom field leaves the condition cell alone in the row, so it rounds both ends.
+.wf-cond-box.has-archived-field {
+  .wf-cond-cell {
+    .dropdown-trigger-input,
+    .dropdown-multiple-trigger,
+    .ant-select-selector,
+    .wf-ref-selector {
+      border-color: var(--secondary-yellow) !important;
+      border-radius: 8px !important;
+    }
+  }
+}

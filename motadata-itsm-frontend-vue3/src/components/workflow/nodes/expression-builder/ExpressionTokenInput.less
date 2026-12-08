@@ -1,0 +1,140 @@
+.expr-token-field {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Zero-size anchor positioned just under "add ref" so the popover opens there */
+.expr-ref-host {
+  position: absolute;
+  top: 70px;
+  left: 12px;
+  width: 0;
+  height: 0;
+}
+
+.expr-addref {
+  position: absolute;
+  padding: 5px;
+  bottom: 5px;
+  left: 5px;
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  background: transparent;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--primary);
+  cursor: pointer;
+  z-index: 1;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.expr-token-box {
+  position: relative;
+  min-height: 84px;
+  // Minus the editor's 2px content/line insets, text sits where the old token box put it.
+  padding: 10px 10px 38px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--page-background-color);
+  font-size: var(--wf-text-13);
+  line-height: 22px;
+  cursor: text;
+
+  &.is-invalid {
+    border-color: var(--secondary-red);
+  }
+}
+
+// A long expression scrolls inside the editor, not the box: the box anchors the absolute
+// "add ref"/"Clear" buttons, so scrolling it carried them up over the text. 118px keeps the
+// box's old 168px cap (minus its 10px top pad, 38px button strip and border).
+.expr-editor :deep(.cm-scroller) {
+  max-height: 118px;
+  overflow-y: auto;
+}
+
+// Token classes are added inside CodeMirror's DOM (no scoped data-v attribute) → :deep().
+.expr-editor :deep(.cm-content) {
+  font-size: var(--wf-text-13);
+
+  .expr-fn {
+    font-weight: 600;
+  }
+
+  .expr-punc {
+    color: var(--neutral-regular);
+  }
+
+  .expr-op {
+    padding: 0 2px;
+    font-weight: 600;
+  }
+
+  .expr-arg {
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--neutral-lightest);
+  }
+
+  .expr-arg--empty {
+    display: inline-block;
+    min-width: 2ch;
+    line-height: 20px;
+    color: var(--neutral-regular);
+  }
+
+  .expr-arg--active {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+
+  .expr-ref {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 6px 1px 8px;
+    border-radius: 5px;
+    color: var(--purple-600);
+    font-weight: 500;
+  }
+
+  .expr-ref__x {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--purple-600);
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--secondary-red);
+    }
+  }
+}
+
+.expr-clear,
+.expr-clear.ant-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  height: auto;
+  min-width: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  font-size: var(--text-sm);
+  color: var(--neutral-regular);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--page-text-color);
+  }
+}
+
+// Flatten Ant's > span wrapper so the "Clear" label sits flush.
+.expr-clear.ant-btn > span {
+  display: contents;
+}

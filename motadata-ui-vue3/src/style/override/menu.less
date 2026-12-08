@@ -1,0 +1,11 @@
+// Shared Ant Menu base skin — colours from theme tokens. App-specific menus
+// (nav rail, admin sidebar, dropdown/action menus) layer their own rules on top.
+.@{ant-prefix}-menu {
+  color: var(--page-text-color);
+  background: var(--dropdown-background);
+
+  &-vertical,
+  &-vertical-left {
+    border-color: var(--border-color);
+  }
+}

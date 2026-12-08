@@ -1,0 +1,46 @@
+import { fileURLToPath, URL } from 'node:url'
+
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import vueDevTools from 'vite-plugin-vue-devtools'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [
+    vue(),
+    vueDevTools(),
+    vitePluginImp({
+      libList: [
+        {
+          libName: 'ant-design-vue',
+          style: (name) => `ant-design-vue/es/${name}/style/index`
+        }
+      ]
+    }),
+    vitePluginAnalyzer({
+      openAnalyzer: false, // Disable automatic opening
+      analyzerMode: 'static' // Generate a static report
+    }),
+    
+  ],
+  optimizeDeps: {
+    exclude: ['moment'] // Ignore moment locales
+  },
+  css: {
+    preprocessorOptions: {
+      less: {
+        modifyVars: {
+          'hack': `true; @import "@/style/variables.less";`
+        },
+        javascriptEnabled: true
+      }
+    }
+  },
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@ant-design/icons/lib/dist$': path.resolve(__dirname, './src/ant-icons.js'),
+      symlinks: false
+    },
+  },  
+})

@@ -1,0 +1,289 @@
+.@{ant-prefix}-btn-circle,
+.@{ant-prefix}-btn-circle-outline {
+  .@{ant-prefix}icon {
+    position: relative;
+    // top: -2px;
+  }
+}
+
+.@{ant-prefix}-btn.rounded {
+  // Project-wide standard button radius (4px). Every MButton is `rounded` by
+  // default, so this is the single lever for the app's button corners.
+  border-radius: 4px;
+
+  &.@{ant-prefix}-btn-sm {
+    line-height: 10px;
+  }
+}
+
+.@{ant-prefix}-btn {
+  box-shadow: none;
+
+  &.button-shadow {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+      0 2px 4px -1px rgba(0, 0, 0, 0.06);
+
+    &:hover {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+        0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+  }
+}
+
+.@{ant-prefix}-btn-primary {
+  &:hover {
+    background-color: @primary-dark;
+  }
+
+  &.@{ant-prefix}-btn-background-ghost {
+    background-color: transparent;
+    color: @primary-color;
+
+    &:not([disabled]):hover {
+      background-color: @primary-color !important;
+      color: @white;
+    }
+  }
+}
+
+.button-warning,
+.button-warning:active,
+.button-warning:focus {
+  background-color: @warning-color;
+  color: @white;
+  border-color: @warning-color;
+
+  &:hover {
+    background-color: @warning-dark;
+    color: @white;
+    border-color: @warning-dark;
+  }
+
+  &.@{ant-prefix}-btn-background-ghost {
+    background-color: transparent;
+    color: @warning-color;
+    border-color: @warning-color;
+
+    &:not([disabled]):hover {
+      background-color: @warning-color !important;
+      color: @white;
+      border-color: @warning-dark;
+    }
+  }
+}
+
+.button-info,
+.button-info:active,
+.button-info:focus {
+  background-color: @info-color;
+  color: @white;
+  border-color: @info-color;
+
+  &:hover {
+    background-color: @info-color;
+    color: @white;
+    border-color: @info-color;
+  }
+
+  &.@{ant-prefix}-btn-background-ghost {
+    background-color: transparent;
+    color: @info-color;
+    border-color: @info-color;
+
+    &:not([disabled]):hover {
+      background-color: @info-color !important;
+      color: @white;
+      border-color: @info-color;
+    }
+  }
+}
+
+.button-success,
+.button-success:active,
+.button-success:focus {
+  background-color: @success-color;
+  color: @white;
+  border-color: @success-color;
+
+  &:hover {
+    background-color: @success-dark;
+    color: @white;
+    border-color: @success-dark;
+  }
+
+  &.@{ant-prefix}-btn-background-ghost {
+    background-color: transparent;
+    color: @success-color;
+    border-color: @success-color;
+
+    &:not([disabled]):hover {
+      background-color: @success-color !important;
+      color: @white;
+      border-color: @success-dark;
+    }
+  }
+}
+
+.button-error,
+.button-error:active,
+.button-error:focus {
+  background-color: @error-color;
+  color: @white;
+  border-color: @error-color;
+
+  &:hover {
+    background-color: @error-dark;
+    color: @white;
+    border-color: @error-dark;
+  }
+
+  &.@{ant-prefix}-btn-background-ghost {
+    background-color: transparent;
+    border-color: @error-color;
+    color: @error-color;
+
+    &:not([disabled]):hover {
+      background-color: @error-color !important;
+      color: @white;
+      border-color: @error-dark;
+    }
+  }
+}
+
+.button-neutral,
+.button-neutral:active,
+.button-neutral:focus {
+  background-color: @neutral-regular;
+  color: @white;
+  border-color: @neutral-regular;
+
+  &:hover {
+    background-color: @neutral-dark;
+    color: @white;
+    border-color: @neutral-dark;
+  }
+
+  &.@{ant-prefix}-btn-background-ghost {
+    background-color: transparent;
+    border-color: @neutral-regular;
+    color: @neutral-regular;
+
+    &:not([disabled]):hover {
+      background-color: @neutral-regular !important;
+      color: @white;
+      border-color: @neutral-regular;
+    }
+  }
+}
+
+.button-neutral-light,
+.button-neutral-light:active,
+.button-neutral-light:focus {
+  background-color: @neutral-light;
+  color: @neutral-regular;
+  border-color: @neutral-light;
+
+  &:hover {
+    background-color: @neutral-light;
+    color: @neutral-regular;
+    border-color: @neutral-light;
+  }
+
+  &.@{ant-prefix}-btn-background-ghost {
+    background-color: transparent;
+    border-color: @neutral-light;
+    color: @neutral-regular;
+
+    &:not([disabled]):hover {
+      background-color: @neutral-light !important;
+      color: @neutral-regular;
+      border-color: @neutral-light;
+    }
+  }
+}
+
+.button-neutral-lighter,
+.button-neutral-lighter:active,
+.button-neutral-lighter:focus {
+  background-color: @neutral-lighter;
+  color: @neutral-regular;
+  border-color: @neutral-lighter;
+
+  &:hover {
+    background-color: @neutral-lighter;
+    color: @neutral-regular;
+    border-color: @neutral-lighter;
+  }
+
+  &.@{ant-prefix}-btn-background-ghost {
+    background-color: transparent;
+    border-color: @neutral-lighter;
+    color: @neutral-regular;
+
+    &:not([disabled]):hover {
+      background-color: @neutral-lighter !important;
+      color: @neutral-regular;
+      border-color: @neutral-lighter;
+    }
+  }
+}
+
+.button-neutral-lightest,
+.button-neutral-lightest:active,
+.button-neutral-lightest:focus {
+  background-color: @neutral-lightest;
+  color: @neutral-regular;
+  border-color: @neutral-lightest;
+
+  &:hover {
+    background-color: @neutral-lightest;
+    color: @neutral-regular;
+    border-color: @neutral-lightest;
+  }
+
+  &.@{ant-prefix}-btn-background-ghost {
+    background-color: transparent;
+    border-color: @neutral-lightest;
+    color: @neutral-regular;
+
+    &:not([disabled]):hover {
+      background-color: @neutral-lightest !important;
+      color: @neutral-regular;
+      border-color: @neutral-lightest;
+    }
+  }
+}
+
+.button-transparent,
+.button-transparent:active,
+.button-transparent:focus {
+  background-color: transparent;
+  color: @neutral-regular;
+  border-color: transparent;
+
+  &:hover {
+    background-color: transparent;
+    color: @neutral-regular;
+    border-color: transparent;
+  }
+
+  &.@{ant-prefix}-btn-background-ghost {
+    background-color: transparent;
+    border-color: transparent;
+    color: @neutral-regular;
+
+    &:not([disabled]):hover {
+      background-color: transparent !important;
+      color: @neutral-regular;
+      border-color: transparent;
+    }
+  }
+}
+
+.@{ant-prefix}-btn-circle {
+  line-height: 32px;
+}
+
+.@{ant-prefix}-btn-circle {
+  line-height: @btn-circle-size-sm;
+}

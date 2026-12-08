@@ -1,0 +1,93 @@
+// stylelint-disable
+// mark {
+//   padding: 0;
+//   font-weight: bold;
+//   background: rgba(245, 188, 24, 0.2);
+//   border: 1px solid var(--secondary-yellow);
+//   border-radius: 4px;
+// }
+
+// // stylelint-disable
+mark {
+  padding: 0;
+  color: var(--neutral-dark);
+  // font-weight: bold;
+  user-select: none;
+  background: var(--mark-bg);
+}
+
+// mark.js splits a matched label into `<mark>word</mark>` + a trailing text node.
+// Ant's form label is `display: inline-flex`, so that trailing node becomes an
+// anonymous flex item whose leading space is stripped — gluing the highlighted
+// word to the next one (e.g. "AllowRequester"). pre-wrap keeps the space and
+// renders identically for normal single-spaced labels.
+.marked-content .@{ant-prefix}-form-item-label > label {
+  white-space: pre-wrap;
+}
+.rounded-widget {
+  cursor: pointer;
+  background: var(--code-tag-background-color);
+  // border-bottom: solid 3px var(--neutral-light);
+  border-radius: @btn-radius;
+  & .w-title {
+    font-size: var(--text-sm);
+    line-height: 24px;
+    color: inherit;
+  }
+  & .w-count {
+    font-size: 1.7rem;
+    font-size: 1.2rem;
+    font-weight: 500;
+    font-weight: 600;
+    line-height: 24px;
+    line-height: 24px;
+    color: inherit;
+  }
+  &.total {
+    &:not(.hovered) {
+      color: white;
+      background: var(--neutral-dark);
+    }
+    &.hovered:hover {
+      color: white;
+      background: var(--neutral-dark);
+    }
+  }
+
+  &.active {
+    .w-count {
+      color: white;
+    }
+  }
+
+  &.hovered:hover {
+    .w-count {
+      color: white;
+    }
+  }
+}
+.severity-status-panel {
+  & .@{ant-prefix}-radio-group {
+    & label.@{ant-prefix}-radio-button-wrapper {
+      border: none;
+      &::before {
+        background: none;
+      }
+    }
+  }
+}
+.background-neutral-light {
+  background: var(--group-list-bg) !important;
+}
+& .header-primery-inner-color {
+  color: var(--header-title-text-color);
+}
+
+.alert-table-td {
+  height: 40px;
+  color: var(--page-text-color) !important;
+  background: var(--code-tag-background-color) !important;
+}
+.alert-td-width {
+  width: 20% !important;
+}

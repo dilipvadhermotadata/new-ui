@@ -1,0 +1,42 @@
+.@{ant-prefix}-tabs {
+  &.flex-tab {
+    display: flex;
+    flex: 1;
+
+    .@{ant-prefix}-tabs-left-content {
+      width: 100% !important;
+    }
+  }
+
+  &.affixed-tab {
+    .@{ant-prefix}-tabs-bar {
+      margin: 0;
+    }
+  }
+
+  &-tab {
+    color: @neutral-regular;
+  }
+
+  &-left {
+    .@{ant-prefix}-tabs-tab-active {
+      background-color: @primary-color;
+      border-top-left-radius: 6px;
+      border-bottom-left-radius: 6px;
+      color: white;
+
+      &:hover {
+        color: white;
+      }
+    }
+  }
+  &-top {
+    .@{ant-prefix}-tabs-tab-active {
+      background-color: white;
+      color: @primary-color;
+      &:hover {
+        color: @primary-color;
+      }
+    }
+  }
+}

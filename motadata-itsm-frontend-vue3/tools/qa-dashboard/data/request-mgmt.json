@@ -1,0 +1,396 @@
+{
+  "name": "Request Management (Admin Settings)",
+  "stats": { "pages": 4, "features": 56, "tests": 120, "improvements": 28 },
+  "pg": [
+    { "id": "request-config", "name": "Request Configuration", "icon": "&#9881;", "color": "var(--ac)" }
+  ],
+  "features": [
+    {
+      "id": "priority-matrix",
+      "title": "Priority Matrix",
+      "icon": "&#128204;",
+      "group": "request-config",
+      "route": "/admin/request-management/priority/matrix",
+      "groups": [
+        {
+          "name": "Page Layout & Header",
+          "items": [
+            { "tag": "NAV", "text": "View 'Request Management → Priority Matrix' breadcrumb in the admin top bar. The page is the default landing route for the request-management settings group, so opening /admin/request-management redirects here automatically." },
+            { "tag": "PAGE LOAD", "text": "View the page wrapped in the global AdminPage chrome. On mount the page issues four parallel API calls to load priorities, urgencies, impacts, and the existing matrix mapping — the matrix table only renders once urgencies and impacts have arrived." },
+            { "tag": "HEADER", "text": "View the page header rendered by the parent admin layout. There are no per-page action buttons on this screen — all interaction happens inline inside the matrix cells." }
+          ]
+        },
+        {
+          "name": "Matrix Grid",
+          "items": [
+            { "tag": "TABLE", "text": "View a 2D priority matrix table with a fixed left column labelled 'Impact' and a top header labelled 'Urgency'. The table is rendered with collapsed borders and centered text so each cell looks like a clickable square." },
+            { "tag": "TABLE", "text": "View one column for each urgency value returned by getUrgenciesApi (typically Low, Medium, High, Urgent). Column headers display the urgency name exactly as configured in admin → urgency master." },
+            { "tag": "TABLE", "text": "View one row for each impact value returned by getImpactsApi (typically Low, On Department, On Business). Each row's first cell shows the impact name." },
+            { "tag": "TABLE", "text": "View a FlotoPriorityPicker dropdown inside every Impact × Urgency cell. The picker shows the currently mapped priority's color dot and label, or an empty placeholder if no priority is mapped yet for that combination." },
+            { "tag": "FORM", "text": "Click any priority cell to open the priority picker dropdown — pick a priority from the dropdown list (Low, Medium, High, Urgent, etc., colour-coded). The mandatory prop is false, so the user can also clear a cell to leave it unmapped." },
+            { "tag": "FORM", "text": "On selecting a priority, the page calls updatePriorityMatrixApi with the matrix row id. A success toast 'Priority Matrix updated successfully' appears, the cell repaints with the new value, and a brief loading state covers the cell during the round-trip." }
+          ]
+        },
+        {
+          "name": "Enable Toggle",
+          "items": [
+            { "tag": "FORM", "text": "Toggle the 'Enable' switch (id: enable-switch) below the matrix to turn priority-matrix-driven priority calculation ON or OFF system-wide. The switch shows 'Yes' when checked and 'No' when unchecked using slot labels." },
+            { "tag": "FORM", "text": "On toggling Enable, the page PATCHes /tenantpreference with the EnablePriorityMatrix boolean and shows a success toast 'Priority Matrix preference saved successfully'. The new value is then re-fetched into tenantPrefrences so other modules see it immediately." },
+            { "tag": "FORM", "text": "When Enable is ON, the request-creation flow elsewhere in the product auto-derives Priority from the Impact + Urgency selection. When OFF, technicians can pick Priority manually without it being overridden." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feedback-setting",
+      "title": "Feedback Setting",
+      "icon": "&#128172;",
+      "group": "request-config",
+      "route": "/admin/request-management/feedback-setting",
+      "groups": [
+        {
+          "name": "Page Layout",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "View the page wrapped in AdminPage with a single 8-column content area (left-aligned, 2/3 width). On mount the page calls GET /feedbacksetting and shows a FlotoContentLoader skeleton until the response arrives." },
+            { "tag": "NAV", "text": "Navigate to this page from the request-management sidebar entry 'Feedback Setting' — the URL becomes /admin/request-management/feedback-setting." }
+          ]
+        },
+        {
+          "name": "Send Feedback on Request Status",
+          "items": [
+            { "tag": "HEADER", "text": "View the section heading 'Send Feedback on Request Status' rendered as an H4 in the primary brand color. This block groups the auto-trigger feedback rules." },
+            { "tag": "FORM", "text": "Toggle 'Allow Only One Feedback' (id: allow-only-one-feedback, small switch). When ON, the system records only the first feedback per request and ignores duplicates if the requester is sent the link again." },
+            { "tag": "FORM", "text": "Toggle 'Resolved' (id: resolved). When ON, a feedback request email is sent automatically the moment a request is moved to Resolved status." },
+            { "tag": "FORM", "text": "Toggle 'Closed' (id: send-on-closed). When ON, a feedback request email is sent automatically when a request is moved to Closed status (independently of the Resolved toggle, so both can fire if both are enabled)." },
+            { "tag": "FORM", "text": "On any of the three toggles changing, the page PATCHes /feedbacksetting with the changed flag and shows the toast 'Feedback Setting saved successfully'. The local state then re-syncs from the server response." }
+          ]
+        },
+        {
+          "name": "Send Feedback Manually",
+          "items": [
+            { "tag": "HEADER", "text": "View the section heading 'Send Feedback Manually' below an MDivider, in the primary brand color." },
+            { "tag": "FORM", "text": "Toggle 'Send Feedback Manually' (id: send-feedback-manually, small switch). When ON, technicians get a 'Send Feedback' action on the request detail page so they can request feedback at any point in the lifecycle, not just on resolve/close." },
+            { "tag": "FORM", "text": "The manual-feedback toggle is independent of the auto-trigger ones — turning manual ON does NOT disable automatic Resolved/Closed feedback." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "email-command",
+      "title": "Email Command Settings",
+      "icon": "&#9993;",
+      "group": "request-config",
+      "route": "/admin/request-management/email-command-settings",
+      "groups": [
+        {
+          "name": "Layout",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "View the page wrapped in AdminPage with a two-column layout: a 6-col FlotoForm on the left and a 3-col 'Available Commands' reference card on the right. The page calls getTenantPrefrencesApi on mount to load the existing email-command keyword." },
+            { "tag": "NAV", "text": "Navigate to this page from the request-management sidebar entry 'Email Command Settings' — the URL becomes /admin/request-management/email-command-settings." }
+          ]
+        },
+        {
+          "name": "Form",
+          "items": [
+            { "tag": "FORM", "text": "Type the email command keyword in the 'Email Command' input (id: email-command-input, required). This is the @ keyword agents use in inbound email replies to update request fields (e.g. @motadata \"Status\":\"Resolved\")." },
+            { "tag": "FORM", "text": "The Email Command field validates required — leaving it blank blocks Update with an inline error. There is no max-length enforcement in the UI; the backend may still reject overly long values." },
+            { "tag": "FORM", "text": "Click the primary 'Update' button at the form's bottom — the page PATCHes the new keyword to tenantpreference (group email_command_settings). A toast confirms success, and the form re-syncs from the response. The button shows a spinner while processing is true." },
+            { "tag": "FORM", "text": "Click the secondary 'Cancel' link (rendered as a button via FlotoLink, id: cancel-btn) to navigate back to the admin module landing route without saving any changes." }
+          ]
+        },
+        {
+          "name": "Live Preview",
+          "items": [
+            { "tag": "DETAIL", "text": "View the 'Preview' section below the form input. It shows what an outbound email would look like with the configured command keyword embedded — useful so the admin can visualise the syntax before saving." },
+            { "tag": "FORM", "text": "View a disabled 'To' field (id: to-input) pre-filled with support@motadata.com. This is illustrative only — it cannot be edited and is not saved anywhere." },
+            { "tag": "FORM", "text": "View a disabled 'Subject' field (id: subject-input) pre-filled with '[INC-1] Request Received : Email Not working'. Illustrative only." },
+            { "tag": "DETAIL", "text": "View a disabled FlotoRichEditor (id: content-input) inside an outlined box, showing a sample reply body with the configured command keyword interpolated twice (@<keyword> \"Impact\":\"Low\", \"Urgency\":\"Urgent\" @<keyword>). The body live-updates as the user types in the Email Command input." }
+          ]
+        },
+        {
+          "name": "Available Commands Reference",
+          "items": [
+            { "tag": "DETAIL", "text": "View the 'Available Commands' reference card on the right (3-col, bordered, shadowed). It lists each property an inbound email command can update: Status, Priority, Impact, Urgency, SupportLevel, Agent, Technician Group. Each row shows the property name in bold and an example value." },
+            { "tag": "DETAIL", "text": "The reference card is read-only and static — it cannot be edited or extended from the UI. Each row except the last has a bottom border for visual separation." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "source",
+      "title": "Source",
+      "icon": "&#128209;",
+      "group": "request-config",
+      "route": "/admin/request-management/source",
+      "groups": [
+        {
+          "name": "Page Layout",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "View the page wrapped in AdminPage with a single 6-column area on the left. On mount, the page calls fetchSource() from the source store helpers and shows a FlotoContentLoader 'list' skeleton until the response arrives." },
+            { "tag": "NAV", "text": "Navigate to this page from the request-management sidebar entry 'Source' — the URL becomes /admin/request-management/source." },
+            { "tag": "TREE", "text": "View existing request sources rendered as a flat sortable list inside HierarchyExplorer. Each row shows the source name with hover-revealed edit + delete icons and a 'Set as default' switch on the right." }
+          ]
+        },
+        {
+          "name": "Add Source",
+          "items": [
+            { "tag": "TOOLBAR", "text": "Click '+ Add Source' link (with a plus-circle icon) to open an add popover beneath the trigger. The popover heading reads 'Add Source' and contains an inline editable input ready to receive a name." },
+            { "tag": "FORM", "text": "Type a source name in the inline input — validation: required and max:150 characters. The form prevents adding a duplicate within the current popover batch (case-sensitive equality check)." },
+            { "tag": "FORM", "text": "Click 'Add Source' again inside the popover to stage another row — the popover supports adding multiple sources at once before saving." },
+            { "tag": "FORM", "text": "Click 'Save Source(s)' inside the popover — the page calls createSourcesApi (POST /source/bulk/create) with the staged rows. A toast 'Source added successfully' appears, the new rows appear in the list, the popover empties and stays open for further additions." },
+            { "tag": "FORM", "text": "Click 'Cancel' in the popover to discard all staged rows and close it without persisting anything." }
+          ]
+        },
+        {
+          "name": "Edit Source (Inline)",
+          "items": [
+            { "tag": "ROW ACTION", "text": "Hover any source row to reveal a pencil 'Edit' icon. Click it (or focus + Space/Enter via keyboard) to switch the row's name into an inline-editable text input." },
+            { "tag": "FORM", "text": "While editing, the inline input enforces validation rules from the parent (typically max-length and required). Press Enter to save — the page calls updateSourceApi (PATCH /source/{id}) and shows the toast 'Source updated successfully'. Press Escape to cancel." },
+            { "tag": "ROW ACTION", "text": "While any row is being edited, the global drag-sort handle is disabled (the page sets sortable = false via the current-editing event) so the user cannot accidentally reorder mid-edit. Sortability re-enables when editing ends." }
+          ]
+        },
+        {
+          "name": "Delete Source",
+          "items": [
+            { "tag": "ROW ACTION", "text": "Hover a non-default row to reveal a trash 'Delete' icon. Click it to open a FlotoDeleteBtn confirmation popover with the message 'Confirm remove item: source'." },
+            { "tag": "MODAL", "text": "Click 'Confirm' in the delete popover — the page calls removeSourceApi (DELETE /source/{id}). A toast 'Source removed successfully' appears and the row is removed from the list. Click 'Cancel' to dismiss the popover without deleting." },
+            { "tag": "ROW ACTION", "text": "The Delete icon is hidden for the row currently flagged as default (item.default === true) and for any source where item.canDelete === false (system-seeded sources)." }
+          ]
+        },
+        {
+          "name": "Set as Default",
+          "items": [
+            { "tag": "ROW ACTION", "text": "Each row shows a small switch on the right, tooltipped 'Set as default'. Toggle it ON to make this source the default for new requests. The currently-default row's switch is disabled (cannot be unset directly — switching another row replaces the default)." },
+            { "tag": "FORM", "text": "When a row's default switch is toggled ON, the page calls updateSourceApi then mutates the local list so only that row carries default: true and all others become default: false. A toast confirms success." }
+          ]
+        },
+        {
+          "name": "Reorder (Drag-and-Drop)",
+          "items": [
+            { "tag": "TREE", "text": "Drag any row by its handle to reorder the source list. Drop releases the row at the new position and the page calls bulkUpdateFn → updateSourcesApi (PATCH /source/bulk/update) with the new objOrder for every affected row." },
+            { "tag": "TREE", "text": "Reordering is disabled while any row is being edited inline. It is also disabled if the page is loading after a recent save (sortable is briefly false)." }
+          ]
+        },
+        {
+          "name": "General Behavior",
+          "items": [
+            { "tag": "TABLE", "text": "An empty source list shows the standard 'no data' placeholder from HierarchyExplorer until at least one source is added." },
+            { "tag": "TABLE", "text": "The list refreshes from /source when the user re-enters the page. Routes for this module use :key='$route.fullPath' in main.vue, so navigating away and back reloads the page entirely." },
+            { "tag": "NAV", "text": "Access to the entire request-management module is gated by the permission key admin.request_management. Users without this permission are redirected to the global 404 route on entry — see main.vue permission check." },
+            { "tag": "PAGE LOAD", "text": "All four sub-pages share the same FlotoModule outer wrapper from main.vue, which sets the active module in modulesStore to request-management. This drives the sidebar selection and breadcrumbs." }
+          ]
+        }
+      ]
+    }
+  ],
+  "arch": [
+    {
+      "name": "Request Configuration",
+      "icon": "&#9881;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "Priority Matrix",
+          "route": "/admin/request-management/priority/matrix",
+          "icon": "&#128204;",
+          "features": 12,
+          "sections": [
+            { "name": "Page Layout & Header", "count": 3, "tags": "NAV:1, PAGE LOAD:1, HEADER:1" },
+            { "name": "Matrix Grid", "count": 6, "tags": "TABLE:4, FORM:2" },
+            { "name": "Enable Toggle", "count": 3, "tags": "FORM:3" }
+          ]
+        },
+        {
+          "name": "Feedback Setting",
+          "route": "/admin/request-management/feedback-setting",
+          "icon": "&#128172;",
+          "features": 10,
+          "sections": [
+            { "name": "Page Layout", "count": 2, "tags": "PAGE LOAD:1, NAV:1" },
+            { "name": "Send Feedback on Request Status", "count": 5, "tags": "HEADER:1, FORM:4" },
+            { "name": "Send Feedback Manually", "count": 3, "tags": "HEADER:1, FORM:2" }
+          ]
+        },
+        {
+          "name": "Email Command Settings",
+          "route": "/admin/request-management/email-command-settings",
+          "icon": "&#9993;",
+          "features": 12,
+          "sections": [
+            { "name": "Layout", "count": 2, "tags": "PAGE LOAD:1, NAV:1" },
+            { "name": "Form", "count": 4, "tags": "FORM:4" },
+            { "name": "Live Preview", "count": 4, "tags": "DETAIL:2, FORM:2" },
+            { "name": "Available Commands Reference", "count": 2, "tags": "DETAIL:2" }
+          ]
+        },
+        {
+          "name": "Source",
+          "route": "/admin/request-management/source",
+          "icon": "&#128209;",
+          "features": 22,
+          "sections": [
+            { "name": "Page Layout", "count": 3, "tags": "PAGE LOAD:1, NAV:1, TREE:1" },
+            { "name": "Add Source", "count": 5, "tags": "TOOLBAR:1, FORM:4" },
+            { "name": "Edit Source (Inline)", "count": 3, "tags": "ROW ACTION:2, FORM:1" },
+            { "name": "Delete Source", "count": 3, "tags": "ROW ACTION:2, MODAL:1" },
+            { "name": "Set as Default", "count": 2, "tags": "ROW ACTION:1, FORM:1" },
+            { "name": "Reorder (Drag-and-Drop)", "count": 2, "tags": "TREE:2" },
+            { "name": "General Behavior", "count": 4, "tags": "TABLE:2, NAV:1, PAGE LOAD:1" }
+          ]
+        }
+      ]
+    }
+  ],
+  "tests": [
+    { "id": "S1", "name": "Default redirect to Priority Matrix", "steps": "Navigate to /admin/request-management", "expected": "URL becomes /admin/request-management/priority/matrix and matrix renders", "priority": "P0", "auto": "Auto" },
+    { "id": "S2", "name": "Priority Matrix loads axes", "steps": "Load matrix page", "expected": "Urgencies as columns, impacts as rows, priority pickers in every cell", "priority": "P0", "auto": "Auto" },
+    { "id": "S3", "name": "Select priority saves cell", "steps": "Click a cell picker and choose a priority", "expected": "PATCH prioritymatrix/{id}, success toast, cell repaints", "priority": "P0", "auto": "Auto" },
+    { "id": "S4", "name": "Enable toggle persists", "steps": "Toggle Enable switch, reload", "expected": "PATCH tenantpreference, switch state survives reload", "priority": "P0", "auto": "Auto" },
+    { "id": "S5", "name": "Feedback Setting loads 4 toggles", "steps": "Navigate to feedback-setting", "expected": "All 4 toggles reflect GET /feedbacksetting state", "priority": "P0", "auto": "Auto" },
+    { "id": "S6", "name": "Feedback toggles save", "steps": "Toggle Resolved/Closed/Manual/AllowOnlyOne", "expected": "PATCH /feedbacksetting fires with correct flag, toast", "priority": "P0", "auto": "Auto" },
+    { "id": "S7", "name": "Email Command loads keyword + card", "steps": "Navigate to email-command-settings", "expected": "Input pre-filled, Available Commands card visible", "priority": "P0", "auto": "Auto" },
+    { "id": "S8", "name": "Email Command save", "steps": "Change keyword and click Update", "expected": "PATCH tenant preference, toast", "priority": "P0", "auto": "Auto" },
+    { "id": "S9", "name": "Source list loads", "steps": "Navigate to source", "expected": "All sources rendered via fetchSource()", "priority": "P0", "auto": "Auto" },
+    { "id": "S10", "name": "Source add happy path", "steps": "Click + Add Source, type name, Save", "expected": "POST /source/bulk/create, row appears, toast", "priority": "P0", "auto": "Auto" },
+    { "id": "S11", "name": "Source inline rename", "steps": "Click pencil, rename, Enter", "expected": "PATCH /source/{id}, updated name persists after refresh", "priority": "P0", "auto": "Auto" },
+    { "id": "S12", "name": "Source delete", "steps": "Click trash on non-default source, confirm", "expected": "DELETE /source/{id}, row removed", "priority": "P0", "auto": "Auto" },
+    { "id": "1.1", "name": "Default redirect", "steps": "Open /admin/request-management", "expected": "Landing route is priority/matrix", "priority": "P0", "auto": "Auto" },
+    { "id": "1.2", "name": "Urgencies as columns", "steps": "Inspect column headers", "expected": "One column per urgency from getUrgenciesApi", "priority": "P0", "auto": "Auto" },
+    { "id": "1.3", "name": "Impacts as rows", "steps": "Inspect row headers", "expected": "One row per impact from getImpactsApi", "priority": "P0", "auto": "Auto" },
+    { "id": "1.4", "name": "Existing matrix populated", "steps": "Load with server mappings", "expected": "Each mapped cell shows priority colour + label", "priority": "P0", "auto": "Auto" },
+    { "id": "1.5", "name": "Empty cells render placeholder", "steps": "Load with some unmapped cells", "expected": "Empty priority picker rendered in unmapped cells", "priority": "P1", "auto": "Auto" },
+    { "id": "1.6", "name": "Borders collapse", "steps": "Inspect table", "expected": "Collapsed grey borders, centered text", "priority": "P3", "auto": "Manual" },
+    { "id": "1.7", "name": "Pick priority happy path", "steps": "Click cell, choose High", "expected": "PATCH with priorityId, success toast", "priority": "P0", "auto": "Auto" },
+    { "id": "1.8", "name": "Cell repaints after save", "steps": "After 1.7", "expected": "Cell repaints with new colour + label", "priority": "P0", "auto": "Auto" },
+    { "id": "1.9", "name": "Clear priority", "steps": "Open picker, clear", "expected": "PATCH fires with null priorityId", "priority": "P1", "auto": "Auto" },
+    { "id": "1.10", "name": "API failure reverts", "steps": "Stub PATCH to 500", "expected": "Cell reverts to old value, error toast", "priority": "P1", "auto": "Auto" },
+    { "id": "1.11", "name": "Concurrent edits", "steps": "Edit cell A, switch to cell B mid-call", "expected": "First PATCH completes, B stays editable", "priority": "P2", "auto": "Auto" },
+    { "id": "1.12", "name": "Loading state", "steps": "Throttle network, pick priority", "expected": "Cell shows spinner during round-trip", "priority": "P2", "auto": "Auto" },
+    { "id": "1.13", "name": "Enable ON", "steps": "Toggle switch ON", "expected": "PATCH tenantpreference EnablePriorityMatrix=true, toast", "priority": "P0", "auto": "Auto" },
+    { "id": "1.14", "name": "Enable OFF", "steps": "Toggle switch OFF", "expected": "PATCH with false", "priority": "P0", "auto": "Auto" },
+    { "id": "1.15", "name": "Enable persists", "steps": "Toggle, reload", "expected": "Switch state survives reload", "priority": "P0", "auto": "Auto" },
+    { "id": "1.16", "name": "Enable ON propagates", "steps": "Enable ON, create new request", "expected": "Priority auto-derives from Impact+Urgency", "priority": "P0", "auto": "Semi" },
+    { "id": "1.17", "name": "Enable OFF propagates", "steps": "Enable OFF, create new request", "expected": "Priority manually selectable", "priority": "P0", "auto": "Semi" },
+    { "id": "1.18", "name": "No urgencies seeded", "steps": "Stub getUrgenciesApi=[]", "expected": "Matrix renders impact column only, no editable cells", "priority": "P2", "auto": "Auto" },
+    { "id": "1.19", "name": "No impacts seeded", "steps": "Stub getImpactsApi=[]", "expected": "Matrix shows headers only", "priority": "P2", "auto": "Auto" },
+    { "id": "1.20", "name": "Both empty", "steps": "Both APIs []", "expected": "Only Impact/Urgency labels shown", "priority": "P3", "auto": "Auto" },
+    { "id": "1.21", "name": "API timeout - urgencies", "steps": "Stub to never resolve", "expected": "Matrix never renders; loading flag regression risk", "priority": "P1", "auto": "Auto" },
+    { "id": "1.22", "name": "XSS in urgency name", "steps": "Seed urgency <script>alert(1)</script>", "expected": "Name renders escaped, no script", "priority": "P0", "auto": "Auto" },
+    { "id": "1.23", "name": "XSS in impact name", "steps": "Seed impact <img src=x onerror=alert(1)>", "expected": "Name renders escaped", "priority": "P0", "auto": "Auto" },
+    { "id": "1.24", "name": "Permission denied", "steps": "Login without admin.request_management", "expected": "Redirected to /404", "priority": "P0", "auto": "Auto" },
+    { "id": "2.1", "name": "Page loads current settings", "steps": "Navigate to feedback-setting", "expected": "All 4 toggles reflect server state", "priority": "P0", "auto": "Auto" },
+    { "id": "2.2", "name": "Loader skeleton", "steps": "Throttle network", "expected": "Skeleton visible until response", "priority": "P2", "auto": "Auto" },
+    { "id": "2.3", "name": "Allow Only One ON", "steps": "Toggle switch", "expected": "PATCH with allowOnlyOneFeedback=true, toast", "priority": "P0", "auto": "Auto" },
+    { "id": "2.4", "name": "Resolved ON", "steps": "Toggle switch", "expected": "PATCH with sendOnResolved=true, toast", "priority": "P0", "auto": "Auto" },
+    { "id": "2.5", "name": "Closed ON", "steps": "Toggle switch", "expected": "PATCH with sendOnClosed=true, toast", "priority": "P0", "auto": "Auto" },
+    { "id": "2.6", "name": "Send Manually ON", "steps": "Toggle switch", "expected": "PATCH with sendManually=true, toast", "priority": "P0", "auto": "Auto" },
+    { "id": "2.7", "name": "All four ON", "steps": "Toggle all ON", "expected": "All flags persisted true", "priority": "P1", "auto": "Auto" },
+    { "id": "2.8", "name": "All four OFF", "steps": "Toggle all OFF", "expected": "All flags persisted false", "priority": "P1", "auto": "Auto" },
+    { "id": "2.9", "name": "Manual + Auto independent", "steps": "Resolved=ON, Manual=OFF", "expected": "Reload: both states preserved", "priority": "P1", "auto": "Auto" },
+    { "id": "2.10", "name": "API failure during PATCH", "steps": "Stub PATCH to 500", "expected": "Toggle reverts, error toast", "priority": "P1", "auto": "Auto" },
+    { "id": "2.11", "name": "Resolve triggers feedback email", "steps": "Resolved=ON, mark request Resolved", "expected": "Feedback email sent to requester", "priority": "P0", "auto": "Semi" },
+    { "id": "2.12", "name": "Close triggers feedback email", "steps": "Closed=ON, close a request", "expected": "Feedback email sent", "priority": "P0", "auto": "Semi" },
+    { "id": "3.1", "name": "Page loads current keyword", "steps": "Navigate to page", "expected": "Email Command input pre-filled", "priority": "P0", "auto": "Auto" },
+    { "id": "3.2", "name": "Two-column layout", "steps": "Inspect DOM", "expected": "Form left 6 cols, reference card right 3 cols", "priority": "P3", "auto": "Manual" },
+    { "id": "3.3", "name": "Available Commands list", "steps": "Inspect right card", "expected": "7 entries: Status, Priority, Impact, Urgency, SupportLevel, Agent, Technician Group", "priority": "P1", "auto": "Auto" },
+    { "id": "3.4", "name": "Separator borders", "steps": "Inspect each row", "expected": "Bottom border on every row except last", "priority": "P3", "auto": "Manual" },
+    { "id": "3.5", "name": "Preview updates live", "steps": "Type in input", "expected": "Rich editor body re-renders with new @keyword", "priority": "P1", "auto": "Auto" },
+    { "id": "3.6", "name": "To field static", "steps": "Inspect", "expected": "support@motadata.com, disabled", "priority": "P2", "auto": "Auto" },
+    { "id": "3.7", "name": "Subject field static", "steps": "Inspect", "expected": "Sample subject, disabled", "priority": "P2", "auto": "Auto" },
+    { "id": "3.8", "name": "Rich editor disabled", "steps": "Try to focus", "expected": "No focus/edit allowed", "priority": "P2", "auto": "Auto" },
+    { "id": "3.9", "name": "Required validation", "steps": "Clear input, click Update", "expected": "Inline 'required' error blocks submit", "priority": "P0", "auto": "Auto" },
+    { "id": "3.10", "name": "Save valid keyword", "steps": "Type 'motadata', Update", "expected": "PATCH email_command_settings group, toast", "priority": "P0", "auto": "Auto" },
+    { "id": "3.11", "name": "Loading state on submit", "steps": "Throttle network, submit", "expected": "Update button shows spinner", "priority": "P1", "auto": "Auto" },
+    { "id": "3.12", "name": "Cancel returns to admin", "steps": "Click Cancel", "expected": "Navigates to admin module landing", "priority": "P1", "auto": "Auto" },
+    { "id": "3.13", "name": "Persists across reloads", "steps": "Save, reload", "expected": "Input pre-fills with new keyword", "priority": "P0", "auto": "Auto" },
+    { "id": "3.14", "name": "Inbound email applies command", "steps": "Configure 'motadata', reply with @motadata \"Status\":\"Resolved\"", "expected": "Request status becomes Resolved", "priority": "P0", "auto": "Semi" },
+    { "id": "3.15", "name": "Invalid property ignored", "steps": "Reply with @motadata \"Foo\":\"Bar\"", "expected": "Unknown property ignored, no crash", "priority": "P1", "auto": "Semi" },
+    { "id": "3.16", "name": "Wrong keyword ignored", "steps": "Reply with @othertool ...", "expected": "No update applied", "priority": "P1", "auto": "Semi" },
+    { "id": "4.1", "name": "Source list loads", "steps": "Navigate to source", "expected": "All sources rendered", "priority": "P0", "auto": "Auto" },
+    { "id": "4.2", "name": "Skeleton during load", "steps": "Throttle network", "expected": "List skeleton visible", "priority": "P2", "auto": "Auto" },
+    { "id": "4.3", "name": "Empty state", "steps": "Stub list []", "expected": "'No data' placeholder", "priority": "P2", "auto": "Auto" },
+    { "id": "4.4", "name": "Open Add popover", "steps": "Click + Add Source", "expected": "Popover opens with inline input", "priority": "P0", "auto": "Auto" },
+    { "id": "4.5", "name": "Add single source", "steps": "Type 'Phone', Save", "expected": "POST bulk/create, toast, new row", "priority": "P0", "auto": "Auto" },
+    { "id": "4.6", "name": "Add multiple in one batch", "steps": "Stage A, B, Save", "expected": "Both rows appear", "priority": "P0", "auto": "Auto" },
+    { "id": "4.7", "name": "Required validation", "steps": "Save with empty input", "expected": "Blocked with 'required' error", "priority": "P0", "auto": "Auto" },
+    { "id": "4.8", "name": "Max length 150", "steps": "Type 151 chars", "expected": "Inline error blocks Save", "priority": "P1", "auto": "Auto" },
+    { "id": "4.9", "name": "Duplicate within batch", "steps": "Type 'X' twice", "expected": "Second row marked duplicate", "priority": "P1", "auto": "Auto" },
+    { "id": "4.10", "name": "Cancel discards rows", "steps": "Stage 2, Cancel", "expected": "Popover closes, no API call", "priority": "P1", "auto": "Auto" },
+    { "id": "4.11", "name": "API failure during create", "steps": "Stub POST to 500", "expected": "Error toast, popover stays open", "priority": "P1", "auto": "Auto" },
+    { "id": "4.12", "name": "Hover reveals icons", "steps": "Hover row", "expected": "Pencil + trash fade in", "priority": "P2", "auto": "Auto" },
+    { "id": "4.13", "name": "Inline rename", "steps": "Click pencil, rename, Enter", "expected": "PATCH /source/{id}, toast, row updates", "priority": "P0", "auto": "Auto" },
+    { "id": "4.14", "name": "Cancel inline edit", "steps": "Click pencil, Escape", "expected": "Row reverts, no API call", "priority": "P1", "auto": "Auto" },
+    { "id": "4.15", "name": "Sortability disabled during edit", "steps": "Edit row, try drag another", "expected": "Drag disabled; re-enabled after edit", "priority": "P1", "auto": "Auto" },
+    { "id": "4.16", "name": "Rename validation - empty", "steps": "Clear input, Enter", "expected": "Inline error", "priority": "P1", "auto": "Auto" },
+    { "id": "4.17", "name": "Rename max length", "steps": "Type 151 chars", "expected": "Inline error", "priority": "P1", "auto": "Auto" },
+    { "id": "4.18", "name": "Delete non-default source", "steps": "Trash, confirm", "expected": "DELETE /source/{id}, row removed", "priority": "P0", "auto": "Auto" },
+    { "id": "4.19", "name": "Delete confirmation", "steps": "Click trash", "expected": "Popover with 'Confirm remove item' message", "priority": "P1", "auto": "Auto" },
+    { "id": "4.20", "name": "Cancel delete", "steps": "Trash, Cancel", "expected": "Popover closes, no API call", "priority": "P1", "auto": "Auto" },
+    { "id": "4.21", "name": "Cannot delete default", "steps": "Hover default row", "expected": "Trash icon hidden", "priority": "P0", "auto": "Auto" },
+    { "id": "4.22", "name": "Cannot delete system source", "steps": "Hover row with canDelete=false", "expected": "Trash icon hidden", "priority": "P0", "auto": "Auto" },
+    { "id": "4.23", "name": "Delete with dependencies", "steps": "Delete source linked to requests", "expected": "Backend rejects, error toast", "priority": "P1", "auto": "Semi" },
+    { "id": "4.24", "name": "Toggle default", "steps": "Switch ON another row", "expected": "PATCH with default=true, old default OFF", "priority": "P0", "auto": "Auto" },
+    { "id": "4.25", "name": "Default switch disabled on default row", "steps": "Inspect default row", "expected": "Switch is on but disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "4.26", "name": "Tooltip on switch", "steps": "Hover switch", "expected": "'Set as default' tooltip", "priority": "P3", "auto": "Auto" },
+    { "id": "4.27", "name": "Drag-drop reorder", "steps": "Drag row 3 to 1", "expected": "PATCH /source/bulk/update with new objOrder", "priority": "P1", "auto": "Auto" },
+    { "id": "4.28", "name": "Reorder persists", "steps": "Reorder, reload", "expected": "New order matches", "priority": "P1", "auto": "Auto" },
+    { "id": "Na.1", "name": "Email command special chars", "steps": "Type @$%^*() as keyword", "expected": "Saved as-is; verify parser behavior", "priority": "P2", "auto": "Auto" },
+    { "id": "Na.2", "name": "Email command leading/trailing whitespace", "steps": "Type '  motadata  '", "expected": "Trimmed or rejected", "priority": "P2", "auto": "Auto" },
+    { "id": "Na.3", "name": "Source name emoji", "steps": "Type '🚨 Critical'", "expected": "Saves and renders correctly", "priority": "P3", "auto": "Auto" },
+    { "id": "Na.4", "name": "Source RTL Unicode", "steps": "Type Arabic source name", "expected": "Right-aligned in RTL locale", "priority": "P3", "auto": "Manual" },
+    { "id": "Nb.1", "name": "Two admins matrix edit", "steps": "Both PATCH same cell", "expected": "Last-write wins", "priority": "P2", "auto": "Manual" },
+    { "id": "Nb.2", "name": "Two admins reorder sources", "steps": "Both drag rows", "expected": "Last bulk PATCH wins", "priority": "P2", "auto": "Manual" },
+    { "id": "Nb.3", "name": "Toggle Enable concurrency", "steps": "Two admins PATCH EnablePriorityMatrix", "expected": "Last-write wins", "priority": "P3", "auto": "Manual" },
+    { "id": "Nc.1", "name": "10x10 matrix", "steps": "10 urgencies x 10 impacts", "expected": "Renders within 2s", "priority": "P2", "auto": "Auto" },
+    { "id": "Nc.2", "name": "200 sources", "steps": "Seed 200 sources", "expected": "Renders within 3s", "priority": "P2", "auto": "Auto" },
+    { "id": "Nc.3", "name": "1000 sources", "steps": "Seed 1000 sources", "expected": "No crash; consider virtualization", "priority": "P3", "auto": "Auto" },
+    { "id": "R.1", "name": "Admin full access", "steps": "Login as admin", "expected": "All four pages accessible", "priority": "P0", "auto": "Auto" },
+    { "id": "R.2", "name": "Tech /admin/request-management", "steps": "Direct URL as technician", "expected": "Redirected to /404", "priority": "P0", "auto": "Auto" },
+    { "id": "R.3", "name": "Tech /feedback-setting", "steps": "Direct URL", "expected": "/404", "priority": "P0", "auto": "Auto" },
+    { "id": "R.4", "name": "Tech /email-command-settings", "steps": "Direct URL", "expected": "/404", "priority": "P0", "auto": "Auto" },
+    { "id": "R.5", "name": "Tech /source", "steps": "Direct URL", "expected": "/404", "priority": "P0", "auto": "Auto" },
+    { "id": "R.6", "name": "Sidebar visibility", "steps": "Tech logs in", "expected": "Request Management entry hidden", "priority": "P0", "auto": "Auto" },
+    { "id": "R.7", "name": "Requester access", "steps": "Login as requester, attempt URL", "expected": "/404", "priority": "P0", "auto": "Auto" },
+    { "id": "R.8", "name": "Approver access", "steps": "Login as approver-only", "expected": "/404", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.1", "name": "XSS in source name", "steps": "Save <script>alert(1)</script>", "expected": "Rendered escaped", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.2", "name": "XSS via API payload", "steps": "POST raw HTML", "expected": "Backend sanitizes or UI escapes", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.3", "name": "XSS in email keyword", "steps": "Save <img src=x onerror=alert(1)>", "expected": "Rendered escaped in preview", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.4", "name": "IDOR source PATCH", "steps": "PATCH source/{otherTenantId}", "expected": "403/404", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.5", "name": "IDOR matrix PATCH", "steps": "PATCH prioritymatrix/{otherId}", "expected": "403/404", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.6", "name": "IDOR feedback setting", "steps": "GET /feedbacksetting?tenant=other", "expected": "Backend rejects", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.7", "name": "CSRF on PATCH preference", "steps": "Replay PATCH from third-party origin", "expected": "Blocked by SameSite cookie", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.8", "name": "Privilege escalation", "steps": "Tech modifies req to PATCH preferences", "expected": "Backend returns 403", "priority": "P0", "auto": "Auto" },
+    { "id": "Sec.9", "name": "Audit log - Enable toggle", "steps": "Toggle Enable", "expected": "Audit log entry written", "priority": "P1", "auto": "Semi" },
+    { "id": "Sec.10", "name": "Audit log - source delete", "steps": "Delete source", "expected": "Audit log entry written", "priority": "P1", "auto": "Semi" }
+  ],
+  "improvements": [
+    { "id": "C1", "category": "UX", "issue": "Email Command Settings has no unsaved-changes warning. Clicking Cancel or browser back silently discards edits.", "where": "email-command-settings.vue Cancel + browser nav", "suggestion": "Add beforeunload + beforeRouteLeave guard that confirms before discarding a dirty form.", "impact": "Admins lose work; absence of toast is the only signal nothing saved.", "severity": "critical" },
+    { "id": "C2", "category": "UX", "issue": "Priority Matrix has no undo. Misclicks silently overwrite mappings that affect every future request.", "where": "priority-matrix-page.vue cell picker", "suggestion": "Show an inline 'Reverted to <old>' undo toast for 5s after every cell change.", "impact": "Misclicks change priority routing for every new request - high blast radius, no recovery.", "severity": "critical" },
+    { "id": "C3", "category": "Performance", "issue": "Priority Matrix page issues 4 sequential API calls on mount (fetchPriorities, urgencies, impacts, matrix, preferences).", "where": "priority-matrix-page.vue:148-152", "suggestion": "Wrap in Promise.all so they fire in parallel; single skeleton until all four resolve.", "impact": "TTI drops from 4x round-trip to 1x - meaningful on slow connections.", "severity": "critical" },
+    { "id": "C4", "category": "UX", "issue": "Feedback Setting toggles fire individual PATCHes with generic 'saved successfully' toasts. Rapid toggles spam toasts.", "where": "feedback-setting.vue:107-115", "suggestion": "Debounce PATCHes by 500ms and show one 'Settings saved' toast for the batch.", "impact": "Toast spam when admin toggles 4 switches quickly; current UX feels chatty.", "severity": "critical" },
+    { "id": "C5", "category": "UX", "issue": "Source page has no bulk delete. Admins with 50+ sources click trash + confirm one by one.", "where": "source-list.vue rows", "suggestion": "Add multi-select checkboxes and 'Delete selected' toolbar action.", "impact": "Source cleanup at scale takes 50+ clicks; reduces admin productivity.", "severity": "critical" },
+    { "id": "C6", "category": "UX", "issue": "Source page has no search/filter. With 200+ sources finding one requires scrolling.", "where": "source-list.vue toolbar", "suggestion": "Add a search input above the list that filters in real time.", "impact": "Onboarding tenants with large imported source lists is painful.", "severity": "critical" },
+    { "id": "C7", "category": "A11y", "issue": "Priority picker cells have no keyboard activation hint or aria-label. Screen reader users don't know cells are interactive.", "where": "priority-matrix-page.vue cell <td>", "suggestion": "Add aria-label='Set priority for impact <X> and urgency <Y>' and ensure trigger is keyboard-focusable.", "impact": "Admins using screen readers cannot configure the matrix.", "severity": "critical" },
+    { "id": "C8", "category": "Security", "issue": "Available Commands list is hard-coded in the UI. If backend parser supports different commands, the card lies.", "where": "email-command-settings.vue:110-118", "suggestion": "Fetch the command set from a backend endpoint so the reference card always matches parser capability.", "impact": "Admins read outdated card, type unsupported commands, parser silently ignores them.", "severity": "critical" },
+    { "id": "R1", "category": "UX", "issue": "Unmapped Priority Matrix cells show an empty picker with no visual cue.", "where": "priority-matrix-page.vue empty cells", "suggestion": "Show a 'Not set' placeholder or dashed border for unmapped cells.", "impact": "Admins can't see at a glance which combos need mapping.", "severity": "recommended" },
+    { "id": "R2", "category": "UX", "issue": "Enable Priority Matrix toggle is below the matrix. Most admins miss it.", "where": "priority-matrix-page.vue:30-50", "suggestion": "Move the Enable switch to the top-right of the matrix as a header control.", "impact": "Critical setting is buried; affects feature adoption.", "severity": "recommended" },
+    { "id": "R3", "category": "UX", "issue": "Email Command Settings preview uses hard-coded To/Subject. Not customizable.", "where": "email-command-settings.vue:108-109", "suggestion": "Let admin type a sample To/Subject so preview matches their real email patterns.", "impact": "Preview is demo-only; harder to validate before going live.", "severity": "recommended" },
+    { "id": "R4", "category": "UX", "issue": "Source page default-switch has no confirmation. Toggling default is silent and immediate.", "where": "source-list.vue switch", "suggestion": "Add a small confirm popover ('Set <name> as default?') before swapping defaults.", "impact": "Misclicks change default source system-wide.", "severity": "recommended" },
+    { "id": "R5", "category": "UX", "issue": "Source page has no description field - just a name. Hard to distinguish similar sources.", "where": "source-list.vue + single-item.vue", "suggestion": "Add optional description (useDescription prop already supported by single-item.vue).", "impact": "Sources become slugs without context.", "severity": "recommended" },
+    { "id": "R6", "category": "UX", "issue": "Source page has no usage count. Admins cannot tell which sources are in use.", "where": "source-list.vue row", "suggestion": "Show '12 requests' badge linking to filtered request list.", "impact": "Prevents accidental deletion of active sources.", "severity": "recommended" },
+    { "id": "R7", "category": "A11y", "issue": "Source delete confirmation popover does not trap focus.", "where": "FlotoDeleteBtn usage", "suggestion": "Verify focus-trap is set; wrap in focus-trap container if not.", "impact": "Keyboard users may dismiss popover unintentionally.", "severity": "recommended" },
+    { "id": "R8", "category": "A11y", "issue": "Feedback Setting toggles have no aria-describedby linking label to switch.", "where": "feedback-setting.vue <MSwitch>", "suggestion": "Use aria-describedby to associate right-side label with switch input.", "impact": "Screen readers announce 'switch' without context.", "severity": "recommended" },
+    { "id": "R9", "category": "UX", "issue": "Priority Matrix has no audit/history view.", "where": "priority-matrix-page.vue", "suggestion": "Add an Audit drawer showing recent matrix changes.", "impact": "Compliance/change-control gaps for regulated tenants.", "severity": "recommended" },
+    { "id": "R10", "category": "Performance", "issue": "Priority picker may re-fetch priority list on every cell open.", "where": "FlotoPriorityPicker", "suggestion": "Ensure picker reuses priority list cached by fetchPriorities() on mount.", "impact": "Unnecessary API calls per cell click.", "severity": "recommended" },
+    { "id": "R11", "category": "UX", "issue": "Email Command Settings update toast says generic 'Tenant Preference saved'.", "where": "tenant-prefrences-api.js", "suggestion": "Customize toast to 'Email command keyword updated'.", "impact": "Toast wording vague.", "severity": "recommended" },
+    { "id": "R12", "category": "UX", "issue": "Source bulk-add popover doesn't autofocus the next empty input after pressing Add.", "where": "software-list-category-form.vue:38-52", "suggestion": "Autofocus the new row input after addOption=true.", "impact": "Saves a click for batch additions.", "severity": "recommended" },
+    { "id": "O1", "category": "UX", "issue": "Priority Matrix uses native <table> with inline styles.", "where": "priority-matrix-page.vue:4-27", "suggestion": "Wrap in MTable or a styled component matching admin UI.", "impact": "Visual inconsistency with other admin pages.", "severity": "minor" },
+    { "id": "O2", "category": "UX", "issue": "Switch labels 'Yes/No' inconsistent across pages.", "where": "feedback-setting.vue, source switches", "suggestion": "Standardize: always show or never show Yes/No text.", "impact": "Inconsistent toggle UX.", "severity": "minor" },
+    { "id": "O3", "category": "UX", "issue": "Available Commands reference card has no copy-to-clipboard.", "where": "email-command-settings.vue:66", "suggestion": "Add copy icon on each row that copies '@<keyword> \"Status\":\"value\"' example.", "impact": "Admins manually retype examples into emails.", "severity": "minor" },
+    { "id": "O4", "category": "i18n", "issue": "Hard-coded literal 'Available Commands' in template.", "where": "email-command-settings.vue:66", "suggestion": "Replace with {{ t('available_commands') }} and add the i18n key.", "impact": "Non-English locales see English string.", "severity": "minor" },
+    { "id": "O5", "category": "i18n", "issue": "Priority Matrix cells have no tooltip.", "where": "priority-matrix-page.vue cells", "suggestion": "Add MTooltip with 'Priority for <impact> impact, <urgency> urgency'.", "impact": "Improves discoverability.", "severity": "minor" },
+    { "id": "O6", "category": "Code Quality", "issue": "priority-matrix-page.vue uses created()-style top-level API calls.", "where": "priority-matrix-page.vue:148-152", "suggestion": "Wrap in onMounted() for Vue 3 idioms.", "impact": "Style inconsistency; fires during setup not after mount.", "severity": "minor" },
+    { "id": "O7", "category": "Code Quality", "issue": "feedback-setting.vue calls api.get() at top level outside a lifecycle hook.", "where": "feedback-setting.vue:101-104", "suggestion": "Move into onMounted().", "impact": "Same as O6.", "severity": "minor" },
+    { "id": "O8", "category": "UX", "issue": "No 'Reset to defaults' button on any of the four pages.", "where": "All four pages", "suggestion": "Add 'Reset to defaults' link in page footer with confirm.", "impact": "Admins fear experimenting with these settings.", "severity": "minor" }
+  ]
+}

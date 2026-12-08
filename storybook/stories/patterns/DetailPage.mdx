@@ -1,0 +1,46 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks'
+import { DocTable } from '../_docs/DocTable'
+import * as DetailStories from './DetailPage.stories'
+
+<Meta of={DetailStories} />
+
+# Detail Page
+
+The record view for a ticket (incident, service request, problem, change). It answers three questions at a
+glance: **what is it** (header), **what happened** (description, conversation, activity) and **where does it
+stand** (properties panel).
+
+<Canvas of={DetailStories.TicketDetail} sourceState="none" />
+
+## Anatomy
+
+<DocTable rows={[
+  ['Region', 'Component', 'Notes'],
+  ['Header', '`FlotoPageHeader` (`back-link`, `use-divider`)', 'Ticket ID in the `#resource-name` slot as a tinted pill; title truncates with a tooltip. Meta row (requester, created, SLA chip) in the default slot.'],
+  ['Actions', '`#after-title` slot', 'One primary action for the current stage (*Resolve*, *Approve*), secondary as `variant="default"`, the rest in the overflow menu.'],
+  ['Description', 'plain text / rich text + attachments', '`text-detail` colour, `--text-body` size, 1.6 line height.'],
+  ['Conversation', '`MComment` list in an `MTab`', 'Public replies on `--conversation-bubble-public-bg`, internal notes on `--conversation-bubble-internal-bg` with an "Internal note" badge.'],
+  ['Activity', '`MTimeline mode="left"` + `MTimelineItem :color`', 'Newest last; colour by event type (green created, blue change, orange escalation, gray system).'],
+  ['Properties', '`FlotoFormItemReadOnly` in an `MCol :size="3"` panel', 'Label above value; status/priority with a `FlotoDot` in the configured colour. In the product the panel swaps fields to inline editors on click.'],
+]} />
+
+```vue
+<MCol :size="3" class="px-4" style="border-inline-start:1px solid var(--border-color)">
+  <FlotoFormItemReadOnly label="Priority">
+    <span class="flex items-center gap-2"><FlotoDot :bg="priority.color" />{{ priority.name }}</span>
+  </FlotoFormItemReadOnly>
+</MCol>
+```
+
+## Guidelines
+
+- **Colour from configuration.** Status and priority colours come from the admin-configured `colourCode`
+  of each lookup — render them with `FlotoDot`, never hard-code.
+- **Read-only first.** Show values as text; switch one field to an editor when clicked. Don't render a whole
+  form on the detail page.
+- **Order properties** by importance: status, priority, urgency/impact, assignment, then organisation fields
+  and dates.
+- **Long values** (categories with a path, long names) truncate with `text-ellipsis`; the full value is in the
+  tooltip.
+- **Loading** the page: `FlotoContentLoader skeleton="detail-v2"` mirrors this layout.
+- **RTL:** the side panel uses `border-inline-start`, so it flips correctly — check with the Direction toolbar.

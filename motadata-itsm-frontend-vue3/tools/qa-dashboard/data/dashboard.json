@@ -1,0 +1,924 @@
+{
+  "name": "Dashboard",
+  "stats": { "pages": 7, "features": 180, "tests": 145, "improvements": 38 },
+  "pg": [
+    { "id": "core-dashboard", "name": "Core Dashboard", "icon": "&#128202;", "color": "var(--ac)" },
+    { "id": "drilldown-viewers", "name": "Drill-down Viewers", "icon": "&#128270;", "color": "var(--ac)" },
+    { "id": "announcements", "name": "Announcements", "icon": "&#128227;", "color": "var(--ac)" },
+    { "id": "drawers-forms", "name": "Drawers & Cross-cutting Forms", "icon": "&#128229;", "color": "var(--ac)" },
+    { "id": "shared-forms", "name": "Shared Forms (Widget / Shortcut)", "icon": "&#128221;", "color": "var(--ac)" },
+    { "id": "patterns", "name": "Cross-cutting Patterns", "icon": "&#128279;", "color": "var(--ac)" }
+  ],
+  "features": [
+    {
+      "id": "dashboard-viewer",
+      "title": "Dashboard (Viewer)",
+      "icon": "&#128202;",
+      "group": "core-dashboard",
+      "route": "/dashboard",
+      "groups": [
+        {
+          "name": "Page Shell, Permissions & Loading",
+          "items": [
+            { "tag": "NAV", "text": "The page is mounted as public:true route — beforeResolve redirects unauthenticated users with no mid query param to auth.login." },
+            { "tag": "PAGE LOAD", "text": "On mount, useInitDashboard() runs and modulesStore.setCurrentModule('dashboard') is called so translation keys (__t, tc) resolve immediately on refresh." },
+            { "tag": "NAV", "text": "Dashboard.edit route is gated by customDashboard license — opening edit without that license replaces the route with /404." },
+            { "tag": "NAV", "text": "If the logged-in user is a CXO without Dashboard Viewer role but with Report Viewer role, the page hard-redirects (window.location.href) to /reports so reporting CXOs land on Reports." },
+            { "tag": "PAGE LOAD", "text": "Initial dashboard ID resolution chain: route.params.previouslySelectedDashboard → defaultSearchId(DASHBOARD) → first item from getManagedDashboardListApi. Disabled dashboards are filtered out." },
+            { "tag": "PAGE LOAD", "text": "Loading the dashboard fetches BOTH getDashboardApi(id) AND getDashboardPreferenceApi(id) and merges autorefreshMin, timeType, startDate/endDate from preferences so user filter prefs override defaults." },
+            { "tag": "PAGE LOAD", "text": "If the loaded dashboard is not editable AND the user can't manage dashboards, the route silently redirects to /dashboard (no edit query state)." },
+            { "tag": "PAGE LOAD", "text": "When the URL query carries ?_setup=... (base64-encoded JSON with defaultData.customize=true), the viewer auto-redirects to /dashboard/edit/:id carrying the same query — used for guided 'first run' customization flows." }
+          ]
+        },
+        {
+          "name": "Header & Top Toolbar",
+          "items": [
+            { "tag": "HEADER", "text": "View the page header with default title 'Dashboard' — replaced by the active dashboard name when an edit/clone wraps the same view component." },
+            { "tag": "HEADER", "text": "View the Dashboard Selector inline next to the title — DashboardSearchSelector with allow-pin and persist-search. Selecting fires getDashboard(id) and replaces the right-hand grid." },
+            { "tag": "HEADER", "text": "View the active date range displayed as 'MMM DD, YYYY - MMM DD, YYYY' in small text right of the title using the datetime filter." },
+            { "tag": "HEADER", "text": "Click the Filter circle button (funnel icon, neutral-lighter) to toggle the inline LocationTimePicker expand row below the header. Tooltip: 'Filter'." },
+            { "tag": "HEADER", "text": "Click the Refresh circle button (sync icon) to force-reload all KPIs/widgets/shortcuts via layoutRefreshCount++ (re-keys the GridLayout). Tooltip: 'Refresh'." },
+            { "tag": "HEADER", "text": "Click Customize (button, primary) to navigate to /dashboard/edit/:id. Visible only when customDashboard license + dashboard.canEdit + dashboard.manage permission." },
+            { "tag": "HEADER", "text": "Click Manage Dashboard (button, primary) to navigate to /dashboard/managedashboard. Visible only when customDashboard license + not CXO technician." },
+            { "tag": "HEADER", "text": "Click the Download circle button (download icon, tooltip 'Download') to open the Download popover (Image | PDF formats with optional password). Image converts the scroll-container DOM client-side; PDF uses attachmentFileGenerationApi." },
+            { "tag": "HEADER", "text": "Click the Export circle button (file-export icon, tooltip 'Export') to open an Export popover that emails the dashboard PDF to a list of addresses (uses ExportButton from reports module, PDF as the only format)." },
+            { "tag": "HEADER", "text": "Click the Action Menu (3-dot vertical ellipsis, neutral-lighter circle) — opens a dropdown with 'Create Dashboard' (opens drawer) and 'Clone Dashboard' actions. Both gated by dashboard.manage permission." }
+          ]
+        },
+        {
+          "name": "Inline Time / Auto-Refresh Filter",
+          "items": [
+            { "tag": "TOOLBAR", "text": "The filter row is collapsible (FlotoExpand) — opens when the funnel icon is clicked and closes after Apply. Has its own form within." },
+            { "tag": "TOOLBAR", "text": "Select Time Filter (dropdown, no clear) — options: Today, Last 7 Days, Last 15 Days, Last 30 Days, This Week, This Month, Custom." },
+            { "tag": "TOOLBAR", "text": "Select Auto Refresh Interval (dropdown, no clear) — options: None, 5/10/15/20/30 minutes. Setting non-zero starts a setInterval that re-runs the time-range computation and increments layoutRefreshCount." },
+            { "tag": "TOOLBAR", "text": "If Time Filter=Custom, fill Start Date (FlotoDatePicker, required, max_date=End Date, hide-message)." },
+            { "tag": "TOOLBAR", "text": "If Time Filter=Custom, fill End Date (FlotoDatePicker, required, min_date=Start Date, hide-message)." },
+            { "tag": "TOOLBAR", "text": "Click Apply to validate, persist to dataFilter, and emit both update:modelValue and change (which closes the row). The dashboard PATCHes updateDashboardPreferenceApi(id, payload) and refreshes user prefs." }
+          ]
+        },
+        {
+          "name": "Inline Managed-Dashboard Editor",
+          "items": [
+            { "tag": "TOOLBAR", "text": "View the inline ManagedDashboardPicker row (visible when showCustomDashboard=true and time filter is collapsed) — provides quick-edit of dashboard name, access level, and access lists without leaving the dashboard." },
+            { "tag": "TOOLBAR", "text": "Fill Dashboard Name (text input, required + short_text rule). Disabled if data.canEdit=false." },
+            { "tag": "TOOLBAR", "text": "Select Dashboard Access Level (dropdown, required, nonzero) — options: Public, Private, Restricted." },
+            { "tag": "TOOLBAR", "text": "Select Technician Group Access Level (multi) — visible only when access level is restricted." },
+            { "tag": "TOOLBAR", "text": "Select Technician Access Level (multi, additional CXO users option) — visible only when access level is restricted." },
+            { "tag": "TOOLBAR", "text": "Click Update (button, disabled if canEdit=false) to validate and emit update with the current form data; the parent calls the right API based on whether this is a managed or normal dashboard." }
+          ]
+        },
+        {
+          "name": "Announcements & Banners",
+          "items": [
+            { "tag": "DETAIL", "text": "View Tenant Announcements as red error banner alerts (FlotoAlert) at the very top of the dashboard. Each shows a bullhorn icon + the announcement detail text. Loaded via getTenentAnnouncementNotificationApi." },
+            { "tag": "DETAIL", "text": "View License Expiry banner (warning) — visible when isTrial or isLicenseExpiring is true and the user has not closed it during this session. Message switches between 'Trial will expire at...' and 'License will expire at...'. Closable, sets licenseWarningClosed=true." },
+            { "tag": "DETAIL", "text": "View Self-Service Setting / Configure Security Question Answer banner (info) — visible when displaySecurityPopup=true and selfServiceSetting.value=true. Closing it calls updateUserProfileApi({displaySecurityPopup:false}) so it never reappears. Inline link opens the SecurityQuestionAnswerDrawer." },
+            { "tag": "DETAIL", "text": "View the Announcement Banner row (cyan/info) — shows the latest 10 announcements via getAnnouncementForTechniciansApi. Includes a 'View all' link that navigates to /dashboard/announcements." }
+          ]
+        },
+        {
+          "name": "Drag-and-Drop Grid",
+          "items": [
+            { "tag": "DETAIL", "text": "View the dashboard GridLayout (vue-grid-layout-v3) with 6 columns, 110px row height, 8px gutter, drag-from a, button, canvas, svg ignored, auto-size enabled. Re-keys on layoutRefreshCount to force a full re-render." },
+            { "tag": "DETAIL", "text": "In view mode (disabled=true) the grid is non-draggable and non-resizable — items render but cannot be moved. Auto-refresh interval still ticks." },
+            { "tag": "DETAIL", "text": "KPI tiles are forced isResizable: false (fixed 1×1 cell). Widget/Shortcut tiles enforce minH:2, minW:2." },
+            { "tag": "DETAIL", "text": "View KPI tiles (compact card with single metric value) — rendered by KpiView for item.type === 'kpi'. Each tile makes its own preview API call against the current dataFilter." },
+            { "tag": "DETAIL", "text": "View Widget tiles (chart card) — rendered by WidgetView for item.type === 'widget'. Each widget runs its own chart-series build and renders via Chart (vue-highcharts)." },
+            { "tag": "DETAIL", "text": "View Shortcut tiles (mini-table card) — rendered by ShortcutView for item.type === 'shortcut'. Each shortcut renders an inline 10-row paginated table." }
+          ]
+        },
+        {
+          "name": "KPI Tile",
+          "items": [
+            { "tag": "DETAIL", "text": "View the KPI's numeric value (large h1) and name (h5 below) — when colorConfig is configured, the value's color is computed from the first matching threshold, with the matched label shown as a small tooltip line under the value." },
+            { "tag": "DETAIL", "text": "Click the KPI value/name to drill down — calls localStorage.setItem('data-point-qualification', ...) with the KPI's serverQualifications and pushes to /dashboard/view/kpi/:id. CXO technicians cannot drill down." },
+            { "tag": "DETAIL", "text": "Click the Refresh icon (sync) to re-fetch via getKpiPreviewApi. The icon coloring shifts when there's an error." },
+            { "tag": "DETAIL", "text": "Hover the Info icon (info-circle) to see the KPI description in a tooltip. Hidden when description is empty." },
+            { "tag": "DETAIL", "text": "Click the Edit/View icon (pencil if canEdit && dashboardCanManage, otherwise eye) to open the KPI form drawer (60% wide). Hidden when disabled or 403 error." },
+            { "tag": "DETAIL", "text": "Click the Remove icon (red trash via FlotoDeleteBtn) to confirm 'Remove KPI from dashboard' then emit remove. Hidden in view mode." },
+            { "tag": "DETAIL", "text": "View FlotoLoadError when the KPI request fails — shows the API's userMessage for 404 and FAuthx7.template errors; for 403 shows an authorization error component." }
+          ]
+        },
+        {
+          "name": "KPI Edit Drawer",
+          "items": [
+            { "tag": "DRAWER", "text": "Drawer header: 'Update KPI' or 'View KPI' depending on permissions. Closing emits cancel." },
+            { "tag": "DRAWER", "text": "Renders the same WidgetForm with widget-type='kpi' — including the Highlight color-threshold list (see Widget Form section)." },
+            { "tag": "DRAWER", "text": "Submit button text: 'Update'. Visible only if canEdit && dashboardCanManage. Submitting calls updateKpiApi(editingKpi) and re-fetches the tile." },
+            { "tag": "DRAWER", "text": "Cancel/Close button toggles label based on edit permission." }
+          ]
+        },
+        {
+          "name": "Widget Tile (chart)",
+          "items": [
+            { "tag": "DETAIL", "text": "View the widget chart (line/bar/column/pie) — rendered by Chart after buildChartSeries(data, visulizationType, {widgetId}). Vertical-bar is auto-detected and the vertical flag is set." },
+            { "tag": "DETAIL", "text": "View the widget's name as an H5 in the top-left of the tile. Clicking it (only when disabled view mode) calls viewWidgetData() which stores the serverQualifications to localStorage and opens /dashboard/view/widget/:id." },
+            { "tag": "DETAIL", "text": "Hover the Info icon to see the widget description tooltip." },
+            { "tag": "DETAIL", "text": "Click the Refresh icon to re-fetch via getWidgetPreviewApi." },
+            { "tag": "DETAIL", "text": "Click the Edit/View icon (pencil/eye) to open the WidgetForm drawer (60% wide) with full chart configuration (filters, qualifications, axes, visualization)." },
+            { "tag": "DETAIL", "text": "Click the Remove icon (red trash) to confirm 'Remove Widget from dashboard'." },
+            { "tag": "DETAIL", "text": "Inside the chart, clicking a data point (chart click → chartPointClicked) stores the qualification of that data point to localStorage and navigates to the drill-down list with a label query for the clicked segment. CXO technicians have data-point click disabled." },
+            { "tag": "DETAIL", "text": "Inside the chart options, the enabled-custom-download flag exposes a Download XLS option that calls downloadWidgetApi(filters, widgetId, 'xlsx')." },
+            { "tag": "DETAIL", "text": "View the widget's 'Building Chart...' placeholder when chart series exists but Chart options object has no series (lazy compute fallback)." },
+            { "tag": "DETAIL", "text": "View FlotoNoData (small) when API returns noData=true." }
+          ]
+        },
+        {
+          "name": "Shortcut Tile (mini-table)",
+          "items": [
+            { "tag": "DETAIL", "text": "View the shortcut name as an H5 in the top-left, followed by a 'View all' link that navigates to the appropriate list page based on shortCutType: task → /my-tasks with qualification 'my tasks'; request → /ticket with 'my unresolved requests'; approval → /my-approval; online_technician → /user-sessions; otherwise generic /dashboard/view-shortcut/:id." },
+            { "tag": "DETAIL", "text": "Click the Refresh icon to re-run the shortcut preview fetch." },
+            { "tag": "DETAIL", "text": "Click the Edit/View icon to open the Shortcut form drawer (60% wide)." },
+            { "tag": "DETAIL", "text": "Click the Remove icon (red trash) to confirm 'Remove Shortcut from dashboard'." },
+            { "tag": "DETAIL", "text": "The mini-table renders different column sets per shortCutType: approval (Requester Name, Created Time, Subject, Type), request (Subject, Requester, Status, Priority), task (Subject, Reference, Status, Priority), online_technician (Name, Email, Logon Name). For 'custom' (no shortCutType), columns are inferred from the first row's keys." },
+            { "tag": "DETAIL", "text": "Approval row → click Requester Name to open /my-approval/view/:approverId in a new tab." },
+            { "tag": "DETAIL", "text": "Request row → Subject opens the ticket detail view in a new tab via ResourceListTitle." },
+            { "tag": "DETAIL", "text": "Request row → Requester column opens FlotoUserDrawer (user info drawer)." },
+            { "tag": "DETAIL", "text": "Request/Task row → Status column shows a disabled FlotoStatusPicker for the current moduleName." },
+            { "tag": "DETAIL", "text": "Request/Task row → Priority column shows a disabled FlotoPriorityPicker." },
+            { "tag": "DETAIL", "text": "Task row → click Subject opens FlotoTaskDrawer for inline edit/remove/update. Reference column links to either the parent ticket (request/problem/change/release) or parent project." },
+            { "tag": "DETAIL", "text": "Online Technician row → User column opens FlotoUserDrawer; Email and Logon Name show '---' when empty." },
+            { "tag": "DETAIL", "text": "View FlotoNoData (small) inside the table when zero rows. Loading state shows a 4-row table skeleton." }
+          ]
+        },
+        {
+          "name": "Empty / Error states",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "View FlotoLoadError with a 'Reload' button when the dashboard fetch fails (catch branch on getDashboardApi/getDashboardPreferenceApi)." },
+            { "tag": "PAGE LOAD", "text": "View FlotoNoData with message 'No dashboard found' when no dashboards exist. The action area shows 'Create Dashboard' (opens CreateDashboardDrawer) and 'Manage Dashboard' buttons — both gated by customDashboard license and dashboard.manage permission." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dashboard-edit",
+      "title": "Customize / Edit Dashboard",
+      "icon": "&#128221;",
+      "group": "core-dashboard",
+      "route": "/dashboard/edit/:id",
+      "groups": [
+        {
+          "name": "Page Shell & Layout",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "The page shows a form skeleton (FlotoContentLoader skeleton='form') while getDashboardApi(id) is in flight. On error or missing id, redirects to /dashboard." },
+            { "tag": "PAGE LOAD", "text": "The view re-mounts on route.fullPath change so deep navigation between dashboards triggers a clean re-render." },
+            { "tag": "PAGE LOAD", "text": "Title displays either 'Edit <name>' (normal edit) or just <name> when route.params.clone === true (post-clone the user lands on edit with the new dashboard name)." },
+            { "tag": "HEADER", "text": "Back button on the page header navigates to /dashboard preserving route.params (so previouslySelectedDashboard persists)." },
+            { "tag": "PAGE LOAD", "text": "When the route has ?showManagedDashboard=true, the inline editor uses the managed dashboard APIs (admin scope) instead of the user-scoped dashboard APIs." },
+            { "tag": "PAGE LOAD", "text": "When the route has ?_setup=... carrying defaultData.customize=true and a defaultData.type (kpi/widget/shortcut), the WidgetSelectionContainer auto-opens to the matching tab." }
+          ]
+        },
+        {
+          "name": "Top Toolbar (edit mode)",
+          "items": [
+            { "tag": "HEADER", "text": "View the same date-range, Filter, Refresh icons as the viewer page." },
+            { "tag": "HEADER", "text": "View the inline ManagedDashboardPicker (always visible since showCustomDashboard=true) — when ?showManagedDashboard=true, it's bound to managedDashboardData (admin scope)." },
+            { "tag": "HEADER", "text": "Click the Add Widget(s) button (primary, id add-widgets-btn) to open the 60% wide WidgetSelectionContainer drawer with KPI / Widget / Shortcut tabs." }
+          ]
+        },
+        {
+          "name": "Add Widgets Drawer",
+          "items": [
+            { "tag": "DRAWER", "text": "Drawer width 60%. Header label 'Add Widget'. Closes after submit or cancel; closing resets selectedItems, editedItemIds, currentTab='kpi'." },
+            { "tag": "DRAWER", "text": "Tab bar with 3 tabs in order: KPI, Widget, Shortcut (translation __tc('kpi'/'widget'/'shortcut', 2)). Switching tab clears selection and re-keys the inner component (componentKey = '<tab>:<timestamp>')." },
+            { "tag": "DRAWER", "text": "Bottom action bar: Add to Dashboard button (disabled when no items selected) and Cancel. Add saves selections, hides the drawer, and emits add-dashlets with the type+items." }
+          ]
+        },
+        {
+          "name": "KPI Selector Tab",
+          "items": [
+            { "tag": "TOOLBAR", "text": "Search input (id search-box, magnifier prefix, placeholder 'Search') — fires on Enter, filters by KPI name." },
+            { "tag": "TOOLBAR", "text": "Module selector (FlotoModuleSelector) with show-all-option — restricts available modules to the dashboardContext.availableModules array (Request, Service Catalog, Problem, Change, Release, Patch, Project, Software License, Asset Hardware/Software/Non-IT, CMDB, Task, Asset Consumable, Purchase, Contract, Deployment, Vuln). Refreshes the list on selection." },
+            { "tag": "TOOLBAR", "text": "Privacy filter dropdown — All, Predefined, Created by me, Shared with me. Refreshes on change." },
+            { "tag": "HEADER", "text": "Click Create KPI (id create-kpi-btn) to insert an unsaved KPI row at the top of the list and open its edit form." },
+            { "tag": "TABLE", "text": "Table columns: Name, Type (translated module name), Description, Action (icon column)." },
+            { "tag": "ROW ACTION", "text": "Click the row's checkbox to add to selectedItems. KPIs already on the dashboard appear disabled (selected-disabled + defaultSelected = selectedKpiDashletIds)." },
+            { "tag": "ROW ACTION", "text": "Click the Duplicate icon (copy) to spawn a new KPI prefilled with the source's data, with name='Copy of <name>', id=undefined, canEdit=true, canDelete=true. Opens it in the form view." },
+            { "tag": "ROW ACTION", "text": "Click the Edit icon (pencil) to open the KPI form (form-width 55%)." },
+            { "tag": "ROW ACTION", "text": "Click the Delete icon (red trash, FlotoDeleteBtn) to confirm 'Delete KPI'. Invisible when canDelete=false." }
+          ]
+        },
+        {
+          "name": "Widget Selector Tab",
+          "items": [
+            { "tag": "TOOLBAR", "text": "Same search + module selector + privacy filter as KPI tab." },
+            { "tag": "HEADER", "text": "Click Create Widget (id create-widget-btn)." },
+            { "tag": "TABLE", "text": "Table columns: Name (300-400px), Type (160-200px), Description (400-600px), Action (100px)." },
+            { "tag": "ROW ACTION", "text": "Same row actions as KPI tab (Duplicate, Edit, Delete)." }
+          ]
+        },
+        {
+          "name": "Shortcut Selector Tab",
+          "items": [
+            { "tag": "TOOLBAR", "text": "Same search + privacy filter (NO module selector — shortcuts are not module-scoped the same way)." },
+            { "tag": "HEADER", "text": "Click Create Shortcut (id create-shortcut-btn)." },
+            { "tag": "TABLE", "text": "Table columns: Name (40%), Type (20%), Description (30%), Action (100px)." },
+            { "tag": "ROW ACTION", "text": "Same row actions as KPI tab — Duplicate, Edit, Delete (each invisible when canDelete=false)." }
+          ]
+        },
+        {
+          "name": "Grid (edit mode)",
+          "items": [
+            { "tag": "DETAIL", "text": "Drag any tile to reposition; resize widget/shortcut tiles via the resize handle. KPIs cannot be resized. While dragging/resizing, layout updates are stored in pendingLayout and only emitted to layout-updated on moved/resized events." },
+            { "tag": "DETAIL", "text": "When addDashlets is called, items are batched into rows: 4 KPIs per row (1×1) or 2 widgets/shortcuts per row (3×3). New items append after the lowest existing tile (maxBy y + 1)." },
+            { "tag": "DETAIL", "text": "When the layout-update API responds with a different dashboard id (e.g., copying a managed dashboard turns into a personal copy), the page navigates to /dashboard/edit/:newId." },
+            { "tag": "DETAIL", "text": "Each tile has a Remove action (FlotoDeleteBtn) that emits remove upward; the parent filters that tile out and persists." },
+            { "tag": "DETAIL", "text": "An auto-refresh timer (set by autorefreshMin in dataFilter) periodically refreshes the dashboard data and re-PATCHes the user preference. Clears on unmount." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manage-dashboard",
+      "title": "Manage Dashboards",
+      "icon": "&#128203;",
+      "group": "core-dashboard",
+      "route": "/dashboard/managedashboard",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "PAGE LOAD", "text": "Page mounts and concurrently loads technicians (for User column lookup), technician groups (for Group column lookup), and CXO users (for the create drawer's additional options)." },
+            { "tag": "HEADER", "text": "Page header shows 'Manage Dashboard' with a back link to /dashboard and a divider." },
+            { "tag": "TOOLBAR", "text": "Search input (magnifier prefix, placeholder 'Search') — refreshes the list on every keystroke (@update:modelValue='refreshList'). No Enter required." },
+            { "tag": "TABLE", "text": "Sortable + scrollable list (per-page 1000) with columns: Name, Technician Group Access Level (joined names or '---'), Technician Access Level (joined names or '---'), Enabled (toggle, 120px), Action (150px)." },
+            { "tag": "TABLE", "text": "The list is drag-reorderable (sortable); the move arrow icon (in the action cell) is the drag handle. Hidden when a search is active (!searchTerm). On drop, bulkUpdateManagedDashboard re-emits the new order and persists dashboardPreferenceForUser with sequential objOrder values." },
+            { "tag": "TABLE", "text": "The Enabled toggle inline-PATCHes both the user preference (sets disabled = !enabled) AND the optimistic update on the row. Disabled when processing or when customDashboard license is missing." },
+            { "tag": "ROW ACTION", "text": "Click the Schedule icon (calendar) to open a 50% wide drawer with the same ScheduleContainer from the reports module — supports creating/editing/deleting dashboard schedules (PDF email schedules)." },
+            { "tag": "ROW ACTION", "text": "Click the Duplicate icon (copy) to call copyManagedDashboardApi and on success navigate to /dashboard/edit/:id?showManagedDashboard=true. Visible only when customDashboard license + dashboard.manage permission." },
+            { "tag": "ROW ACTION", "text": "Click the History icon (history) to open AdminAuditDrawer for the dashboard (module name dashboard, hides ipAddress column) showing audit trail." },
+            { "tag": "ROW ACTION", "text": "Click the Edit icon (pencil): if canEdit=true, navigate to the edit page; if canEdit=false AND user is super-admin, open the CreateDashboardDrawer with the dashboard's data prefilled (so super-admin can edit name/access). Otherwise hidden." },
+            { "tag": "ROW ACTION", "text": "Click the Delete icon (red trash, FlotoDeleteBtn) — confirmation message 'Are you sure you want to remove this dashboard?'. Visible only when canDelete=true." },
+            { "tag": "DRAWER", "text": "Schedule drawer (50% wide) — header 'Schedule: <dashboard name>'. Body is the shared ScheduleContainer (same as reports schedule — Once / Daily / Weekly / Monthly / Cron with optional password and tech/group recipients). Closes via Close button." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kpi-widget-viewer",
+      "title": "KPI / Widget Drill-down",
+      "icon": "&#128270;",
+      "group": "drilldown-viewers",
+      "route": "/dashboard/view/:type/:id",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "PAGE LOAD", "text": "The page reads route.params.type (kpi or widget) and route.params.id, then calls either getKpiApi or getWidgetApi. After fetch, reads data-point-qualification from localStorage (set by tile drill-down or chart click) and assigns it to resource.serverQualifications so the embedded list pre-applies the filter." },
+            { "tag": "PAGE LOAD", "text": "After resource load, useInitKpiWidgetModule(resource.moduleName) initialises the relevant module's stores (status/priority/category/etc.) so the embedded list renders correctly. Errors are logged to console only." },
+            { "tag": "PAGE LOAD", "text": "If the API returns 404, the route is replaced with /404. Other errors render FlotoLoadError (with auth error handling for 403)." },
+            { "tag": "DETAIL", "text": "The page conditionally renders the right module's list view component based on resource.moduleName and sub-types — covers Request/Service-Catalog/Problem/Change/Release (TicketList wrapped in FormRulesProvider), Asset/Hardware/Software/Non-IT/Consumable/CMDB (AssetList), Project (ProjectList), Software License (SoftwareLicenseList), Patch+Agent (ComputerList with PATCH_COMPUTERS or PACKAGES_COMPUTERS module name), Patch (PatchList), Task (MyTasksList with isWidgetCall for widget-type), Remote Deployment / Patch Remote / Packages Remote / Registry Remote (RemoteDeploymentList), Asset Configuration (AssetConfigurationList), Contract (ContractList), Purchase (PurchaseList), Vuln CVE_VIEW (VulnerabilityList), Vuln endpoint scope (VulnEndpointScopeList)." },
+            { "tag": "DETAIL", "text": "Each embedded list receives: default-qualifications from the resource, the back-link to /dashboard?previouslySelectedDashboard=..., a search-title formatted as '<resource.name> : <route.query.label>' (label set by chart point click), and a dashboard-module-name so the list knows it's running in a drill-down context." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shortcut-viewer",
+      "title": "Custom Shortcut Viewer",
+      "icon": "&#128270;",
+      "group": "drilldown-viewers",
+      "route": "/dashboard/view-shortcut/:id",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "PAGE LOAD", "text": "The page calls getShortcutPreviewApi(id, undefined, {startDate, endDate from query}) to fetch the shortcut's preview data. Columns are dynamically derived from Object.keys(data.items[0]). Items without id are auto-assigned a generated id." },
+            { "tag": "HEADER", "text": "Page header shows the shortcut name as title and a back link to /dashboard (preserving route params)." },
+            { "tag": "HEADER", "text": "Click the Refresh circle button (sync icon, neutral-lighter, tooltip 'Refresh') to re-fetch the shortcut preview." },
+            { "tag": "TABLE", "text": "Table renders all dynamically-detected columns (each cell shows the raw value)." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "all-announcements",
+      "title": "All Announcements",
+      "icon": "&#128227;",
+      "group": "announcements",
+      "route": "/dashboard/announcements",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "PAGE LOAD", "text": "Renders the shared AnnouncementList component with getAnnouncementForTechniciansApi as the fetch function and show-owner enabled." },
+            { "tag": "NAV", "text": "Back-link returns to /dashboard." },
+            { "tag": "DETAIL", "text": "Each announcement row shows the announcement detail; clicking opens the announcement's detail/popover (handled by the shared component)." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "create-dashboard-drawer",
+      "title": "Create / Clone Dashboard Drawer & Action Menu",
+      "icon": "&#128229;",
+      "group": "drawers-forms",
+      "route": "Action menu on /dashboard and /dashboard/managedashboard",
+      "groups": [
+        {
+          "name": "Action Menu (3-dot)",
+          "items": [
+            { "tag": "HEADER", "text": "Click the 3-dot ellipsis (id action-btn, neutral-lighter circle) to open the action dropdown." },
+            { "tag": "MODAL", "text": "The dropdown menu has Create Dashboard (id create-dashboard) and Clone Dashboard (id clone-dashboard) — both gated by dashboard.manage permission." },
+            { "tag": "MODAL", "text": "'Create Dashboard' opens the CreateDashboardDrawer (40% wide)." },
+            { "tag": "MODAL", "text": "'Clone Dashboard' calls cloneDashboardApi(currentDashboard.id) and on success navigates to /dashboard/edit/:newId?clone=true&previouslySelectedDashboard=:newId." }
+          ]
+        },
+        {
+          "name": "Create / Edit Dashboard Drawer (40% wide)",
+          "items": [
+            { "tag": "DRAWER", "text": "Drawer trigger uses an aria-label='Create Dashboard'. Header text is 'Create Dashboard' or 'Edit Dashboard' depending on whether formData.id is set." },
+            { "tag": "FORM", "text": "Fill Name (id name-input, required + short_text). Disabled when editing (Boolean(formData.id))." },
+            { "tag": "FORM", "text": "Select Dashboard Access Level (id dashboard-access-level-picker, required, nonzero). Options: Public, Private, Restricted." },
+            { "tag": "FORM", "text": "Select Technician Group Access Level (multi) — visible only when access level = restricted." },
+            { "tag": "FORM", "text": "Select Technician Access Level (multi, additional CXO users) — visible only when access level = restricted." },
+            { "tag": "FORM", "text": "Click Create / Update (primary) — when no id, calls createDashboardApi and navigates to /dashboard/edit/:newId; when editing, calls updateManagedDashboardApi and emits refresh. Loading state during processing." },
+            { "tag": "FORM", "text": "Click Cancel to close the drawer without saving." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shared-widget-form",
+      "title": "WidgetForm (KPI + Widget)",
+      "icon": "&#128221;",
+      "group": "shared-forms",
+      "route": "Inline drawer in selectors and tile edit",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "FORM", "text": "Fill Name (id name-input, auto-focus, required)." },
+            { "tag": "FORM", "text": "Select Module (id module-picker, required, FlotoModuleSelector with confirm and as-dropdown). Disabled when editing. The available list is restricted to the dashboardContext modules. Switching module shows a confirmation dialog (because changing wipes filters/qualifications/chart)." },
+            { "tag": "FORM", "text": "Select Asset Type (id asset-type-picker, required + nonzero) — visible only when module is asset_hardware/asset_software/asset_non_it/asset_consumable/asset AND customDashboard license. Disabled when editing." },
+            { "tag": "FORM", "text": "Select CI Type (id ci-type-picker, required + nonzero) — visible only when module = CMDB. Disabled when editing." },
+            { "tag": "FORM", "text": "Select View Type for Patch (id view-type-picker, required, no clear) — visible only when module = Patch. Options: Patch, Endpoints. Disabled when editing." },
+            { "tag": "FORM", "text": "Select View Type for Vulnerability (id view-type-picker, required, no clear) — visible only when module = Vulnerability. Options: Vulnerability (cve_view), Endpoints. Disabled when editing." },
+            { "tag": "FORM", "text": "Select Configuration (id configuration-picker, required, no clear) — visible only when module = Remote Deployment. Options: Packages, Registry Configuration, Asset Configuration. Disabled when editing." },
+            { "tag": "FORM", "text": "Select Service Catalog (id service-catalog-picker, required) — visible only when module = Service Catalog. Disabled when editing." },
+            { "tag": "FORM", "text": "Select Technician Access Level (multi, mandatory-selection, optional CXO users). Disabled when form is disabled." },
+            { "tag": "FORM", "text": "Select Technician Group Access Level (multi, mandatory-selection). Disabled when form is disabled." },
+            { "tag": "FORM", "text": "Toggle Enable Query switch (id enable-query, MSwitch) — when ON, hides the date filter / qualification / chart and reveals the SQL query editor. Disabled when editing." },
+            { "tag": "FORM", "text": "Select Date Filter (id date-filer-picker, required, dropdown) — options come from supportedData.dateFilters. Visible only when Enable Query is OFF and support data is loaded." },
+            { "tag": "FORM", "text": "Fill Description (id description-input, textarea, 5 rows)." },
+            { "tag": "FORM", "text": "Fill Query (id query-input, required, CodeEditor with MySQL syntax) — visible only when Enable Query is ON." },
+            { "tag": "FORM", "text": "Select Visualization (id visualization-radio, MRadioGroup with icons) — Line, Bar, Column, Pie. Visible only when widget-type=widget AND Enable Query is ON." },
+            { "tag": "FORM", "text": "Build Conditions (qualification list) — visible when Enable Query OFF and support data loaded. Module name auto-mapped to ASSET for asset sub-types. Includes asset-qualification-with-filter and automation-status filtering." },
+            { "tag": "FORM", "text": "Build Co-Related Filter (CoRelationFilter from reports module) — visible only when widget-type=widget and module is Patch/Vuln, or CMDB/Asset variants whose system name is server/desktop/laptop/computer/software." },
+            { "tag": "FORM", "text": "Build Chart Detail (ChartDetail from reports module — X axis, Y axis function, Y axis column, visualization, sort order, top value, exclude zero count, value drawers) — visible only when widget-type=widget, Enable Query OFF, support data loaded." },
+            { "tag": "FORM", "text": "Add Highlights (kpi-only) — MultipleFormItems with default-data {color, thresholdValue:0, label:''}. Each row has a ColorPicker, threshold value (number, min_value:0|required), label (short_text). Add via 'Add Highlight' link with plus-circle icon; remove with trash icon. Default color depends on theme (dark = #ffffff, light = #364658). When disabled, the Add link is shown disabled and items lock." },
+            { "tag": "FORM", "text": "Reactive resets — switching Module/AssetType/CIType/VulnType/PatchType/RemoteDeploymentType/ServiceCatalog clears qualifications, chart axes, sort, top, visualization (resets to 'line') AND triggers getSupportData for the new combination." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shared-shortcut-form",
+      "title": "ShortcutForm",
+      "icon": "&#128221;",
+      "group": "shared-forms",
+      "route": "Inline drawer in selectors and tile edit",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "FORM", "text": "Fill Name (id name-input, auto-focus, required)." },
+            { "tag": "FORM", "text": "Select Module (id module-picker, required, FlotoModuleSelector with confirm). Disabled when editing." },
+            { "tag": "FORM", "text": "Select Technician Access Level (multi, mandatory-selection, additional CXO users)." },
+            { "tag": "FORM", "text": "Select Technician Group Access Level (multi, mandatory-selection)." },
+            { "tag": "FORM", "text": "Fill Description (textarea, 5 rows)." },
+            { "tag": "FORM", "text": "Fill Query (id query-input, required, CodeEditor MySQL mode). All shortcuts are query-based (enableCustomQuery: true by default)." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "patterns",
+      "title": "Cross-cutting Patterns",
+      "icon": "&#128279;",
+      "group": "patterns",
+      "route": "Across the module",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "PAGE LOAD", "text": "The viewer page mounts ScrollableExport so any dashboard view can be rasterised to image client-side via convertToImage(scrollContainer, dashboard.name)." },
+            { "tag": "PAGE LOAD", "text": "The Download popover offers two formats — Image (client-side DOM-to-image) and PDF (server-side via attachmentFileGenerationApi('/analytics/download/dashboard/print/:id?startDate=&endDate=&attachmentPassword='))." },
+            { "tag": "MODAL", "text": "When PDF is selected, a Password Protected toggle appears; switching it ON reveals a PasswordInput (required when no global attachmentPassword preference). When global pref exists, an info text appears under the field." },
+            { "tag": "MODAL", "text": "The Export popover always uses PDF as the only format option (:options='[]' in the dashboard view defers to the export-button's PDF default). Sends to one or more email addresses via exportDashboardApi(dashboard.id, {emails, dates, password})." },
+            { "tag": "DETAIL", "text": "Auto-refresh logic — every autorefreshMin minutes, the page calls getDashboard(id) and PATCHes the user preference (so the timer survives navigation). Setting interval = 0 clears the timer." },
+            { "tag": "DETAIL", "text": "The grid layout responds to drag-end / resize-end events (not real-time) — pending layout is buffered to avoid flooding the API during interaction." },
+            { "tag": "NAV", "text": "Drill-down navigation chain — clicking a chart segment or KPI value writes its serverQualifications to localStorage under data-point-qualification, then routes to /dashboard/view/:type/:id, which the receiver reads to pre-filter the embedded module list." },
+            { "tag": "DETAIL", "text": "Time-range options computed via getDateRangeFromOption(timeType) — the chosen option is converted to absolute startDate and endDate Unix-millis on every change/auto-refresh." },
+            { "tag": "DRAWER", "text": "Privacy filter dropdown options translation: All, Predefined (__t('predefined')), Created by me, Shared with me. Used by KPI and Widget selectors and Shortcut selector." }
+          ]
+        }
+      ]
+    }
+  ],
+  "arch": [
+    {
+      "name": "Core Dashboard",
+      "icon": "&#128202;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "Dashboard (Viewer)",
+          "route": "/dashboard",
+          "icon": "&#128202;",
+          "features": 76,
+          "sections": [
+            { "name": "Page Shell, Permissions & Loading", "count": 8, "tags": "NAV:3, PAGE LOAD:5" },
+            { "name": "Header & Top Toolbar", "count": 10, "tags": "HEADER:10" },
+            { "name": "Inline Time Filter", "count": 6, "tags": "TOOLBAR:6" },
+            { "name": "Inline Managed-Dashboard Editor", "count": 6, "tags": "TOOLBAR:6" },
+            { "name": "Announcements & Banners", "count": 4, "tags": "DETAIL:4" },
+            { "name": "Drag-and-Drop Grid", "count": 6, "tags": "DETAIL:6" },
+            { "name": "KPI Tile", "count": 7, "tags": "DETAIL:7" },
+            { "name": "KPI Edit Drawer", "count": 4, "tags": "DRAWER:4" },
+            { "name": "Widget Tile", "count": 10, "tags": "DETAIL:10" },
+            { "name": "Shortcut Tile", "count": 13, "tags": "DETAIL:13" },
+            { "name": "Empty / Error states", "count": 2, "tags": "PAGE LOAD:2" }
+          ]
+        },
+        {
+          "name": "Customize / Edit Dashboard",
+          "route": "/dashboard/edit/:id",
+          "icon": "&#128221;",
+          "features": 34,
+          "sections": [
+            { "name": "Page Shell & Layout", "count": 6, "tags": "PAGE LOAD:5, HEADER:1" },
+            { "name": "Top Toolbar", "count": 3, "tags": "HEADER:3" },
+            { "name": "Add Widgets Drawer", "count": 3, "tags": "DRAWER:3" },
+            { "name": "KPI Selector Tab", "count": 9, "tags": "TOOLBAR:3, HEADER:1, TABLE:1, ROW ACTION:4" },
+            { "name": "Widget Selector Tab", "count": 4, "tags": "TOOLBAR:1, HEADER:1, TABLE:1, ROW ACTION:1" },
+            { "name": "Shortcut Selector Tab", "count": 4, "tags": "TOOLBAR:1, HEADER:1, TABLE:1, ROW ACTION:1" },
+            { "name": "Grid (edit mode)", "count": 5, "tags": "DETAIL:5" }
+          ]
+        },
+        {
+          "name": "Manage Dashboards",
+          "route": "/dashboard/managedashboard",
+          "icon": "&#128203;",
+          "features": 12,
+          "sections": [
+            { "name": "(flat)", "count": 12, "tags": "PAGE LOAD:1, HEADER:1, TOOLBAR:1, TABLE:3, ROW ACTION:5, DRAWER:1" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Drill-down Viewers",
+      "icon": "&#128270;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "KPI / Widget Drill-down",
+          "route": "/dashboard/view/:type/:id",
+          "icon": "&#128270;",
+          "features": 5,
+          "sections": [
+            { "name": "(flat)", "count": 5, "tags": "PAGE LOAD:3, DETAIL:2" }
+          ]
+        },
+        {
+          "name": "Custom Shortcut Viewer",
+          "route": "/dashboard/view-shortcut/:id",
+          "icon": "&#128270;",
+          "features": 4,
+          "sections": [
+            { "name": "(flat)", "count": 4, "tags": "PAGE LOAD:1, HEADER:2, TABLE:1" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Announcements",
+      "icon": "&#128227;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "All Announcements",
+          "route": "/dashboard/announcements",
+          "icon": "&#128227;",
+          "features": 3,
+          "sections": [
+            { "name": "(flat)", "count": 3, "tags": "PAGE LOAD:1, NAV:1, DETAIL:1" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Drawers & Cross-cutting Forms",
+      "icon": "&#128229;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "Create / Clone Dashboard Drawer & Action Menu",
+          "route": "Action menu",
+          "icon": "&#128229;",
+          "features": 11,
+          "sections": [
+            { "name": "Action Menu", "count": 4, "tags": "HEADER:1, MODAL:3" },
+            { "name": "Create / Edit Drawer", "count": 7, "tags": "DRAWER:1, FORM:6" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shared Forms",
+      "icon": "&#128221;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "WidgetForm (KPI + Widget)",
+          "route": "Inline drawers",
+          "icon": "&#128221;",
+          "features": 20,
+          "sections": [
+            { "name": "(flat)", "count": 20, "tags": "FORM:20" }
+          ]
+        },
+        {
+          "name": "ShortcutForm",
+          "route": "Inline drawers",
+          "icon": "&#128221;",
+          "features": 6,
+          "sections": [
+            { "name": "(flat)", "count": 6, "tags": "FORM:6" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cross-cutting Patterns",
+      "icon": "&#128279;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "Cross-cutting Patterns",
+          "route": "Across the module",
+          "icon": "&#128279;",
+          "features": 9,
+          "sections": [
+            { "name": "(flat)", "count": 9, "tags": "PAGE LOAD:2, MODAL:2, DETAIL:3, NAV:1, DRAWER:1" }
+          ]
+        }
+      ]
+    }
+  ],
+  "tests": [
+    { "id": "S1", "name": "Navigate to /dashboard → first managed dashboard loads", "steps": "Open /dashboard", "expected": "First non-disabled dashboard renders", "priority": "P0", "auto": "Auto" },
+    { "id": "S2", "name": "Switch dashboard via DashboardSearchSelector → grid swaps", "steps": "Pick another", "expected": "Grid swaps", "priority": "P0", "auto": "Auto" },
+    { "id": "S3", "name": "Click Filter → time-filter row expands", "steps": "Click funnel", "expected": "Row expands", "priority": "P0", "auto": "Auto" },
+    { "id": "S4", "name": "Apply Today filter → tiles refetch with today's range", "steps": "Today + Apply", "expected": "Tiles refetch", "priority": "P0", "auto": "Auto" },
+    { "id": "S5", "name": "Click Refresh → all tiles re-key and refetch", "steps": "Click sync", "expected": "All tiles refresh", "priority": "P0", "auto": "Auto" },
+    { "id": "S6", "name": "Click Customize → /dashboard/edit/:id loads edit mode", "steps": "Click Customize", "expected": "Edit mode loads", "priority": "P0", "auto": "Auto" },
+    { "id": "S7", "name": "Add Widgets drawer → KPI tab → select 2 KPIs → Add to Dashboard", "steps": "Add 2 KPIs", "expected": "KPIs added to grid", "priority": "P0", "auto": "Auto" },
+    { "id": "S8", "name": "Drag a tile → layout persists", "steps": "Drag + drop", "expected": "PATCH succeeds; layout sticks on reload", "priority": "P0", "auto": "Manual" },
+    { "id": "S9", "name": "Resize a widget tile → layout persists", "steps": "Resize + release", "expected": "PATCH succeeds", "priority": "P0", "auto": "Manual" },
+    { "id": "S10", "name": "Remove a tile via trash → confirm → tile removed", "steps": "Trash + confirm", "expected": "Tile removed", "priority": "P0", "auto": "Auto" },
+    { "id": "S11", "name": "Click Edit on KPI → drawer opens with WidgetForm", "steps": "Click pencil", "expected": "Drawer opens", "priority": "P0", "auto": "Auto" },
+    { "id": "S12", "name": "Update KPI in drawer → tile refetches", "steps": "Update", "expected": "Tile refetches", "priority": "P0", "auto": "Auto" },
+    { "id": "S13", "name": "Action menu → Create Dashboard → submit → /edit loads", "steps": "Create new", "expected": "Edit loads", "priority": "P0", "auto": "Auto" },
+    { "id": "S14", "name": "Action menu → Clone → /edit loads with cloned data", "steps": "Click Clone", "expected": "Edit loads cloned", "priority": "P0", "auto": "Auto" },
+    { "id": "S15", "name": "Manage Dashboard → delete a dashboard → row removed", "steps": "Trash + confirm", "expected": "Row removed", "priority": "P0", "auto": "Auto" },
+    { "id": "S16", "name": "Manage Dashboard → toggle Enabled → list reorders next refresh", "steps": "Toggle", "expected": "PATCH succeeds", "priority": "P0", "auto": "Auto" },
+    { "id": "S17", "name": "Click Download → Image → file saves", "steps": "Image download", "expected": "Image saved", "priority": "P0", "auto": "Semi" },
+    { "id": "S18", "name": "Click Download → PDF → file saves", "steps": "PDF download", "expected": "PDF saved", "priority": "P0", "auto": "Semi" },
+    { "id": "S19", "name": "Click Export → email submit → toast", "steps": "Export to email", "expected": "Toast 'will be sent'", "priority": "P0", "auto": "Semi" },
+    { "id": "S20", "name": "Click KPI value → drill-down to module list with filter", "steps": "Click KPI", "expected": "Drill-down list with pre-filter", "priority": "P0", "auto": "Auto" },
+
+    { "id": "1.1", "name": "Public route with login redirect", "steps": "Logout, open /dashboard", "expected": "Redirects to /auth/login", "priority": "P0", "auto": "Auto" },
+    { "id": "1.2", "name": "Public route with mid query param skips login", "steps": "Logout, open /dashboard?mid=abc", "expected": "Page loads", "priority": "P1", "auto": "Auto" },
+    { "id": "1.3", "name": "CXO with Dashboard Viewer role can view", "steps": "Login as CXO with role", "expected": "Page loads", "priority": "P1", "auto": "Auto" },
+    { "id": "1.4", "name": "CXO with only Report Viewer redirects to /reports", "steps": "Login as CXO Report Viewer only", "expected": "window.location.href = /reports", "priority": "P1", "auto": "Manual" },
+    { "id": "1.5", "name": "First-load picks defaultSearchId(DASHBOARD)", "steps": "Login fresh", "expected": "Default loads", "priority": "P0", "auto": "Auto" },
+    { "id": "1.6", "name": "First-load filters disabled dashboards", "steps": "Have disabled dashboards", "expected": "Disabled excluded", "priority": "P1", "auto": "Auto" },
+    { "id": "1.7", "name": "If no dashboards, NoData shows", "steps": "Delete all", "expected": "FlotoNoData + Create + Manage", "priority": "P1", "auto": "Auto" },
+    { "id": "1.8", "name": "NoData buttons hidden for CXO", "steps": "CXO no dashboards", "expected": "Buttons hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "1.9", "name": "Dashboard merges user prefs", "steps": "Set prefs", "expected": "Filter row reflects prefs", "priority": "P1", "auto": "Auto" },
+    { "id": "1.10", "name": "Non-editable + no manage perm redirects to viewer", "steps": "Open /edit", "expected": "Redirects", "priority": "P1", "auto": "Auto" },
+    { "id": "1.11", "name": "?_setup customize=true triggers redirect to edit", "steps": "Open with payload", "expected": "Redirects to edit", "priority": "P2", "auto": "Auto" },
+    { "id": "1.12", "name": "Dashboard load failure shows reload", "steps": "Mock 500", "expected": "FlotoLoadError + Reload", "priority": "P1", "auto": "Auto" },
+    { "id": "1.13", "name": "Page title defaults to 'Dashboard'", "steps": "View", "expected": "Title shown", "priority": "P2", "auto": "Auto" },
+    { "id": "1.14", "name": "DashboardSearchSelector switches dashboard", "steps": "Pick", "expected": "Grid swaps", "priority": "P0", "auto": "Auto" },
+    { "id": "1.15", "name": "Date range shown", "steps": "Inspect", "expected": "Formatted range", "priority": "P3", "auto": "Auto" },
+    { "id": "1.16", "name": "Filter button toggles", "steps": "Click", "expected": "Row expands/collapses", "priority": "P0", "auto": "Auto" },
+    { "id": "1.17", "name": "Refresh re-keys grid", "steps": "Click", "expected": "All tiles refetch", "priority": "P0", "auto": "Auto" },
+    { "id": "1.18", "name": "Customize hidden without customDashboard license", "steps": "Remove license", "expected": "Hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "1.19", "name": "Customize hidden when canEdit=false", "steps": "Restricted", "expected": "Hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "1.20", "name": "Manage Dashboard hidden for CXO", "steps": "CXO", "expected": "Hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "1.21", "name": "Download popover", "steps": "Click", "expected": "Popover with Image/PDF", "priority": "P0", "auto": "Auto" },
+    { "id": "1.22", "name": "Export popover", "steps": "Click", "expected": "Popover with email tag picker", "priority": "P0", "auto": "Auto" },
+    { "id": "1.23", "name": "Action menu Create + Clone visible", "steps": "Open", "expected": "Both visible", "priority": "P0", "auto": "Auto" },
+    { "id": "1.24", "name": "Action menu hidden without dashboard.manage", "steps": "Restricted", "expected": "Hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "1.25", "name": "Time Filter dropdown options", "steps": "Open", "expected": "7 options", "priority": "P1", "auto": "Auto" },
+    { "id": "1.26", "name": "Auto Refresh dropdown options", "steps": "Open", "expected": "None + 5/10/15/20/30", "priority": "P1", "auto": "Auto" },
+    { "id": "1.27", "name": "Custom Start Date required", "steps": "Submit blank", "expected": "Error", "priority": "P1", "auto": "Auto" },
+    { "id": "1.28", "name": "Custom End Date required", "steps": "Submit blank", "expected": "Error", "priority": "P1", "auto": "Auto" },
+    { "id": "1.29", "name": "Start max_date=End", "steps": "Start > End", "expected": "Rejected", "priority": "P2", "auto": "Auto" },
+    { "id": "1.30", "name": "End min_date=Start", "steps": "End < Start", "expected": "Rejected", "priority": "P2", "auto": "Auto" },
+    { "id": "1.31", "name": "Apply persists pref", "steps": "Apply Today", "expected": "PATCH preference", "priority": "P1", "auto": "Auto" },
+    { "id": "1.32", "name": "Apply auto-closes filter row", "steps": "Apply", "expected": "Row collapses", "priority": "P2", "auto": "Auto" },
+    { "id": "1.33", "name": "Auto-refresh interval works", "steps": "Set 5 min, wait", "expected": "Refreshes", "priority": "P1", "auto": "Manual" },
+    { "id": "1.34", "name": "Auto-refresh None clears timer", "steps": "5 → None", "expected": "Stops", "priority": "P2", "auto": "Manual" },
+    { "id": "1.35", "name": "Inline editor visible by default with customDashboard", "steps": "Login admin", "expected": "Picker visible", "priority": "P2", "auto": "Auto" },
+    { "id": "1.36", "name": "Dashboard Name required + short_text", "steps": "Empty + Update", "expected": "Error", "priority": "P1", "auto": "Auto" },
+    { "id": "1.37", "name": "Access Level required nonzero", "steps": "Empty", "expected": "Error", "priority": "P1", "auto": "Auto" },
+    { "id": "1.38", "name": "Restricted reveals group + tech pickers", "steps": "Switch", "expected": "Both visible", "priority": "P1", "auto": "Auto" },
+    { "id": "1.39", "name": "Update disabled when canEdit=false", "steps": "View shared", "expected": "Disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "1.40", "name": "Update emits update + persists", "steps": "Edit + Update", "expected": "Toast + GET refreshes", "priority": "P1", "auto": "Auto" },
+    { "id": "1.41", "name": "Tenant announcement banner red error", "steps": "Add tenant ann.", "expected": "Red banner with bullhorn", "priority": "P1", "auto": "Auto" },
+    { "id": "1.42", "name": "License expiry warning during trial", "steps": "Set trial expiring", "expected": "Yellow banner", "priority": "P1", "auto": "Manual" },
+    { "id": "1.43", "name": "License banner closable for session", "steps": "Close, refresh", "expected": "Returns next session", "priority": "P2", "auto": "Auto" },
+    { "id": "1.44", "name": "Self-service security banner closable", "steps": "Close", "expected": "updateUserProfileApi called", "priority": "P2", "auto": "Semi" },
+    { "id": "1.45", "name": "Announcement banner shows up to 10", "steps": "12 announcements", "expected": "10 + View all", "priority": "P2", "auto": "Auto" },
+    { "id": "1.46", "name": "View all link → /dashboard/announcements", "steps": "Click", "expected": "Navigates", "priority": "P1", "auto": "Auto" },
+
+    { "id": "2.1", "name": "KPI value renders large with name below", "steps": "Inspect", "expected": "h1 + h5", "priority": "P0", "auto": "Auto" },
+    { "id": "2.2", "name": "Color threshold first matched applied", "steps": "Configure 3", "expected": "Match color", "priority": "P1", "auto": "Auto" },
+    { "id": "2.3", "name": "Tooltip label shows below value", "steps": "Threshold has label", "expected": "Label visible", "priority": "P2", "auto": "Auto" },
+    { "id": "2.4", "name": "KPI click drills down", "steps": "Click value", "expected": "localStorage + navigate", "priority": "P0", "auto": "Auto" },
+    { "id": "2.5", "name": "CXO cannot drill down", "steps": "CXO click", "expected": "No nav", "priority": "P1", "auto": "Auto" },
+    { "id": "2.6", "name": "KPI without serverQualifications no drill", "steps": "Inspect", "expected": "Click does nothing", "priority": "P2", "auto": "Auto" },
+    { "id": "2.7", "name": "Refresh icon refetches preview", "steps": "Click", "expected": "Spinner shows", "priority": "P1", "auto": "Auto" },
+    { "id": "2.8", "name": "Info icon hidden when description empty", "steps": "Empty desc", "expected": "Icon hidden", "priority": "P3", "auto": "Auto" },
+    { "id": "2.9", "name": "Edit icon shown when canEdit + manage", "steps": "Standard", "expected": "Pencil", "priority": "P1", "auto": "Auto" },
+    { "id": "2.10", "name": "View icon (eye) when read-only", "steps": "canEdit=false", "expected": "Eye", "priority": "P1", "auto": "Auto" },
+    { "id": "2.11", "name": "Remove icon hidden in disabled view", "steps": "View mode", "expected": "No trash", "priority": "P1", "auto": "Auto" },
+    { "id": "2.12", "name": "Remove confirms + emits", "steps": "Confirm", "expected": "Tile removed", "priority": "P0", "auto": "Auto" },
+    { "id": "2.13", "name": "KPI 403 hides View icon", "steps": "Mock 403", "expected": "Hidden", "priority": "P2", "auto": "Auto" },
+    { "id": "2.14", "name": "KPI 404 shows error with userMessage", "steps": "Mock 404", "expected": "Message shown", "priority": "P2", "auto": "Manual" },
+    { "id": "2.15", "name": "KPI value=0 still rendered", "steps": "0 value", "expected": "h1 shows 0", "priority": "P2", "auto": "Auto" },
+    { "id": "2.16", "name": "Edit drawer 60% wide opens", "steps": "Click pencil", "expected": "Drawer opens", "priority": "P0", "auto": "Auto" },
+    { "id": "2.17", "name": "Drawer header changes by perm", "steps": "View mode", "expected": "View KPI", "priority": "P2", "auto": "Auto" },
+    { "id": "2.18", "name": "Update button hidden when read-only", "steps": "View mode", "expected": "Only Close", "priority": "P1", "auto": "Auto" },
+    { "id": "2.19", "name": "Update calls updateKpiApi + refetches", "steps": "Update", "expected": "Tile refetches", "priority": "P0", "auto": "Auto" },
+    { "id": "2.20", "name": "Cancel/Close toggles label by perm", "steps": "Inspect", "expected": "Cancel vs Close", "priority": "P3", "auto": "Auto" },
+    { "id": "2.21", "name": "Chart renders for line/bar/column/pie", "steps": "Inspect each", "expected": "Renders", "priority": "P0", "auto": "Manual" },
+    { "id": "2.22", "name": "Vertical-bar uses vertical=true", "steps": "vertical_bar widget", "expected": "Axes flipped", "priority": "P2", "auto": "Manual" },
+    { "id": "2.23", "name": "'Building Chart...' placeholder", "steps": "Empty series", "expected": "Placeholder visible", "priority": "P3", "auto": "Manual" },
+    { "id": "2.24", "name": "noData renders FlotoNoData small", "steps": "noData=true", "expected": "Shown", "priority": "P2", "auto": "Auto" },
+    { "id": "2.25", "name": "Click data point navigates with label", "steps": "Click bar/slice", "expected": "Pushes with label", "priority": "P1", "auto": "Manual" },
+    { "id": "2.26", "name": "CXO cannot click data point", "steps": "CXO", "expected": "Click disabled", "priority": "P1", "auto": "Manual" },
+    { "id": "2.27", "name": "Download XLS for widget", "steps": "Click XLS", "expected": "downloadWidgetApi called", "priority": "P1", "auto": "Semi" },
+    { "id": "2.28", "name": "Widget refresh refetches", "steps": "Sync", "expected": "Re-render", "priority": "P1", "auto": "Auto" },
+    { "id": "2.29", "name": "Widget edit drawer 60% wide", "steps": "Pencil", "expected": "Opens", "priority": "P0", "auto": "Auto" },
+    { "id": "2.30", "name": "Widget remove confirms", "steps": "Trash + confirm", "expected": "Removed", "priority": "P0", "auto": "Auto" },
+    { "id": "2.31", "name": "Widget 403 hides View", "steps": "Mock 403", "expected": "Hidden", "priority": "P2", "auto": "Auto" },
+    { "id": "2.32", "name": "viewWidgetData only when disabled", "steps": "Edit mode", "expected": "Click does nothing", "priority": "P2", "auto": "Auto" },
+    { "id": "2.33", "name": "viewWidgetData stores qualifications + navigates", "steps": "View mode", "expected": "Navigates", "priority": "P1", "auto": "Auto" },
+    { "id": "2.34", "name": "Shortcut name + View All link", "steps": "Inspect", "expected": "Both shown", "priority": "P1", "auto": "Auto" },
+    { "id": "2.35", "name": "View All for tasks → /my-tasks", "steps": "Task shortcut", "expected": "Correct", "priority": "P1", "auto": "Auto" },
+    { "id": "2.36", "name": "View All for requests → /ticket", "steps": "Request shortcut", "expected": "Correct + qual", "priority": "P1", "auto": "Auto" },
+    { "id": "2.37", "name": "View All for approvals → /my-approval", "steps": "Approval shortcut", "expected": "Correct", "priority": "P1", "auto": "Auto" },
+    { "id": "2.38", "name": "View All for online_technician → /user-sessions", "steps": "Online tech", "expected": "Correct", "priority": "P1", "auto": "Auto" },
+    { "id": "2.39", "name": "View All for custom shortcut → generic viewer", "steps": "Custom", "expected": "Generic route", "priority": "P1", "auto": "Auto" },
+    { "id": "2.40", "name": "Approval columns", "steps": "Approval shortcut", "expected": "4 cols", "priority": "P2", "auto": "Auto" },
+    { "id": "2.41", "name": "Request columns", "steps": "Request shortcut", "expected": "4 cols", "priority": "P2", "auto": "Auto" },
+    { "id": "2.42", "name": "Task columns", "steps": "Task shortcut", "expected": "4 cols", "priority": "P2", "auto": "Auto" },
+    { "id": "2.43", "name": "Online technician columns", "steps": "Online tech shortcut", "expected": "3 cols", "priority": "P2", "auto": "Auto" },
+    { "id": "2.44", "name": "Custom shortcut columns inferred", "steps": "Custom", "expected": "Keys as cols", "priority": "P2", "auto": "Auto" },
+    { "id": "2.45", "name": "Approval Requester Name new tab", "steps": "Click name", "expected": "New tab", "priority": "P2", "auto": "Manual" },
+    { "id": "2.46", "name": "Request Subject new tab", "steps": "Click subject", "expected": "New tab", "priority": "P2", "auto": "Manual" },
+    { "id": "2.47", "name": "Request Requester drawer", "steps": "Click", "expected": "Drawer opens", "priority": "P2", "auto": "Auto" },
+    { "id": "2.48", "name": "Status disabled FlotoStatusPicker", "steps": "Inspect", "expected": "Disabled", "priority": "P2", "auto": "Auto" },
+    { "id": "2.49", "name": "Priority disabled FlotoPriorityPicker", "steps": "Inspect", "expected": "Disabled", "priority": "P2", "auto": "Auto" },
+    { "id": "2.50", "name": "Task subject opens FlotoTaskDrawer", "steps": "Click", "expected": "Drawer", "priority": "P2", "auto": "Auto" },
+    { "id": "2.51", "name": "Task reference link new tab", "steps": "Click ref", "expected": "New tab", "priority": "P2", "auto": "Manual" },
+    { "id": "2.52", "name": "Online tech User drawer", "steps": "Click", "expected": "Drawer", "priority": "P2", "auto": "Auto" },
+    { "id": "2.53", "name": "Online tech empty Email/Logon → '---'", "steps": "Empty", "expected": "---", "priority": "P3", "auto": "Auto" },
+    { "id": "2.54", "name": "Empty shortcut FlotoNoData", "steps": "Empty", "expected": "No data", "priority": "P2", "auto": "Auto" },
+    { "id": "2.55", "name": "Loading shows table skeleton", "steps": "Slow load", "expected": "Skeleton", "priority": "P3", "auto": "Auto" },
+
+    { "id": "3.1", "name": "Loading shows form skeleton", "steps": "Open", "expected": "Skeleton", "priority": "P2", "auto": "Auto" },
+    { "id": "3.2", "name": "Invalid id redirects to /dashboard", "steps": "/edit/9999", "expected": "Redirects", "priority": "P1", "auto": "Auto" },
+    { "id": "3.3", "name": "Without customDashboard license redirects to /404", "steps": "Remove license", "expected": "404", "priority": "P0", "auto": "Auto" },
+    { "id": "3.4", "name": "Title 'Edit <name>'", "steps": "Open edit", "expected": "Correct title", "priority": "P2", "auto": "Auto" },
+    { "id": "3.5", "name": "Title shows just name when ?clone=true", "steps": "Clone", "expected": "Title=name", "priority": "P2", "auto": "Auto" },
+    { "id": "3.6", "name": "Back link returns to /dashboard preserving state", "steps": "Back", "expected": "Returns", "priority": "P1", "auto": "Auto" },
+    { "id": "3.7", "name": "?showManagedDashboard=true uses managed APIs", "steps": "Open", "expected": "Managed APIs", "priority": "P1", "auto": "Auto" },
+    { "id": "3.8", "name": "?_setup type=widget auto-opens drawer", "steps": "Open with payload", "expected": "Drawer opens", "priority": "P2", "auto": "Auto" },
+    { "id": "3.9", "name": "Add Widgets opens drawer", "steps": "Click", "expected": "60% drawer", "priority": "P0", "auto": "Auto" },
+    { "id": "3.10", "name": "Drawer tab order KPI/Widget/Shortcut", "steps": "Open", "expected": "Correct order", "priority": "P2", "auto": "Auto" },
+    { "id": "3.11", "name": "Drawer tab change clears selection", "steps": "Switch tabs", "expected": "Cleared", "priority": "P1", "auto": "Auto" },
+    { "id": "3.12", "name": "Add to Dashboard disabled when no items", "steps": "Open", "expected": "Disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "3.13", "name": "Adding KPIs batches 4 per row 1×1", "steps": "Add 5", "expected": "4 in row1, 1 in row2", "priority": "P1", "auto": "Manual" },
+    { "id": "3.14", "name": "Adding widgets batches 2 per row 3×3", "steps": "Add 4", "expected": "2 per row", "priority": "P1", "auto": "Manual" },
+    { "id": "3.15", "name": "New tiles append below existing", "steps": "Existing y=2", "expected": "New y=3+", "priority": "P2", "auto": "Manual" },
+    { "id": "3.16", "name": "Drag tile updates layout on drop", "steps": "Drag + drop", "expected": "PATCHed", "priority": "P0", "auto": "Manual" },
+    { "id": "3.17", "name": "Resize tile updates layout on release", "steps": "Resize + release", "expected": "PATCHed", "priority": "P0", "auto": "Manual" },
+    { "id": "3.18", "name": "KPI cannot be resized", "steps": "Try resize KPI", "expected": "No handle", "priority": "P2", "auto": "Manual" },
+    { "id": "3.19", "name": "Widget enforces minH=2/minW=2", "steps": "Smaller", "expected": "Blocked", "priority": "P2", "auto": "Manual" },
+    { "id": "3.20", "name": "Trash icon removes after confirm", "steps": "Confirm", "expected": "Removed", "priority": "P0", "auto": "Auto" },
+    { "id": "3.21", "name": "Different id navigates to new edit URL", "steps": "Mock new id", "expected": "/edit/:newId", "priority": "P2", "auto": "Manual" },
+    { "id": "3.22", "name": "Auto-refresh PATCHes preference", "steps": "5 min, wait", "expected": "PATCH preference", "priority": "P2", "auto": "Manual" },
+    { "id": "3.23", "name": "onBeforeUnmount clears timer", "steps": "Navigate away", "expected": "No more refresh", "priority": "P2", "auto": "Manual" },
+
+    { "id": "4.1", "name": "KPI search filter on Enter", "steps": "Type + Enter", "expected": "Filters", "priority": "P1", "auto": "Auto" },
+    { "id": "4.2", "name": "Module selector all", "steps": "Pick all", "expected": "Mixed", "priority": "P1", "auto": "Auto" },
+    { "id": "4.3", "name": "Module selector Request only", "steps": "Filter", "expected": "Only Request", "priority": "P1", "auto": "Auto" },
+    { "id": "4.4", "name": "Privacy filter Created by me", "steps": "Filter", "expected": "Own only", "priority": "P1", "auto": "Auto" },
+    { "id": "4.5", "name": "Privacy filter Predefined", "steps": "Filter", "expected": "Oob only", "priority": "P1", "auto": "Auto" },
+    { "id": "4.6", "name": "Already-on-dashboard KPIs disabled", "steps": "Inspect", "expected": "Checkbox disabled", "priority": "P2", "auto": "Auto" },
+    { "id": "4.7", "name": "Create KPI inserts at top", "steps": "Click Create", "expected": "Top row blank", "priority": "P1", "auto": "Auto" },
+    { "id": "4.8", "name": "Duplicate KPI prefills with Copy of name", "steps": "Click copy", "expected": "Prefilled", "priority": "P1", "auto": "Auto" },
+    { "id": "4.9", "name": "Edit KPI opens form 55%", "steps": "Click pencil", "expected": "Form opens", "priority": "P1", "auto": "Auto" },
+    { "id": "4.10", "name": "Delete KPI confirm + remove", "steps": "Trash + confirm", "expected": "Removed", "priority": "P1", "auto": "Auto" },
+    { "id": "4.11", "name": "Trash invisible when canDelete=false", "steps": "Inspect", "expected": "Hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "4.12", "name": "Widget selector same toolbar as KPI", "steps": "Inspect", "expected": "Same", "priority": "P2", "auto": "Auto" },
+    { "id": "4.13", "name": "Default widget moduleName by license", "steps": "Asset-only license", "expected": "ASSET", "priority": "P2", "auto": "Auto" },
+    { "id": "4.14", "name": "Widget same row actions as KPI", "steps": "Inspect", "expected": "Same", "priority": "P1", "auto": "Auto" },
+    { "id": "4.15", "name": "Selecting widgets emits change", "steps": "Pick", "expected": "selection-change fired", "priority": "P1", "auto": "Auto" },
+    { "id": "4.16", "name": "Shortcut selector no module selector", "steps": "Open", "expected": "Only search + privacy", "priority": "P2", "auto": "Auto" },
+    { "id": "4.17", "name": "Default shortcut enableCustomQuery=true", "steps": "Inspect new", "expected": "Toggle ON", "priority": "P1", "auto": "Auto" },
+    { "id": "4.18", "name": "Shortcut row actions hidden when canDelete=false", "steps": "Inspect", "expected": "All hidden", "priority": "P1", "auto": "Auto" },
+
+    { "id": "5.1", "name": "Page loads with header + back link", "steps": "Open", "expected": "Header present", "priority": "P0", "auto": "Auto" },
+    { "id": "5.2", "name": "Search refreshes on every keystroke", "steps": "Type", "expected": "Refreshes", "priority": "P1", "auto": "Auto" },
+    { "id": "5.3", "name": "Columns Name/Group/User/Enabled/Action", "steps": "Inspect", "expected": "All present", "priority": "P1", "auto": "Auto" },
+    { "id": "5.4", "name": "Group column joined names or '---'", "steps": "2 groups", "expected": "G1, G2", "priority": "P2", "auto": "Auto" },
+    { "id": "5.5", "name": "User column 0 users → '---'", "steps": "0 users", "expected": "---", "priority": "P3", "auto": "Auto" },
+    { "id": "5.6", "name": "Enabled toggle inline-PATCHes", "steps": "Toggle", "expected": "PATCH", "priority": "P1", "auto": "Auto" },
+    { "id": "5.7", "name": "Toggle disabled without license", "steps": "Remove license", "expected": "Disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "5.8", "name": "Drag-reorder persists via bulkUpdate", "steps": "Drag", "expected": "objOrder updated", "priority": "P1", "auto": "Manual" },
+    { "id": "5.9", "name": "Drag handle hidden when search active", "steps": "Search", "expected": "Hidden", "priority": "P2", "auto": "Auto" },
+    { "id": "5.10", "name": "Schedule icon opens 50% drawer", "steps": "Click", "expected": "Opens", "priority": "P0", "auto": "Auto" },
+    { "id": "5.11", "name": "Schedule CRUD via ScheduleContainer", "steps": "CRUD", "expected": "Persists", "priority": "P1", "auto": "Auto" },
+    { "id": "5.12", "name": "Duplicate copies + navigates with showManagedDashboard", "steps": "Click copy", "expected": "Navigate", "priority": "P1", "auto": "Auto" },
+    { "id": "5.13", "name": "History opens AdminAuditDrawer", "steps": "Click", "expected": "Audit shown", "priority": "P1", "auto": "Auto" },
+    { "id": "5.14", "name": "History excludes ipAddress column", "steps": "Inspect", "expected": "No ipAddress", "priority": "P2", "auto": "Auto" },
+    { "id": "5.15", "name": "Edit if canEdit navigates to edit", "steps": "canEdit=true", "expected": "Navigate", "priority": "P1", "auto": "Auto" },
+    { "id": "5.16", "name": "Edit if super-admin AND canEdit=false opens drawer", "steps": "Super admin", "expected": "Drawer opens", "priority": "P1", "auto": "Auto" },
+    { "id": "5.17", "name": "Delete visible only when canDelete=true", "steps": "Predefined", "expected": "Hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "5.18", "name": "Delete confirm uses 'remove'", "steps": "Confirm", "expected": "Correct text", "priority": "P2", "auto": "Auto" },
+
+    { "id": "6.1", "name": "Reads localStorage data-point-qualification", "steps": "Click KPI", "expected": "Read + applied", "priority": "P1", "auto": "Auto" },
+    { "id": "6.2", "name": "Module list renders correct component", "steps": "Each module", "expected": "Right list", "priority": "P1", "auto": "Auto" },
+    { "id": "6.3", "name": "Request/SC/Problem/Change/Release wrapped in FormRulesProvider", "steps": "Inspect", "expected": "Provider present", "priority": "P2", "auto": "Auto" },
+    { "id": "6.4", "name": "Patch + Agent → ComputerList with PATCH_COMPUTERS", "steps": "Inspect", "expected": "Right module", "priority": "P2", "auto": "Auto" },
+    { "id": "6.5", "name": "Vuln cve_view → VulnerabilityList; vuln_endpoint_scope_view → VulnEndpointScopeList", "steps": "Inspect", "expected": "Correct", "priority": "P2", "auto": "Auto" },
+    { "id": "6.6", "name": "404 from getKpiApi → /404", "steps": "Mock 404", "expected": "Replaced", "priority": "P1", "auto": "Auto" },
+    { "id": "6.7", "name": "Search title combines name + label", "steps": "label=Open", "expected": "Name : Open", "priority": "P2", "auto": "Auto" },
+    { "id": "6.8", "name": "Other errors render FlotoLoadError", "steps": "Mock 500", "expected": "Reload", "priority": "P2", "auto": "Auto" },
+    { "id": "6.9", "name": "useInitKpiWidgetModule failure logged but doesn't block", "steps": "Mock", "expected": "Lists still renders", "priority": "P3", "auto": "Manual" },
+    { "id": "6.10", "name": "Custom shortcut viewer loads name", "steps": "Open", "expected": "Title", "priority": "P1", "auto": "Auto" },
+    { "id": "6.11", "name": "Refresh refetches", "steps": "Click", "expected": "Refresh", "priority": "P1", "auto": "Auto" },
+    { "id": "6.12", "name": "Columns inferred from first row", "steps": "Custom", "expected": "Dynamic cols", "priority": "P2", "auto": "Auto" },
+    { "id": "6.13", "name": "Items missing id get generated id", "steps": "Empty id", "expected": "All have id", "priority": "P3", "auto": "Auto" },
+    { "id": "6.14", "name": "startDate/endDate query passed to API", "steps": "Open", "expected": "Params sent", "priority": "P2", "auto": "Auto" },
+
+    { "id": "7.1", "name": "AnnouncementList with show-owner", "steps": "Open", "expected": "Owner col present", "priority": "P2", "auto": "Auto" },
+    { "id": "7.2", "name": "Back link returns to /dashboard", "steps": "Click", "expected": "Returns", "priority": "P2", "auto": "Auto" },
+    { "id": "7.3", "name": "getAnnouncementForTechniciansApi called", "steps": "Inspect", "expected": "API called", "priority": "P2", "auto": "Auto" },
+
+    { "id": "8.1", "name": "Drawer opens from action menu", "steps": "Click Create", "expected": "40% drawer", "priority": "P0", "auto": "Auto" },
+    { "id": "8.2", "name": "Header switches Create/Edit by id", "steps": "Inspect", "expected": "Correct", "priority": "P3", "auto": "Auto" },
+    { "id": "8.3", "name": "Name required + short_text", "steps": "Submit", "expected": "Error", "priority": "P0", "auto": "Auto" },
+    { "id": "8.4", "name": "Name disabled when editing", "steps": "Open with id", "expected": "Disabled", "priority": "P2", "auto": "Auto" },
+    { "id": "8.5", "name": "Access Level required nonzero", "steps": "Submit blank", "expected": "Error", "priority": "P0", "auto": "Auto" },
+    { "id": "8.6", "name": "Restricted reveals group + tech pickers", "steps": "Switch", "expected": "Both visible", "priority": "P1", "auto": "Auto" },
+    { "id": "8.7", "name": "Create navigates to /edit/:newId", "steps": "Submit", "expected": "Navigates", "priority": "P0", "auto": "Auto" },
+    { "id": "8.8", "name": "Edit calls updateManagedDashboardApi + emits refresh", "steps": "Submit edit", "expected": "Toast + emit", "priority": "P1", "auto": "Auto" },
+    { "id": "8.9", "name": "Cancel closes without save", "steps": "Cancel", "expected": "No API", "priority": "P1", "auto": "Auto" },
+    { "id": "8.10", "name": "Clone navigates to new dashboard with clone=true state", "steps": "Click Clone", "expected": "/edit?clone=true", "priority": "P0", "auto": "Auto" },
+
+    { "id": "9.1", "name": "Name required + auto-focus", "steps": "Open", "expected": "Cursor in name", "priority": "P0", "auto": "Auto" },
+    { "id": "9.2", "name": "Module required + confirm dialog on switch", "steps": "Switch", "expected": "Modal", "priority": "P1", "auto": "Auto" },
+    { "id": "9.3", "name": "Module disabled when editing", "steps": "Existing", "expected": "Disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "9.4", "name": "Asset Type required nonzero", "steps": "asset_hardware", "expected": "Required + nonzero", "priority": "P0", "auto": "Auto" },
+    { "id": "9.5", "name": "CI Type required nonzero", "steps": "CMDB", "expected": "Required", "priority": "P1", "auto": "Auto" },
+    { "id": "9.6", "name": "Patch View Type no clear", "steps": "Patch", "expected": "Dropdown w/o clear", "priority": "P2", "auto": "Auto" },
+    { "id": "9.7", "name": "Vuln View Type no clear", "steps": "Vuln", "expected": "Dropdown w/o clear", "priority": "P2", "auto": "Auto" },
+    { "id": "9.8", "name": "Remote Deployment Configuration required", "steps": "Remote Deployment", "expected": "Required", "priority": "P1", "auto": "Auto" },
+    { "id": "9.9", "name": "Service Catalog picker required", "steps": "SC", "expected": "Required", "priority": "P1", "auto": "Auto" },
+    { "id": "9.10", "name": "Tech access mandatory-selection", "steps": "Add 2, remove both", "expected": "Last cannot remove", "priority": "P2", "auto": "Auto" },
+    { "id": "9.11", "name": "Group access mandatory-selection", "steps": "Same", "expected": "Same", "priority": "P2", "auto": "Auto" },
+    { "id": "9.12", "name": "Enable Query toggle hides date/qual/chart", "steps": "Toggle ON", "expected": "Hidden + query visible", "priority": "P1", "auto": "Auto" },
+    { "id": "9.13", "name": "Enable Query toggle disabled when editing", "steps": "Existing", "expected": "Disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "9.14", "name": "Date Filter required when Enable Query OFF", "steps": "Submit blank", "expected": "Error", "priority": "P1", "auto": "Auto" },
+    { "id": "9.15", "name": "Description textarea 5 rows", "steps": "Inspect", "expected": "5 rows", "priority": "P3", "auto": "Auto" },
+    { "id": "9.16", "name": "Query required + MySQL syntax", "steps": "Submit blank", "expected": "Error", "priority": "P1", "auto": "Auto" },
+    { "id": "9.17", "name": "Visualization radio for widget+query", "steps": "Inspect", "expected": "Line/Bar/Column/Pie", "priority": "P2", "auto": "Auto" },
+    { "id": "9.18", "name": "Qualification list auto-mapped for asset sub-types", "steps": "asset_hardware", "expected": "Module=asset", "priority": "P2", "auto": "Auto" },
+    { "id": "9.19", "name": "Co-Related Filter visible per rules", "steps": "Inspect", "expected": "Correct", "priority": "P2", "auto": "Auto" },
+    { "id": "9.20", "name": "Chart Detail visible only when widget + Enable Query OFF + support data", "steps": "Inspect", "expected": "Correct", "priority": "P2", "auto": "Auto" },
+    { "id": "9.21", "name": "Highlights — Add Highlight inserts row", "steps": "Click add", "expected": "Row added", "priority": "P1", "auto": "Auto" },
+    { "id": "9.22", "name": "Highlights — Color default by theme", "steps": "Dark theme", "expected": "Default = #ffffff", "priority": "P3", "auto": "Auto" },
+    { "id": "9.23", "name": "Highlights — threshold min_value:0 + required", "steps": "-1", "expected": "Rejected", "priority": "P2", "auto": "Auto" },
+    { "id": "9.24", "name": "Highlights — label short_text", "steps": "Long label", "expected": "Rejected", "priority": "P3", "auto": "Auto" },
+    { "id": "9.25", "name": "Highlights — trash removes row", "steps": "Trash", "expected": "Removed", "priority": "P1", "auto": "Auto" },
+    { "id": "9.26", "name": "Switching module resets quals + chart", "steps": "Switch", "expected": "Reset", "priority": "P1", "auto": "Auto" },
+    { "id": "9.27", "name": "Switching to PATCH defaults patchType=patch", "steps": "Patch", "expected": "patchType=patch", "priority": "P2", "auto": "Auto" },
+    { "id": "9.28", "name": "Switching to VULN defaults vulnType=cve_view", "steps": "Vuln", "expected": "vulnType=cve_view", "priority": "P2", "auto": "Auto" },
+
+    { "id": "10.1", "name": "Shortcut Name required + auto-focus", "steps": "Open", "expected": "Required", "priority": "P0", "auto": "Auto" },
+    { "id": "10.2", "name": "Module required confirm on switch", "steps": "Switch", "expected": "Modal", "priority": "P1", "auto": "Auto" },
+    { "id": "10.3", "name": "Module disabled when editing", "steps": "Existing", "expected": "Disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "10.4", "name": "Tech access mandatory-selection", "steps": "Same as widget", "expected": "Last cannot remove", "priority": "P2", "auto": "Auto" },
+    { "id": "10.5", "name": "Group access mandatory-selection", "steps": "Same", "expected": "Same", "priority": "P2", "auto": "Auto" },
+    { "id": "10.6", "name": "Description textarea 5 rows", "steps": "Inspect", "expected": "5 rows", "priority": "P3", "auto": "Auto" },
+    { "id": "10.7", "name": "Query required + MySQL syntax", "steps": "Submit blank", "expected": "Error", "priority": "P0", "auto": "Auto" },
+    { "id": "10.8", "name": "Disabled state hides editable elements", "steps": "View shared", "expected": "All disabled", "priority": "P1", "auto": "Auto" },
+
+    { "id": "11.1", "name": "Download popover opens", "steps": "Click", "expected": "Popover visible", "priority": "P0", "auto": "Auto" },
+    { "id": "11.2", "name": "Format radio Image/PDF", "steps": "Open", "expected": "2 options", "priority": "P1", "auto": "Auto" },
+    { "id": "11.3", "name": "Image download triggers convertToImage", "steps": "Pick + Download", "expected": "Client-side image", "priority": "P0", "auto": "Manual" },
+    { "id": "11.4", "name": "PDF reveals Password Protected toggle", "steps": "Pick PDF", "expected": "Toggle", "priority": "P1", "auto": "Auto" },
+    { "id": "11.5", "name": "Password required when no global pref", "steps": "Toggle ON", "expected": "Required", "priority": "P1", "auto": "Auto" },
+    { "id": "11.6", "name": "Password optional when global pref set", "steps": "Toggle ON + global", "expected": "Optional + info", "priority": "P2", "auto": "Auto" },
+    { "id": "11.7", "name": "PDF Download submit calls API", "steps": "Submit", "expected": "API called", "priority": "P0", "auto": "Semi" },
+    { "id": "11.8", "name": "Download URL contains start/end/password", "steps": "Inspect", "expected": "All params", "priority": "P1", "auto": "Auto" },
+    { "id": "11.9", "name": "Cancel closes popover", "steps": "Click", "expected": "Closed", "priority": "P2", "auto": "Auto" },
+    { "id": "11.10", "name": "Export popover with email tag picker", "steps": "Open", "expected": "TagsPicker visible", "priority": "P0", "auto": "Auto" },
+    { "id": "11.11", "name": "Export submit emails dashboard PDF", "steps": "Submit valid emails", "expected": "Toast", "priority": "P0", "auto": "Semi" },
+    { "id": "11.12", "name": "Export password rules same as Download", "steps": "Inspect", "expected": "Same", "priority": "P2", "auto": "Auto" },
+
+    { "id": "N-2.1", "name": "Dashboard name 500 chars", "steps": "Submit", "expected": "Rejected", "priority": "P1", "auto": "Auto" },
+    { "id": "N-2.2", "name": "Threshold value -1", "steps": "Submit", "expected": "Rejected", "priority": "P2", "auto": "Auto" },
+    { "id": "N-2.3", "name": "Threshold label > short_text limit", "steps": "Submit", "expected": "Rejected", "priority": "P3", "auto": "Auto" },
+    { "id": "N-2.4", "name": "Custom SQL with DROP TABLE", "steps": "Submit", "expected": "Backend rejects", "priority": "P0", "auto": "Semi" },
+    { "id": "N-2.5", "name": "Custom SQL with subquery DDL", "steps": "Submit", "expected": "Backend rejects", "priority": "P0", "auto": "Semi" },
+    { "id": "N-2.6", "name": "Date custom Start > End", "steps": "Submit", "expected": "Rejected", "priority": "P2", "auto": "Auto" },
+    { "id": "N-2.7", "name": "Schedule cron every-second", "steps": "Save", "expected": "Backend rejects", "priority": "P1", "auto": "Manual" },
+    { "id": "N-2.8", "name": "Drag during auto-refresh", "steps": "Drag", "expected": "Drop applied + refresh re-applied", "priority": "P2", "auto": "Manual" },
+    { "id": "N-2.9", "name": "Two tabs editing same dashboard", "steps": "Save A then B", "expected": "Last-writer-wins", "priority": "P2", "auto": "Manual" },
+    { "id": "N-2.10", "name": "Delete while open in another tab", "steps": "Trigger", "expected": "Tab B reload error", "priority": "P2", "auto": "Manual" },
+    { "id": "N-2.11", "name": "30+ tile dashboard", "steps": "Open", "expected": "<3s render", "priority": "P1", "auto": "Manual" },
+    { "id": "N-2.12", "name": "Widget chart 50k points", "steps": "Open", "expected": "No freeze", "priority": "P1", "auto": "Manual" },
+    { "id": "N-2.13", "name": "Shortcut returning 1000+ rows", "steps": "Open", "expected": "Pagination working", "priority": "P2", "auto": "Auto" },
+    { "id": "N-2.14", "name": "100+ KPIs in selector", "steps": "Open drawer", "expected": "Search fast", "priority": "P2", "auto": "Manual" },
+    { "id": "N-2.15", "name": "KPI tile 403 hides View", "steps": "Mock 403", "expected": "Hidden", "priority": "P2", "auto": "Auto" },
+    { "id": "N-2.16", "name": "Widget 404 with userMessage", "steps": "Mock 404", "expected": "userMessage shown", "priority": "P2", "auto": "Manual" },
+
+    { "id": "N-1.1", "name": "Admin can CRUD any dashboard", "steps": "Admin", "expected": "Full access", "priority": "P0", "auto": "Auto" },
+    { "id": "N-1.2", "name": "Admin can manage all", "steps": "Admin", "expected": "Full view", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.3", "name": "Admin can clone any", "steps": "Admin", "expected": "Clone works", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.4", "name": "Tech can view dashboards in their access list", "steps": "Tech", "expected": "Y", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.5", "name": "Tech can edit canEdit=true", "steps": "Tech", "expected": "Y", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.6", "name": "Tech cannot delete others (canDelete=false)", "steps": "Tech", "expected": "Trash hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.7", "name": "CXO cannot drill down", "steps": "CXO click", "expected": "No nav", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.8", "name": "CXO cannot click chart data points", "steps": "CXO", "expected": "Disabled", "priority": "P1", "auto": "Manual" },
+    { "id": "N-1.9", "name": "CXO Manage Dashboard hidden", "steps": "CXO", "expected": "Hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.10", "name": "CXO Customize hidden", "steps": "CXO", "expected": "Hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.11", "name": "Restricted CXO hard-redirected to /reports", "steps": "Restricted CXO", "expected": "Redirected", "priority": "P1", "auto": "Manual" },
+    { "id": "N-1.12", "name": "CXO action menu options hidden", "steps": "CXO", "expected": "Hidden", "priority": "P2", "auto": "Auto" },
+
+    { "id": "N.1", "name": "XSS in dashboard name", "steps": "<script>", "expected": "Rejected/escaped", "priority": "P0", "auto": "Auto" },
+    { "id": "N.2", "name": "XSS in KPI/Widget name", "steps": "Script", "expected": "Escaped", "priority": "P0", "auto": "Auto" },
+    { "id": "N.3", "name": "XSS in description", "steps": "Script", "expected": "Escaped", "priority": "P0", "auto": "Auto" },
+    { "id": "N.4", "name": "IDOR — open another user's private dashboard", "steps": "GET /edit/<otherId>", "expected": "403/404", "priority": "P0", "auto": "Semi" },
+    { "id": "N.5", "name": "IDOR — drill down others KPI", "steps": "GET /view/kpi/<otherId>", "expected": "403/404", "priority": "P0", "auto": "Semi" },
+    { "id": "N.6", "name": "SQL injection via custom SQL", "steps": "DROP TABLE", "expected": "Backend rejects", "priority": "P0", "auto": "Semi" },
+    { "id": "N.7", "name": "localStorage qualification tampering", "steps": "Edit + navigate", "expected": "Server re-validates", "priority": "P1", "auto": "Manual" },
+    { "id": "N.8", "name": "Password downgrade on download", "steps": "Strip from URL", "expected": "Backend rejects", "priority": "P1", "auto": "Manual" },
+    { "id": "N.9", "name": "Email header injection in Export", "steps": "Add \\r\\nBcc:evil", "expected": "Rejected", "priority": "P1", "auto": "Semi" },
+    { "id": "N.10", "name": "Schedule cron bomb", "steps": "Submit", "expected": "Backend rejects", "priority": "P1", "auto": "Manual" }
+  ],
+  "improvements": [
+    { "id": "C1", "category": "Security", "issue": "Custom SQL editor in WidgetForm/ShortcutForm accepts raw SQL with no client-side guardrails on DDL", "where": "components/widget-form.vue (CodeEditor), components/shortcut-form.vue (CodeEditor)", "suggestion": "Enforce read-only DB role server-side; surface a warning banner above the editor; sanitize against DROP/ALTER/TRUNCATE/CREATE patterns client-side as defence-in-depth", "impact": "Any user with customDashboard license can drop tables or exfiltrate data — same risk surface as Reports module", "severity": "critical" },
+    { "id": "C2", "category": "Security", "issue": "Attachment password is base64'd into the download URL as a query param", "where": "views/dashboard.vue — handleDownloadPdf (attachmentPassword=${btoa(...)})", "suggestion": "Move password into POST body so it doesn't end up in browser history, proxy/CDN access logs, or referrer headers", "impact": "base64 is trivially reversible — current implementation leaks the password to every intermediate proxy and log aggregator", "severity": "critical" },
+    { "id": "C3", "category": "Security", "issue": "localStorage data-point-qualification is read on the drill-down page and applied as the embedded list's filter — user can tamper before navigating", "where": "components/view/kpi-view.vue, components/view/widget-view.vue, views/kpi-widget-viewer.vue", "suggestion": "Server must re-validate that the qualification belongs to the resource's allowed scope; do not blindly trust client-supplied qualifications", "impact": "An attacker could craft a qualification that bypasses module-scoped row-level security", "severity": "critical" },
+    { "id": "C4", "category": "UX", "issue": "No 'unsaved changes' warning when navigating away from /dashboard/edit/:id while dragging or after edits", "where": "views/edit.vue", "suggestion": "Add useBeforeUnload + onBeforeRouteLeave guard; persist edits debounced on drag-end so an interrupted refresh doesn't lose work", "impact": "Users lose layout/widget edits if they accidentally navigate or close the tab", "severity": "critical" },
+    { "id": "C5", "category": "UX", "issue": "Drag/drop and resize errors silently swallow the API error and revert", "where": "views/edit.vue — handleLayoutUpdated catch branch only resets dashboard.value", "suggestion": "Show a toast on save failure; revert UI to last successful layout; offer a Retry", "impact": "Users think the drag worked but the new position never saves; no visible signal", "severity": "critical" },
+    { "id": "C6", "category": "Performance", "issue": "Every tile (KPI/Widget/Shortcut) issues its own preview API call on initial render — a dashboard with 30 tiles fires 30 concurrent requests", "where": "components/view/kpi-view.vue, widget-view.vue, shortcut-view.vue", "suggestion": "Add a server-side batch endpoint that hydrates the whole dashboard in 1-2 calls; or stagger client requests with a queue (e.g., 4 concurrent)", "impact": "Dashboards with many tiles overload the browser network stack and the API gateway, causing rate-limits and slow first paint", "severity": "critical" },
+    { "id": "C7", "category": "Code Quality", "issue": "widget-form.vue is 940+ lines with 11 reactive watchers manually syncing dependent fields", "where": "components/widget-form.vue", "suggestion": "Extract a useWidgetForm composable with a single reducer-style state update; share state-reset logic with report-form.vue (same anti-pattern lives there)", "impact": "Bug class — 'switching X didn't reset Y' keeps appearing in this file", "severity": "critical" },
+
+    { "id": "R1", "category": "UX", "issue": "Schedule drawer in Manage Dashboard has no way to discover it before clicking — calendar icon is small and unlabelled to first-time users", "where": "views/manage-dashboard.vue — calendar action button", "suggestion": "Move to a clearly-labelled 'Schedule' button or add a column count badge", "impact": "Discoverability of scheduled reports", "severity": "recommended" },
+    { "id": "R2", "category": "UX", "issue": "First-load shows blank page until getDashboardApi resolves — no skeleton", "where": "views/dashboard.vue", "suggestion": "Wrap the dashboard area in a skeleton (FlotoChartSkeleton / FlotoKpiSkeleton) during initial load", "impact": "Slow networks make the page look broken on first visit", "severity": "recommended" },
+    { "id": "R3", "category": "UX", "issue": "Dashboard selector dropdown doesn't show the currently-selected dashboard's access level", "where": "components/managed-dashboard-picker.vue (inline) and DashboardSearchSelector", "suggestion": "Add a small badge showing access level next to the name", "impact": "Helps multi-team users identify which dashboards are shared", "severity": "recommended" },
+    { "id": "R4", "category": "UX", "issue": "Clone Dashboard navigates to /edit but doesn't tell the user it was cloned (only the URL ?clone=true indicates)", "where": "views/action-menu.vue — handleClone", "suggestion": "Show a toast 'Cloned <name>. You're now editing the copy.'", "impact": "First-time cloners are confused why they're suddenly on a different dashboard", "severity": "recommended" },
+    { "id": "R5", "category": "UX", "issue": "Search in Manage Dashboard refreshes on every keystroke — no debounce", "where": "views/manage-dashboard.vue", "suggestion": "Add a 300 ms debounce", "impact": "Reduces server load and avoids flashing the table", "severity": "recommended" },
+    { "id": "R6", "category": "UX", "issue": "Drag handle on Manage Dashboard rows is hidden when search is active — no tooltip explains why", "where": "views/manage-dashboard.vue", "suggestion": "Either show it disabled with a tooltip, or document somewhere", "impact": "Users searching for a dashboard wonder why they can't reorder", "severity": "recommended" },
+    { "id": "R7", "category": "UX", "issue": "Widget chart 'Building Chart...' placeholder has no spinner — looks frozen", "where": "components/view/widget-view.vue", "suggestion": "Add an MPlaceholder spinner alongside", "impact": "Builds confidence that something is happening", "severity": "recommended" },
+    { "id": "R8", "category": "UX", "issue": "NoData message in Shortcut tile uses generic FlotoNoData with no context-specific text", "where": "components/view/shortcut-view.vue", "suggestion": "Customise message per shortCutType (e.g., 'No tasks', 'No requests')", "impact": "Better UX for empty states", "severity": "recommended" },
+    { "id": "R9", "category": "UX", "issue": "License expiry banner uses i18n keys but not pluralisation for 'in N day(s)'", "where": "views/dashboard.vue — licenseExpiringNotification", "suggestion": "Use __tc('day_lower', n) for both singular/plural", "impact": "'in 1 days' / 'in 2 days' looks broken", "severity": "recommended" },
+    { "id": "R10", "category": "UX", "issue": "When dashboard previouslySelectedDashboard route param exists but the id is no longer valid (deleted), the page silently falls back — no explanation", "where": "views/dashboard.vue — initDashboard", "suggestion": "Show a toast 'The dashboard you selected was removed; loading the next available one'", "impact": "Users wonder why the URL changed", "severity": "recommended" },
+    { "id": "R11", "category": "A11y", "issue": "Icon-only action buttons in Manage Dashboard rows rely on tooltips — fail on touch devices", "where": "views/manage-dashboard.vue actions", "suggestion": "Add aria-label on each button (already partial) and ensure tooltip alternative exists for touch", "impact": "Touch users cannot discover row actions", "severity": "recommended" },
+    { "id": "R12", "category": "A11y", "issue": "KPI/Widget edit drawer has no focus trap explicitly tested in keyboard mode", "where": "components/view/kpi-view.vue, widget-view.vue", "suggestion": "Verify FlotoDrawerForm sets aria-modal=true and traps focus", "impact": "Keyboard users can tab outside the drawer", "severity": "recommended" },
+    { "id": "R13", "category": "A11y", "issue": "Color thresholds rely on color alone for KPI severity", "where": "components/widget-form.vue highlight section", "suggestion": "Combine with an icon (warning, error) for color-blind users", "impact": "Color-blind users cannot distinguish thresholds", "severity": "recommended" },
+    { "id": "R14", "category": "Performance", "issue": "getUsersApi('technician', { onlyCxoUser: true }) runs on every WidgetForm/ShortcutForm/dashboard-view/manage-dashboard mount", "where": "All forms + dashboard-view.vue + manage-dashboard.vue", "suggestion": "Cache CXO users in a Pinia store with a 5-min TTL", "impact": "Wasted bandwidth — a single edit drawer open can issue 3-4 identical requests", "severity": "recommended" },
+    { "id": "R15", "category": "Performance", "issue": "getAnnouncementForTechniciansApi runs on dashboard mount + announcements page + dashboard-view banner — 3 separate calls for the same data", "where": "Multiple components", "suggestion": "Cache in store or use a single composable", "impact": "Saves API calls on every dashboard switch", "severity": "recommended" },
+    { "id": "R16", "category": "Performance", "issue": "cloneDeep(props.dashboard.dashlets) on every dashboard ID change — heavy for large dashboards", "where": "components/view/dashboard-view.vue", "suggestion": "Use shallow ref or skip clone in view mode", "impact": "Heavy dashboards (30+ tiles) re-clone the whole dashlets array on every refresh", "severity": "recommended" },
+    { "id": "R17", "category": "Code Quality", "issue": "console.error('Failed to initialize module data:', e) is the only error handling for KPI/Widget viewer init", "where": "views/kpi-widget-viewer.vue — initKpiWidgetModule catch", "suggestion": "Show a user-visible error toast and continue with degraded list", "impact": "Silent failure when the module's data layer fails to bootstrap", "severity": "recommended" },
+    { "id": "R18", "category": "Code Quality", "issue": "try { ... } catch (e) {} empty catch for setup query parsing", "where": "views/dashboard.vue and widget-selection-container.vue", "suggestion": "Log the error so monitoring catches malformed setup payloads", "impact": "Silent failures in guided onboarding flow", "severity": "recommended" },
+    { "id": "R19", "category": "UX", "issue": "Widget XLS download button is buried inside the chart options menu", "where": "components/view/widget-view.vue (enabled-custom-download)", "suggestion": "Surface it next to the Refresh icon for quicker access", "impact": "Hard to find for QA verifying export", "severity": "recommended" },
+    { "id": "R20", "category": "UX", "issue": "Shortcut online_technician View All link uses state: { id } instead of route params", "where": "components/view/shortcut-view.vue — viewAllLink", "suggestion": "Use route params; state is lost on direct refresh", "impact": "Bookmarking the shortcut View All link breaks", "severity": "recommended" },
+
+    { "id": "O1", "category": "UX", "issue": "Time Filter custom End Date is clearable but Start is not — inconsistent", "where": "components/location-time-filter.vue", "suggestion": "Make both not-clearable when type=custom", "impact": "Consistency", "severity": "optional" },
+    { "id": "O2", "category": "UX", "issue": "Auto Refresh interval only goes up to 30 min — no hourly options", "where": "components/location-time-filter.vue — refreshOptions", "suggestion": "Add 60/120 min options", "impact": "Power users want longer auto-refresh windows", "severity": "optional" },
+    { "id": "O3", "category": "UX", "issue": "Action Menu commit text is 'Create Dashboard'/'Clone Dashboard' — verify all locales translated", "where": "views/action-menu.vue", "suggestion": "Audit i18n keys", "impact": "i18n coverage", "severity": "optional" },
+    { "id": "O4", "category": "UX", "issue": "Dashboard download filename is <name>.pdf — no timestamp", "where": "views/dashboard.vue — handleDownloadPdf", "suggestion": "Add ISO8601 timestamp like <name>_2026-04-22T10-30-00.pdf", "impact": "Helps users distinguish daily snapshots", "severity": "optional" },
+    { "id": "O5", "category": "Code Quality", "issue": "KPI/Widget tile error message handling has duplicated logic for FAuthx7.template vs 404 vs default", "where": "components/view/kpi-view.vue and widget-view.vue", "suggestion": "Extract to a useTileError composable", "impact": "Code dedup", "severity": "optional" },
+    { "id": "O6", "category": "UX", "issue": "Empty drawer state when KPI selector returns 0 rows shows generic 'No data' — could prompt 'Create your first KPI'", "where": "KPI/Widget/Shortcut selectors", "suggestion": "Customise empty state with a Create CTA", "impact": "Better onboarding", "severity": "optional" },
+    { "id": "O7", "category": "i18n", "issue": "'Building Chart...' string is hardcoded", "where": "components/view/widget-view.vue", "suggestion": "Wrap in t('building_chart')", "impact": "i18n coverage", "severity": "optional" },
+    { "id": "O8", "category": "UX", "issue": "Highlight color picker shows the same default for first highlight as the theme text colour", "where": "components/widget-form.vue highlight defaults", "suggestion": "Cycle through 5 distinct severity colors (green, yellow, orange, red, purple)", "impact": "Reduces accidental same-color highlights", "severity": "optional" },
+    { "id": "O9", "category": "UX", "issue": "KPI tile drill-down requires serverQualifications — silently does nothing if the KPI was created without them", "where": "components/view/kpi-view.vue — handleViewKpiWidget", "suggestion": "Show a tooltip on hover ('Cannot drill down — this KPI has no filter')", "impact": "Users wonder why click does nothing", "severity": "optional" },
+
+    { "id": "RB1", "category": "Access", "issue": "CXO Dashboard Viewer can see Customize/Manage hidden, but Action Menu (3-dot) is conditionally rendered — Audit confirms no leakage", "where": "Across viewer", "suggestion": "Spot-check that all admin paths are gated, not just hidden via CSS", "impact": "Defense-in-depth (already mostly correct)", "severity": "recommended" },
+    { "id": "RB2", "category": "UX", "issue": "Restricted technicians who hit /dashboard/edit/:id without customDashboard get redirected to /404 (instead of /dashboard) — confusing", "where": "views/main.vue checkPermissions", "suggestion": "Redirect to /dashboard with a toast 'You don't have permission to edit this dashboard'", "impact": "Better UX vs hard 404", "severity": "recommended" },
+    { "id": "RB3", "category": "UX", "issue": "Super-admin can edit-via-drawer dashboards they don't own (via canEdit=false branch) — no visual indicator that this is super-admin override mode", "where": "views/manage-dashboard.vue", "suggestion": "Add a small 'Super Admin Edit' badge in the drawer", "impact": "Reduces accidental admin edits", "severity": "recommended" },
+    { "id": "RB4", "category": "Access", "issue": "Cloned dashboards inherit the source's access level — may unintentionally expose data", "where": "views/action-menu.vue handleClone", "suggestion": "After clone, force the user to confirm/change the access level", "impact": "Privacy", "severity": "critical" }
+  ]
+}

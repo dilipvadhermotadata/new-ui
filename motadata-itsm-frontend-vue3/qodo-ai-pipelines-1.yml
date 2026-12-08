@@ -1,0 +1,30 @@
+trigger: none
+
+pr:
+  branches:
+    include:
+      - "*"
+
+pool:
+  name: 'ServiceOpsFrontendPool'
+
+variables:
+  PR_AGENT_DIR: '/home/flotomate/pr-agent'   # Path where the pr-agent folder lives on the agent
+
+steps:
+  - checkout: none  # The pr-agent folder is already on the agent — no repo checkout needed
+
+  - script: |
+      set -e
+
+      PR_URL="${SYSTEM_COLLECTIONURI}${SYSTEM_TEAMPROJECT}/_git/${BUILD_REPOSITORY_NAME}/pullrequest/${SYSTEM_PULLREQUEST_PULLREQUESTID}"
+      echo "PR URL: $PR_URL"
+
+      bash "$(PR_AGENT_DIR)/pr_review.sh" "$PR_URL"
+
+    displayName: "Run PR-Agent (describe / improve / review)"
+    env:
+      azure_devops__pat: $(azure_devops_pat)
+      azure_devops__org: $(System.CollectionUri)
+      anthropic__key: $(ANTHROPIC_KEY)
+      config__git_provider: "azure"

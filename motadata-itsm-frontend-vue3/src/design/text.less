@@ -1,0 +1,235 @@
+// stylelint-disable
+h1 {
+  font-size: 1.875rem;
+  /* text-3xl */
+  line-height: 2.25rem;
+}
+
+h2 {
+  font-size: 1.5rem;
+  /* text-2xl */
+  line-height: 2rem;
+}
+
+h3 {
+  font-size: 1.25rem;
+  /* text-xl */
+  line-height: 1.75rem;
+}
+
+h4 {
+  font-size: 1.125rem;
+  /* text-lg */
+  line-height: 1.75rem;
+}
+
+h5 {
+  font-size: 1rem;
+  /* text-base */
+  line-height: 1.5rem;
+  font-weight: 500;
+}
+
+h6 {
+  font-size: 0.875rem;
+  /* text-sm */
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+
+small {
+  font-size: 0.75rem !important;
+  /* text-xs */
+  line-height: 1rem !important;
+}
+
+a.delete-button:hover {
+  color: var(--secondary-red-dark);
+}
+
+a:focus {
+  text-decoration: none;
+}
+
+.textEllipsis() {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.textClip() {
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.text-ellipsis {
+  .textEllipsis();
+}
+
+.text-clip {
+  .textClip();
+}
+
+p {
+  word-break: break-word;
+}
+
+.font-500 {
+  font-weight: 500;
+}
+
+.font-600 {
+  font-weight: 600;
+}
+
+.text-neutral-light {
+  color: var(--text-neutral-ligher);
+}
+
+.text-neutral-darker {
+  color: var(--neutral-regular);
+}
+
+// Text color classes
+.text-primary {
+  color: var(--primary);
+}
+
+.text-success {
+  color: var(--secondary-green);
+}
+
+.text-warning {
+  color: var(--secondary-yellow);
+}
+
+.text-error {
+  color: var(--secondary-red);
+}
+
+.text-info {
+  color: var(--page-link-color);
+}
+
+.text-purple {
+  color: var(--chart-indigo);
+}
+
+.text-orange {
+  color: var(--chart-amber);
+}
+
+.text-regular {
+  color: var(--page-text-color);
+}
+
+.text-secondary-green {
+  color: var(--secondary-green);
+}
+
+.text-secondary-yellow {
+  color: var(--secondary-yellow);
+}
+
+.text-secondary-orange {
+  color: var(--secondary-orange);
+}
+
+.text-primary-alt {
+  color: var(--primary-alt);
+}
+
+.text-neutral {
+  color: var(--neutral-darker);
+}
+
+.text-neutral-dark {
+  color: var(--neutral-dark);
+}
+
+.hover\:text-neutral:hover {
+  color: var(--neutral-darker);
+}
+
+.hover\:text-secondary-green:hover {
+  color: var(--secondary-green);
+}
+
+// Utility aliases to support existing class usage
+.text-secondary-red {
+  color: var(--secondary-red);
+}
+
+// Hover variant class to match `hover:text-secondary-red`
+.hover\:text-secondary-red:hover {
+  color: var(--secondary-red);
+}
+
+// Backward-compatible alias used in some JS configs
+.text-secondary-redDark {
+  color: var(--secondary-red-dark);
+}
+
+// Hover variant for the above alias
+.hover\:text-secondary-redDark:hover {
+  color: var(--secondary-red-dark);
+}
+// "Inverse" = text placed on a --primary brand surface. Driven by the contrast token
+// computed per palette in _base-theme-component.vue so it stays legible whether the
+// customized brand color is dark, light, or a saturated mid-tone.
+.text-inverse {
+  color: var(--primary-contrast-text, var(--page-background-color));
+}
+
+// A glyph that turns --primary when its `.group` control is hovered, or when a
+// state class is added. Plain for the same reason as .text-inverse: the UI
+// library's un-layered `.anticon { color: inherit }` beats any layered Tailwind
+// text colour, so `group-hover:text-…` never lands on an icon.
+.group:hover .text-primary-on-hover,
+.text-primary-on-hover:hover {
+  color: var(--primary);
+}
+
+.text-helper {
+  color: var(--secondary-text-color);
+}
+
+.text-body {
+  font-size: var(--text-body);
+}
+
+// Detail-surface text colours. Plain (un-layered) classes on purpose: Tailwind
+// v4 emits its utilities inside @layer, which the global `span { color: inherit }`
+// in style.css outranks — so `text-detail` as a @theme colour never wins on a span.
+.text-detail {
+  color: var(--detail-text);
+}
+
+.text-muted {
+  color: var(--neutral-light);
+}
+
+.text-soft {
+  color: var(--secondary-text-color);
+}
+
+.text-neutral-regular {
+  color: var(--neutral-regular);
+}
+
+.text-page-link {
+  color: var(--page-link-color);
+}
+
+.text-detail-secondary {
+  color: var(--detail-text-secondary);
+}
+
+.text-detail-faint {
+  color: var(--detail-text-faint);
+}
+
+.text-detail-accent {
+  color: var(--detail-accent);
+}

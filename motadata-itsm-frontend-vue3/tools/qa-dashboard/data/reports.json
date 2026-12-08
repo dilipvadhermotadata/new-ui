@@ -1,0 +1,667 @@
+{
+  "name": "Reports",
+  "stats": { "pages": 5, "features": 163, "tests": 130, "improvements": 36 },
+  "pg": [
+    { "id": "core-reports", "name": "Core Reports", "icon": "&#128202;", "color": "var(--ac)" },
+    { "id": "history-audit", "name": "History & Audit", "icon": "&#128337;", "color": "var(--ac)" },
+    { "id": "shell-routing", "name": "Shell & Routing", "icon": "&#128279;", "color": "var(--ac)" }
+  ],
+  "features": [
+    {
+      "id": "reports-list",
+      "title": "Report List",
+      "icon": "&#128203;",
+      "group": "core-reports",
+      "route": "/reports",
+      "groups": [
+        {
+          "name": "Page Shell & Module Hierarchy Sidebar",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "View a two-column split layout — left 2/12 column shows the module hierarchy (folder-style navigation) and right 10/12 column shows the reports table for the currently selected module, separated by a vertical divider." },
+            { "tag": "PAGE LOAD", "text": "See the page title 'Reports' in the top page header along with three header action buttons — 'View History', 'Create', and the settings gear icon (cog) — aligned to the right with a divider below." },
+            { "tag": "NAV", "text": "Module access is license-gated — on mount, if the signed-in user's myAllowedModules does not include the REPORT module key, the router replaces the route with the 404 page." },
+            { "tag": "SIDEBAR", "text": "View a vertical list of available ITSM modules on the left: Request, Service Catalog, Problem, Change, Release, Asset, CMDB, Contract, Purchase, Patch, Deployment, Vulnerability, Project, Agent, Task, Software License. The list filters based on user's licensed/available modules." },
+            { "tag": "SIDEBAR", "text": "Click any module row (e.g., 'Request', 'Change') to switch the active module — the right-side table refreshes to load that module's reports. The selected module row is highlighted with an active state." },
+            { "tag": "SIDEBAR", "text": "Expand the Asset node to see its four sub-types as nested folder items: Hardware Asset, Software Asset, Non-IT Asset, Consumable Asset. Clicking a sub-type switches the active module key to asset_hardware/asset_software/asset_non_it/asset_consumable." },
+            { "tag": "SIDEBAR", "text": "Each module row shows an icon (via getIcon utility) in front of the module's translated name. The Asset parent row is styled differently from its children (report-list-item vs report-nested-list-item)." },
+            { "tag": "SIDEBAR", "text": "The initial selected module is restored from window.history.state.selectedModule on navigation back; falls back to the first available module, otherwise defaults to Request." }
+          ]
+        },
+        {
+          "name": "Header Actions",
+          "items": [
+            { "tag": "HEADER", "text": "Click 'View History' button (neutral-lighter outline) to navigate to /reports/report-history with the currently selected module carried as selectedModule query param and current route as backRoute. Hidden from CXO technicians." },
+            { "tag": "HEADER", "text": "Click 'Create' button (id create-btn) to navigate to /reports/create with the currently selected module passed in state.selectedModule. Only visible when user has customReport license feature and is not a CXO technician." },
+            { "tag": "HEADER", "text": "Click the Report Settings cog icon (top-right, circle button) to open a popover with 'Add SR No' toggle — when ON, exported reports prepend a serial-number column. Saved via reportSettingUpdateApi. Hidden for CXO technicians." },
+            { "tag": "MODAL", "text": "Report Settings popover shows a FlotoForm with a single switch labelled 'Add SR No' (syncs to formData.srNo), an Update submit button, and closes with toast confirmation on save. Cancelling resets form data to the previous value." }
+          ]
+        },
+        {
+          "name": "Reports Table",
+          "items": [
+            { "tag": "TOOLBAR", "text": "See the active module's display name rendered as a bold, large primary-coloured heading above the search row (e.g., 'Change' or 'Hardware Asset')." },
+            { "tag": "TOOLBAR", "text": "Type in the search input (prefix icon = magnifier; placeholder 'Search') to filter reports by name — search executes only on pressing Enter and persists the term in window.history.state.searchTerm." },
+            { "tag": "TOOLBAR", "text": "Click the filter dropdown (funnel icon) to switch between three report groups: 'All Report', 'Predefined Report' (oob, oobType=is_not_null), 'Custom Report' (user-defined, oobType=is_null). Selected chip label appears next to the funnel when a non-'All' filter is active." },
+            { "tag": "TABLE", "text": "Table shows columns: Name (350px, clickable link to preview), Created Date (150px, locale-formatted), Created By (150px, opens user drawer on click), Type (150px, translates reportModule.type.<key>), Action (120px, hidden for CXO technicians). Columns are resizable via ResizableTable." },
+            { "tag": "TABLE", "text": "Click a report's Name to open the Preview page (/reports/:moduleName/:id/preview) with that report's ID and module. The link keeps the name column clickable while the rest of the cell remains text." },
+            { "tag": "TABLE", "text": "Each row's Created By cell renders FlotoUserDrawer which shows the user's name and opens a disabled user info drawer with full profile on hover/click." },
+            { "tag": "TABLE", "text": "The Type column translates reportModule.type.<type> — values come from reportTypeOptions: Tabular, Matrix, Summary, Plugin, Query." },
+            { "tag": "TABLE", "text": "Infinite/paginated fetch via FlotoCrudContainer — initial page loads up to 1000 rows; scrolling restores scroll position from window.history.state.scrollTop on navigation back, using the .resizable-table-scroll-container element." },
+            { "tag": "TABLE", "text": "After items arrive, handleItemsReceived executes once to restore previous scrollTop from history state — subsequent received-events skip the restore flag." },
+            { "tag": "ROW ACTION", "text": "Click the pencil icon (Edit tooltip) on any row to navigate to /reports/:moduleName/:id for full report editing." },
+            { "tag": "ROW ACTION", "text": "Click the calendar icon (Schedule Report tooltip) to open the inline Schedule form-drawer (right-side, 50% wide) via FlotoCrudContainer's edit slot — shows the schedule CRUD container for that report." },
+            { "tag": "ROW ACTION", "text": "Click the copy icon (Duplicate tooltip) to navigate to /reports/create with state.cloningId=item.id — the create page pre-fills the form with a deep clone and renames it 'Copy of <original name>'." },
+            { "tag": "ROW ACTION", "text": "Click the trash icon (red FlotoDeleteBtn) to confirm deletion via modal ('Are you sure you want to delete this report?') — proceeds with deleteReportApi(moduleName, id) and shows success toast. Invisible (reserves space) if item.canDelete is false, e.g. for predefined reports." }
+          ]
+        },
+        {
+          "name": "Schedule Drawer (from Schedule row action)",
+          "items": [
+            { "tag": "DRAWER", "text": "Schedule drawer (form-width: 50%) header shows the translated title 'Schedule Report' and a Close button in actions." },
+            { "tag": "DRAWER", "text": "Inside the drawer sits a ScheduleContainer with its own nested search input ('Search') prefixed by a magnifier, and a 'Create Schedule' button aligned right — both sit above the schedules list." },
+            { "tag": "DRAWER", "text": "Schedules table columns: Name (click to edit), Schedule Type (translated frequency: once/daily/weekly/monthly/cron), Time Filter (custom range text, last_X_days, last_X_hours, today/this_week/this_month/this_year), Enabled (toggle), Action (120px right-aligned)." },
+            { "tag": "DRAWER", "text": "Click a schedule name to open Create/Update Schedule form. Pencil icon edits; red trash icon (FlotoDeleteBtn) confirm-deletes with 'Are you sure you want to delete this schedule?'. Edit/Delete icons become invisible when canEdit/canDelete are false." },
+            { "tag": "DRAWER", "text": "Toggle the Enabled switch to flip a schedule's enabled state inline (update({...item, enabled: $event})). Disabled when canEdit is false." }
+          ]
+        },
+        {
+          "name": "Schedule Form (create/update inside the drawer)",
+          "items": [
+            { "tag": "FORM", "text": "Fill Name (required, short text) — text input, validated with required." },
+            { "tag": "FORM", "text": "Fill Email(s) (optional) — FlotoTagsPicker with type='email' — type each address and press Enter; invalid emails are rejected by the tag picker's email validator." },
+            { "tag": "FORM", "text": "Select Format — ExportFormat radio/button group; for reports module options are PDF, Excel, CSV, Word. Required." },
+            { "tag": "FORM", "text": "Toggle Password Protected switch (visible only when format is pdf/excel/word) — when ON, reveals an Attachment Password field." },
+            { "tag": "FORM", "text": "Fill Attachment Password (PasswordInput, unlock icon prefix) — required when no global attachmentPassword preference exists. Encryption is disabled for this field (raw password). Shows attachment_password_info line when a global password is pre-configured." },
+            { "tag": "FORM", "text": "Select Time Filter (required, dropdown) — options: Today, Last N Days, Last N Hours, This Week, This Month, This Year, Custom. Changing selection resets lastOfDays to 1 on next tick." },
+            { "tag": "FORM", "text": "If Time Filter=Last N Days, fill Last N Days — FlotoEstimatedTimePicker with time-unit='days', min 1, max 365. Required, non-zero." },
+            { "tag": "FORM", "text": "If Time Filter=Last N Hours, fill Last N Hours — FlotoEstimatedTimePicker with time-unit='hours', min 1, max 720 (30 days). Required, non-zero." },
+            { "tag": "FORM", "text": "If Time Filter=Custom, fill Start Time (FlotoDatePicker, required, non-zero, max_date=End Time) and End Time (optional, min_date=Start Time, clearable)." },
+            { "tag": "FORM", "text": "Select Technician(s) (multi) via FlotoTechnicianPicker — optional, with mandatory-selection behaviour (once a value is chosen, at least one must remain)." },
+            { "tag": "FORM", "text": "Select Technician Group(s) (multi) via FlotoTechnicianGroupPicker — optional, mandatory-selection behaviour." },
+            { "tag": "FORM", "text": "Choose Export Option radio — Attachment vs. Attachment Link (used when sending to emails/technicians/groups)." },
+            { "tag": "FORM", "text": "Select Schedule Type (required, dropdown) — Once, Daily, Weekly, Monthly, Cron. Switching frequency resets all frequency-specific fields (recurringHour, recurringStartMinute, recurringDate, recurringDay, monthlyScheduleType, weekOfMonth, dayOfWeek, cron)." },
+            { "tag": "FORM", "text": "If Schedule Type=Once, OnceInput appears to pick a single date/time for the run." },
+            { "tag": "FORM", "text": "If Schedule Type=Daily, DailyInput appears (hour + minute of day)." },
+            { "tag": "FORM", "text": "If Schedule Type=Weekly, WeeklyInput appears (day-of-week chooser + time)." },
+            { "tag": "FORM", "text": "If Schedule Type=Monthly, MonthlyInput appears (date-of-month vs. day-of-week + week-of-month)." },
+            { "tag": "FORM", "text": "If Schedule Type=Cron, CronInput appears — a single text field labelled 'Cron' with required validation; above it a link 'Open Cron Expression Guide' opens cronmaker.com in a new tab. Below, a warning-tag styled description block uses cronstrue to verbose-explain the entered expression, or shows 'Invalid cron expression' if parsing fails." },
+            { "tag": "FORM", "text": "The Save button shows 'Create' or 'Update' based on whether item.id exists, with loading indicator during submit; Cancel resets the drawer." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reports-create-edit",
+      "title": "Create / Edit Report",
+      "icon": "&#128221;",
+      "group": "core-reports",
+      "route": "/reports/create  |  /reports/:moduleName/:id",
+      "groups": [
+        {
+          "name": "Header & Layout",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "View a single-column layout with a top page header and a scrollable collapsible form. The form is wrapped in 9/12 columns on xxl screens (12/12 on xl) for readability." },
+            { "tag": "HEADER", "text": "The page title shows 'Create Report' on new, or 'Edit Report : <name>' on edit. A back button at the left navigates to /reports and restores the selectedModule state." },
+            { "tag": "HEADER", "text": "Click the 'Create'/'Update' button (id create-update-btn, right side, type='submit') to trigger form validation and submit. Button shows loading indicator during processing." },
+            { "tag": "HEADER", "text": "Click the 'Cancel' button (id cancel-btn, variant='default') to navigate back to the reports list preserving the selected module." },
+            { "tag": "PAGE LOAD", "text": "Edit page pre-loads report via getReportApi(moduleName, id) inside FlotoContentLoader (form skeleton); on 404 the route replaces to /404. If the user loses customReport license while report is user-editable, they are redirected to /upgrade-plan." },
+            { "tag": "PAGE LOAD", "text": "Create page, when cloningId is present in window.history.state, fetches source report and pre-fills defaultValue with its data, sets id: undefined, renames to 'Copy of <original name>'. If no customReport license, replaces route to /upgrade-plan." }
+          ]
+        },
+        {
+          "name": "Collapse Section: Basic Details",
+          "items": [
+            { "tag": "FORM", "text": "Fill Name (required, validation rules: required | subject) — text input with both label and placeholder 'Name'." },
+            { "tag": "FORM", "text": "Select Module (required, FlotoModuleSelector with as-dropdown and confirm) — available modules filtered by license via reportAvailableModules. Disabled when editing (Boolean(report.id)) except when cloning. The confirm flag triggers a confirmation dialog before switching modules." },
+            { "tag": "FORM", "text": "Select Asset Type (required, nonzero) — appears only when Module ∈ {asset_hardware, asset_software, asset_non_it, asset_consumable, asset}. Uses FlotoAssetTypePicker with mandatory selection, constrained to the system name of the selected module. Disabled when editing (not cloning)." },
+            { "tag": "FORM", "text": "Select CI Type (required, nonzero) — appears only when Module=CMDB. Uses FlotoCITypePicker. Disabled when editing." },
+            { "tag": "FORM", "text": "Select View Type for Patch (required, dropdown) — appears only when Module=Patch. Options: Patch, Endpoints. No clear; disabled when editing." },
+            { "tag": "FORM", "text": "Select View Type for Agent (required, dropdown) — appears only when Module=Agent. Options: Agent, Poller. Disabled when editing." },
+            { "tag": "FORM", "text": "Select View Type for Vulnerability (required, dropdown) — appears only when Module=Vulnerability. Options: Vulnerability (cve_view), Endpoints (vuln_endpoint_scope_view). Disabled when editing." },
+            { "tag": "FORM", "text": "Select Agent Type (required, dropdown) — appears only when Agent View Type='agent'. Options: Discovery Agent, Mobile Agent, End Point Scope Agent. Disabled when editing. Defaults to discovery_agent if not set." },
+            { "tag": "FORM", "text": "Select Configuration (required, dropdown) — appears only when Module=Remote Deployment. Options: Packages, Registry Configuration, Asset Configuration. Disabled when editing." },
+            { "tag": "FORM", "text": "Select Service Catalog (required) — appears only when Module=Service Catalog. Uses ServiceCatalogPicker. Disabled when editing." },
+            { "tag": "FORM", "text": "Select Report Type (required, dropdown) — options: Tabular, Matrix, Summary, Plugin, Query. For module CONTRACT, 'Summary' is excluded. Disabled when editing. Switching resets columns, sort, group-by, top count, co-relation fields." },
+            { "tag": "FORM", "text": "Select Technician Access Level (multi, optional) — FlotoTechnicianPicker with mandatory-selection; additional options include CXO users (onlyCxoUser: true). Disabled when canEdit=false." },
+            { "tag": "FORM", "text": "Select Group Access Level (multi, optional) — FlotoTechnicianGroupPicker with mandatory-selection. Disabled when canEdit=false." },
+            { "tag": "FORM", "text": "Toggle Is Date Filter Supported switch — appears only when Report Type=Query. Sets report.dateFilterSupported; used to control whether preview page exposes date filtering." },
+            { "tag": "FORM", "text": "Select Plugin Identifier (required) — appears only when Report Type=Plugin. Uses ReportPluginPicker with mandatory-selection. Disabled when canEdit=false." },
+            { "tag": "FORM", "text": "Fill Description (optional) — textarea, 4 rows, validated with description rule (max length etc.)." },
+            { "tag": "FORM", "text": "Fill Query (required) — appears only when Report Type=Query. Rendered via CodeEditor (MySQL syntax, text/x-mysql mode), placeholder 'Query', height 96 Tailwind units (~384px)." }
+          ]
+        },
+        {
+          "name": "Collapse Section: Filters",
+          "items": [
+            { "tag": "FORM", "text": "Select Date Filter Field (required, dropdown) — options dynamically come from allColumns.dateFilters. Hidden entirely when form is disabled and no date filter is set." },
+            { "tag": "FORM", "text": "Select Group By (dropdown, searchable) — visible when Report Type ≠ Summary and Report Type ≠ Plugin. Required only for Matrix reports. Options filter out daily/weekly/monthly reports when dateFilter='noDate'. Changing Group By clears groupSelectedValues." },
+            { "tag": "FORM", "text": "Select Group By Value(s) (multi, searchable, keep-unassigned) — visible when Report Type=Matrix, Group By has value selection, and column values are populated. Label dynamically becomes selected Group By column's display name." },
+            { "tag": "FORM", "text": "Build Conditions (qualification list, optional) — QualificationList with condition/operator/value sizes 5/2/5, asset qualification picker filter, automation-status filtering. Module name is auto-mapped to parent asset module when sub-type asset modules are selected. Hidden when form is disabled and no conditions exist." },
+            { "tag": "FORM", "text": "Enable Co-Related Report — visible when Module ∈ {Patch, Vulnerability} (if Report Type ≠ Summary), or Module=CMDB with asset module license and server/desktop/laptop system name, or Module ∈ {Asset, Asset Hardware, Asset Software} with computer/software system name." },
+            { "tag": "FORM", "text": "Select Co-Related Module (optional, allow-clear) — dropdown with options based on current Module: Asset for asset-type modules, CMDB for CMDB, Patch for Patch, Vulnerability for Vulnerability. Disabled when editing." },
+            { "tag": "FORM", "text": "Select Co-Related Asset Type (required, nonzero, FlotoAssetTypePicker) — visible when Co-Related Module ∈ {Asset, CMDB}. Available types depend on parent module (computer ↔ software). Disabled when editing." },
+            { "tag": "FORM", "text": "Select Co-Related View Type (required) — for Patch, dropdown filters out current patchType; for Vulnerability, filters out current vulnType. Disabled when editing." },
+            { "tag": "FORM", "text": "Build Co-Related Condition(s) (qualification list) — visible after selecting co-related asset/patch/vuln type. Uses separate available-options fetched via getAvailableQualificationsApi with co-related type params." }
+          ]
+        },
+        {
+          "name": "Collapse Section: Chart",
+          "items": [
+            { "tag": "FORM", "text": "Visible only when Report Type ∉ {summary, plugin} and Module ∈ chartable modules (Request, Service Catalog, Problem, Change, Release, Asset, Asset Hardware, Asset Software, Asset Non-IT, Asset Consumable, CMDB, Patch, Project, Vulnerability)." },
+            { "tag": "FORM", "text": "Toggle Include Chart (MCheckbox) — when ON, reveals full chart configuration grid below." },
+            { "tag": "FORM", "text": "Select X Axis (required, searchable dropdown) — options are columns with groupBy:true excluding current Y axis. If dateFilter='noDate', daily/weekly/monthly report axes are excluded." },
+            { "tag": "FORM", "text": "Click 'Select Values / View Values' link (below X axis) to open X column value-selection drawer. Only appears when selected X column has hasValueSelection and values are available." },
+            { "tag": "FORM", "text": "Select Y Axis Function (required, dropdown) — options unique across all aggregate functions from selectable columns (e.g., count, sum, avg, min, max). Translations use reportModule.<function>." },
+            { "tag": "FORM", "text": "Select Y Axis Column (required, searchable dropdown) — filtered by chosen function and excludes the X axis." },
+            { "tag": "FORM", "text": "Click 'Select Values / View Values' link (below Y axis) to open Y column value-selection drawer. Shown only when Y column has hasValueSelection and values exist." },
+            { "tag": "FORM", "text": "Select Visualization (radio with icons) — options: Line, Bar, Column, Pie. 'Pie' is excluded when Y column has value selection. Tooltip on each icon shows its label." },
+            { "tag": "FORM", "text": "Select Sort Order (radio button group) — None, Ascending, Descending. Changing sort order resets top to 0." },
+            { "tag": "FORM", "text": "Toggle Exclude Zero Count Values switch — with an info tooltip (info-circle icon) next to the label explaining its purpose." },
+            { "tag": "FORM", "text": "Fill Top Value (number input, precision 0, min 0) — appears only when Sort Order ≠ none." },
+            { "tag": "FORM", "text": "Select Column Value (required, dropdown) — appears when Sort Order ≠ none, Y column has value selection, and column values exist. Options respect current columnValues selection." },
+            { "tag": "DRAWER", "text": "Y-axis Value Selection drawer — title 'Select Column Value', renders ValueSelection with sortable list of selected values plus an excluded values search area below, Done and Close/Cancel buttons. On Done, if sortByColumnValue is no longer valid it is cleared." },
+            { "tag": "DRAWER", "text": "X-axis Value Selection drawer — same structure as Y-axis drawer, independent state (showXValueSelection)." }
+          ]
+        },
+        {
+          "name": "Collapse Section: Columns",
+          "items": [
+            { "tag": "FORM", "text": "Visible when Report Type ≠ Plugin. Validation: required; for Matrix type, array_max_length: 5." },
+            { "tag": "FORM", "text": "View currently selected columns as draggable pills with display name and aggregate-function prefix (e.g., 'Count — Status'). Drag-and-drop reorders the report's column sequence." },
+            { "tag": "FORM", "text": "Click the pencil/eye icon next to a pill to open Column Value selection drawer (for columns with hasValueSelection) or the Summary column selection drawer (for Summary reports) — picks which values to show and their order." },
+            { "tag": "FORM", "text": "Click the pencil/eye icon to open Number Function Selection drawer (Tabular type only, when column has supportedNumericFunctions) — choose which numeric summary functions (sum/avg/count/min/max) to aggregate." },
+            { "tag": "FORM", "text": "Click the red trash icon on any pill to remove that column from the selection. Hidden when disabled=true." },
+            { "tag": "FORM", "text": "'Column deleted' appears in light text when a previously selected column no longer exists in the available schema." },
+            { "tag": "DRAWER", "text": "Open Tabular/Summary Column Selector drawer by clicking 'Select Columns' button (outline style). Inside: auto-focus search input, optional collapsible grouping by groupName (active only for asset sub-types / CMDB / Service Catalog tabular), a checkbox list of all columns. Done emits selection; Cancel closes." },
+            { "tag": "FORM", "text": "Click 'Remove All Columns' (red outline button) to clear all selected columns (shown only when there is at least one)." },
+            { "tag": "DRAWER", "text": "Matrix Column Selector drawer — columns grouped by aggregate function (count, sum, etc.); each column can be picked once per function combination. Selected keys are deduped via <key>@<aggregateFunction>." },
+            { "tag": "DRAWER", "text": "Value Selection drawer contents — top checkbox 'Select All', sortable list of selected values (drag handles, individual check toggles) above an MDivider, then 'Excluded values' section with search input and a column-selection list to add more. Deselecting the last value is blocked." },
+            { "tag": "DRAWER", "text": "Number Function Selection drawer — ColumnSelectionList showing each supported numeric function (sum, avg, count, min, max) as a selectable item." }
+          ]
+        },
+        {
+          "name": "Collapse Section: Sorting (Matrix only)",
+          "items": [
+            { "tag": "FORM", "text": "Visible only for Matrix report type when any selected column is sortable, or when canEdit=false and a sortOrder is already set." },
+            { "tag": "FORM", "text": "Select Sort Order (dropdown): Ascending, Descending." },
+            { "tag": "FORM", "text": "Select Sort By (required when sort order chosen) — dropdown limited to columns that are both selected and have sorting:true." },
+            { "tag": "FORM", "text": "Select Column Value (required when sort order chosen) — dropdown visible only when Sort By column has pre-defined value options." },
+            { "tag": "FORM", "text": "Fill Top Value — MInputNumber, precision 0, min 0. Limits the top N rows after sorting." }
+          ]
+        },
+        {
+          "name": "Reactivity & Business Rules",
+          "items": [
+            { "tag": "FORM", "text": "Changing Module resets the entire report (except ID when editing), clears type-dependent fields, sets vulnType='cve_view' for Vuln, patchType='patch' for Patch, agentType='agent' for Agent, remoteDeploymentType='packages_remote_deployment' for Remote Deployment, re-fetches columns/qualifications." },
+            { "tag": "FORM", "text": "Changing Report Type clears columns, sort metadata, group-by, top count, co-relation fields, and chart config (unless new type supports chart)." },
+            { "tag": "FORM", "text": "Changing Group By column removes any selected column with the same key (prevents duplicate aggregation on the group column)." },
+            { "tag": "FORM", "text": "Changing Date Filter resets Group By and Group Selected Values." },
+            { "tag": "FORM", "text": "On columns change in Matrix mode, re-fetches column values for columns that need value selection (hasValueSelection=true) and resets sort-by-column-value if the column changed." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reports-preview",
+      "title": "Report Preview",
+      "icon": "&#128270;",
+      "group": "core-reports",
+      "route": "/reports/:moduleName/:id/preview",
+      "groups": [
+        {
+          "name": "Header & Actions",
+          "items": [
+            { "tag": "PAGE LOAD", "text": "Load report via getReportApi(moduleName, id); on 404 or error, replace to the 404 route. Also initializes condition-group data for the module via useInitConditionGroup(moduleName, false)." },
+            { "tag": "PAGE LOAD", "text": "Concurrently fetch getAvailableColumnsApi and getAvailableQualificationsApi — and, if co-related, also fetch co-related columns. Results are Object.freeze-ed to improve reactive performance." },
+            { "tag": "PAGE LOAD", "text": "For Summary type reports, synthesize each selected column with its availableColumns definition (looked up by key) so the read-only selector inside Report Info can render the complete sub-structure." },
+            { "tag": "HEADER", "text": "Click the Back arrow (left of the title) — navigates back via router.back() if history is available, otherwise router.push({name:'reports', state:{selectedModule}})." },
+            { "tag": "HEADER", "text": "View the report name as the page title; below the title the owner avatar + name (clickable to user drawer), a dot separator, and the created date + time-ago (clock icon)." },
+            { "tag": "HEADER", "text": "Click the Info icon (info-circle, next to title, Report Info drawer trigger) to open a 65% wide drawer with read-only Filters, Chart, Columns, and Sorting sections mirroring the form. Drawer closes via Close action button." },
+            { "tag": "HEADER", "text": "Click Download button (label 'Download') to open the export popover — ExportButton with downloadFn wired to attachmentFileGenerationApi — downloads the file directly (PDF/Excel/CSV/Word, optional password protection)." },
+            { "tag": "HEADER", "text": "Click Export button (label 'Export') to open the export popover — ExportButton with takeEmails and takeAttachment set — submits to exportReportApi which emails the file to given addresses (attachment or link) with selected format and date range." },
+            { "tag": "HEADER", "text": "Click View History button — navigates to /reports/report-history with selectedModule and current report id as query params, passing back-route via history state. Hidden for CXO technicians." },
+            { "tag": "HEADER", "text": "Click the Edit circle button (pencil icon, tooltip 'Edit') — navigates to /reports/:moduleName/:id (edit mode). Hidden for CXO technicians." },
+            { "tag": "HEADER", "text": "Click the Duplicate circle button (copy icon, tooltip 'Duplicate') — navigates to /reports/create with state.cloningId=report.id. Hidden for CXO technicians." },
+            { "tag": "HEADER", "text": "Click the Delete circle button (trash icon, red) — appears only when report.canDelete && !isCxoTechnician(). Confirm modal 'Are you sure you want to delete this report?'; on confirm, calls deleteReportApi then replaces to /reports?selectedModule=<module>." }
+          ]
+        },
+        {
+          "name": "Export / Download Popover",
+          "items": [
+            { "tag": "MODAL", "text": "ExportButton opens an MPopover (350px wide, bottomRight) with its content inside a FlotoForm." },
+            { "tag": "MODAL", "text": "Fill Email(s) (FlotoTagsPicker type email, required, min 1) — shown only in Export mode (takeEmails=true)." },
+            { "tag": "MODAL", "text": "Select Format — ExportFormat component. Default options: PDF, Excel, CSV, Word." },
+            { "tag": "MODAL", "text": "Select Export Option radio (Attachment / Attachment Link) — shown only when takeAttachment=true." },
+            { "tag": "MODAL", "text": "Toggle Password Protected switch — visible when format ∈ {pdf, excel, word} and allowPasswordProtected=true." },
+            { "tag": "MODAL", "text": "Fill Attachment Password (PasswordInput with unlock-alt prefix) — visible when password-protected is ON. Required when no global attachmentPassword preference exists. Shows attachment_password_info below when a global value is configured." },
+            { "tag": "MODAL", "text": "Click Download/Export submit — shows loading state; on success triggers file-save (blob) or tracking notification (non-blob string response). Errors reset processing state." },
+            { "tag": "MODAL", "text": "Click Cancel — hides the popover and resets the form." }
+          ]
+        },
+        {
+          "name": "Preview Body",
+          "items": [
+            { "tag": "DETAIL", "text": "View the report Description block (label 'Description', FlotoReadMore with 60px collapsed height) — visible only when the report has a description." },
+            { "tag": "DETAIL", "text": "View the Date Filter Column label (e.g., 'Created At') — visible when date filters are supported; value comes from selected dateFilter via allColumns.dateFilters." },
+            { "tag": "DETAIL", "text": "Select Time Filter (dropdown, no clear) — options: Today, Last 7 Days, Last 15 Days, Last 30 Days, This Week, This Month, Custom. Default 'Today'. Disabled when report has dateFilter='noDate' (or for query reports without dateFilterSupported)." },
+            { "tag": "DETAIL", "text": "If Time Filter=Custom, fill Start Date (FlotoDatePicker, required, max_date=End Date, default=7 days ago) and End Date (required, min_date=Start Date, default=now)." },
+            { "tag": "DETAIL", "text": "Click Preview (MButton with mt-4, loading during preview) — submits the hidden FlotoForm which calls getReportPreviewApi(moduleName, id, reportType, dateRange) and paints chart + table areas." },
+            { "tag": "DETAIL", "text": "After a successful preview, view the Chart area (480px tall, full width) when report.chart.enabled=true. The chart re-keys on visualization type, using ChartOptions → Chart component." },
+            { "tag": "DETAIL", "text": "If the chart response has no data, display FlotoNoData with message 'No Chart Data'." },
+            { "tag": "DETAIL", "text": "While chart is being built in-place, an MPlaceholder and 'Building Chart...' message appear." },
+            { "tag": "DETAIL", "text": "View the Preview Table(s) — PreviewTable renders tabular or matrix tables with sticky headers, multi-row matrixHeader, colspan/rowspan merging, and resizable columns via ResizableTable." },
+            { "tag": "DETAIL", "text": "For Summary reports, the preview splits into multiple groupList panels, each with its own title, summary header matrix, and body (supports summary-as-matrix styling with centered cells). Each group shows FlotoNoData (small) if empty." },
+            { "tag": "DETAIL", "text": "For Tabular reports with numeric function aggregations, nested sub-tables ('Number Function Tables') render below the main table with their own titles (recursive PreviewTable)." },
+            { "tag": "DETAIL", "text": "If the preview response yields an empty report array, FlotoNoData is rendered in the scroll area." },
+            { "tag": "DETAIL", "text": "Both Download and Export modes serialize the selected time filter (or 0/0 when date filter is unsupported) into the API request so emailed/downloaded files match the previewed data window." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reports-history",
+      "title": "Report History",
+      "icon": "&#128337;",
+      "group": "history-audit",
+      "route": "/reports/report-history",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "PAGE LOAD", "text": "On load the page uses route.query.selectedModule and optional route.query.id to pre-filter history to a single report. Back link leads back to /reports with previously selected module in state." },
+            { "tag": "HEADER", "text": "The page header title is 'Report History' with no divider; includes a back link." },
+            { "tag": "TOOLBAR", "text": "FlotoSearchBar (no keywords, no save-search, no persist-criteria) tied to module_name=reporthistory; each submitted criteria refreshes the table via applyCriteria." },
+            { "tag": "TABLE", "text": "Columns: Name (130px), Event Time (130px, '---' when 0), Date Filter (150px), From Time (200px, '---' when 0), To Time (200px, '---' when 0), Event Type (150px, translated), User (120px, opens user drawer, disabled), Report Format (150px, translated), Exported To Email (140px, joined list or '---'), Exported To Technician (120px, avatar list), Exported To Group (120px, tag view via technician-group picker), Action (50px)." },
+            { "tag": "TABLE", "text": "Event Time and Start/End Time render as locale-formatted dates when > 0, else show '---'." },
+            { "tag": "TABLE", "text": "Exported To Technician cell uses UsersAvatarList with max-users=technicians.length so every technician avatar is visible." },
+            { "tag": "TABLE", "text": "Exported To Group cell uses FlotoTechnicianGroupPicker in as-tag mode, disabled, multiple, to render chips for each group." },
+            { "tag": "ROW ACTION", "text": "Click the download icon in the last column to download that history's generated file. URL pattern: /analytics/reporthistory/download/<id>; filename <name>_<D-M-YYYY_H-m-s_a>.xlsx. Button hides briefly while downloading (downloading flag)." },
+            { "tag": "TABLE", "text": "When id is present in query, a hidden 'refId in [<id>]' qualification is appended to every search criteria before the fetch call so only that report's history is shown." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reports-shell",
+      "title": "Reports Module Shell",
+      "icon": "&#128279;",
+      "group": "shell-routing",
+      "route": "/reports (main.vue wrapper)",
+      "groups": [
+        {
+          "name": null,
+          "items": [
+            { "tag": "NAV", "text": "<FlotoModule> wraps the router-view; key is route.fullPath so the view fully remounts on route change (including child route swaps within the same layout)." },
+            { "tag": "PAGE LOAD", "text": "useInitReportsModule() runs synchronously before first render so translation keys (__t(...)) resolve immediately on refresh for child components." },
+            { "tag": "NAV", "text": "Page title sets document.title to tc('report', 2) → 'Reports'." },
+            { "tag": "NAV", "text": "If the user lacks the REPORT module in myAllowedModules, the route is replaced with /404 on mount." },
+            { "tag": "NAV", "text": "onBeforeRouteLeave hook runs at the module level for any cleanup. Currently a no-op but provides an extension point." }
+          ]
+        }
+      ]
+    }
+  ],
+  "arch": [
+    {
+      "name": "Core Reports",
+      "icon": "&#128202;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "Report List",
+          "route": "/reports",
+          "icon": "&#128203;",
+          "features": 49,
+          "sections": [
+            { "name": "Page Shell & Module Hierarchy Sidebar", "count": 8, "tags": "PAGE LOAD:2, NAV:1, SIDEBAR:5" },
+            { "name": "Header Actions", "count": 4, "tags": "HEADER:3, MODAL:1" },
+            { "name": "Reports Table", "count": 13, "tags": "TOOLBAR:3, TABLE:6, ROW ACTION:4" },
+            { "name": "Schedule Drawer", "count": 5, "tags": "DRAWER:5" },
+            { "name": "Schedule Form", "count": 19, "tags": "FORM:19" }
+          ]
+        },
+        {
+          "name": "Create / Edit Report",
+          "route": "/reports/create | /reports/:moduleName/:id",
+          "icon": "&#128221;",
+          "features": 60,
+          "sections": [
+            { "name": "Header & Layout", "count": 6, "tags": "PAGE LOAD:3, HEADER:3" },
+            { "name": "Basic Details", "count": 17, "tags": "FORM:17" },
+            { "name": "Filters", "count": 9, "tags": "FORM:9" },
+            { "name": "Chart", "count": 14, "tags": "FORM:12, DRAWER:2" },
+            { "name": "Columns", "count": 11, "tags": "FORM:8, DRAWER:3" },
+            { "name": "Sorting (Matrix)", "count": 5, "tags": "FORM:5" },
+            { "name": "Reactivity & Business Rules", "count": 5, "tags": "FORM:5" }
+          ]
+        },
+        {
+          "name": "Report Preview",
+          "route": "/reports/:moduleName/:id/preview",
+          "icon": "&#128270;",
+          "features": 33,
+          "sections": [
+            { "name": "Header & Actions", "count": 12, "tags": "PAGE LOAD:3, HEADER:9" },
+            { "name": "Export / Download Popover", "count": 8, "tags": "MODAL:8" },
+            { "name": "Preview Body", "count": 13, "tags": "DETAIL:13" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "History & Audit",
+      "icon": "&#128337;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "Report History",
+          "route": "/reports/report-history",
+          "icon": "&#128337;",
+          "features": 9,
+          "sections": [
+            { "name": "(flat)", "count": 9, "tags": "PAGE LOAD:1, HEADER:1, TOOLBAR:1, TABLE:5, ROW ACTION:1" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shell & Routing",
+      "icon": "&#128279;",
+      "color": "var(--ac)",
+      "pages": [
+        {
+          "name": "Reports Module Shell",
+          "route": "/reports (main.vue)",
+          "icon": "&#128279;",
+          "features": 5,
+          "sections": [
+            { "name": "(flat)", "count": 5, "tags": "NAV:4, PAGE LOAD:1" }
+          ]
+        }
+      ]
+    }
+  ],
+  "tests": [
+    { "id": "S1", "name": "Navigate to /reports → list loads with default module", "steps": "Open /reports", "expected": "Page loads, left sidebar + right table visible", "priority": "P0", "auto": "Auto" },
+    { "id": "S2", "name": "Switch to each licensed module in sidebar", "steps": "Click each module", "expected": "Right table refreshes for each", "priority": "P0", "auto": "Auto" },
+    { "id": "S3", "name": "Click Create → form opens with selected module prefilled", "steps": "Click 'Create'", "expected": "Form renders, module field = current module", "priority": "P0", "auto": "Auto" },
+    { "id": "S4", "name": "Create tabular custom report with 3 columns", "steps": "Fill, Save", "expected": "Toast created; redirect to preview", "priority": "P0", "auto": "Auto" },
+    { "id": "S5", "name": "Click Preview on saved report → table renders", "steps": "Open preview, click Preview button", "expected": "Table populated", "priority": "P0", "auto": "Auto" },
+    { "id": "S6", "name": "Click Edit → form pre-fills, save change", "steps": "Edit, Update", "expected": "Toast updated; preview", "priority": "P0", "auto": "Auto" },
+    { "id": "S7", "name": "Click Duplicate → /reports/create loads cloned data", "steps": "Click Duplicate", "expected": "Name starts with 'Copy of'", "priority": "P0", "auto": "Auto" },
+    { "id": "S8", "name": "Click Delete on canDelete=true report", "steps": "Confirm delete", "expected": "Row removed", "priority": "P0", "auto": "Auto" },
+    { "id": "S9", "name": "Schedule row action opens drawer", "steps": "Click calendar icon", "expected": "Schedule list drawer visible", "priority": "P0", "auto": "Auto" },
+    { "id": "S10", "name": "Create once-off schedule with PDF format", "steps": "Create schedule", "expected": "Appears in list", "priority": "P0", "auto": "Auto" },
+    { "id": "S11", "name": "Click Download → download PDF", "steps": "Choose PDF, submit", "expected": "File saved", "priority": "P0", "auto": "Semi" },
+    { "id": "S12", "name": "Click Export → email submit", "steps": "Enter email, submit", "expected": "Success toast", "priority": "P0", "auto": "Semi" },
+    { "id": "S13", "name": "Navigate to View History", "steps": "Click View History", "expected": "History table loads", "priority": "P0", "auto": "Auto" },
+    { "id": "S14", "name": "Filter 'Predefined Report' only shows oob", "steps": "Funnel → Predefined", "expected": "Only oob rows", "priority": "P0", "auto": "Auto" },
+    { "id": "S15", "name": "Filter 'Custom Report' only shows user reports", "steps": "Funnel → Custom", "expected": "Only custom rows", "priority": "P0", "auto": "Auto" },
+    { "id": "S16", "name": "Search by name (Enter)", "steps": "Type, press Enter", "expected": "Table filters", "priority": "P0", "auto": "Auto" },
+    { "id": "S17", "name": "Info button on preview shows drawer", "steps": "Click info icon", "expected": "Drawer with Filters/Chart/Columns/Sorting", "priority": "P0", "auto": "Auto" },
+    { "id": "S18", "name": "Report Settings toggle persists", "steps": "Cog → toggle Add SR No → Update", "expected": "Saved on reopen", "priority": "P0", "auto": "Auto" },
+
+    { "id": "1.1", "name": "Two-column split layout", "steps": "Navigate to /reports", "expected": "Left sidebar + right table with divider", "priority": "P0", "auto": "Auto" },
+    { "id": "1.2", "name": "Module list filters by license", "steps": "Remove a module license, reload", "expected": "Sidebar no longer shows that module", "priority": "P1", "auto": "Auto" },
+    { "id": "1.3", "name": "Expand Asset sub-types", "steps": "Scroll to Asset", "expected": "Hardware, Software, Non-IT, Consumable rows", "priority": "P1", "auto": "Auto" },
+    { "id": "1.4", "name": "Switch modules preserves search via history", "steps": "Type in search, click another module", "expected": "Search term persisted", "priority": "P2", "auto": "Auto" },
+    { "id": "1.5", "name": "Remember last module via history", "steps": "Select Change, navigate away, come back", "expected": "Change still active", "priority": "P2", "auto": "Auto" },
+    { "id": "1.6", "name": "CXO technician restricted view", "steps": "Login as CXO", "expected": "View History/Create/Cog hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "1.7", "name": "404 when no REPORT access", "steps": "User without REPORT", "expected": "Route replaced to /404", "priority": "P0", "auto": "Auto" },
+    { "id": "1.8", "name": "Search fires only on Enter", "steps": "Type, press Enter", "expected": "Refetches with name filter", "priority": "P1", "auto": "Auto" },
+    { "id": "1.9", "name": "Filter Predefined passes oobType=is_not_null", "steps": "Funnel → Predefined", "expected": "API param sent", "priority": "P1", "auto": "Auto" },
+    { "id": "1.10", "name": "Filter Custom passes oobType=is_null", "steps": "Funnel → Custom", "expected": "API param sent", "priority": "P1", "auto": "Auto" },
+    { "id": "1.11", "name": "Filter All returns everything", "steps": "Switch to All", "expected": "Both shown", "priority": "P2", "auto": "Auto" },
+    { "id": "1.12", "name": "Name column link navigates to preview", "steps": "Click name", "expected": "Navigates to preview route", "priority": "P0", "auto": "Auto" },
+    { "id": "1.13", "name": "Created Date format", "steps": "Inspect cell", "expected": "Formatted per datetime filter", "priority": "P2", "auto": "Auto" },
+    { "id": "1.14", "name": "Created By drawer opens", "steps": "Click avatar/name", "expected": "FlotoUserDrawer disabled with profile", "priority": "P2", "auto": "Auto" },
+    { "id": "1.15", "name": "Type column translation", "steps": "Inspect", "expected": "Translated reportModule.type.<type>", "priority": "P2", "auto": "Auto" },
+    { "id": "1.16", "name": "Scroll position restored", "steps": "Scroll, click report, back", "expected": "Scroll position preserved", "priority": "P2", "auto": "Auto" },
+    { "id": "1.17", "name": "Predefined delete hidden", "steps": "canDelete=false", "expected": "Trash icon invisible", "priority": "P1", "auto": "Auto" },
+    { "id": "1.18", "name": "Report Settings persist on reopen", "steps": "Toggle, Update, close, reopen", "expected": "Value kept", "priority": "P1", "auto": "Auto" },
+    { "id": "1.19", "name": "Report Settings cancel reverts", "steps": "Toggle, click outside", "expected": "Reverts to previous", "priority": "P2", "auto": "Auto" },
+    { "id": "1.20", "name": "View History link carries module", "steps": "Click View History", "expected": "selectedModule query param present", "priority": "P1", "auto": "Auto" },
+
+    { "id": "2.1", "name": "Name required", "steps": "Submit without name", "expected": "'Required' error", "priority": "P0", "auto": "Auto" },
+    { "id": "2.2", "name": "Name rule 'subject' rejects HTML", "steps": "Enter <script>", "expected": "Rejected", "priority": "P1", "auto": "Auto" },
+    { "id": "2.3", "name": "Module selector disabled on edit", "steps": "Open existing report", "expected": "Module dropdown disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "2.4", "name": "Module confirm dialog on switch", "steps": "Select another module", "expected": "Confirm modal appears", "priority": "P1", "auto": "Auto" },
+    { "id": "2.5", "name": "Asset Type shown for asset_hardware", "steps": "Module=Hardware Asset", "expected": "Asset Type picker appears", "priority": "P1", "auto": "Auto" },
+    { "id": "2.6", "name": "Asset Type required nonzero", "steps": "Submit with 0", "expected": "Validation error", "priority": "P0", "auto": "Auto" },
+    { "id": "2.7", "name": "CI Type shown for CMDB", "steps": "Module=CMDB", "expected": "CI Type picker appears", "priority": "P1", "auto": "Auto" },
+    { "id": "2.8", "name": "Patch View Type no clear", "steps": "Module=Patch", "expected": "Dropdown has no clear icon", "priority": "P2", "auto": "Auto" },
+    { "id": "2.9", "name": "Agent Type only when agent view=agent", "steps": "Module=Agent, View=Agent", "expected": "Agent Type appears", "priority": "P1", "auto": "Auto" },
+    { "id": "2.10", "name": "Vuln View Type options", "steps": "Module=Vuln", "expected": "Vulnerability + Endpoints", "priority": "P2", "auto": "Auto" },
+    { "id": "2.11", "name": "Service Catalog picker required", "steps": "Module=Service Catalog", "expected": "Picker visible required", "priority": "P1", "auto": "Auto" },
+    { "id": "2.12", "name": "Contract excludes Summary type", "steps": "Module=Contract", "expected": "Options exclude Summary", "priority": "P1", "auto": "Auto" },
+    { "id": "2.13", "name": "Report Type disabled on edit", "steps": "Open existing", "expected": "Disabled", "priority": "P1", "auto": "Auto" },
+    { "id": "2.14", "name": "Switching Report Type resets dependents", "steps": "Tabular→Summary", "expected": "columns/sort/groupBy/chart/coRelation reset", "priority": "P1", "auto": "Auto" },
+    { "id": "2.15", "name": "Technician Access mandatory-selection", "steps": "Add 2, try removing both", "expected": "Last one blocked", "priority": "P2", "auto": "Auto" },
+    { "id": "2.16", "name": "Group Access mandatory-selection", "steps": "Same as above", "expected": "Same", "priority": "P2", "auto": "Auto" },
+    { "id": "2.17", "name": "Query: dateFilterSupported toggle", "steps": "Type=Query", "expected": "Switch visible", "priority": "P2", "auto": "Auto" },
+    { "id": "2.18", "name": "Plugin Identifier required", "steps": "Type=Plugin, submit", "expected": "Validation error", "priority": "P1", "auto": "Auto" },
+    { "id": "2.19", "name": "Description rule rejects overflow", "steps": ">4000 chars", "expected": "Rejected", "priority": "P2", "auto": "Auto" },
+    { "id": "2.20", "name": "Query editor MySQL mode", "steps": "Type=Query", "expected": "CodeMirror MySQL syntax", "priority": "P2", "auto": "Semi" },
+    { "id": "2.21", "name": "Query hides Filters/Chart/Columns/Sort", "steps": "Type=Query", "expected": "Only Basic Details visible", "priority": "P1", "auto": "Auto" },
+    { "id": "2.22", "name": "Date Filter required", "steps": "Submit blank", "expected": "Validation error", "priority": "P0", "auto": "Auto" },
+    { "id": "2.23", "name": "Group By required for Matrix", "steps": "Matrix submit blank", "expected": "Validation error", "priority": "P0", "auto": "Auto" },
+    { "id": "2.24", "name": "Group By excludes daily/weekly/monthly when noDate", "steps": "dateFilter=noDate", "expected": "Those 3 hidden", "priority": "P2", "auto": "Auto" },
+    { "id": "2.25", "name": "Group By Value multi-select (Matrix)", "steps": "Pick groupBy with values", "expected": "Value dropdown appears", "priority": "P1", "auto": "Auto" },
+    { "id": "2.26", "name": "Qualification builder asset-type mapping", "steps": "Module=asset_hardware", "expected": "Picker module = asset", "priority": "P2", "auto": "Auto" },
+    { "id": "2.27", "name": "Qualification persists on edit", "steps": "Add cond, save, edit", "expected": "Conditions preserved", "priority": "P1", "auto": "Auto" },
+    { "id": "2.28", "name": "Co-Related visible for Patch Tabular", "steps": "Module=Patch Tabular", "expected": "Section visible", "priority": "P1", "auto": "Auto" },
+    { "id": "2.29", "name": "Co-Related disabled on edit", "steps": "Open existing", "expected": "Fields disabled", "priority": "P2", "auto": "Auto" },
+    { "id": "2.30", "name": "Co-Related clears on module clear", "steps": "Pick then clear", "expected": "Asset/patch/vuln types cleared", "priority": "P2", "auto": "Auto" },
+    { "id": "2.31", "name": "Include Chart gates config", "steps": "Toggle Include Chart", "expected": "Grid toggles", "priority": "P1", "auto": "Auto" },
+    { "id": "2.32", "name": "X Axis required", "steps": "Submit blank", "expected": "Error", "priority": "P0", "auto": "Auto" },
+    { "id": "2.33", "name": "X Axis excludes current Y", "steps": "Set Y, check X options", "expected": "Y not listed", "priority": "P2", "auto": "Auto" },
+    { "id": "2.34", "name": "X Axis filter when dateFilter=noDate", "steps": "Set noDate", "expected": "Daily/weekly/monthly hidden", "priority": "P2", "auto": "Auto" },
+    { "id": "2.35", "name": "Y Axis Function required", "steps": "Submit blank", "expected": "Error", "priority": "P0", "auto": "Auto" },
+    { "id": "2.36", "name": "Y Axis Column required", "steps": "Submit blank", "expected": "Error", "priority": "P0", "auto": "Auto" },
+    { "id": "2.37", "name": "Y Axis options filter by function", "steps": "Change function", "expected": "Columns list adapts", "priority": "P2", "auto": "Auto" },
+    { "id": "2.38", "name": "Visualization hides Pie when Y hasValueSelection", "steps": "Pick column with values", "expected": "Pie option missing", "priority": "P1", "auto": "Auto" },
+    { "id": "2.39", "name": "Sort Order reset clears top", "steps": "asc→none", "expected": "top=0", "priority": "P2", "auto": "Auto" },
+    { "id": "2.40", "name": "Top Value min 0", "steps": "Enter -1", "expected": "Rejected", "priority": "P2", "auto": "Auto" },
+    { "id": "2.41", "name": "Exclude Zero Count info tooltip", "steps": "Hover info", "expected": "Tooltip shown", "priority": "P3", "auto": "Auto" },
+    { "id": "2.42", "name": "Y Axis Select Values drawer", "steps": "Click link", "expected": "Drawer opens, sortable", "priority": "P2", "auto": "Auto" },
+    { "id": "2.43", "name": "Y Axis Select Values 'select all'", "steps": "Toggle select all", "expected": "Selects all items", "priority": "P2", "auto": "Auto" },
+    { "id": "2.44", "name": "Deselect last value blocked", "steps": "Uncheck last", "expected": "Checkbox disabled", "priority": "P2", "auto": "Auto" },
+    { "id": "2.45", "name": "X Axis Select Values drawer independent", "steps": "Open only X drawer", "expected": "Y state unaffected", "priority": "P2", "auto": "Auto" },
+    { "id": "2.46", "name": "Columns required", "steps": "Submit without", "expected": "Error", "priority": "P0", "auto": "Auto" },
+    { "id": "2.47", "name": "Matrix columns max 5", "steps": "Pick 6", "expected": "Rejected", "priority": "P1", "auto": "Auto" },
+    { "id": "2.48", "name": "Drag-and-drop reorder", "steps": "Drag pill", "expected": "Order persists", "priority": "P1", "auto": "Manual" },
+    { "id": "2.49", "name": "Remove single column", "steps": "Trash on pill", "expected": "Removed", "priority": "P1", "auto": "Auto" },
+    { "id": "2.50", "name": "Remove All Columns button", "steps": "Click button", "expected": "All pills cleared", "priority": "P1", "auto": "Auto" },
+    { "id": "2.51", "name": "Column Value drawer", "steps": "Pencil on value column", "expected": "Drawer with values opens", "priority": "P2", "auto": "Auto" },
+    { "id": "2.52", "name": "Number Function drawer (tabular)", "steps": "Pencil on numeric column", "expected": "Funcs listed", "priority": "P2", "auto": "Auto" },
+    { "id": "2.53", "name": "Summary type column picker", "steps": "Summary, pencil", "expected": "Section columns shown", "priority": "P2", "auto": "Auto" },
+    { "id": "2.54", "name": "Collapsible column selection", "steps": "Tabular + Asset Hardware", "expected": "Groups collapse", "priority": "P2", "auto": "Auto" },
+    { "id": "2.55", "name": "'Column deleted' placeholder", "steps": "Delete server-side, edit", "expected": "Pill shows placeholder", "priority": "P2", "auto": "Manual" },
+    { "id": "2.56", "name": "Group By removes overlapping column", "steps": "Select X, set GroupBy=X", "expected": "X removed", "priority": "P2", "auto": "Auto" },
+    { "id": "2.57", "name": "Sorting hidden for non-matrix", "steps": "Tabular", "expected": "Collapse panel hidden", "priority": "P2", "auto": "Auto" },
+    { "id": "2.58", "name": "Sort By required when order chosen", "steps": "Pick asc submit", "expected": "Error", "priority": "P1", "auto": "Auto" },
+    { "id": "2.59", "name": "Column Value appears when column has values", "steps": "Pick sortable with values", "expected": "Column Value required", "priority": "P2", "auto": "Auto" },
+    { "id": "2.60", "name": "Sort Top Value min 0", "steps": "-1", "expected": "Rejected", "priority": "P2", "auto": "Auto" },
+    { "id": "2.61", "name": "Create success toast + redirect", "steps": "Create valid", "expected": "Toast + preview", "priority": "P0", "auto": "Auto" },
+    { "id": "2.62", "name": "Update success toast + redirect", "steps": "Edit + Update", "expected": "Toast + preview", "priority": "P0", "auto": "Auto" },
+    { "id": "2.63", "name": "Cancel returns to list", "steps": "Cancel", "expected": "/reports with state", "priority": "P1", "auto": "Auto" },
+    { "id": "2.64", "name": "Clone prefix Copy of", "steps": "Open with cloningId", "expected": "Name starts with 'Copy of'", "priority": "P1", "auto": "Auto" },
+    { "id": "2.65", "name": "Loss of customReport license redirect", "steps": "Revoke license, open create", "expected": "Route replaced to /upgrade-plan", "priority": "P1", "auto": "Semi" },
+    { "id": "2.66", "name": "404 when report id invalid", "steps": "/reports/request/999999", "expected": "Replace to /404", "priority": "P1", "auto": "Auto" },
+
+    { "id": "3.1", "name": "Preview loads columns + quals concurrently", "steps": "Open preview", "expected": "Parallel requests resolve", "priority": "P1", "auto": "Auto" },
+    { "id": "3.2", "name": "Back arrow uses history.back", "steps": "Click back", "expected": "router.back invoked", "priority": "P2", "auto": "Auto" },
+    { "id": "3.3", "name": "Back arrow fallback when no history", "steps": "Fresh tab", "expected": "Navigates to /reports", "priority": "P2", "auto": "Auto" },
+    { "id": "3.4", "name": "Info drawer opens", "steps": "Click info icon", "expected": "65% drawer with sections", "priority": "P1", "auto": "Auto" },
+    { "id": "3.5", "name": "Info drawer read-only", "steps": "Interact with fields", "expected": "All disabled", "priority": "P2", "auto": "Auto" },
+    { "id": "3.6", "name": "Download popover", "steps": "Click Download", "expected": "Popover with format selector", "priority": "P1", "auto": "Auto" },
+    { "id": "3.7", "name": "Download PDF saves file", "steps": "Select PDF submit", "expected": "Blob saved", "priority": "P0", "auto": "Semi" },
+    { "id": "3.8", "name": "Download password-protected PDF", "steps": "Enable + password", "expected": "Password applied to file", "priority": "P1", "auto": "Manual" },
+    { "id": "3.9", "name": "Export to email success toast", "steps": "Enter email submit", "expected": "Toast 'Report will be sent'", "priority": "P0", "auto": "Semi" },
+    { "id": "3.10", "name": "Export requires email", "steps": "Leave empty", "expected": "Rejected", "priority": "P1", "auto": "Auto" },
+    { "id": "3.11", "name": "Password optional when global pref set", "steps": "Global attachmentPassword set, enable switch", "expected": "Password field optional", "priority": "P2", "auto": "Auto" },
+    { "id": "3.12", "name": "View History link carries id", "steps": "Click", "expected": "Query id=<id> included", "priority": "P1", "auto": "Auto" },
+    { "id": "3.13", "name": "Edit circle button navigates", "steps": "Click", "expected": "Edit route", "priority": "P0", "auto": "Auto" },
+    { "id": "3.14", "name": "Duplicate circle navigates", "steps": "Click", "expected": "/reports/create with cloningId", "priority": "P0", "auto": "Auto" },
+    { "id": "3.15", "name": "Delete circle confirm", "steps": "Confirm delete", "expected": "DELETE + redirect", "priority": "P0", "auto": "Auto" },
+    { "id": "3.16", "name": "Delete hidden when canDelete=false", "steps": "Predefined report", "expected": "Button missing", "priority": "P1", "auto": "Auto" },
+    { "id": "3.17", "name": "Time filter Today preview", "steps": "Today → Preview", "expected": "API called with today range", "priority": "P1", "auto": "Auto" },
+    { "id": "3.18", "name": "Custom time requires dates", "steps": "Custom blank", "expected": "Validation error", "priority": "P1", "auto": "Auto" },
+    { "id": "3.19", "name": "Custom: Start max_date=End", "steps": "End < Start", "expected": "Error", "priority": "P2", "auto": "Auto" },
+    { "id": "3.20", "name": "Chart renders when enabled", "steps": "Include Chart=true", "expected": "Chart area 480px", "priority": "P1", "auto": "Manual" },
+    { "id": "3.21", "name": "No-chart-data message", "steps": "Report no data", "expected": "FlotoNoData 'No Chart Data'", "priority": "P2", "auto": "Manual" },
+    { "id": "3.22", "name": "Tabular preview renders", "steps": "Open tabular", "expected": "Sticky header table", "priority": "P1", "auto": "Auto" },
+    { "id": "3.23", "name": "Matrix preview multi-row header", "steps": "Open matrix", "expected": "Colspan/rowspan cells", "priority": "P2", "auto": "Manual" },
+    { "id": "3.24", "name": "Summary preview groups", "steps": "Open summary", "expected": "Multi-group panels", "priority": "P2", "auto": "Manual" },
+    { "id": "3.25", "name": "Summary empty group no-data", "steps": "Empty group", "expected": "Small FlotoNoData + divider", "priority": "P3", "auto": "Auto" },
+    { "id": "3.26", "name": "Tabular number function sub-tables", "steps": "Tabular with sum/avg", "expected": "Nested tables rendered", "priority": "P2", "auto": "Manual" },
+    { "id": "3.27", "name": "Preview API respects time filter", "steps": "Custom dates submit", "expected": "Payload includes correct dates", "priority": "P1", "auto": "Auto" },
+    { "id": "3.28", "name": "dateFilter=noDate hides time filter", "steps": "Open noDate report", "expected": "Time filter hidden", "priority": "P2", "auto": "Auto" },
+    { "id": "3.29", "name": "Query report dateFilterSupported=false hides time filter", "steps": "Query report", "expected": "Hidden", "priority": "P2", "auto": "Auto" },
+
+    { "id": "4.1", "name": "Open schedule drawer", "steps": "Click calendar icon", "expected": "Drawer opens", "priority": "P0", "auto": "Auto" },
+    { "id": "4.2", "name": "Drawer search schedules", "steps": "Type, Enter", "expected": "List refreshes", "priority": "P2", "auto": "Auto" },
+    { "id": "4.3", "name": "Create Schedule button", "steps": "Click Create Schedule", "expected": "Form opens inside drawer", "priority": "P0", "auto": "Auto" },
+    { "id": "4.4", "name": "Name required", "steps": "Submit blank", "expected": "Error", "priority": "P0", "auto": "Auto" },
+    { "id": "4.5", "name": "Email tag picker validates emails", "steps": "Invalid format", "expected": "Rejected", "priority": "P1", "auto": "Auto" },
+    { "id": "4.6", "name": "Format options (reports)", "steps": "Open format", "expected": "PDF/Excel/CSV/Word", "priority": "P1", "auto": "Auto" },
+    { "id": "4.7", "name": "Password toggle only for pdf/excel/word", "steps": "Select CSV", "expected": "Toggle hidden", "priority": "P2", "auto": "Auto" },
+    { "id": "4.8", "name": "Password required without global pref", "steps": "Enable toggle", "expected": "Required", "priority": "P1", "auto": "Auto" },
+    { "id": "4.9", "name": "Time Filter required", "steps": "Submit blank", "expected": "Error", "priority": "P0", "auto": "Auto" },
+    { "id": "4.10", "name": "Last N Days min 1 max 365", "steps": "Enter 0", "expected": "Rejected", "priority": "P2", "auto": "Auto" },
+    { "id": "4.11", "name": "Last N Hours min 1 max 720", "steps": "Enter 721", "expected": "Rejected", "priority": "P2", "auto": "Auto" },
+    { "id": "4.12", "name": "Custom Start Time required nonzero", "steps": "Blank", "expected": "Rejected", "priority": "P1", "auto": "Auto" },
+    { "id": "4.13", "name": "Custom Start max_date=End", "steps": "Start > End", "expected": "Rejected", "priority": "P1", "auto": "Auto" },
+    { "id": "4.14", "name": "Tech picker mandatory-selection", "steps": "Last one cannot remove", "expected": "Blocked", "priority": "P2", "auto": "Auto" },
+    { "id": "4.15", "name": "Schedule Daily", "steps": "Daily", "expected": "DailyInput rendered", "priority": "P1", "auto": "Auto" },
+    { "id": "4.16", "name": "Schedule Weekly", "steps": "Weekly", "expected": "WeeklyInput rendered", "priority": "P1", "auto": "Auto" },
+    { "id": "4.17", "name": "Schedule Monthly", "steps": "Monthly", "expected": "MonthlyInput rendered", "priority": "P1", "auto": "Auto" },
+    { "id": "4.18", "name": "Cron valid parses", "steps": "Enter 0 0 * * *", "expected": "cronstrue shows description", "priority": "P1", "auto": "Auto" },
+    { "id": "4.19", "name": "Cron invalid shows error", "steps": "bogus", "expected": "'Invalid cron expression'", "priority": "P2", "auto": "Auto" },
+    { "id": "4.20", "name": "Cron link opens cronmaker", "steps": "Click link", "expected": "Opens cronmaker.com new tab", "priority": "P3", "auto": "Manual" },
+    { "id": "4.21", "name": "Frequency reset clears fields", "steps": "Cron→Weekly", "expected": "recurringHour etc cleared", "priority": "P2", "auto": "Auto" },
+    { "id": "4.22", "name": "Toggle Enabled inline", "steps": "Flip switch", "expected": "PATCH + persist", "priority": "P1", "auto": "Auto" },
+    { "id": "4.23", "name": "Edit schedule by clicking name", "steps": "Click name", "expected": "Pre-filled form", "priority": "P1", "auto": "Auto" },
+    { "id": "4.24", "name": "Delete schedule confirm", "steps": "Trash + confirm", "expected": "Row removed", "priority": "P1", "auto": "Auto" },
+    { "id": "4.25", "name": "canEdit=false hides pencil", "steps": "Locked schedule", "expected": "Edit icon invisible", "priority": "P2", "auto": "Auto" },
+    { "id": "4.26", "name": "Export option radio saved", "steps": "Select Attachment Link", "expected": "type=link", "priority": "P2", "auto": "Auto" },
+
+    { "id": "5.1", "name": "History loads with 12 columns", "steps": "View History", "expected": "Table renders", "priority": "P0", "auto": "Auto" },
+    { "id": "5.2", "name": "Filter by specific report id", "steps": "View History from preview", "expected": "Only that report's history", "priority": "P1", "auto": "Auto" },
+    { "id": "5.3", "name": "Event Time 0 shows ---", "steps": "Row with 0", "expected": "--- rendered", "priority": "P3", "auto": "Auto" },
+    { "id": "5.4", "name": "Start/End Time 0 shows ---", "steps": "Row with 0", "expected": "--- rendered", "priority": "P3", "auto": "Auto" },
+    { "id": "5.5", "name": "Event Type translated", "steps": "Check row", "expected": "Label translated", "priority": "P2", "auto": "Auto" },
+    { "id": "5.6", "name": "Exported To Email joined", "steps": "Row with 3 emails", "expected": "Joined by commas", "priority": "P2", "auto": "Auto" },
+    { "id": "5.7", "name": "Exported To Email empty", "steps": "No emails", "expected": "---", "priority": "P3", "auto": "Auto" },
+    { "id": "5.8", "name": "Technicians avatar list", "steps": "5 technicians", "expected": "All 5 avatars", "priority": "P2", "auto": "Auto" },
+    { "id": "5.9", "name": "Groups tag display", "steps": "2 groups", "expected": "2 disabled tags", "priority": "P2", "auto": "Auto" },
+    { "id": "5.10", "name": "Download action", "steps": "Click download icon", "expected": "<name>_<timestamp>.xlsx downloaded", "priority": "P1", "auto": "Semi" },
+    { "id": "5.11", "name": "SearchBar submit", "steps": "Apply criteria", "expected": "Table refreshes", "priority": "P1", "auto": "Auto" },
+    { "id": "5.12", "name": "Back link preserves module", "steps": "Click back", "expected": "selectedModule preserved", "priority": "P2", "auto": "Auto" },
+
+    { "id": "6.1", "name": "Request module cycle", "steps": "Create/preview/delete", "expected": "All succeed", "priority": "P0", "auto": "Auto" },
+    { "id": "6.2", "name": "Asset Hardware cycle", "steps": "Cycle", "expected": "Asset type required + save", "priority": "P0", "auto": "Auto" },
+    { "id": "6.3", "name": "CMDB cycle", "steps": "Cycle", "expected": "CI type required", "priority": "P1", "auto": "Auto" },
+    { "id": "6.4", "name": "Patch view=Patch cycle", "steps": "Cycle", "expected": "patchType=patch saved", "priority": "P1", "auto": "Auto" },
+    { "id": "6.5", "name": "Patch view=Endpoints cycle", "steps": "Cycle", "expected": "patchType=agent", "priority": "P1", "auto": "Auto" },
+    { "id": "6.6", "name": "Agent view=Poller cycle", "steps": "Cycle", "expected": "No Agent Type sub-picker", "priority": "P1", "auto": "Auto" },
+    { "id": "6.7", "name": "Agent + Discovery Agent cycle", "steps": "Cycle", "expected": "definedPropertyType=discovery_agent", "priority": "P1", "auto": "Auto" },
+    { "id": "6.8", "name": "Vuln cve_view cycle", "steps": "Cycle", "expected": "vulnType=cve_view", "priority": "P1", "auto": "Auto" },
+    { "id": "6.9", "name": "Remote Deployment packages cycle", "steps": "Cycle", "expected": "packages_remote_deployment", "priority": "P1", "auto": "Auto" },
+    { "id": "6.10", "name": "Service Catalog picker cycle", "steps": "Cycle", "expected": "serviceCatalogId required", "priority": "P1", "auto": "Auto" },
+    { "id": "6.11", "name": "Contract no Summary option", "steps": "Module=Contract", "expected": "Summary removed", "priority": "P1", "auto": "Auto" },
+
+    { "id": "7.1", "name": "Asset HW + Co-Related Asset", "steps": "Create with co-rel", "expected": "computer↔software enforced", "priority": "P1", "auto": "Auto" },
+    { "id": "7.2", "name": "Patch Tabular + Co-Related Patch", "steps": "Create", "expected": "Co-rel excludes parent patchType", "priority": "P2", "auto": "Auto" },
+    { "id": "7.3", "name": "Vuln + Co-Related Vuln", "steps": "Create", "expected": "Co-rel excludes parent vulnType", "priority": "P2", "auto": "Auto" },
+    { "id": "7.4", "name": "CMDB + Co-Related Asset", "steps": "Create", "expected": "Only for server/desktop/laptop system name", "priority": "P2", "auto": "Auto" },
+    { "id": "7.5", "name": "Co-Rel disabled for Summary", "steps": "Summary + Patch", "expected": "Section hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "7.6", "name": "Co-rel columns load separately", "steps": "Co-rel cycle", "expected": "3rd supportedData call", "priority": "P2", "auto": "Auto" },
+
+    { "id": "N-2.1", "name": "Name 500 chars rejected", "steps": "Long name", "expected": "Rejected", "priority": "P1", "auto": "Auto" },
+    { "id": "N-2.2", "name": "Name with emoji/unicode", "steps": "Submit emoji", "expected": "Depends on rule", "priority": "P2", "auto": "Auto" },
+    { "id": "N-2.3", "name": "Description overflow", "steps": ">4000 chars", "expected": "Rejected", "priority": "P2", "auto": "Auto" },
+    { "id": "N-2.4", "name": "Password empty when required", "steps": "Submit blank", "expected": "Rejected", "priority": "P1", "auto": "Auto" },
+    { "id": "N-2.5", "name": "Cron every-second edge case", "steps": "* * * * * *", "expected": "Handled", "priority": "P2", "auto": "Auto" },
+    { "id": "N-2.6", "name": "Custom SQL DDL blocked", "steps": "DROP TABLE", "expected": "Backend rejects", "priority": "P0", "auto": "Semi" },
+    { "id": "N-2.7", "name": "Switch module mid-save", "steps": "Save + switch", "expected": "Save uses original module", "priority": "P1", "auto": "Manual" },
+    { "id": "N-2.8", "name": "Delete while preview open", "steps": "Tab A delete, Tab B download", "expected": "Graceful 404", "priority": "P2", "auto": "Manual" },
+    { "id": "N-2.9", "name": "Edit while schedule drawer open", "steps": "Edit elsewhere, refresh drawer", "expected": "State updates", "priority": "P2", "auto": "Manual" },
+    { "id": "N-2.10", "name": "Two tabs editing same report", "steps": "Save A then B", "expected": "Last-writer-wins or conflict", "priority": "P2", "auto": "Manual" },
+    { "id": "N-2.11", "name": "1000 reports list", "steps": "Load", "expected": "<3s render", "priority": "P1", "auto": "Manual" },
+    { "id": "N-2.12", "name": "Large 50k-row preview", "steps": "Preview", "expected": "No hang", "priority": "P1", "auto": "Manual" },
+    { "id": "N-2.13", "name": "500+ column values dropdown", "steps": "Open", "expected": "Search works", "priority": "P2", "auto": "Manual" },
+    { "id": "N-2.14", "name": "60s custom SQL", "steps": "Preview", "expected": "No timeout", "priority": "P2", "auto": "Manual" },
+    { "id": "N-2.15", "name": "500 on createReport", "steps": "Submit", "expected": "Error toast, no redirect", "priority": "P1", "auto": "Semi" },
+    { "id": "N-2.16", "name": "Preview invalid JSON", "steps": "Mock", "expected": "preview_failed toast", "priority": "P2", "auto": "Manual" },
+    { "id": "N-2.17", "name": "Download 429", "steps": "Rate limit", "expected": "Toast too_many_download_process_requests", "priority": "P1", "auto": "Manual" },
+    { "id": "N-2.18", "name": "Download 500 with userMessage", "steps": "Mock", "expected": "Toast shows server message", "priority": "P1", "auto": "Manual" },
+
+    { "id": "N-1.1", "name": "Admin CRUD any report", "steps": "Admin test", "expected": "Full access", "priority": "P0", "auto": "Auto" },
+    { "id": "N-1.2", "name": "Admin view all schedules", "steps": "Admin test", "expected": "Full view", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.3", "name": "Admin sees all history", "steps": "Admin test", "expected": "All rows", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.4", "name": "Tech creates scoped reports", "steps": "Tech login", "expected": "customReport license required", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.5", "name": "Tech cannot edit other's report", "steps": "canEdit=false", "expected": "Disabled form", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.6", "name": "Tech cannot delete other's report", "steps": "canDelete=false", "expected": "Trash hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.7", "name": "CXO Create button hidden", "steps": "CXO login", "expected": "Hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.8", "name": "CXO View History hidden", "steps": "CXO login", "expected": "Hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.9", "name": "CXO Cog hidden", "steps": "CXO login", "expected": "Hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.10", "name": "CXO Row Action column hidden", "steps": "CXO login", "expected": "No actions", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.11", "name": "CXO preview buttons hidden", "steps": "CXO preview", "expected": "Edit/Dup/Delete hidden", "priority": "P1", "auto": "Auto" },
+    { "id": "N-1.12", "name": "CXO view history accessible", "steps": "CXO preview", "expected": "Hidden", "priority": "P2", "auto": "Auto" },
+
+    { "id": "N.1", "name": "XSS in name rejected/escaped", "steps": "Enter <script>", "expected": "Rejected or escaped", "priority": "P0", "auto": "Auto" },
+    { "id": "N.2", "name": "XSS in description escaped", "steps": "Script in description", "expected": "Rendered as text", "priority": "P0", "auto": "Auto" },
+    { "id": "N.3", "name": "IDOR another user's report", "steps": "GET others report id", "expected": "403/404", "priority": "P0", "auto": "Semi" },
+    { "id": "N.4", "name": "Privilege escalation via tech access", "steps": "Tech adds admin-only tech", "expected": "API rejects", "priority": "P0", "auto": "Semi" },
+    { "id": "N.5", "name": "SQL injection via Query type", "steps": "DROP TABLE", "expected": "Read-only DB user rejects", "priority": "P0", "auto": "Semi" },
+    { "id": "N.6", "name": "Export email header injection", "steps": "Malformed header in email", "expected": "Rejected", "priority": "P1", "auto": "Semi" },
+    { "id": "N.7", "name": "Attachment password downgrade", "steps": "Strip encryption in payload", "expected": "Server rejects cleartext", "priority": "P1", "auto": "Manual" },
+    { "id": "N.8", "name": "Cron bomb every second", "steps": "* * * * * ?", "expected": "Backend rejects/rate-limits", "priority": "P1", "auto": "Manual" }
+  ],
+  "improvements": [
+    { "id": "C1", "category": "Security", "issue": "Custom SQL Query field accepts raw SQL with no client-side guardrails on destructive statements", "where": "views/create.vue + components/form-components/basic-details.vue (CodeEditor block)", "suggestion": "Enforce a server-side read-only DB role and block DDL/DML at the API layer; add a client-side warning banner above the editor", "impact": "Any technician with customReport can drop tables or exfiltrate data — highest-risk surface in the module", "severity": "critical" },
+    { "id": "C2", "category": "Security", "issue": "Attachment password is concatenated into a download URL as a base64 query parameter", "where": "views/preview.vue — handleDownloadReport", "suggestion": "Move password into a POST body (multipart/JSON) so it is not logged in browser history, proxy logs, or CDN access logs", "impact": "Passwords currently visible to any intermediate proxy and written to server access logs in plaintext (base64 is trivially reversible)", "severity": "critical" },
+    { "id": "C3", "category": "Security", "issue": "Public preview endpoint pattern takes userId+token as query params", "where": "reports-api.js — getReportPreviewOnlyApi", "suggestion": "Audit callers — ensure token is bound to a single report id, rotates on expiration, and is not loggable", "impact": "Risk of IDOR if the token is not strictly scoped to the report id", "severity": "critical" },
+    { "id": "C4", "category": "UX", "issue": "No loading skeleton for right-side reports table on initial module switch", "where": "views/list.vue — FlotoCrudContainer watcher on currentModule", "suggestion": "Clear the visible table / show a skeleton immediately when currentModule changes", "impact": "Users perceive the UI as 'stuck on the old module' for several seconds on slow networks", "severity": "critical" },
+    { "id": "C5", "category": "UX", "issue": "No 'unsaved changes' warning on Create/Edit form when navigating away", "where": "components/report-form.vue", "suggestion": "Add useBeforeUnload + onBeforeRouteLeave guard with a 'Discard changes?' dialog when report differs from defaultValue", "impact": "Users can silently lose 10+ minutes of work by accidentally clicking Back or the module picker", "severity": "critical" },
+    { "id": "C6", "category": "UX", "issue": "Submit button has no double-submit prevention beyond processing flag", "where": "components/report-form.vue — submitForm + handleSubmit", "suggestion": "Disable the submit button (not just loading) for the duration of the API call and add request idempotency", "impact": "Causes duplicate reports on slow networks or when users double-tap", "severity": "critical" },
+    { "id": "C7", "category": "Security", "issue": "XSS risk via report name (rendered in page titles, download filename, document.title)", "where": "views/list.vue + views/preview.vue (document.title interpolation)", "suggestion": "Validate 'subject' rule rejects <script> and run a codebase audit on how report.name is interpolated", "impact": "Potentially stored XSS if any render path skips escaping", "severity": "critical" },
+
+    { "id": "R1", "category": "UX", "issue": "Search input on list has no debounce — users must press Enter to filter", "where": "views/list.vue — @enterKey on MInput", "suggestion": "Add a 300ms debounce on input for a more fluid experience; keep Enter for immediate fire", "impact": "Users expect real-time filtering on modern SaaS products", "severity": "recommended" },
+    { "id": "R2", "category": "UX", "issue": "No empty-state message when a module has zero reports", "where": "views/list.vue — table area", "suggestion": "Add FlotoNoData with 'No reports yet. Click Create to build your first custom report.'", "impact": "First-time users see a blank table with no guidance", "severity": "recommended" },
+    { "id": "R3", "category": "UX", "issue": "Left module hierarchy has no scroll affordance on short viewports", "where": "views/list.vue — .hierarchy-explorer div", "suggestion": "Add a subtle scroll-gradient or sticky count badges", "impact": "Low-resolution users miss licensed modules", "severity": "recommended" },
+    { "id": "R4", "category": "UX", "issue": "Report Type dropdown uses generic keys (tabular/matrix) without help text", "where": "helpers/report-types.js + basic-details.vue", "suggestion": "Add subtitle describing when to use each type (e.g., 'Tabular = flat list; Matrix = pivot with row+column aggregation')", "impact": "New users pick the wrong type, have to reselect, lose columns", "severity": "recommended" },
+    { "id": "R5", "category": "UX", "issue": "Chart Visualization radio shows only icons", "where": "chart-details.vue — MRadioGroup", "suggestion": "Add text label below each icon, or ensure keyboard focus shows label", "impact": "A11y + clarity, especially for new users", "severity": "recommended" },
+    { "id": "R6", "category": "A11y", "issue": "Color-only confirmation for Exclude Zero Count Values switch", "where": "chart-details.vue", "suggestion": "Add an on-state description near the switch", "impact": "Accessibility for screen readers", "severity": "recommended" },
+    { "id": "R7", "category": "A11y", "issue": "Icon-only row actions rely on tooltips", "where": "views/list.vue — actions slot", "suggestion": "Add aria-label on each anchor; consider adding text on smaller screens", "impact": "Keyboard + screen-reader + touch users cannot discover actions", "severity": "recommended" },
+    { "id": "R8", "category": "A11y", "issue": "Code Editor for custom SQL has no accessible label bound to the textarea", "where": "basic-details.vue — <CodeEditor>", "suggestion": "Add aria-label / aria-labelledby", "impact": "Screen reader users cannot identify the query field", "severity": "recommended" },
+    { "id": "R9", "category": "Performance", "issue": "getUsersApi('technician', {onlyCxoUser: true}) runs on every BasicDetails mount", "where": "basic-details.vue — onMounted", "suggestion": "Move to a cached store or fetch lazily only when the Technician Access picker is opened", "impact": "Wasted bandwidth every form open; slower first render", "severity": "recommended" },
+    { "id": "R10", "category": "Performance", "issue": "Large allModules array instantiated unconditionally with all module translations", "where": "views/list.vue", "suggestion": "Lazy-initialize only licensed modules; drop tc() calls for unlicensed modules", "impact": "Low-end devices pay translation cost on first render", "severity": "recommended" },
+    { "id": "R11", "category": "Performance", "issue": "Preview table for Tabular reports does not virtualize rows", "where": "components/preview-table.vue", "suggestion": "Integrate a virtual-scroll wrapper for rows > 1000", "impact": "Rendering 50k rows freezes the tab for 2-5 seconds", "severity": "recommended" },
+    { "id": "R12", "category": "Performance", "issue": "getReportColumnValuesApi called with setTimeout(500) in multiple places", "where": "chart-details.vue, filters.vue", "suggestion": "Replace with proper debounce (e.g., useDebounceFn) tied to the watch source", "impact": "Race conditions; stale values in UI", "severity": "recommended" },
+    { "id": "R13", "category": "Code Quality", "issue": "report-form.vue (940+ lines) has 17+ watch() handlers manually syncing sibling fields", "where": "components/report-form.vue", "suggestion": "Extract to a useReportForm composable with a single reducer-style state update function", "impact": "Reading + maintaining this file is extremely hard; bugs like 'changing module didn't reset agent type' keep appearing", "severity": "recommended" },
+    { "id": "R14", "category": "Code Quality", "issue": "console.log('Module changed to...') leaked in production code", "where": "basic-details.vue — module watcher", "suggestion": "Remove or gate behind process.env.NODE_ENV === 'development'", "impact": "Noise in production browser console", "severity": "recommended" },
+    { "id": "R15", "category": "Code Quality", "issue": "console.error is the only handling for a user-visible initialization failure", "where": "basic-details.vue", "suggestion": "Show a toast and degrade gracefully", "impact": "Silent failure when backend is down", "severity": "recommended" },
+    { "id": "R16", "category": "UX", "issue": "Module picker confirm dialog may not clearly list what is lost", "where": "basic-details.vue — FlotoModuleSelector confirm", "suggestion": "Validate confirm text explicitly lists 'Your columns, filters, chart, and sorting will be cleared'", "impact": "Users click Confirm expecting only a module swap, then find their work is gone", "severity": "recommended" },
+    { "id": "R17", "category": "Security", "issue": "Cron expression guide link opens external site without rel='noopener'", "where": "components/schedule/cron-input.vue", "suggestion": "Add rel='noopener noreferrer' to the <a target='_blank'>", "impact": "Security best practice for external links", "severity": "recommended" },
+    { "id": "R18", "category": "UX", "issue": "Download popover disappears on outside click during active download", "where": "components/export-button.vue — handleHide", "suggestion": "Keep popover open until processing resolves or add a persistent toast for in-flight downloads", "impact": "Users think the download failed when the popover auto-closes", "severity": "recommended" },
+    { "id": "R19", "category": "Testing", "issue": "Only 1 unit test file for reports-api.js transformers + handlers", "where": "src/modules/reports/__tests__/reports-api.test.js", "suggestion": "Add tests for each transformer, qualification-builder paths, and 429/500 error handlers", "impact": "Silent regressions when backend payloads change", "severity": "recommended" },
+    { "id": "R20", "category": "Testing", "issue": "No integration test for the Preview flow", "where": "—", "suggestion": "Cypress: create report → preview → verify chart + table render", "impact": "Preview is core; easy to break", "severity": "recommended" },
+
+    { "id": "O1", "category": "UX", "issue": "Cron description tag colour is the same for valid and invalid (both warning)", "where": "cron-input.vue — currentStyle", "suggestion": "Use success style for valid expressions and error for invalid", "impact": "Users can't tell at a glance if their cron is valid", "severity": "optional" },
+    { "id": "O2", "category": "UX", "issue": "Last N Days picker uses generic FlotoEstimatedTimePicker (SLA-style)", "where": "schedule-form.vue", "suggestion": "Replace with a simpler number input for this specific use", "impact": "The generic picker shows minutes/hours/days which is confusing", "severity": "optional" },
+    { "id": "O3", "category": "UX", "issue": "Back button on preview uses router.back() which can land on unrelated page", "where": "views/preview.vue — goBack", "suggestion": "Always navigate explicitly to /reports?selectedModule=<module>", "impact": "Users get lost when preview opened via deep link", "severity": "optional" },
+    { "id": "O4", "category": "UX", "issue": "Time Filter defaults to 'Today' even for reports with noDate filter", "where": "views/preview.vue — selectedTimeType = 'today'", "suggestion": "Default to the report's configured dateFilter key when available", "impact": "Users expect filter to reflect the report's default", "severity": "optional" },
+    { "id": "O5", "category": "UX", "issue": "Info-circle trigger on Exclude Zero Count has no hover styling", "where": "chart-details.vue", "suggestion": "Add a subtle hover colour", "impact": "Affordance", "severity": "optional" },
+    { "id": "O6", "category": "UX", "issue": "Summary reports render dead 'no chart data' UI path since summary has no chart", "where": "views/preview.vue", "suggestion": "Guard the chart block with v-if reportType !== 'summary'", "impact": "Dead UI code", "severity": "optional" },
+    { "id": "O7", "category": "i18n", "issue": "Hard-coded English 'Building Chart...'", "where": "views/preview.vue", "suggestion": "Wrap in t('building_chart')", "impact": "i18n coverage", "severity": "optional" },
+    { "id": "O8", "category": "UX", "issue": "Download filename uses D-M-YYYY_H-m-s_a (AM/PM)", "where": "views/preview.vue — handleDownloadReport", "suggestion": "Use ISO8601 (e.g., 2026-04-22T10-30-00)", "impact": "Consistency / sortability", "severity": "optional" },
+    { "id": "O9", "category": "UX", "issue": "Select All checkbox in value-selection drawer flickers between states", "where": "value-selection.vue — handleSelectAll", "suggestion": "Use indeterminate state for partial selection", "impact": "Polish", "severity": "optional" },
+
+    { "id": "RB1", "category": "Access", "issue": "CXO technician has no way to discover scheduled-to-them reports", "where": "—", "suggestion": "Add 'My Reports' filter for CXO tech scoped to their access", "impact": "CXO users currently see the same list as admins with no scope indicator", "severity": "recommended" },
+    { "id": "RB2", "category": "UX", "issue": "Technicians see reports they can't edit with no indicator why", "where": "—", "suggestion": "Show lock icon + tooltip next to reports with canEdit=false", "impact": "Saves support tickets", "severity": "recommended" },
+    { "id": "RB3", "category": "Access", "issue": "Predefined reports canDelete=false is UI-only; server must enforce", "where": "reports-api.js + backend", "suggestion": "Server must reject delete on predefined reports regardless of client payload", "impact": "Data loss risk if server trusts client flag", "severity": "critical" },
+    { "id": "RB4", "category": "UX", "issue": "Requester role has no visibility into any reports", "where": "—", "suggestion": "Either surface curated subset or add a clear permission request flow", "impact": "Requesters who click a bookmarked /reports link see 404", "severity": "optional" }
+  ]
+}

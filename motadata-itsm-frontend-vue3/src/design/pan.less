@@ -1,0 +1,239 @@
+// stylelint-disable
+.cy-panzoom {
+  position: absolute;
+  z-index: 99999;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  font-family: arial, helvetica, sans-serif;
+  font-size: 12px;
+  font-size: 11px;
+  line-height: 1;
+  color: #fff;
+  color: #666;
+}
+
+.cy-panzoom-zoom-button {
+  position: absolute;
+  left: 16px;
+  z-index: 1;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  width: 10px;
+  height: 10px;
+  padding: 3px;
+  margin-top: -1px;
+  margin-left: -1px;
+  text-align: center;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid #999;
+  border-radius: 3px;
+}
+
+.cy-panzoom-zoom-button:active,
+.cy-panzoom-slider-handle:active,
+.cy-panzoom-slider-handle.active {
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  background: #ddd;
+}
+
+.cy-panzoom-pan-button {
+  position: absolute;
+  z-index: 1;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+}
+
+.cy-panzoom-reset {
+  top: 55px;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+}
+
+.cy-panzoom-zoom-in {
+  top: 80px;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+}
+
+.cy-panzoom-zoom-out {
+  top: 197px;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+}
+
+.cy-panzoom-pan-up {
+  top: 0;
+  left: 50%;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  width: 0;
+  height: 0;
+  margin-left: -5px;
+  border-right: 5px solid transparent;
+  border-bottom: 5px solid #666;
+  border-left: 5px solid transparent;
+}
+
+.cy-panzoom-pan-down {
+  bottom: 0;
+  left: 50%;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  width: 0;
+  height: 0;
+  margin-left: -5px;
+  border-top: 5px solid #666;
+  border-right: 5px solid transparent;
+  border-left: 5px solid transparent;
+}
+
+.cy-panzoom-pan-left {
+  top: 50%;
+  left: 0;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  width: 0;
+  height: 0;
+  margin-top: -5px;
+  border-top: 5px solid transparent;
+  border-right: 5px solid #666;
+  border-bottom: 5px solid transparent;
+}
+
+.cy-panzoom-pan-right {
+  top: 50%;
+  right: 0;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  width: 0;
+  height: 0;
+  margin-top: -5px;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 5px solid #666;
+}
+
+.cy-panzoom-pan-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  display: none;
+  width: 8px;
+  height: 8px;
+  margin-top: -5px;
+  margin-left: -5px;
+  background: #000;
+  border-radius: 0.25rem;
+  opacity: 0.6;
+}
+
+.cy-panzoom-slider {
+  position: absolute;
+  top: 97px;
+  left: 17px;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  width: 15px;
+  height: 100px;
+}
+
+.cy-panzoom-slider-background {
+  position: absolute;
+  top: 0;
+  left: 5px;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  width: 2px;
+  height: 100px;
+  background: #fff;
+  border-right: 1px solid #999;
+  border-left: 1px solid #999;
+}
+
+.cy-panzoom-slider-handle {
+  position: absolute;
+  z-index: 999;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  width: 16px;
+  height: 8px;
+  margin-left: -2px;
+  line-height: 8px;
+  cursor: default;
+  background: #fff;
+  border: 1px solid #999;
+  border-radius: 2px;
+}
+
+.cy-panzoom-slider-handle .icon {
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  margin: 0 4px;
+  line-height: 10px;
+}
+
+.cy-panzoom-no-zoom-tick {
+  position: absolute;
+  left: 3px;
+  z-index: 1;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  width: 8px;
+  height: 2px;
+  margin-top: 3px;
+  margin-left: -1px;
+  background: #666;
+  border: 1px solid #fff;
+  border-radius: 2px;
+}
+
+.cy-panzoom-panner {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  width: 40px;
+  height: 40px;
+  margin-left: -1px;
+  background: #fff;
+  border: 1px solid #999;
+  border-radius: 40px;
+}
+
+.cy-panzoom-panner-handle {
+  position: absolute;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  -webkit-box-sizing: content-box;
+  box-sizing: content-box;
+  width: 40px;
+  height: 40px;
+  outline: none;
+}
+
+.cy-panzoom-zoom-only .cy-panzoom-slider,
+.cy-panzoom-zoom-only .cy-panzoom-panner {
+  display: none;
+}
+
+.cy-panzoom-zoom-only .cy-panzoom-reset {
+  top: 20px;
+}
+
+.cy-panzoom-zoom-only .cy-panzoom-zoom-in {
+  top: 45px;
+}
+
+.cy-panzoom-zoom-only .cy-panzoom-zoom-out {
+  top: 70px;
+}

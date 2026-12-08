@@ -1,0 +1,230 @@
+/* stylelint-disable at-rule-empty-line-before,at-rule-name-space-after,at-rule-no-unknown */
+@ant-prefix: ant;
+
+// ============================================================================
+// THEME TOKENS (CSS Custom Properties)
+// ----------------------------------------------------------------------------
+// Switch theme at runtime by toggling `data-theme="dark"` on <html> or <body>.
+// Less variables below read from these tokens via var(--token).
+//
+// NOTE: Functions like fade()/tint() cannot consume var() values, so any
+// derived color (e.g. disabled-color) is defined here as its own token
+// rather than computed in Less.
+// ============================================================================
+
+:root,
+[data-theme='light'] {
+  // Brand / status
+  --color-primary: #111c2c;
+  --color-primary-hover: #1d2a3e;
+  --color-info: #1d2a3e;
+  --color-success: #14b053;
+  --color-warning: #f47c22;
+  --color-error: #f04e3e;
+  --color-highlight: #ad1111;
+  --color-processing: #1d2a3e;
+
+
+  --color-yellow: #e8b407;
+  --color-orange: #f47c22;
+
+  // Surfaces
+  --bg-body: #FFFFFF;
+  --bg-surface: #ECF1F9;
+  --bg-elevated: #ECF1F9;
+  --bg-header: #485975;
+  --bg-disabled: #ECF1F9;
+  --bg-hover: #1d2a3e;
+  --bg-active: #1d2a3e;
+  --bg-pill: #F6F9FC;
+
+  // Text
+  --text-primary: #172336;
+  --text-secondary: #7186a8;
+  --text-placeholder: #6a7fa0;
+  --text-disabled: rgba(106, 127, 160, 0.8);
+  --text-inverse: #FFFFFF;
+
+  // Borders
+  --border-color: #e3e8f2;
+  --border-color-strong: #a5bad0;
+  --border-color-pill: #e8e8e8;
+  --border-color-select: #eef2f6;
+  --border-color-input: #dee5ed;
+  --border-color-input-hover: #3279be;
+
+  // Shadows
+  --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+
+  // Neutral scale (kept for legacy consumers)
+  --neutral-darkest: #000000;
+  --neutral-darker: #172336;
+  --neutral-dark: #2b394f;
+  --neutral-regular: #7186a8;
+  --neutral-light: #6a7fa0;
+  --neutral-lighter: #e3e8f2;
+  --neutral-lightest: #ecf1f9;
+}
+
+[data-theme='dark'] {
+  // Brand / status — slightly brightened for contrast on dark surfaces
+  --color-primary: #e3e8f2;
+  --color-primary-hover: #cad3e2;
+  --color-info: #cad3e2;
+  --color-success: #9bd158;
+  --color-warning: #fa9950;
+  --color-error: #ec5b5b;
+  --color-highlight: #ad1111;
+  --color-processing: #cad3e2;
+
+  --color-yellow: #fad100;
+  --color-orange: #fa9950;
+
+  // Surfaces
+  --bg-body: #07101F;
+  --bg-surface: #1D2A3E;
+  --bg-elevated: #1D2A3E;
+  --bg-header: #172336;
+  --bg-disabled: #172336;
+  --bg-hover: #cad3e2;
+  --bg-active: #cad3e2;
+  --bg-pill: #172336;
+
+  // Text
+  --text-primary: #172336;
+  --text-secondary: #6a7fa0;
+  --text-placeholder: #8e9fbc;
+  --text-disabled: rgba(202, 211, 226, 0.5);
+  --text-inverse: #172336;
+
+  // Borders
+  --border-color: #1d2a3e;
+  --border-color-strong: #4a5d72;
+  --border-color-pill: #364658;
+  --border-color-select: #364658;
+  --border-color-input: #364658;
+  --border-color-input-hover: #4a90d0;
+
+  // Shadows — stronger on dark
+  --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.4),
+    0 2px 4px -1px rgba(0, 0, 0, 0.3);
+
+  // Neutral scale inverted
+  --neutral-darkest: #000000;
+  --neutral-darker: #172336;
+  --neutral-dark: #172336;
+  --neutral-regular: #6a7fa0;
+  --neutral-light: #8e9fbc;
+  --neutral-lighter: #1d2a3e;
+  --neutral-lightest: #2b394f;
+}
+
+
+
+// ============================================================================
+// LESS VARIABLES (re-bound to theme tokens)
+// ----------------------------------------------------------------------------
+// Existing component styles use these Less names. They now resolve to the
+// runtime CSS custom properties above, so a theme switch flows through.
+// ============================================================================
+
+// -------- Colors -----------
+@primary-color: var(--color-primary);
+@info-color: var(--color-info);
+@success-color: var(--color-success);
+@processing-color: var(--color-processing);
+@error-color: var(--color-error);
+@highlight-color: var(--color-highlight);
+@warning-color: var(--color-warning);
+@normal-color: var(--border-color);
+@white: #fff;
+@black: #000;
+@orange-color: var(--color-warning);
+@orange-dark: #C35323;
+@orange-light: #f47c22;
+
+@error-dark: #ad1111;
+@error-light: #ec5b5b;
+@success-dark: #0E7C3A;
+@success-light: #7BEAA5;
+@primary-dark: var(--color-primary);
+@primary-light: var(--color-info);
+@warning-dark: #C28E00;
+@warning-light: #ffdd35;
+
+@primary-2: var(--color-primary-hover);
+
+// Neutral palette — runtime-swapped
+@neutral-darkest: var(--neutral-darkest);
+@neutral-darker: var(--neutral-darker);
+@neutral-dark: var(--neutral-dark);
+@neutral-regular: var(--neutral-regular);
+@neutral-light: var(--neutral-light);
+@neutral-lighter: var(--neutral-lighter);
+@neutral-lightest: var(--neutral-lightest);
+
+@secondary-green: var(--color-success);
+@secondary-yellow: var(--color-yellow);
+@secondary-orange: var(--color-orange);
+@secondary-red: var(--color-error);
+@secondary-red-dark: var(--color-highlight);
+
+@overlay-border-width: 7px;
+@overlay-border-radius: 20px;
+@overlay-border-color: @secondary-yellow;
+
+// Text
+@text-color: var(--text-primary);
+
+// Typography
+@font-size-base: 14px;
+@font-size-sm: 12px;
+
+// Active / hover backgrounds
+@item-active-bg: var(--bg-active);
+@item-hover-bg: var(--bg-hover);
+
+// Borders
+@select-border-color: var(--border-color-select);
+
+// Outline
+@outline-color: var(--color-info);
+
+// Disabled states — pre-computed in tokens since fade() cannot consume var()
+@disabled-color: var(--text-disabled);
+@disabled-bg: var(--bg-disabled);
+
+// Buttons
+@btn-height-sm: 24px;
+@btn-circle-size-sm: @btn-height-sm;
+
+// Grid
+@grid-columns: 12;
+@grid-gutter-width: 0;
+
+// Layout
+@layout-header-background: var(--bg-header);
+
+// Form
+@form-item-margin-bottom: 12px;
+
+// Input
+@input-placeholder-color: var(--text-placeholder);
+@input-border-color: var(--border-color-input);
+@input-hover-border-color: var(--border-color-input-hover);
+@input-disabled-bg: var(--bg-disabled);
+
+// Card
+@card-head-padding: 10px;
+@card-shadow: var(--shadow-card);
+
+// Tabs
+@tabs-horizontal-margin: 0 0 0 0;
+
+// Collapse
+@collapse-header-padding: 6px 0 6px 40px;
+
+// Custom multiple dropdown trigger
+@pill-background-color: var(--bg-pill);
+@pill-border-color: var(--border-color-pill);

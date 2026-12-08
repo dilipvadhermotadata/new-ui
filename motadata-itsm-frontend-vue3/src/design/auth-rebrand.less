@@ -1,0 +1,658 @@
+/**
+ * Shared Auth rebrand design layer.
+ *
+ * Visual language for all rebranded auth/system pages. The page shell
+ * (background + centered logo + card) lives in
+ * `src/modules/auth/components/auth-page-shell.vue`. These classes style the
+ * content placed INSIDE the card slot, so they must be global (scoped styles
+ * do not reach slotted content).
+ *
+ * Driven by design tokens (--primary, --neutral-*, --border-color, ...) with
+ * literal fallbacks. See the /rebrand-auth-page skill.
+ */
+
+/* ---- Portal switcher (segmented control) ---- */
+.auth-portal-switcher {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 24px;
+  /* custom segmented control (not an Ant component) — explicit 4px standard */
+  background: var(--common-main-bg);
+  border-radius: 4px;
+}
+
+.auth-portal-tab {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: var(--page-text-color);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: var(--neutral-darker);
+  }
+
+  &.active {
+    background: var(--primary);
+    color: var(--white-regular);
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12);
+  }
+}
+
+/* ---- Header ---- */
+.auth-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.auth-title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--neutral-darkest);
+}
+
+.auth-subtitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--neutral-light);
+}
+
+/* ---- Form controls ---- */
+/* Remove the default 4px form-item gutter so fields sit flush with the
+   full-width submit button (otherwise inputs are inset 4px each side).
+   Overrides `.ant-form .ant-form-item { padding: 4px !important }`. */
+.auth-card .ant-form .ant-form-item {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.auth-card .material-input {
+  margin-bottom: 4px;
+  /* material-input is underline-style (radius 0 !important) by default, so a
+     bare (icon-less) boxed auth field has no library radius to inherit — set
+     the 4px standard explicitly. Affix-wrapped fields inherit it from the lib. */
+  border-radius: 4px !important;
+}
+
+/* Bordered + filled fields — render EVERY field inside the auth card as a
+   fully-boxed, lightly-filled control (matches new branding). Scoped to
+   `.auth-card` and driven entirely from here, so shared inputs (e.g. the
+   Captcha field) need no extra class and nothing outside the card is affected.
+   The affix-wrapper is the outer control when a prefix icon is used; a bare
+   `.ant-input` is the outer control otherwise. */
+.auth-card .ant-input-affix-wrapper,
+.auth-card .ant-form-item-control-input .ant-input {
+  min-height: 46px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-color) !important;
+  /* Stated, not inherited: a `material-input` class on FlotoFormItem lands on
+     the form-item WRAPPER, so input.less's `.material-input .ant-input-affix-
+     wrapper { border-radius: 0 }` squares off any affix field inside the card. */
+  border-radius: 4px !important;
+  background-color: var(--auth-bg-color) !important;
+  padding: 0 12px !important;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+/* The inner input inside an affix-wrapper must stay transparent + borderless
+   so only the wrapper shows the box (no double border). */
+.auth-card .ant-input-affix-wrapper .ant-input {
+  min-height: auto;
+  border: 0 !important;
+  background-color: transparent !important;
+  padding: 0 0 0 8px !important;
+}
+
+/* Kill the browser's native autofill highlight (the pale-blue/yellow fill
+   Chrome/Safari paint on remembered credentials). `background-color` can't
+   override it — only a large inset box-shadow repaints the field, and
+   `-webkit-text-fill-color` restores the text color. The long transition
+   delay defeats the brief blue flash on focus. */
+.auth-card input:-webkit-autofill,
+.auth-card input:-webkit-autofill:hover,
+.auth-card input:-webkit-autofill:focus,
+.auth-card input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--auth-bg-color) inset !important;
+  box-shadow: 0 0 0 1000px var(--auth-bg-color) inset !important;
+  -webkit-text-fill-color: var(--neutral-dark) !important;
+  caret-color: var(--neutral-dark);
+  transition: background-color 9999s ease-in-out 0s !important;
+}
+
+/* Focus state */
+.auth-card .ant-input-affix-wrapper-focused,
+.auth-card .ant-input-affix-wrapper:focus-within,
+.auth-card .ant-form-item-control-input .ant-input:focus {
+  border-color: var(--primary) !important;
+  box-shadow: none !important;
+}
+
+/* ---- Submit + secondary link ---- */
+.auth-submit-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+/* Higher specificity + !important to beat `.ant-btn:not(.ant-btn-sm){height:30px}`,
+   and flex-center so the label is vertically centered at the taller height. */
+.auth-card .auth-submit-btn {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  height: 46px !important;
+  line-height: 1 !important;
+  font-weight: 600 !important;
+  font-size: 15px !important;
+  /* radius inherited from the UI library (.ant-btn.rounded = 4px) */
+}
+
+.auth-secondary-link {
+  align-self: flex-end;
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--primary-alt);
+    text-decoration: underline;
+  }
+}
+
+/* ---- Action row: primary + secondary button on the SAME line ---- */
+/* Default: equal-width buttons filling the row (e.g. Signup / Cancel).
+   Add `.auth-action-row--end` for right-aligned, natural-width buttons
+   (e.g. the MFA enroll Cancel / Confirm). Collapses to a stack on mobile. */
+.auth-action-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+.auth-action-row .auth-submit-btn,
+.auth-action-row .auth-outline-btn {
+  flex: 1;
+}
+
+.auth-action-row--end {
+  justify-content: flex-end;
+}
+
+.auth-action-row--end .auth-submit-btn,
+.auth-action-row--end .auth-outline-btn {
+  flex: 0 0 auto;
+  min-width: 120px;
+}
+
+/* Outlined secondary button — same shape/size as .auth-submit-btn but neutral. */
+.auth-card .auth-outline-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  height: 46px !important;
+  line-height: 1 !important;
+  font-weight: 600 !important;
+  font-size: 15px !important;
+  /* radius inherited from the UI library (.ant-btn.rounded = 4px) */
+  background: var(--white-regular);
+  border: 1px solid var(--border-color);
+  color: var(--neutral-dark);
+
+  &:hover {
+    background: var(--common-main-bg);
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-action-row {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .auth-action-row--end .auth-submit-btn,
+  .auth-action-row--end .auth-outline-btn {
+    flex: 1;
+  }
+}
+
+/* ---- Divider ---- */
+.auth-divider {
+  margin: 24px 0 16px !important;
+  color: var(--neutral-light);
+}
+
+/* ---- Social / secondary action row ---- */
+.auth-social-row {
+  display: grid;
+  /* minmax(0, 1fr) lets the track shrink below its content's min-width so
+     long provider names ellipsize instead of overflowing the card. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  justify-items: center;
+}
+
+.auth-social-item,
+.auth-social-item > * {
+  display: flex;
+  width: 100%;
+}
+
+.auth-sso-btn {
+  height: 46px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  background-color: var(--white-regular);
+  border: 1px solid var(--border-color);
+  color: var(--neutral-dark);
+  /* radius inherited from the UI library (.ant-btn.rounded = 4px) */
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: var(--common-main-bg);
+  }
+}
+
+.auth-provider-img {
+  background-color: var(--white-regular);
+  border-radius: 2px;
+}
+
+/* ============================================================
+   Page shell + per-page styles.
+   Everything auth-rebrand lives in THIS file — the page shell
+   component and the individual auth views carry NO <style>
+   blocks, only class names defined here. Each block below is
+   namespaced (page root class) so pages never leak into each other.
+   ============================================================ */
+
+/* ---- Page shell (auth-page-shell.vue) ---- */
+.auth-page {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 0%,
+    var(--white-regular) 0%,
+    var(--common-main-bg) 100%
+  );
+}
+
+.auth-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.auth-bg-pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--neutral-darkest);
+  opacity: 0.045;
+}
+
+.auth-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+}
+
+.auth-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.auth-logo img {
+  height: 44px;
+  max-width: 200px;
+  width: auto;
+  object-fit: contain;
+}
+
+.auth-card {
+  width: 100%;
+  background: var(--white-regular);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: none;
+  padding: 24px;
+}
+
+@media (max-width: 480px) {
+  .auth-content {
+    padding: 16px 12px;
+  }
+
+  .auth-card {
+    padding: 24px 20px;
+    border-radius: 14px;
+  }
+}
+
+/* ---- Two-factor verification component (TwoFactorVerification.vue) ---- */
+.auth-card .two-factor-verification {
+  width: 100%;
+}
+
+/* ---- SSO login (sso-login-page.vue) ---- */
+.sso-login-rebrand .auth-title.portal-type {
+  word-break: break-word;
+}
+
+/* ---- Signup consent (system-signup.vue) ---- */
+.auth-card .auth-consent-item {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--neutral-light);
+}
+
+.auth-card .auth-consent-item a {
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.auth-card .auth-consent-item a:hover {
+  text-decoration: underline;
+}
+
+/* ---- User consent (user-consent.vue) ---- */
+.user-consent-page .consent-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--neutral-dark);
+}
+
+.user-consent-page .consent-checkbox {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.user-consent-page .consent-link {
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.user-consent-page .consent-link:hover {
+  color: var(--primary-alt);
+  text-decoration: underline;
+}
+
+.user-consent-page .consent-cancel-btn {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  height: 46px !important;
+  line-height: 1 !important;
+  font-weight: 600 !important;
+  font-size: 15px !important;
+  /* radius inherited from the UI library (.ant-btn.rounded = 4px) */
+}
+
+/* ---- MFA recovery (multi-factor-auth-recovery.vue) ---- */
+.mfa-recovery-page .mfa-recovery-heading {
+  margin-top: 8px;
+  font-weight: 600;
+  color: var(--neutral-darkest);
+}
+
+/* ---- MFA reset (multi-factor-auth-reset.vue) ---- */
+.mfa-reset-page .mfa-reset-hint {
+  margin-top: 4px;
+}
+
+.mfa-reset-page .mfa-reset-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mfa-reset-page .mfa-reset-links .auth-secondary-link {
+  align-self: auto;
+  cursor: pointer;
+}
+
+/* ---- MFA login / multi-factor (system-multi-factor-auth-login.vue) ---- */
+.mfa-login-page .mfa-login-hint {
+  margin-top: 4px;
+}
+
+.mfa-login-page .mfa-login-help {
+  margin: 16px 0 4px;
+  font-size: 13px;
+  color: var(--neutral-light);
+}
+
+.mfa-login-page .mfa-login-help .font-semibold {
+  color: var(--neutral-darker);
+  margin-bottom: 4px;
+}
+
+.mfa-login-page .mfa-login-help-link {
+  align-self: flex-start;
+  font-size: 13px;
+}
+
+/* ---- MFA enroll / 2FA setup (multi-factor-auth-enroll.vue) ---- */
+.mfa-enroll-rebrand {
+  .mfa-brand-name {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  /* Header (shield badge + title) */
+  .mfa-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .mfa-icon-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: var(--white-regular);
+    font-size: 18px;
+  }
+
+  .mfa-title {
+    margin: 0;
+    font-size: 20px;
+    text-align: left;
+  }
+
+  .mfa-intro {
+    margin: 0 0 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--neutral-light);
+  }
+
+  /* Steps */
+  .mfa-step-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--neutral-darkest);
+    margin-bottom: 6px;
+  }
+
+  .mfa-step-text {
+    font-size: 14px;
+    color: var(--neutral-light);
+    margin-bottom: 8px;
+  }
+
+  .mfa-app-list {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+
+  .mfa-app-os {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--neutral-dark);
+    font-weight: 500;
+  }
+
+  .mfa-app-links {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mfa-app-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+
+    a {
+      color: var(--primary);
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  /* QR frame */
+  .mfa-qr-frame {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--white-regular);
+
+    img {
+      display: block;
+      width: 160px;
+      height: 160px;
+    }
+  }
+
+  /* "Can't scan" disclosure */
+  .mfa-collapse {
+    margin-bottom: 16px;
+
+    .ant-collapse-borderless > .ant-collapse-item {
+      border: 0 !important;
+    }
+
+    .ant-collapse-header {
+      padding-left: 0 !important;
+    }
+
+    .ant-collapse-content > .ant-collapse-content-box {
+      padding-bottom: 0;
+      padding-left: 0;
+
+      .ant-form-item {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  /* Recovery codes */
+  .mfa-recovery-codes {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--common-main-bg);
+  }
+
+  .mfa-recovery-row {
+    display: flex;
+    gap: 16px;
+  }
+
+  .mfa-recovery-code {
+    flex: 1;
+    font-family: monospace;
+    font-size: 14px;
+    color: var(--neutral-darkest);
+  }
+
+  @media (max-width: 480px) {
+    .mfa-app-list {
+      flex-direction: column;
+    }
+  }
+}
+
+/* ---- Tenant register (tenant-registration/register-tenant.vue) ---- */
+/* The timezone picker renders as an `.ant-input-affix-wrapper` (dropdown
+   trigger), so it already inherits the shared boxed + filled field styling
+   above (now full-width). The wrapper div needs NO box of its own. */
+.register-tenant-page .register-tz-picker {
+  width: 100%;
+}
+
+.register-tenant-page .register-success {
+  text-align: center;
+  color: var(--secondary-green);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.7;
+  padding: 8px 4px;
+}
+
+.register-tenant-page .register-success a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.register-tenant-page .register-success a:hover {
+  color: var(--primary-alt);
+}

@@ -1,0 +1,266 @@
+/* ===== PDF Page Layout ===== */
+.pdf-page {
+  page-break-after: always;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.pdf-page.drag-over {
+  outline: 3px dashed var(--primary);
+  outline-offset: 4px;
+  background-color: rgba(59, 130, 246, 0.05);
+}
+
+/* Preserve spaces and newlines; do not override content styles */
+.pdf-page .pdf-content-inner {
+  white-space: pre-wrap;
+}
+.pdf-page :where(.pdf-editor-prose p),
+.pdf-page :where(.pdf-editor-prose h1),
+.pdf-page :where(.pdf-editor-prose h2),
+.pdf-page :where(.pdf-editor-prose h3),
+.pdf-page :where(.pdf-editor-prose h4),
+.pdf-page :where(.pdf-editor-prose h5),
+.pdf-page :where(.pdf-editor-prose h6),
+.pdf-page :where(.pdf-editor-prose li),
+.pdf-page :where(.prose p),
+.pdf-page :where(.prose li) {
+  min-height: 1.5715em;
+}
+.pdf-page :where(.pdf-editor-prose ul),
+.pdf-page :where(.prose ul) {
+  list-style-type: disc;
+}
+.pdf-page :where(.pdf-editor-prose ol),
+.pdf-page :where(.prose ol) {
+  list-style-type: decimal;
+}
+
+/* Inline signature (when insertSignatureAsHtml: real HTML in content) */
+.pdf-page [data-type='signature-field'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  margin: 0 4px;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px dashed var(--primary);
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--primary);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* DocuSign export: signature UI invisible in captured image; anchor text is added to PDF via jsPDF (transparent) */
+.pdf-page.content-only-export .positioned-signature-field,
+.pdf-page.content-only-export .positioned-signature-field *,
+.pdf-page.content-only-export .pdf-page-number,
+.pdf-page.content-only-export [data-type='signature-field'] {
+  opacity: 0 !important;
+  color: transparent !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  pointer-events: none !important;
+}
+
+/* Full preview HTML (edit): ensure injected signature boxes and text are visible */
+.pdf-content-wrapper .positioned-signature-field {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.pdf-content-wrapper .docusign-anchor-text,
+.pdf-content-wrapper .signature-field-ui {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* ===== Custom Scrollbar ===== */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ===== Print ===== */
+@media print {
+  .pdf-preview-container,
+  .pdf-preview-container .flex-1 {
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    background: white !important;
+  }
+  .pdf-preview-container .pdf-content-wrapper {
+    transform: none !important;
+  }
+  .pdf-page {
+    page-break-after: always;
+    box-shadow: none;
+    margin-bottom: 0 !important;
+    transform: none !important;
+    width: 595px !important;
+    height: 842px !important;
+  }
+}
+
+/* ===== PDF Typography – scoped to .pdf-styled-content ===== */
+.pdf-styled-content {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14pt;
+  line-height: 22pt;
+  letter-spacing: 0.2pt;
+  color: #1e293b;
+  margin: 0;
+  padding: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  box-sizing: border-box;
+}
+.pdf-styled-content h1 {
+  font-size: 26pt;
+  line-height: 34pt;
+  margin: 0;
+  margin-bottom: 12pt;
+  font-weight: 700;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.pdf-styled-content h2 {
+  font-size: 20pt;
+  line-height: 28pt;
+  margin: 0;
+  margin-bottom: 12pt;
+  font-weight: 700;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.pdf-styled-content h3 {
+  font-size: 18pt;
+  line-height: 26pt;
+  margin: 0;
+  margin-bottom: 10pt;
+  font-weight: 600;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.pdf-styled-content h4 {
+  font-size: 16pt;
+  line-height: 24pt;
+  margin: 0;
+  margin-bottom: 10pt;
+  font-weight: 600;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.pdf-styled-content h5 {
+  font-size: 14pt;
+  line-height: 22pt;
+  margin: 0;
+  margin-bottom: 8pt;
+  font-weight: 600;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.pdf-styled-content h6 {
+  font-size: 12pt;
+  line-height: 20pt;
+  margin: 0;
+  margin-bottom: 8pt;
+  font-weight: 600;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.pdf-styled-content p {
+  margin: 0;
+  margin-bottom: 4pt;
+  line-height: 22pt;
+  min-height: 22pt;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.pdf-styled-content ul {
+  margin: 0;
+  padding-left: 20pt;
+  list-style-type: disc;
+}
+.pdf-styled-content ol {
+  margin: 0;
+  padding-left: 20pt;
+  list-style-type: decimal;
+}
+.pdf-styled-content li {
+  margin: 0;
+  margin-bottom: 4pt;
+  line-height: 22pt;
+  min-height: 22pt;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.pdf-styled-content li > p {
+  margin: 0;
+}
+
+.pdf-styled-content table {
+  margin-top: 16pt;
+  margin-bottom: 16pt;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.pdf-styled-content th,
+.pdf-styled-content td {
+  padding: 4pt 8pt;
+  line-height: 22pt;
+  border: 1pt solid #dee5ed;
+}
+.pdf-styled-content blockquote {
+  margin-top: 12pt;
+  margin-bottom: 12pt;
+  padding-left: 16pt;
+  border-left: 4pt solid #dee5ed;
+  font-style: italic;
+}
+.pdf-styled-content pre {
+  margin-top: 12pt;
+  margin-bottom: 12pt;
+  padding: 12pt;
+  font-size: 13pt;
+  line-height: 20pt;
+  background-color: #f1f5f9;
+  border-radius: 4pt;
+}
+.pdf-styled-content code {
+  font-size: 13pt;
+}
+.pdf-styled-content hr {
+  margin-top: 16pt;
+  margin-bottom: 16pt;
+  border-top: 1pt solid #dee5ed;
+  height: 1pt;
+}
+.pdf-styled-content img {
+  margin-top: 12pt;
+  margin-bottom: 12pt;
+  max-width: 100%;
+  display: block;
+}
+
+.pdf-styled-content strong,
+.pdf-styled-content b {
+  font-weight: 700;
+}
+.pdf-styled-content em,
+.pdf-styled-content i {
+  font-style: italic;
+}
+.pdf-styled-content a {
+  color: #2563eb;
+  text-decoration: underline;
+}

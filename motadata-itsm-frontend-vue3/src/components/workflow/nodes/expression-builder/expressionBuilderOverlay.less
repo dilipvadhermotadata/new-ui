@@ -1,0 +1,103 @@
+/* ── MPopover overlay for the expression builder ───────────────────────────
+   Rendered into <body> by MPopover, so these rules CANNOT be `scoped`. Every
+   rule is nested under the MPopover overlay class (`.wf-expr-pop-overlay`) so
+   nothing leaks globally. */
+.wf-expr-pop-overlay {
+  /* Sit BELOW the ant-popover layer (1030) so the nested reference-field
+     selector (also an ant-popover) opens ABOVE the builder. */
+  &.ant-popover {
+    z-index: 1020;
+  }
+
+  /* Strip Ant's popover chrome — the panel provides its own surface/shadow. */
+  .ant-popover-arrow {
+    display: none;
+  }
+
+  .ant-popover-inner {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .wf-expr-pop {
+    display: flex;
+    flex-direction: column;
+    width: 760px;
+    max-width: calc(100vw - 24px);
+    /* FIXED, not min/max: a content-driven height re-aligns the popup on every hover
+       preview, sliding the list out from under the cursor (flicker loop, Bug 47470). */
+    height: min(620px, calc(100vh - 48px));
+    background: var(--page-background-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+
+    &__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      /* Tighter bottom padding to reduce the gap to the expression area (Sr 18.4). */
+      padding: 16px 16px 6px;
+    }
+
+    &__expr {
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+
+    &__body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      padding: 12px 16px 0;
+    }
+
+    &__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      margin-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+  }
+
+  .wf-expr-title {
+    font-size: var(--wf-text-15);
+    font-weight: 600;
+    color: var(--page-text-color);
+    white-space: nowrap;
+  }
+
+  /* Right-side header group: Output Type select + Build/Test toggle */
+  .wf-expr-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .wf-expr-output-type {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    &__label {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--page-text-color);
+      white-space: nowrap;
+    }
+
+    &__picker {
+      min-width: 120px;
+    }
+  }
+
+  .wf-expr-required {
+    color: var(--secondary-red);
+  }
+}

@@ -1,0 +1,28 @@
+// MButton renders an Ant .ant-btn (default min-width / fixed height / centred
+// span). This affordance is a tiny fixed-size round "+": clear Ant's box model
+// so the Tailwind w/h + circular shape from the template win, and flatten the
+// span wrapper so the icon stays perfectly centred.
+.wf-add-node-btn.ant-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  line-height: 1;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  background: var(--primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  transition: transform 0.15s ease;
+
+  &:hover {
+    background: var(--primary-alt);
+    transform: scale(1.1);
+  }
+
+  > span {
+    display: contents;
+  }
+}

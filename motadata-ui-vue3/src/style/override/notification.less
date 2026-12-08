@@ -1,0 +1,277 @@
+// Ant Design v4 Notification Styling
+.@{ant-prefix}-notification {
+  // Base notification styles
+  &-notice {
+    padding: 16px 24px;
+    background: var(--primary) !important;
+    border-radius: 8px;
+    box-shadow:
+      0 10px 15px -3px rgba(0, 0, 0, 0.1),
+      0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    border: 1px solid var(--primary) !important;
+
+    &-message {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--primary-contrast-text, var(--page-background-color)) !important;
+      margin-bottom: 8px;
+    }
+
+    &-description {
+      font-size: 14px;
+      color: var(--primary-contrast-text, var(--page-background-color)) !important;
+      line-height: 1.5;
+    }
+
+    &-icon {
+      font-size: 24px;
+      line-height: 1;
+      margin-right: 16px;
+      color: var(--primary-contrast-text, var(--page-background-color)) !important;
+
+      &.@{ant-prefix}-notification-notice-icon-error {
+        color: var(--primary-contrast-text, var(--page-background-color)) !important;
+      }
+    }
+
+    &-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      color: var(--primary-contrast-text, var(--page-background-color)) !important;
+      outline: none;
+
+      &:hover {
+        color: var(--neutral-regular);
+      }
+    }
+
+    &-btn {
+      margin-top: 12px;
+    }
+
+    // Ensure all text and icons are white
+    .@{ant-prefix}-notification-notice-message,
+    .@{ant-prefix}-notification-notice-description,
+    .@{ant-prefix}-notification-notice-icon,
+    .@{ant-prefix}-notification-close-icon,
+    .anticon {
+      color: var(--primary-contrast-text, var(--page-background-color)) !important;
+    }
+  }
+
+  // Custom notification variants (preserving existing)
+  &-notice.error-notification {
+    background-color: var(--secondary-red) !important;
+    border-color: var(--secondary-red) !important;
+
+    .@{ant-prefix}-notification-notice-message,
+    .@{ant-prefix}-notification-notice-description,
+    .@{ant-prefix}-notification-notice-icon,
+    .@{ant-prefix}-notification-close-icon {
+      color: var(--white-regular) !important;
+    }
+  }
+
+  &-notice.success-notification {
+    background-color: var(--secondary-green) !important;
+    border-color: var(--secondary-green) !important;
+
+    .@{ant-prefix}-notification-notice-message,
+    .@{ant-prefix}-notification-notice-description,
+    .@{ant-prefix}-notification-notice-icon,
+    .@{ant-prefix}-notification-close-icon {
+      color: var(--white-regular) !important;
+    }
+  }
+
+  &-notice.info-notification {
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+
+    .@{ant-prefix}-notification-notice-message,
+    .@{ant-prefix}-notification-notice-description,
+    .@{ant-prefix}-notification-notice-icon,
+    .@{ant-prefix}-notification-close-icon {
+      color: var(--primary-contrast-text, var(--page-background-color)) !important;
+    }
+  }
+
+  // Primary notification (preserving existing)
+  &-notice.primary-notification {
+    cursor: pointer;
+    background-color: var(--primary);
+
+    .@{ant-prefix}-notification-notice-message,
+    .@{ant-prefix}-notification-notice-description,
+    .@{ant-prefix}-notification-notice-icon,
+    .@{ant-prefix}-notification-close-icon {
+      color: var(--primary-contrast-text, var(--page-background-color));
+    }
+  }
+
+  // Placement animations
+  &-topLeft,
+  &-bottomLeft {
+    .@{ant-prefix}-notification-fade-enter,
+    .@{ant-prefix}-notification-fade-appear {
+      animation-name: NotificationLeftFadeIn;
+    }
+  }
+
+  &-topRight,
+  &-bottomRight {
+    .@{ant-prefix}-notification-fade-enter,
+    .@{ant-prefix}-notification-fade-appear {
+      animation-name: NotificationFadeIn;
+    }
+  }
+}
+
+// Ant Design v4 Message Styling
+.@{ant-prefix}-message {
+  // Base message styles
+  &-notice {
+    padding: 0;
+    margin-bottom: 8px;
+
+    &-content {
+      display: inline-block;
+      padding: 10px 16px;
+      background: var(--white-regular);
+      border-radius: 8px;
+      box-shadow:
+        0 4px 6px -1px rgba(0, 0, 0, 0.1),
+        0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--neutral-lighter);
+      color: var(--neutral-dark);
+      font-size: 14px;
+      line-height: 1.5;
+      pointer-events: all;
+
+      // Custom toast styling (preserving existing)
+      color: var(--toast-text-color);
+      background-color: var(--toast-background-color);
+    }
+  }
+
+  // Message types
+  &-success {
+    .@{ant-prefix}-message-notice-content {
+      .anticon {
+        color: var(--secondary-green);
+      }
+    }
+  }
+
+  &-error {
+    .@{ant-prefix}-message-notice-content {
+      .anticon {
+        color: var(--secondary-red);
+      }
+    }
+  }
+
+  &-warning {
+    .@{ant-prefix}-message-notice-content {
+      .anticon {
+        color: var(--secondary-orange);
+      }
+    }
+  }
+
+  &-info {
+    .@{ant-prefix}-message-notice-content {
+      .anticon {
+        color: var(--primary-alt);
+      }
+    }
+  }
+
+  &-loading {
+    .@{ant-prefix}-message-notice-content {
+      .anticon {
+        color: @primary-color;
+      }
+    }
+  }
+
+  // Icon styling
+  .anticon {
+    margin-right: 8px;
+    font-size: 16px;
+    vertical-align: -0.2em;
+  }
+
+  // Custom variants
+  &-custom-content {
+    &.@{ant-prefix}-message-error {
+      .@{ant-prefix}-message-notice-content {
+        background-color: var(--secondary-red);
+        color: @white;
+        border-color: var(--secondary-red);
+      }
+    }
+
+    &.@{ant-prefix}-message-success {
+      .@{ant-prefix}-message-notice-content {
+        background-color: var(--secondary-green);
+        color: @white;
+        border-color: var(--secondary-green);
+      }
+    }
+
+    &.@{ant-prefix}-message-warning {
+      .@{ant-prefix}-message-notice-content {
+        background-color: var(--secondary-orange);
+        color: @white;
+        border-color: var(--secondary-orange);
+      }
+    }
+
+    &.@{ant-prefix}-message-info {
+      .@{ant-prefix}-message-notice-content {
+        background-color: var(--primary);
+        color: @white;
+        border-color: var(--primary);
+      }
+    }
+  }
+}
+
+// Dark mode support
+[data-theme='dark-theme'] {
+  .@{ant-prefix}-notification {
+    &-notice {
+      background: var(--neutral-darker);
+      border-color: var(--border-color);
+
+      &-message {
+        color: @white;
+      }
+
+      &-description {
+        color: fade(@white, 85%);
+      }
+
+      &-close {
+        color: fade(@white, 45%);
+
+        &:hover {
+          color: fade(@white, 65%);
+        }
+      }
+    }
+  }
+
+  .@{ant-prefix}-message {
+    &-notice-content {
+      background: var(--neutral-darker);
+      border-color: var(--border-color);
+      color: fade(@white, 85%);
+    }
+  }
+}
+
+// .rounded-counter (an app-specific counter chip) stays in the consuming app's
+// design layer — it is not part of the shared Ant notification/message skin.

@@ -1,0 +1,36 @@
+.toolbar-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+  padding: 3px;
+  color: var(--neutral);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--neutral-lightest);
+  }
+
+  &:active {
+    background: var(--neutral-lighter);
+  }
+}
+
+// Rounded control cluster (zoom / undo-redo groups). Consolidated here so the
+// template just uses `.toolbar-group` instead of repeating the utility string.
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  background: var(--page-background-color);
+  border: 0.96px solid var(--steps-neutral-lightest);
+  border-radius: 8px;
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.1);
+}

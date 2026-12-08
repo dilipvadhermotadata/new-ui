@@ -1,0 +1,2423 @@
+// stylelint-disable
+
+code {
+  padding: 3px 4px;
+  font-weight: bold;
+  background: rgba(0, 0, 0, 0.06);
+
+  border-radius: 0.25rem;
+  /* rounded */
+  color: var(--secondary-red);
+  /* text-secondary-red */
+}
+
+a {
+  color: var(--page-link-color);
+
+  &:hover {
+    color: var(--page-link-color);
+  }
+
+  &[disabled] {
+    pointer-events: none !important;
+    cursor: not-allowed !important;
+  }
+}
+
+.@{ant-prefix}-input-affix-wrapper {
+  background: var(--page-background-color) !important;
+  outline: none !important;
+  border: 1px solid var(--border-color);
+}
+
+.m-align-button {
+  display: flex;
+  // flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+// Calendar picker
+.@{ant-prefix}-calendar-date:hover {
+  background-color: var(--action-dropdown-hover-bg);
+}
+
+.@{ant-prefix}-calendar-picker-container {
+  .@{ant-prefix}-calendar-decade-panel-selected-cell {
+    .@{ant-prefix}-calendar-decade-panel-decade {
+      color: var(--white-regular) !important;
+    }
+  }
+
+  .@{ant-prefix}-calendar-year-panel-selected-cell {
+    .@{ant-prefix}-calendar-year-panel-year {
+      color: var(--white-regular) !important;
+    }
+  }
+
+  .@{ant-prefix}-calendar-month-panel-selected-cell {
+    .@{ant-prefix}-calendar-month-panel-month {
+      color: var(--white-regular) !important;
+    }
+  }
+
+  .@{ant-prefix}-calendar-decade-panel-header,
+  .@{ant-prefix}-calendar-year-panel-header,
+  .@{ant-prefix}-calendar-month-panel-header {
+    border-color: var(--border-color);
+  }
+
+  .@{ant-prefix}-calendar-decade-panel-decade,
+  .@{ant-prefix}-calendar-year-panel-year,
+  .@{ant-prefix}-calendar-month-panel-month {
+    &:hover {
+      color: var(--page-text-color);
+      background-color: var(--action-dropdown-hover-bg);
+    }
+  }
+
+  .@{ant-prefix}-calendar-header {
+    a {
+      color: var(--page-text-color) !important;
+    }
+  }
+
+  .@{ant-prefix}-calendar-date:hover {
+    background-color: var(--action-dropdown-hover-bg);
+  }
+
+  .@{ant-prefix}-calendar {
+    .@{ant-prefix}-calendar-ok-btn {
+      background-color: var(--primary) !important;
+      border-color: var(--primary);
+    }
+
+    .@{ant-prefix}-calendar-today {
+      .@{ant-prefix}-calendar-date {
+        color: var(--primary);
+        border-color: var(--primary);
+      }
+    }
+
+    .@{ant-prefix}-calendar-selected-day {
+      .@{ant-prefix}-calendar-date {
+        color: var(--active-text-color);
+        background-color: var(--primary);
+      }
+    }
+
+    .@{ant-prefix}-calendar-ok-btn-disabled {
+      color: var(--button-disabled-text);
+      background-color: var(--button-disabled-bg);
+      border: var(--button-disabled-border);
+    }
+
+    .@{ant-prefix}-calendar-ok-btn-disabled:hover {
+      color: var(--page-text-color);
+      background-color: var(--action-dropdown-hover-bg);
+    }
+  }
+
+  .@{ant-prefix}-calendar-disabled-cell .@{ant-prefix}-calendar-date {
+    color: var(--button-disabled-text);
+    background-color: var(--button-disabled-bg);
+    border: 1px solid var(--button-disabled-border);
+  }
+
+  .@{ant-prefix}-calendar-disabled-cell .@{ant-prefix}-calendar-date:hover {
+    background-color: var(--common-widget-bg);
+  }
+
+  .@{ant-prefix}-calendar-time-picker-panel {
+    .@{ant-prefix}-calendar-time-picker-select {
+      border-color: var(--border-color);
+
+      .@{ant-prefix}-calendar-time-picker-select-option-selected {
+        color: var(--page-text-color);
+        background-color: var(--neutral-lighter-button-bg);
+      }
+
+      & li:hover {
+        color: var(--page-text-color);
+        background-color: var(--neutral-lighter-button-bg);
+      }
+    }
+  }
+}
+
+// Calendar picker
+// Relation tab tools design
+.cy-panzoom-panner {
+  background-color: var(--page-background-color) !important;
+}
+
+.cy-panzoom-zoom-button {
+  background-color: var(--page-background-color) !important;
+}
+
+.cy-panzoom-slider-handle {
+  background-color: var(--page-background-color) !important;
+}
+
+.cy-panzoom-slider-background {
+  background-color: var(--page-background-color) !important;
+}
+
+.cy-panzoom-pan-up {
+  border-bottom: 5px solid var(--page-text-color) !important;
+}
+
+.cy-panzoom-pan-down {
+  border-top: 5px solid var(--page-text-color) !important;
+}
+
+.cy-panzoom-pan-left {
+  border-right: 5px solid var(--page-text-color) !important;
+}
+
+.cy-panzoom-pan-right {
+  border-left: 5px solid var(--page-text-color) !important;
+}
+
+.m-border {
+  border: 1px solid var(--border-color);
+}
+
+.@{ant-prefix}-time-picker-panel-input-wrap {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.@{ant-prefix}-time-picker-panel-select {
+  border-left: 1px solid var(--border-color);
+}
+
+.@{ant-prefix}-select-selection:hover {
+  border: 1px solid var(--border-color);
+}
+
+.@{ant-prefix}-dropdown-select-menu {
+  border-radius: 0 !important;
+}
+
+.@{ant-prefix}-select-arrow {
+  color: var(--page-text-color) !important;
+}
+
+.@{ant-prefix}-pagination-jump-prev:focus .@{ant-prefix}-pagination-item-ellipsis,
+.@{ant-prefix}-pagination-jump-next:focus .@{ant-prefix}-pagination-item-ellipsis,
+.@{ant-prefix}-pagination-jump-prev:hover .@{ant-prefix}-pagination-item-ellipsis,
+.@{ant-prefix}-pagination-jump-next:hover .@{ant-prefix}-pagination-item-ellipsis {
+  color: var(--page-text-color);
+  opacity: 1;
+}
+
+.@{ant-prefix}-select-selection {
+  border: 1px solid var(--border-color);
+}
+
+.@{ant-prefix}-collapse {
+  border-color: var(--border-color);
+  background-color: var(--page-background-color);
+
+  .@{ant-prefix}-collapse-borderless > .@{ant-prefix}-collapse-item {
+    border-bottom: 1px solid var(--border-color) !important;
+    background-color: var(--page-background-color);
+  }
+
+  .@{ant-prefix}-collapse-header {
+    color: var(--page-text-color) !important;
+  }
+
+  .@{ant-prefix}-collapse-item {
+    border-color: var(--border-color);
+  }
+
+  .@{ant-prefix}-collapse-content {
+    overflow: hidden;
+    color: var(--page-text-color);
+    background-color: var(--page-background-color);
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+.@{ant-prefix}-collapse-borderless > .@{ant-prefix}-collapse-item:last-child {
+  border-bottom: 1px solid var(--border-color) !important;
+}
+
+.@{ant-prefix}-time-picker-clear {
+  color: var(--page-text-color);
+  background-color: var(--page-background-color);
+}
+
+.@{ant-prefix}-calendar-picker-clear {
+  color: var(--page-text-color);
+  background-color: var(--page-background-color);
+}
+
+.@{ant-prefix}-input-search {
+  border-radius: 8px !important;
+}
+
+.@{ant-prefix}-input-search-icon {
+  color: var(--neutral-regular);
+
+  &:hover {
+    color: var(--neutral-regular);
+  }
+}
+
+// Tags picker autocomplete clear icon adjustments
+.tags-picker-autocomplete {
+  input[type='search']::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+
+  input[type='search']::-ms-clear,
+  input[type='search']::-ms-reveal {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .ant-select-clear {
+    top: 10px !important;
+    bottom: 0;
+    transform: none !important;
+    margin-top: 0;
+    background: transparent !important;
+    color: var(--neutral-light) !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ant-select-clear .anticon,
+  .ant-select-clear svg,
+  .ant-input-clear-icon,
+  .ant-input-clear-icon svg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    line-height: 1;
+  }
+
+  .ant-input-clear-icon {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
+
+.@{ant-prefix}-steps-item-wait
+  > .@{ant-prefix}-steps-item-content
+  > .@{ant-prefix}-steps-item-description {
+  color: var(--button-disabled-text);
+}
+
+.@{ant-prefix}-time-picker-clear:hover {
+  color: var(--button-disabled-text);
+}
+
+.@{ant-prefix}-calendar-picker-input:hover {
+  color: var(--button-disabled-text);
+}
+
+.@{ant-prefix}-calendar-picker-clear:hover {
+  color: var(--button-disabled-text);
+}
+
+.@{ant-prefix}-time-picker-input {
+  background: var(--page-background-color);
+  border-color: var(--border-color);
+
+  &:hover,
+  &:focus {
+    border-color: var(--border-color);
+    box-shadow: none;
+  }
+}
+
+.@{ant-prefix}-time-picker-panel-input {
+  background-color: var(--action-dropdown-background);
+}
+
+li.@{ant-prefix}-time-picker-panel-select-option-selected {
+  background-color: var(--action-dropdown-hover-bg);
+}
+
+.@{ant-prefix}-time-picker-panel {
+  color: var(--page-text-color);
+}
+
+.@{ant-prefix}-select-selection-selected-value {
+  color: var(--page-text-color);
+}
+
+li.@{ant-prefix}-time-picker-panel-select-option-selected:hover {
+  background-color: var(--action-dropdown-hover-bg);
+}
+
+.@{ant-prefix}-time-picker-panel-select li:hover {
+  background-color: var(--action-dropdown-backgroud);
+}
+
+.@{ant-prefix}-form-item
+  .@{ant-prefix}-form-item-control-wrapper
+  .@{ant-prefix}-form-item-control
+  .@{ant-prefix}-select
+  .@{ant-prefix}-select-selection {
+  border-color: var(--border-color);
+}
+
+.search-box {
+  max-width: @search-width;
+  color: var(--input-text-color);
+  background: none !important;
+
+  & .@{ant-prefix}-input {
+    background: none;
+    border-color: var(--border-color);
+    border-radius: 8px !important;
+
+    &:focus {
+      border-color: var(--primary);
+      box-shadow: none;
+    }
+  }
+
+  & .@{ant-prefix}-input-prefix {
+    left: 12px;
+    top: 15px;
+
+    & i.@{ant-prefix}icon {
+      color: var(--search-icon);
+      opacity: 0.5;
+    }
+  }
+
+  &.transparent {
+    color: unset;
+    background: transparent;
+
+    & .@{ant-prefix}-input {
+      color: white;
+    }
+
+    & .@{ant-prefix}-input-prefix {
+      & i.@{ant-prefix}icon {
+        color: unset;
+      }
+    }
+  }
+}
+
+.@{ant-prefix}-input-affix-wrapper-status-error {
+  border-color: var(--border-color) !important;
+}
+
+.dropdown-search {
+  .@{ant-prefix}-input {
+    padding-left: 30px !important;
+    color: var(--input-text-color) !important;
+    background: var(--page-background-color) !important;
+    border: 1px solid var(--border-color) !important;
+    border-bottom-color: var(--border-color) !important;
+    border-radius: 4px !important;
+
+    &:focus {
+      border-color: var(--primary) !important;
+      box-shadow: none;
+    }
+  }
+
+  .@{ant-prefix}-input-suffix,
+  .@{ant-prefix}-input-prefix {
+    & i.@{ant-prefix}icon {
+      color: var(--search-icon) !important;
+      opacity: 0.5;
+    }
+  }
+}
+
+.item-list-header-row {
+  color: var(--neutral-regular);
+  /* text-neutral */
+}
+
+.item-list-row {
+  padding-top: 1rem;
+  /* py-4 */
+  padding-bottom: 1rem;
+}
+
+.subject-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  color: var(--primary);
+  /* text-primary */
+  margin-bottom: 0;
+  /* mb-0 */
+}
+
+.form-edit-mode .selection-menu {
+  .@{ant-prefix}-menu-item {
+    cursor: auto;
+
+    &:not(.@{ant-prefix}-menu-item-selected) {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  .@{ant-prefix}-tabs-tab {
+    cursor: auto;
+
+    &:not(.@{ant-prefix}-tabs-tab-active) {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+}
+
+// .@{ant-prefix}-col-0 {
+//   display: none !important;
+// }
+
+.rounded-counter {
+  width: 50px;
+  height: 50px;
+  font-size: 25px;
+  font-weight: bold;
+  line-height: 50px;
+  text-align: center;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+
+  &.warning {
+    border-color: var(--secondary-orange);
+  }
+
+  &.success {
+    border-color: var(--secondary-green);
+  }
+
+  &.error {
+    border-color: var(--secondary-red);
+  }
+
+  &.neutral-lighter {
+    border-color: var(--neutral-lighter);
+  }
+
+  &.info {
+    border-color: var(--secondary-orange);
+  }
+
+  &.fill {
+    background-color: var(--primary);
+    /* bg-primary */
+    color: white;
+    /* text-white */
+
+    &.warning {
+      background-color: var(--secondary-orange);
+      /* bg-secondary-orange */
+    }
+
+    &.success {
+      background-color: var(--secondary-green);
+      /* bg-secondary-green */
+    }
+
+    &.error {
+      background-color: var(--secondary-red);
+      /* bg-secondary-red */
+    }
+
+    .info {
+      background: var(--secondary-orange);
+    }
+
+    &.neutral-lighter {
+      border-color: bg-neutral-lighter;
+    }
+  }
+}
+
+.target-container {
+  padding: 1rem;
+  /* p-4 */
+  border-radius: 0.25rem;
+  /* rounded */
+  overflow-x: auto;
+  /* overflow-x-auto */
+
+  // background: rgba(238, 242, 246, 0.4);
+  // background: var(--content-bg);
+}
+
+.switch-form-item {
+  // In Ant Design v4, FormItem wraps label+control in a Row (.ant-form-item-row).
+  // We target that row to reverse label and switch, matching Vue 2 behavior.
+  .@{ant-prefix}-form-item-row {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  // Override vertical layout's full-width cols so they sit inline
+  .@{ant-prefix}-form-item-label {
+    flex: none;
+    max-width: none;
+    padding: 0;
+
+    > label {
+      height: auto;
+
+      &::after {
+        display: none;
+      }
+    }
+  }
+
+  .@{ant-prefix}-form-item-control {
+    flex: none;
+    width: auto;
+    max-width: none;
+  }
+
+  .@{ant-prefix}-switch {
+    margin-right: 0.5rem;
+    /* mr-2 */
+    // margin-right: 10px;;
+  }
+}
+
+.mt-spacer {
+  margin-top: 1.7rem;
+}
+
+.filter-box {
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  /* shadow-md */
+  padding: 0.5rem;
+  /* p-2 */
+
+  border: 1px solid var(--neutral-lighter);
+  border-radius: 3px;
+
+  & .@{ant-prefix}-input-affix-wrapper {
+    & .@{ant-prefix}-input {
+      padding-left: 0;
+    }
+  }
+
+  & .@{ant-prefix}-form-item-control {
+    & .label-list {
+      padding-left: 0 !important;
+      line-height: 29px;
+    }
+
+    & .create-group {
+      & .@{ant-prefix}-divider-horizontal {
+        margin-top: 8px;
+      }
+    }
+  }
+}
+
+.slide-filters {
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  /* shadow-md */
+  padding-top: 0.5rem;
+  /* py-2 */
+  padding-bottom: 0.5rem;
+  padding-left: 0.25rem;
+  /* px-1 */
+  padding-right: 0.25rem;
+
+  position: relative;
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+}
+
+.slide-filters-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 39px;
+}
+
+.filter-close {
+  position: relative;
+  right: -9px;
+}
+
+.h-100 {
+  min-height: 0;
+}
+
+.@{ant-prefix}-divider {
+  &.lightest {
+    background: var(--code-tag-background-color);
+  }
+
+  // background: var(--border-color);
+}
+
+.bg-neutral-lightest {
+  color: var(--page-text-color);
+  background: var(--code-tag-background-color);
+}
+
+.bg-neutral-lighter {
+  background: var(--neutral-lighter);
+}
+
+.bg-neutral-darker {
+  background: var(--neutral-darker);
+}
+
+.bg-page {
+  background: var(--page-background-color);
+}
+
+.shadow-popover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.shadow-overlay-panel {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.shadow-drop-target {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+// --grp-line is set per dashboard group, so the glow takes that group's colour.
+.shadow-group-flash {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--grp-line) 28%, transparent),
+    0 6px 18px color-mix(in srgb, var(--grp-line) 22%, transparent);
+}
+
+.bg-gradient {
+  background: var(--gradient-bg);
+}
+
+// Target both root and body: a-card applies background to .ant-card-body, which covers the root
+// Target both root and body: a-card applies background to .ant-card-body, which covers the root
+.pii-card {
+  .ant-card-body {
+    background: var(--gradient-bg) !important;
+    height: 100%;
+  }
+}
+
+.manage-pii-card {
+  .ant-card-body {
+    // background: var(--pii-card-bg) !important;
+  }
+}
+
+.vector-field-container {
+  .ant-form-item {
+    padding-bottom: 0px;
+    margin-bottom: 0px;
+  }
+}
+
+.knowledge-card {
+  .ant-card-body {
+    padding: 12px;
+  }
+}
+
+.knowledge-card:hover {
+  border-color: var(--neutral-light);
+}
+
+// Card chrome for a dashboard-style tile: ant's own head (56px) and body (24px padding)
+// are sized for pages, not tiles. Global rather than scoped so a tile looks the same
+// wherever it is mounted — board, drawer or preview.
+.widget-card {
+  overflow: hidden;
+  background: var(--common-widget-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: var(--shadow-feature-card);
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--field-border-color);
+    box-shadow: var(--shadow-feature-card-hover);
+  }
+
+  .@{ant-prefix}-card-head {
+    flex: none;
+    min-height: 32px;
+    margin-bottom: 0;
+    padding: 0 8px;
+    background: var(--widget-header-bg);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .@{ant-prefix}-card-head-title,
+  .@{ant-prefix}-card-extra {
+    padding: 4px 0;
+  }
+
+  .@{ant-prefix}-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 8px;
+    overflow: hidden;
+  }
+}
+
+.grey-header {
+  &.@{ant-prefix}-collapse {
+    & > .@{ant-prefix}-collapse-item {
+      & > .@{ant-prefix}-collapse-header {
+        background: var(--accordion-bg-light) !important;
+        border-radius: 8px;
+        transition: background 0.3s ease;
+
+        &:hover {
+          background: var(--accordion-bg-hover) !important;
+        }
+      }
+    }
+  }
+}
+
+.collapse-item {
+  &.@{ant-prefix}-collapse {
+    & > .@{ant-prefix}-collapse-item {
+      & > .@{ant-prefix}-collapse-content {
+        & > .@{ant-prefix}-collapse-content-box {
+          padding: 16px 0px;
+        }
+      }
+    }
+  }
+}
+
+.collapse-modal {
+  .@{ant-prefix}-modal-content {
+    padding: 10px 0px;
+
+    .@{ant-prefix}-modal-body {
+      padding: 12px;
+    }
+  }
+}
+
+.collapse-menu-icon {
+  &.@{ant-prefix}-collapse {
+    background-color: var(--page-background-color);
+    border: 1px solid var(--border-color);
+    border: none;
+
+    & > .@{ant-prefix}-collapse-item {
+      & > .@{ant-prefix}-collapse-header {
+        padding: 8px 12px !important;
+        color: var(--page-text-color) !important;
+        // background-color: var(--code-tag-background-color);
+        display: flex;
+        align-items: center;
+
+        // Ant Design Vue v4 expand icon class
+        .@{ant-prefix}-collapse-expand-icon {
+          height: 35px !important;
+          margin-left: auto;
+          order: 2;
+          color: var(--neutral-regular) !important;
+        }
+
+        // Ensure header text stays on the left side
+        .@{ant-prefix}-collapse-header-text {
+          order: 1;
+          flex: 1;
+        }
+      }
+    }
+
+    & .@{ant-prefix}-collapse-content {
+      border-top: 1px solid var(--border-color);
+    }
+
+    & .@{ant-prefix}-collapse-content-box {
+      padding-top: 10px !important;
+      padding-bottom: 5px !important;
+    }
+  }
+}
+
+.bg-neutral-lightest-fade {
+  background: var(--neutral-lightest-fade);
+}
+
+.bg-error-lightest {
+  background: color-mix(in srgb, var(--secondary-red) 10%, transparent);
+}
+
+.page-secondary-text-color {
+  color: var(--text-color-common-secondary);
+}
+
+.linux-os-help {
+  background: var(--left-menu-hover-bg);
+}
+
+.test-collection-panel {
+  background-color: var(--test-collection-panel-bg);
+  min-height: 100%;
+}
+
+.@{ant-prefix}-progress-inner {
+  background: var(--progress-bg);
+}
+
+.@{ant-prefix}-progress {
+  .@{ant-prefix}-progress-inner {
+    background-color: var(--progress-bar-bg);
+  }
+}
+
+.@{ant-prefix}-layout {
+  background: var(--page-background-color) !important;
+  font-size: var(--font-size-sm);
+  color: var(--page-text-color);
+}
+
+.@{ant-prefix}-card {
+  color: var(--page-text-color);
+}
+
+* {
+  &:focus {
+    outline: none;
+  }
+}
+
+.severity {
+  &.down {
+    background: var(--neutral-regular);
+  }
+
+  &.clear,
+  &.up {
+    background: var(--secondary-green);
+  }
+
+  &.critical {
+    background: var(--secondary-red);
+  }
+
+  &.major,
+  &.unknown {
+    background: var(--secondary-orange);
+  }
+
+  &.warning {
+    background: var(--secondary-yellow);
+  }
+
+  &.none {
+    background: var(--neutral-darkest);
+  }
+}
+
+.font-semibold {
+  font-weight: 500;
+}
+
+html,
+body {
+  // as in window machine, if we do not add this,
+  // it will prevent user to go back using two finger swipe gestures
+  overscroll-behavior: auto !important;
+}
+
+body {
+  .border-neutral-lighter {
+    border-color: var(--border-color);
+  }
+
+  .border-neutral-lightest {
+    border-color: var(--neutral-lightest);
+  }
+
+  .border-neutral-light {
+    border-color: var(--border-color-light);
+  }
+
+  font-size: var(--font-size-sm);
+}
+
+// Fix ant-col font-size to use 0.8rem instead of 14px
+.@{ant-prefix}-col {
+  font-size: 0.8rem;
+}
+
+.@{ant-prefix}-divider-inner-text {
+  color: var(--page-text-color);
+}
+
+.@{ant-prefix}-divider-horizontal {
+  &.@{ant-prefix}-divider-with-text {
+    &::before,
+    &::after {
+      border-color: var(--border-color);
+    }
+  }
+}
+
+.background-icon {
+  background-color: var(--dropdown-trigger-icon-bg);
+}
+
+.bg-primary-faded {
+  background-color: var(--primary-faded-bg);
+}
+
+.sidebar-field-lable {
+  padding-left: 0.35rem;
+  color: var(--neutral-regular);
+}
+
+.segment {
+  background-color: var(--page-background-color);
+
+  &:not(.no-rounded) {
+    border-radius: 0.25rem;
+    /* rounded */
+  }
+
+  padding: 0.25rem;
+  /* p-1 */
+
+  &.m-all {
+    margin: 0.5rem;
+    /* m-2 */
+  }
+
+  &.mt {
+    margin-top: 0.5rem;
+    /* mt-2 */
+  }
+
+  &.mb {
+    margin-bottom: 0.5rem;
+    /* mb-2 */
+  }
+
+  &.mr {
+    margin-right: 0.5rem;
+    /* mr-2 */
+  }
+
+  &.ml {
+    margin-left: 0.5rem;
+    /* ml-2 */
+  }
+}
+
+//login signup forgort authentication
+.main-signup-layout,
+.main-login-layout,
+.main-forgot-password-layout,
+.main-change-password-layout,
+.main-reset-password-layout,
+.main-mfa-login-layout,
+.main-two-factor-layout {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  & .signup-layout-card,
+  & .login-layout-card,
+  & .forgot-password-layout-card,
+  & .change-password-layout-card,
+  & .reset-password-layout-card,
+  & .mfa-login-layout-card,
+  & .two-factor-layout-card {
+    .@{ant-prefix}-card-body {
+      padding: 0 !important;
+    }
+
+    & .card-shadow {
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1) !important;
+
+      & .mainLogin,
+      & .mainSignup,
+      & .mainMfaLogin,
+      & .mainTwoFactor {
+        background: linear-gradient(213.02deg, #1486c6 5%, #33bbce 100%);
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+      }
+
+      & .signup-form {
+        padding: 22px 36px;
+
+        & .register-btn {
+          color: var(--page-text-color);
+        }
+      }
+
+      & .login-form {
+        padding: 48px 40px;
+
+        .portal-type {
+          color: var(--page-text-color);
+        }
+
+        & .forgot-password {
+          color: var(--primary-alt);
+        }
+      }
+
+      & .forgot-password-form {
+        padding: 48px 40px;
+      }
+
+      & .two-factor-form {
+        padding: 24px;
+      }
+
+      & .signup-form,
+      & .login-form,
+      & .change-password-form,
+      & .reset-password-form,
+      & .forgot-password-form,
+      & .two-factor-form {
+        // & .@{ant-prefix}-form-vertical {
+        //   & .@{ant-prefix}-form-item {
+        //     margin-bottom: 16px;
+        //   }
+        // }
+
+        & .submit-btn {
+          border-radius: 0.25rem;
+          /* rounded */
+
+          height: 2.3rem;
+        }
+      }
+    }
+
+    .material-input {
+      .@{ant-prefix}-input-affix-wrapper {
+        & .@{ant-prefix}-input-prefix {
+          left: 0;
+        }
+
+        & .@{ant-prefix}-input:not(:first-child) {
+          // padding-left: 20px;
+        }
+      }
+    }
+  }
+}
+
+.@{ant-prefix}-divider-horizontal.@{ant-prefix}-divider-with-text::before,
+.@{ant-prefix}-divider-horizontal.@{ant-prefix}-divider-with-text-left::before,
+.@{ant-prefix}-divider-horizontal.@{ant-prefix}-divider-with-text-right::before,
+.@{ant-prefix}-divider-horizontal.@{ant-prefix}-divider-with-text::after,
+.@{ant-prefix}-divider-horizontal.@{ant-prefix}-divider-with-text-left::after,
+.@{ant-prefix}-divider-horizontal.@{ant-prefix}-divider-with-text-right::after {
+  border-color: var(--border-color);
+}
+
+.dropdown-trigger {
+  color: var(--dropdown-trigger-color);
+  background-color: var(--dropdown-trigger-bg-color);
+
+  border-radius: 0.25rem;
+  /* rounded */
+  padding: 0;
+  /* p-0 */
+  height: 3rem;
+  /* h-12 */
+
+  & .details {
+    padding-top: 0.25rem;
+    /* py-1 */
+    padding-bottom: 0.25rem;
+    margin-left: 0.5rem;
+    /* mx-2 */
+    margin-right: 0.5rem;
+  }
+
+  & .icon-container {
+    width: 3rem;
+    /* w-12 */
+    height: 3rem;
+    /* h-12 */
+    padding: 0.25rem;
+    /* p-1 */
+    display: flex;
+    /* flex */
+    align-items: center;
+    /* items-center */
+    justify-content: center;
+    /* justify-center */
+
+    color: var(--white-regular);
+    background-color: var(--dropdown-trigger-icon-bg);
+    border-radius: 4px 0 0 4px;
+  }
+
+  & .lable-text {
+    font-weight: 500;
+    /* font-medium */
+
+    line-height: 1rem;
+    color: var(--dropdown-trigger-lable-text-color);
+    font-size: var(--text-sm);
+  }
+
+  & .value-text {
+    // line-height: 1rem;
+    color: var(--dropdown-trigger-value-text-color);
+  }
+
+  &.secondary-trigger {
+    // background-color: var(--page-background-color);
+    // border-bottom: 1px solid var(--border-color);
+
+    height: 2rem;
+    /* h-8 */
+
+    & .details {
+      padding-top: 0;
+      /* py-0 */
+      padding-bottom: 0;
+    }
+
+    & .icon-container {
+      width: 2rem;
+      /* w-8 */
+      height: 2rem;
+      /* h-8 */
+      padding: 0.5rem;
+      /* p-2 */
+      display: flex;
+      /* flex */
+      align-items: center;
+      /* items-center */
+      justify-content: center;
+      /* justify-center */
+
+      // border-radius: 4px;
+    }
+
+    & .lable-text {
+      font-size: 0.75rem;
+      line-height: 0.875rem;
+    }
+
+    & .value-text {
+      font-size: 0.688rem;
+      line-height: 0.875rem;
+    }
+  }
+}
+
+.page-background-color {
+  background-color: var(--page-background-color);
+}
+
+.@{ant-prefix}-alert-warning {
+  padding-left: 0;
+  // Soft tint of the brand orange instead of a solid fill — reads as a calm notice and matches
+  // ant's smooth default. Message text falls back to the dark .ant-alert-message colour below.
+  background: color-mix(in srgb, var(--secondary-orange) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--secondary-orange) 30%, transparent);
+
+  border-radius: 8px;
+  /* rounded */
+  display: flex;
+  /* flex */
+  align-items: center;
+  /* items-center */
+  flex-wrap: wrap;
+  /* flex-wrap */
+
+  &.light-warning-alert {
+    background: var(--secondary-orange-lighter);
+    border: 1px solid var(--secondary-orange);
+    border-radius: 8px;
+
+    .@{ant-prefix}-alert-message {
+      color: var(--secondary-orange);
+    }
+
+    .@{ant-prefix}-alert-icon {
+      color: var(--secondary-orange);
+    }
+
+    .@{ant-prefix}-alert-close-icon {
+      .@{ant-prefix}icon {
+        color: var(--secondary-orange);
+      }
+    }
+  }
+
+  .@{ant-prefix}-alert-icon {
+    position: relative;
+    top: 0;
+    margin-right: 20px;
+    color: var(--secondary-orange);
+  }
+
+  .@{ant-prefix}-alert-close-icon {
+    .@{ant-prefix}icon {
+      color: var(--secondary-orange);
+    }
+  }
+}
+
+.@{ant-prefix}-alert-info {
+  padding-left: 0;
+  // Soft blue tint of ant's default info colour — works in light AND dark (the old
+  // --table-group-header-highlight went dark/neutral in dark theme). Message text falls back
+  // to the theme-aware .ant-alert-message colour below.
+  background: color-mix(in srgb, var(--blue-600) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--blue-600) 25%, transparent);
+
+  border-radius: 8px;
+  /* rounded */
+  display: flex;
+  /* flex */
+  align-items: center;
+  /* items-center */
+  flex-wrap: wrap;
+  /* flex-wrap */
+
+  .@{ant-prefix}-alert-icon {
+    position: relative;
+    top: 0;
+    margin-right: 20px;
+    color: var(--blue-600);
+  }
+
+  .@{ant-prefix}-alert-close-icon {
+    .@{ant-prefix}icon {
+      color: var(--blue-600);
+    }
+  }
+}
+
+.@{ant-prefix}-alert-success {
+  padding-left: 0;
+  // Soft green tint of ant's default success colour — ant's default (#f6ffed) is a near-white fill
+  // that never darkened in dark theme, so the banner rendered as a white box. Mirrors the info/warning
+  // tints; message text falls back to the theme-aware .ant-alert-message colour below.
+  background: color-mix(in srgb, var(--green-600) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--green-600) 25%, transparent);
+
+  border-radius: 8px;
+  /* rounded */
+  display: flex;
+  /* flex */
+  align-items: center;
+  /* items-center */
+  flex-wrap: wrap;
+  /* flex-wrap */
+
+  .@{ant-prefix}-alert-icon {
+    position: relative;
+    top: 0;
+    margin-right: 20px;
+    color: var(--green-600);
+  }
+
+  .@{ant-prefix}-alert-close-icon {
+    .@{ant-prefix}icon {
+      color: var(--green-600);
+    }
+  }
+}
+
+.@{ant-prefix}-alert-error:not(.@{ant-prefix}-alert-with-description) {
+  padding-left: 0;
+  color: var(--secondary-red-light);
+  background: var(--secondary-red-light);
+  border: 1px solid var(--secondary-red-light);
+
+  border-radius: 8px;
+  /* rounded */
+  display: flex;
+  /* flex */
+  align-items: center;
+  /* items-center */
+  flex-wrap: wrap;
+  /* flex-wrap */
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  /* shadow */
+
+  &.bulk-update-alert {
+    background: var(--secondary-orange-lighter);
+  }
+
+  .@{ant-prefix}-alert-icon {
+    position: relative;
+    top: 0;
+    margin-right: 20px;
+    color: var(--secondary-red-light);
+  }
+
+  .@{ant-prefix}-alert-close-icon {
+    .@{ant-prefix}icon {
+      color: var(--secondary-red-light);
+    }
+  }
+}
+
+.@{ant-prefix}-alert-message {
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.@{ant-prefix}-alert {
+  font-size: var(--text-sm);
+}
+
+.@{ant-prefix}-alert-icon {
+  left: 16px;
+}
+
+.@{ant-prefix}-alert-error.@{ant-prefix}-alert-with-description {
+  h4 {
+    color: white;
+  }
+
+  color: white;
+  background: var(--secondary-red-light);
+  border: 1px solid var(--secondary-red-light);
+
+  border-radius: 0.25rem;
+  /* rounded */
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  /* shadow */
+
+  .@{ant-prefix}-alert-icon {
+    color: white;
+  }
+
+  .@{ant-prefix}-alert-close-icon {
+    .@{ant-prefix}icon {
+      color: white;
+    }
+  }
+}
+
+// Dark theme: the message text above is a hardcoded near-black (fine on light banners, unreadable
+// on the dark-theme banners) — flip it light, and firm up the warning/info tints so they read on
+// the dark surface.
+[data-theme='dark-theme'] {
+  .@{ant-prefix}-alert-message {
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .@{ant-prefix}-alert-warning {
+    background: color-mix(in srgb, var(--secondary-orange) 22%, transparent);
+    border-color: color-mix(in srgb, var(--secondary-orange) 40%, transparent);
+  }
+
+  .@{ant-prefix}-alert-info {
+    background: color-mix(in srgb, var(--blue-600) 22%, transparent);
+    border-color: color-mix(in srgb, var(--blue-600) 40%, transparent);
+  }
+
+  .@{ant-prefix}-alert-success {
+    background: color-mix(in srgb, var(--green-600) 22%, transparent);
+    border-color: color-mix(in srgb, var(--green-600) 40%, transparent);
+  }
+}
+
+.toggle {
+  top: 0.5rem;
+  right: unset;
+  left: -2.4rem;
+  z-index: 10;
+  background-color: var(--page-background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 4px 0 0 4px;
+
+  display: flex;
+  /* flex */
+  align-items: center;
+  /* items-center */
+  justify-content: center;
+  /* justify-center */
+  position: absolute;
+  /* absolute */
+  padding-left: 0.75rem;
+  /* px-3 */
+  padding-right: 0.75rem;
+  padding-top: 0.25rem;
+  /* py-1 */
+  padding-bottom: 0.25rem;
+}
+
+.sidebar-border {
+  border-right-width: 0;
+}
+
+.@{ant-prefix}-radio-group-solid
+  .@{ant-prefix}-radio-button-wrapper-checked:not(
+    .@{ant-prefix}-radio-button-wrapper-disabled
+  ):hover {
+  background: var(--primary);
+}
+
+.@{ant-prefix}-checkbox-wrapper:hover .@{ant-prefix}-checkbox-inner,
+.@{ant-prefix}-checkbox:hover .@{ant-prefix}-checkbox-inner,
+.@{ant-prefix}-checkbox-input:focus + .@{ant-prefix}-checkbox-inner {
+  border-color: var(--checkbox-checked-border-color) !important;
+  background: var(--checkbox-bg) !important;
+}
+
+.@{ant-prefix}-checkbox-checked:not(.@{ant-prefix}-checkbox-disabled)::after {
+  border-color: var(--primary) !important;
+}
+
+.@{ant-prefix}-tag-checkable-checked {
+  background-color: var(--primary);
+  color: white !important;
+}
+
+.@{ant-prefix}-tag-checkable:not(.@{ant-prefix}-tag-checkable-checked):hover {
+  color: var(--primary-alt);
+}
+
+.@{ant-prefix}-steps-item-process .@{ant-prefix}-steps-item-icon {
+  background: var(--primary) !important;
+  border-color: var(--primary-alt) !important;
+}
+
+.@{ant-prefix}-steps-item-finish {
+  > .@{ant-prefix}-steps-item-content > .@{ant-prefix}-steps-item-title::after {
+    background-color: var(--primary);
+  }
+
+  .@{ant-prefix}-steps-item-icon {
+    background-color: var(--page-background-color);
+    border-color: var(--primary);
+
+    > .@{ant-prefix}-steps-icon {
+      color: var(--primary);
+    }
+  }
+}
+
+.ant-btn.ant-btn-primary:not(
+    .button-transparent,
+    .button-error,
+    .button-success,
+    .button-primary-alt,
+    .button-neutral-lighter,
+    .button-neutral-light
+  ) {
+  &:focus {
+    border-color: var(--default-button-border) !important;
+  }
+}
+
+::selection {
+  background: var(--primary);
+}
+
+::placeholder {
+  color: var(--neutral-light) !important;
+}
+
+.@{ant-prefix}-tag-checkable:active {
+  background-color: var(--primary);
+}
+
+.@{ant-prefix}-card {
+  outline: 0 !important;
+}
+
+.@{ant-prefix}-card-type-inner {
+  & .@{ant-prefix}-card-body {
+    padding: 0 !important;
+
+    & b {
+      padding-bottom: 6px !important;
+      font-weight: 600;
+      font-size: 14px;
+    }
+  }
+
+  background: var(--gradient-bg) !important;
+  padding: 12px !important;
+  border-radius: 8px !important;
+}
+
+.@{ant-prefix}-card-type-inner .@{ant-prefix}-card-head {
+  & .@{ant-prefix}-card-head-title {
+    padding: 0 !important;
+  }
+
+  & span {
+    color: var(--neutral-regular);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  min-height: 0 !important;
+  padding: 0 0 12px 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--page-text-color);
+  border-radius: unset;
+}
+
+.@{ant-prefix}-card {
+  outline: 1px solid var(--button-disabled-border);
+  background: var(--page-background-color) !important;
+}
+
+.@{ant-prefix}-pagination li.@{ant-prefix}-pagination-total-text {
+  display: flex;
+  flex-grow: 1;
+  width: auto;
+  height: auto;
+  margin-right: 0;
+  font-size: var(--text-sm);
+  -webkit-box-flex: 1;
+  -ms-flex-positive: 1;
+}
+
+.left-top-dots {
+  flex: 1;
+  background: url(/public/images/left-top.public.svg);
+  background-repeat: no-repeat;
+  background-position: left;
+  background-size: contain;
+}
+
+.right-top-dots {
+  flex: 1;
+  padding-right: 1rem;
+  background: url(/public/images/right-top.public.svg);
+  background-repeat: no-repeat;
+  background-position: right;
+  background-size: contain;
+}
+
+.@{ant-prefix}-upload-list-item-card-actions {
+  .anticon {
+    padding-top: 4px;
+    padding-right: 6px !important;
+  }
+}
+
+.@{ant-prefix}-calendar-disabled-cell.@{ant-prefix}-calendar-today
+  .@{ant-prefix}-calendar-date::before {
+  border: none;
+  background-color: unset;
+}
+
+.@{ant-prefix}-calendar-disabled-cell.@{ant-prefix}-calendar-today
+  .@{ant-prefix}-calendar-date:hover {
+  color: var(--primary);
+}
+
+.@{ant-prefix}-card-bordered {
+  // background-color: var(--neutral-lightest);
+  border-color: var(--border-color-light);
+}
+
+.blink_me {
+  animation: 2s anim-lineUp ease-out infinite;
+}
+
+@keyframes anim-lineUp {
+  0% {
+    opacity: 0;
+    transform: translateY(80%);
+  }
+
+  20% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(0%);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0%);
+  }
+}
+
+.@{ant-prefix}-checkbox + span {
+  padding-left: 4px;
+  padding-right: 8px;
+  min-width: 0;
+}
+
+.field-lable-required {
+  &::after {
+    content: '*';
+    color: var(--secondary-red);
+  }
+}
+
+.input-group-container {
+  top: 3px !important;
+  display: flex !important;
+
+  .@{ant-prefix}-input-number {
+    border-radius: 0.25rem;
+    /* rounded */
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}
+
+.md-text-sm {
+  font-size: var(--text-sm) !important;
+}
+
+.md-text-regular {
+  font-size: var(--text-regular) !important;
+}
+
+.md-text-xs {
+  font-size: 0.75rem;
+  /* text-xs */
+  line-height: 1rem;
+}
+
+.md-text-lg {
+  font-size: var(--text-lg) !important;
+}
+
+.md-text-base {
+  font-size: 1rem;
+  /* text-base */
+  line-height: 1.5rem;
+}
+
+.@{ant-prefix}-select-focused .@{ant-prefix}-select-selection,
+.@{ant-prefix}-select-selection:focus,
+.@{ant-prefix}-select-selection:active {
+  box-shadow: none;
+}
+
+.@{ant-prefix}-select-disabled .@{ant-prefix}-select-selection {
+  background: var(--page-background-color);
+}
+
+// .@{ant-prefix}-select-disabled .@{ant-prefix}-select-selection:hover,
+// .@{ant-prefix}-select-disabled .@{ant-prefix}-select-selection:focus,
+// .@{ant-prefix}-select-disabled .@{ant-prefix}-select-selection:active {
+//   border: none;
+//   box-shadow: none;
+// }
+
+.@{ant-prefix}-checkbox-wrapper.@{ant-prefix}-checkbox-wrapper.vertical-checkbox {
+  margin-left: 0px !important;
+  margin-bottom: 4px;
+}
+
+.@{ant-prefix}-tag.neutral-ligher.primay-action-tag {
+  color: var(--white-regular) !important;
+  background-color: var(--primary-button-bg) !important;
+  border: none;
+  cursor: pointer;
+}
+
+.ant-drawer-wrapper-body
+  .ant-form-item
+  .ant-form-item-control-wrapper
+  .ant-form-item-control
+  .ant-picker
+  .ant-picker-input {
+  padding-bottom: 0 !important;
+}
+
+::selection {
+  color: var(--primary-contrast-text, var(--page-background-color));
+  background-color: var(--primary);
+}
+
+// aieditor overrides only ::selection background (#88c6ff66), leaving the global
+// white selection color on a light bg. `color: inherit` can't fix it — highlight
+// pseudos inherit from the parent's ::selection (white), so set both explicitly.
+// Doubled class beats aieditor's same-specificity rule regardless of load order.
+.aie-container .aie-content.aie-content ::selection,
+.aie-container .aie-content.aie-content [contenteditable='true']::selection {
+  background: var(--primary);
+}
+
+// aieditor's fake selection while the editor is blurred (hard-coded #88c6ff66)
+.aie-content .selection-marker.selection-marker {
+  color: var(--primary-contrast-text, var(--page-background-color));
+  background: var(--primary);
+}
+
+.h3-div {
+  font-size: var(--font-size-lg);
+}
+
+.resource-name-pill {
+  border-radius: 4px;
+  font-size: 0.75rem;
+  // height: 1.125rem;
+  padding: 4px 8px;
+  font-weight: 500;
+  color: var(--primary);
+  background-color: var(--primary-faded-bg);
+  margin-right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  & i {
+    font-size: 1rem;
+    line-height: 1;
+  }
+}
+
+.severity-pill {
+  border-radius: 4px;
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--pill-color);
+  background-color: color-mix(in srgb, var(--pill-color) 12%, transparent);
+
+  &--critical {
+    --pill-color: var(--secondary-red);
+  }
+
+  &--high {
+    --pill-color: var(--secondary-orange);
+  }
+
+  &--medium {
+    --pill-color: var(--secondary-yellow);
+  }
+
+  &--low {
+    --pill-color: var(--primary-alt);
+  }
+
+  &--unknown {
+    --pill-color: var(--neutral-regular);
+  }
+}
+
+.task-container {
+  .border {
+    border-radius: 0.25rem;
+    /* rounded */
+    border: 1px solid var(--border-color);
+    padding: 8px 12px;
+  }
+}
+
+.search-box-full-width {
+  max-width: 100%;
+  height: @search-height;
+  color: var(--input-text-color);
+
+  & .@{ant-prefix}-input {
+    background: none;
+    border-color: var(--border-color);
+    border-radius: 0.25rem;
+    /* rounded */
+
+    &:focus {
+      border-color: var(--primary);
+      box-shadow: none;
+    }
+  }
+
+  & .@{ant-prefix}-input-prefix {
+    top: 43% !important;
+    // transform: translateY(-50%) !important;
+
+    & i.@{ant-prefix}icon {
+      color: var(--search-icon);
+      opacity: 0.5;
+    }
+  }
+
+  & .@{ant-prefix}-input-suffix {
+    // top: 43% !important;
+    // transform: translateY(-50%) !important;
+  }
+
+  &.transparent {
+    color: unset;
+    background: transparent;
+
+    & .@{ant-prefix}-input {
+      color: white;
+    }
+
+    & .@{ant-prefix}-input-prefix {
+      & i.@{ant-prefix}icon {
+        color: unset;
+      }
+    }
+  }
+}
+
+.@{ant-prefix}-timeline-item-tail {
+  border-left: 1px dashed var(--border-color) !important;
+}
+
+.@{ant-prefix}-timeline-item-head-custom {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.pages-inner-right-slide-panel {
+  position: relative;
+}
+
+.activity-tab {
+  .@{ant-prefix}-card {
+    outline: none !important;
+    // box-shadow: 0px 1px 3px 0px var(--button-disabled-bg, rgba(0, 0, 0, 0.10)) !important;
+  }
+}
+
+.single-kanban-item {
+  .hover-action-container {
+    opacity: 0;
+  }
+
+  &:hover {
+    .hover-action-container {
+      opacity: 1;
+    }
+  }
+}
+
+.conversation-search-full-width {
+  max-width: 100%;
+  height: 30px;
+  color: var(--input-text-color);
+  display: flex;
+  align-items: center;
+
+  & .@{ant-prefix}-input {
+    background: none;
+    border-color: var(--border-color);
+    border-radius: 0.25rem;
+    /* rounded */
+
+    &:focus {
+      border-color: var(--primary);
+      box-shadow: none;
+    }
+  }
+
+  & .@{ant-prefix}-input-prefix {
+    top: 43% !important;
+    // transform: translateY(-50%) !important;
+
+    & i.@{ant-prefix}icon {
+      color: var(--search-icon);
+      opacity: 0.5;
+    }
+  }
+
+  & .@{ant-prefix}-input-suffix {
+    // top: 43% !important;
+    // transform: translateY(-50%) !important;
+  }
+
+  &.transparent {
+    color: unset;
+    background: transparent;
+
+    & .@{ant-prefix}-input {
+      color: white;
+    }
+
+    & .@{ant-prefix}-input-prefix {
+      & i.@{ant-prefix}icon {
+        color: unset;
+      }
+    }
+  }
+}
+
+.mt-1-5 {
+  margin-top: 0.375rem;
+}
+
+.ml-1-5 {
+  margin-left: 0.375rem;
+}
+
+.p-1-5 {
+  padding: 0.375rem;
+}
+
+.scale-75 {
+  scale: 0.75;
+}
+
+.comment-add-box {
+  .@{ant-prefix}-comment-inner {
+    padding-block: 0px !important;
+  }
+
+  .@{ant-prefix}-comment-avatar {
+    margin-right: 4px !important;
+  }
+}
+
+.detail-layout {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: calc(100vh - 120px);
+  overflow: hidden;
+  position: relative;
+
+  // Main scroll area optimization
+  .main-detail-scroll {
+    flex: 1;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+
+    // Establish full-height flex chain so tab content fills remaining viewport
+    .main-detail-content {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+
+      > .ant-row {
+        flex: 1;
+        min-height: 0;
+
+        > .ant-col {
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+
+          // Tab container fills remaining height; stages auto-size by content
+          > .tabs {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+          }
+
+          > .counter-steps {
+            display: flex;
+            flex-direction: column;
+          }
+        }
+      }
+    }
+
+    // Left-position tabs inside detail views must fill their container
+    .ant-tabs-left.ant-tabs {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+  }
+}
+
+// Native scrollbar styles (fallback when PerfectScrollbar not used)
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track-bg, transparent);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--neutral-light, #888);
+  opacity: 0.5;
+  border-radius: 1px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neutral, #555);
+  opacity: 0.7;
+}
+
+// Firefox scrollbar
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb-bg) var(--scrollbar-track-bg);
+}
+
+.action-menu-icon {
+  vertical-align: middle;
+  /* Neutral grey of the new detail UI, not the blue-tinted --neutral-regular. */
+  color: var(--detail-text-secondary);
+}
+
+/* Deliberately not a menu item — a plain label, nothing to focus or click. */
+.action-menu-text {
+  font-size: 0.8rem;
+  color: var(--detail-text);
+}
+
+/* A flat 400px card, where Ant splits into a padded body and a ruled footer.
+   Global, not scoped: MModal forwards only overlayClassName, onto Ant's markup. */
+/* !important: modal.less imports after general.less at equal specificity, and
+   ant-design-vue v4 injects CSS-in-JS at runtime — both land later. */
+.pa-timer-modal {
+  .ant-modal-content {
+    padding: 16px !important;
+    border: 1px solid var(--detail-border);
+    border-radius: 10px !important;
+  }
+
+  .ant-modal-body {
+    padding: 0 !important;
+  }
+
+  /* `.ant-modal` purely for weight: `.ant-modal-root .ant-modal-footer` is
+     !important at the same specificity and wins the tie by coming later. */
+  .ant-modal .ant-modal-footer {
+    margin: 0 !important;
+    padding: 16px 8px 0 !important;
+    border-top: 0 !important;
+  }
+
+  .ant-modal-footer .ant-btn {
+    width: 100%;
+    margin: 0 !important;
+  }
+}
+
+/* Attachment preview. The chrome (header, body) is hand-rolled inside the body
+   slot, so Ant's own padding is stripped and the dialog is bounded here — left
+   alone it grows past the viewport and the PAGE scrolls instead of the preview.
+   !important: see the cascade note on .pa-timer-modal above. */
+.att-preview-modal {
+  /* The overlay class lands on .ant-modal-wrap. Centring it here replaces Ant's
+     fixed `top: 100px`, which pushed a tall dialog off the bottom edge. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .ant-modal {
+    top: 0;
+    max-width: calc(100vw - 32px);
+    padding-bottom: 0;
+  }
+
+  .ant-modal-content {
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh;
+    padding: 0 !important;
+    overflow: hidden;
+    border-radius: 12px !important;
+  }
+
+  /* min-height:0 is what actually lets a flex child shrink below its content
+     and scroll, rather than pushing the dialog taller. */
+  .ant-modal-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0 !important;
+  }
+
+  /* The empty #footer slot is what keeps Ant's default Ok / Cancel out of the
+     DOM; this drops the empty box it still leaves behind. */
+  .ant-modal-footer {
+    display: none !important;
+  }
+}
+
+/* A grouped menu (asset: six sections) outgrows a short viewport; cap it to
+   the screen and scroll the list instead of letting the popover run off it. */
+.action-menu {
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+
+/* Rule between action-menu groups. Token rather than the reference's literal
+   #F0F2F5 so it inverts with the dark theme. */
+.action-menu-separator {
+  height: 0;
+  margin: 4px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+/* 12px inline = Ant's dropdown-item padding, so the label lines up with the icons. */
+.action-menu-group {
+  padding: 8px 12px 4px;
+  font-size: var(--text-micro);
+  font-weight: 600;
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ai-summary-caption);
+  cursor: default;
+  user-select: none;
+}
+
+.rounded {
+  border-radius: 4px;
+}
+
+.approval-container .approval-stages {
+  .ant-tabs.ant-tabs-top {
+    padding-bottom: 0 !important;
+  }
+
+  .ant-tabs-nav {
+    margin-bottom: 0 !important;
+  }
+}
+
+.planning-label-container {
+  .ant-form-item-label {
+    display: flex;
+    width: 100%;
+  }
+}
+
+// Square avatar radius now owned by the UI library (avatar.less) — 4px standard.
+
+.ant-popover-placement-bottom .ant-popover-arrow {
+  display: none;
+}
+
+.ant-popover-placement-bottom .ant-popover-inner {
+  background-color: var(--page-background-color) !important;
+}
+
+.ant-slider-handle::before,
+.ant-slider-handle::after {
+  display: none !important;
+  content: none !important;
+}
+
+.tooltip-trigger-wrapper {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+  text-overflow: inherit;
+  overflow: inherit;
+  white-space: inherit;
+}
+
+.date-input-style > div > input {
+  background-color: var(--white-regular);
+}
+
+.gantt-table-container {
+  .highcharts-data-table {
+    text-align: left;
+  }
+}
+
+.sticky-header {
+  .item-list-table {
+    thead {
+      tr {
+        td {
+          position: sticky !important;
+        }
+      }
+    }
+  }
+}
+
+.ant-slider-handle {
+  border-radius: 50%;
+  background-color: var(--page-background-color);
+  height: 14px !important;
+  width: 14px !important;
+  position: absolute;
+  margin-top: -2px;
+}
+
+// the handle above is 14px, but Ant sizes the track's side margin off its own 10px
+// handleSize token — so a handle at either end hung 2px outside the track and got clipped
+.ant-slider-horizontal {
+  margin-inline: 7px;
+}
+
+.account-input-label .ant-form-item-row .ant-form-item-label {
+  padding: 0px;
+}
+
+.inline-form form {
+  width: 100%;
+}
+
+.input-disabled-container {
+  .@{ant-prefix}-input-disabled {
+    background-color: var(--neutral-lightest) !important;
+  }
+}
+
+// Common action button style for form builder controls
+.actions {
+  color: inherit;
+  margin-right: 0.5rem;
+  margin-left: 0;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//
+//   <MCard class="m-interactive-card">…</MCard>
+//
+// Modifiers (add alongside the base class):
+//   .is-highlighted  → primary-coloured border (e.g. a search match)
+//   .is-flat         → no border/background at rest; only lifts on hover. Use
+//                      when the card already sits inside its own bounding surface.
+// ─────────────────────────────────────────────────────────────────────────────
+.m-interactive-card {
+  height: 100%;
+  border-radius: 12px;
+  // Ant v4 resolves card borders from colorBorderSecondary, which App.vue's
+  // token map leaves at the light default — so it reads as white in dark mode.
+  border: 1px solid var(--border-color);
+  background-color: var(--page-background-color);
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+
+  .ant-card-head {
+    border-bottom-color: var(--border-color);
+  }
+
+  // Content-first padding, tighter than Ant's default 24px body.
+  .ant-card-body {
+    padding: 16px;
+  }
+
+  // No resting shadow — only lift the card with a subtle shadow on hover.
+  box-shadow: none;
+
+  &:hover {
+    box-shadow: 0 0 4px var(--interactive-card-shadow);
+  }
+
+  &.is-highlighted {
+    border-color: var(--primary);
+  }
+
+  // Inside a bounding panel the surface itself frames the card, so drop the
+  // border/background and surface only a subtle elevation on hover.
+  &.is-flat {
+    border-color: transparent;
+    background-color: var(--page-background-color);
+    box-shadow: none;
+
+    &:hover {
+      box-shadow: 0 0 6px var(--interactive-card-shadow) !important;
+    }
+
+    &.is-highlighted {
+      border-color: var(--primary);
+    }
+  }
+}
+
+#update-btn,
+#add-update-btn,
+#update-add-btn,
+#update-save-btn,
+#update-create-btn,
+#save-update-btn,
+#create-update-btn,
+#create-btn,
+#add-btn,
+#save-btn,
+#submit-btn,
+#publish-btn,
+#saveas-draft-btn,
+#cancel-btn {
+  margin-inline: 4px !important;
+  margin-right: 4px !important;
+  margin-left: 4px !important;
+}
+
+.ͼo {
+  .cm-gutters {
+    background-color: var(--code-mirror-panel-bg);
+  }
+
+  .cm-activeLineGutter {
+    background-color: var(--code-mirror-active-bg) !important;
+  }
+}
+
+.dropdown-divider {
+  border-color: var(--field-border-color);
+}
+
+.custom-query-content .v-codemirror .cm-editor {
+  background-color: var(--code-mirror-bg);
+}
+
+.inverse-border-color {
+  border-color: var(--border-color-inverse);
+}
+
+// Scope the white/contrast color to the step badge icon only. A broad
+// `.anticon` match also repainted icons in the active step's description
+// (e.g. the status-picker chevron), making white-on-white arrows invisible.
+.counter-steps .@{ant-prefix}-steps-item-active .@{ant-prefix}-steps-item-icon .anticon {
+  color: var(--primary-contrast-text, var(--page-background-color));
+}
+
+.tree-node__selected-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  flex-shrink: 0;
+  color: var(--page-text-color);
+}
+

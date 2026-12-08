@@ -1,0 +1,33 @@
+{
+  "name": "motadata-serviceops-storybook",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Storybook for the ServiceOps product: Motadata UI (M*) library, Floto product components, foundations and patterns.",
+  "scripts": {
+    "storybook": "storybook dev -p 6010 --exact-port --no-open",
+    "build-storybook": "storybook build -o storybook-static",
+    "deploy-pages": "npm run build-storybook && node scripts/deploy-pages.mjs",
+    "preview-static": "vite preview --outDir storybook-static --port 6007",
+    "test:smoke": "node scripts/smoke-test.mjs",
+    "screens": "node scripts/route-map.mjs"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^11.0.2",
+    "@storybook/addon-docs": "^11.0.2",
+    "@storybook/addon-themes": "^11.0.2",
+    "@storybook/vue3-vite": "^11.0.2",
+    "ant-design-vue": "file:../motadata-itsm-frontend-vue3/node_modules/ant-design-vue",
+    "axios": "file:../motadata-itsm-frontend-vue3/node_modules/axios",
+    "less": "^4.6.7",
+    "pinia": "file:../motadata-itsm-frontend-vue3/node_modules/pinia",
+    "portal-vue": "file:../motadata-itsm-frontend-vue3/node_modules/portal-vue",
+    "storybook": "^11.0.2",
+    "vite": "^8.1.0",
+    "vue": "file:../motadata-itsm-frontend-vue3/node_modules/vue",
+    "vue-color": "file:../motadata-itsm-frontend-vue3/node_modules/vue-color",
+    "vue-i18n": "file:../motadata-itsm-frontend-vue3/node_modules/vue-i18n",
+    "vue-router": "file:../motadata-itsm-frontend-vue3/node_modules/vue-router"
+  },
+  "pagesRepo": "https://github.com/dilipvadhermotadata/serviceops-design-system.git"
+}

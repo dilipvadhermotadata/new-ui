@@ -1,0 +1,17 @@
+.printing-div {
+  .printing-only {
+    display: none;
+  }
+}
+
+@media print {
+  .printing-div {
+    .print-only {
+      display: block;
+    }
+
+    .print-margin {
+      margin: 10mm;
+    }
+  }
+}

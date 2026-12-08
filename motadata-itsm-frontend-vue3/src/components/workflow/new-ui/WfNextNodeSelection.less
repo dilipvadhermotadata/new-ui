@@ -1,0 +1,50 @@
+// Fork connector (Figma): the node icon links to each slot card with a vertical
+// trunk in the gutter (at the icon's right edge) + a horizontal stub branching to
+// each slot at its LABEL-BAND centre (the "IF" / "Next Step" row), not the whole
+// card's centre — so the elbow meets the card at the header, matching the target.
+.wf-nns-body {
+  --wf-nns-gutter: 24px; // gap between the icon column and the slots
+  --wf-nns-gap: 12px; // matches the slots' gap-3
+  --wf-nns-trunk-gap: 12px; // trunk's distance from the slots' left edge (sits in the gutter)
+  --wf-nns-band-center: 18px; // label sits at card top (pt-2 = 8px) + ~10px to text centre → ~18px from card top
+  --wf-nns-elbow-radius: 12px; // rounded corner where the trunk turns into a branch
+
+  // The config drawer is now much wider than this section needs — cap the add/navigate
+  // area so the node rows read as compact cards instead of stretching the full drawer.
+  max-width: none;
+}
+
+.wf-nns-icon-col {
+  position: relative;
+  margin-right: var(--wf-nns-gutter);
+  align-self: flex-start;
+
+  // Horizontal stub leaving the icon's right border, running all the way into the
+  // FIRST slot at its band centre — the top branch reads as one straight line.
+  &::after {
+    content: '';
+    position: absolute;
+    top: var(--wf-nns-band-center);
+    left: 100%;
+    width: var(--wf-nns-gutter);
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+// Rounded fork trunk. Each non-last slot draws an L-shaped segment: a vertical run
+// DOWN from its own band centre to the NEXT slot's band centre, then a rounded turn
+// RIGHT into that slot. The vertical length depends only on the CURRENT slot's
+// height (as 100%) + the inter-slot gap — never the next slot's height:
+// (cardHeight - bandCentre) + gap + bandCentre = 100% + gap (the band-centre terms
+// cancel), so the fork stays correct for variable-height cards in pure CSS.
+.wf-nns-slot:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--wf-nns-trunk-gap));
+  top: var(--wf-nns-band-center);
+  height: calc(100% + var(--wf-nns-gap));
+  width: var(--wf-nns-trunk-gap);
+  border-left: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  border-bottom-left-radius: var(--wf-nns-elbow-radius);
+}
