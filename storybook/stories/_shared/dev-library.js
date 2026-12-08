@@ -1,10 +1,15 @@
 /**
- * DEV tab (toolbar DEV | CODE | SUGGESTED, global `designMode: 'dev'`).
+ * DEV and DEV SUGGESTED tabs (toolbar DEV | DEV SUGGESTED | CODE | CODE SUGGESTED,
+ * global `designMode`: 'dev' · 'dev-suggested' · 'before' · 'suggested').
  *
- * On a component page that the developers' Storybook also has (see
- * dev-library-map.js), DEV shows their page exactly as they published it: the
- * copy in dev-library/ (served at ./dev-library/) is loaded in a frame that
- * takes the place of our page. CODE and SUGGESTED show our own page as before.
+ * On a component page that the developers' Storybook also has (dev-library-map.js):
+ *   DEV            their page exactly as they published it: the copy in
+ *                  dev-library/ (served at ./dev-library/) in a frame that takes
+ *                  the place of our page.
+ *   DEV SUGGESTED  our page about their library made consistent, ending with the
+ *                  variant rules (stories/_proposed/RulesView.js devSuggestedPage),
+ *                  rendered in the same place with the product's Vue setup.
+ * CODE and CODE SUGGESTED show our own page.
  *
  * The preview learns the page and the mode from:
  *   - the decorator in .storybook/preview.js (setDevPage on every render)
@@ -12,6 +17,7 @@
  *     follows pages that render no story.
  */
 import { addons } from 'storybook/preview-api'
+import { createApp, h } from 'vue'
 import { devComponentFor } from './dev-library-map'
 
 const BASE = 'dev-library/' // relative to iframe.html, so it also works under a sub-path (GitHub Pages)
@@ -26,6 +32,15 @@ const loadIndex = () =>
     .then((j) => (devIndex = j.entries || {}))
     .catch(() => (devIndex = {})))
 
+// The product's Vue setup (plugins, M* library, icons), given by .storybook/preview.js.
+let configureApp = null
+let Wrapper = null
+/** Called once by .storybook/preview.js: how to set up a Vue app like a story's. */
+export function registerAppSetup(configure, wrapper) {
+  configureApp = configure
+  Wrapper = wrapper
+}
+
 /** URL of the developers' page for our page id, or null. */
 function devUrl(id, viewMode) {
   const c = devComponentFor(id)
@@ -39,15 +54,19 @@ function devUrl(id, viewMode) {
 
 let host = null
 let frame = null
+let pageEl = null
+let pageApp = null
+let pageKey = null
 let ro = null
 
 function ensureHost() {
   if (host) return
   host = document.createElement('div')
   host.id = 'sb-dev-library'
-  host.innerHTML = '<iframe title="Developers\' Storybook" scrolling="no"></iframe>'
+  host.innerHTML = '<iframe title="Developers\' Storybook" scrolling="no"></iframe><div class="sb-dev-suggested"></div>'
   document.body.appendChild(host)
   frame = host.querySelector('iframe')
+  pageEl = host.querySelector('.sb-dev-suggested')
   frame.addEventListener('load', fit)
 }
 
@@ -76,30 +95,75 @@ function fit() {
   const size = () => {
     frame.style.height = `${Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight, 200)}px`
   }
-  ro = new ResizeObserver(size)
+  // Resize on the next frame: resizing inside the observer callback loops ("ResizeObserver loop").
+  let raf = 0
+  ro = new ResizeObserver(() => {
+    cancelAnimationFrame(raf)
+    raf = requestAnimationFrame(size)
+  })
   ro.observe(doc.body)
   size()
 }
 
-async function update() {
-  if (typeof document === 'undefined') return
-  const want = state.mode === 'dev' && devComponentFor(state.id)
-  if (want && !devIndex) await loadIndex()
-  const target = want ? devUrl(state.id, state.viewMode) : null
-  const html = document.documentElement
-  if (!target) {
-    html.removeAttribute('data-dev-library')
-    if (host) host.hidden = true
-    return
-  }
-  ensureHost()
-  host.hidden = false
+function unmountPage() {
+  pageApp?.unmount()
+  pageApp = null
+  pageKey = null
+}
+
+async function showSuggested(key) {
+  frame.hidden = true
+  frame.removeAttribute('src')
+  pageEl.hidden = false
+  if (pageKey === key && pageApp) return
+  unmountPage()
+  pageKey = key
+  const { devSuggestedPage } = await import('../_proposed/RulesView')
+  if (pageKey !== key) return
+  const app = createApp({ render: () => (Wrapper ? h(Wrapper, null, () => devSuggestedPage(key)) : devSuggestedPage(key)) })
+  configureApp?.(app)
+  app.mount(pageEl)
+  pageApp = app
+}
+
+function showFrame(target) {
+  unmountPage()
+  pageEl.hidden = true
+  frame.hidden = false
   host.dataset.docs = String(target.docs)
-  html.setAttribute('data-dev-library', target.docs ? 'docs' : 'story')
   if (frame.getAttribute('src') !== target.url) {
     frame.style.height = '100vh'
     frame.setAttribute('src', target.url)
   } else fit()
+}
+
+async function update() {
+  if (typeof document === 'undefined') return
+  const c = devComponentFor(state.id)
+  const html = document.documentElement
+  const hide = () => {
+    html.removeAttribute('data-dev-library')
+    if (host) {
+      host.hidden = true
+      unmountPage()
+    }
+  }
+  if (!c || !['dev', 'dev-suggested'].includes(state.mode)) return hide()
+
+  if (state.mode === 'dev-suggested') {
+    ensureHost()
+    host.hidden = false
+    html.setAttribute('data-dev-library', 'suggested')
+    return showSuggested(c.key)
+  }
+
+  if (!devIndex) await loadIndex()
+  const target = devUrl(state.id, state.viewMode)
+  if (!target || state.mode !== 'dev') return hide()
+  ensureHost()
+  host.hidden = false
+  html.setAttribute('data-dev-library', target.docs ? 'docs' : 'story')
+  showFrame(target)
 }
 
 /** Called by the decorator on every render. */
@@ -127,8 +191,8 @@ export function installDevLibrary() {
     html[data-dev-library] #storybook-root,
     html[data-dev-library] #storybook-docs,
     html[data-dev-library] .sb-scroll-next { display: none !important; }
-    #sb-dev-library { position: absolute; inset: 0 0 auto 0; z-index: 10; background: var(--page-background-color, #fff); }
-    #sb-dev-library[hidden] { display: none; }
+    #sb-dev-library { position: absolute; inset: 0 0 auto 0; z-index: 10; background: var(--page-background-color, #fff); min-height: 100vh; }
+    #sb-dev-library[hidden], #sb-dev-library [hidden] { display: none !important; }
     #sb-dev-library iframe { display: block; width: 100%; border: 0; }`
   document.head.appendChild(style)
   try {

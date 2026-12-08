@@ -1,3 +1,4 @@
+import { rulesStory } from '../../_proposed/RulesView'
 import { ref, computed } from 'vue'
 import { fn, expect, userEvent, within, waitFor } from 'storybook/test'
 import MAutoComplete from '@ui/components/AutoComplete/AutoComplete.vue'
@@ -158,3 +159,6 @@ export const TypeAndChoose = {
     await expect(canvas.getByTestId('value')).toHaveTextContent('password-reset')
   },
 }
+
+/** Last on the page: which variant for which use case (CODE SUGGESTED; DEV SUGGESTED has its own page). */
+export const Rules = rulesStory('AutoComplete')

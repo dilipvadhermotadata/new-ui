@@ -1,3 +1,4 @@
+import { rulesStory } from '../../_proposed/RulesView'
 import { fn, expect, userEvent, within } from 'storybook/test'
 import { h, resolveComponent } from 'vue'
 import MButton from '@ui/components/Button/Button.vue'
@@ -174,3 +175,6 @@ export const ClickBehaviour = {
     await expect(args.onClick).toHaveBeenCalledTimes(1)
   },
 }
+
+/** Last on the page: which variant for which use case (CODE SUGGESTED; DEV SUGGESTED has its own page). */
+export const Rules = rulesStory('Button')

@@ -1,3 +1,4 @@
+import { rulesStory } from '../../_proposed/RulesView'
 import * as V from 'vue'
 import { allVariants, usage as vsUsage } from '../../_shared/VariantSheet'
 import { box, autoOpen, withTrigger } from '../../_shared/variant-helpers'
@@ -177,3 +178,6 @@ export const AllVariants = allVariants({
     { prop: 'color', hint: 'falls through to ant Badge', values: ['blue', 'green', 'red', 'orange', 'purple'], props: { count: 7 } },
   ],
 })
+
+/** Last on the page: which variant for which use case (CODE SUGGESTED; DEV SUGGESTED has its own page). */
+export const Rules = rulesStory('Badge')

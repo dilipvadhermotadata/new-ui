@@ -5,6 +5,8 @@
 import { h } from 'vue'
 import { usesOfAll } from './helpers'
 import { changesFor, STATUS_LABEL } from './changes'
+import { rulesFor } from './rules'
+import { rulesSection } from './RulesView'
 
 const fmt = (n) => n.toLocaleString('en-US')
 
@@ -72,6 +74,9 @@ export function renderSuggested(spec, name = null, sheetHeader = null) {
           ]),
         ])
       : null,
+
+    // Rules, last. On a product sheet they are the component's own last story (rulesStory), so only here on spec pages.
+    !sheetHeader && rulesFor(spec.id)?.code ? rulesSection(rulesFor(spec.id).code, 'code') : null,
   ])
 }
 
@@ -102,8 +107,8 @@ export function changesBox(name, mode) {
     return h('div', { class: 'ch-box ch-box--before' }, [
       h('div', { class: 'ch-title' }, [h('span', { class: 'ch-pill ch-pill--today' }, 'CODE'), 'The product code today. Nothing is changed on this tab.']),
       h('div', { class: 'ch-line' }, c.changed
-        ? [h('b', null, 'In SUGGESTED: '), `${c.headline} ${n} change${n === 1 ? '' : 's'}. Switch to SUGGESTED to review them.`]
-        : [h('b', null, 'In SUGGESTED: '), c.headline]),
+        ? [h('b', null, 'In CODE SUGGESTED: '), `${c.headline} ${n} change${n === 1 ? '' : 's'}. Switch to CODE SUGGESTED to review them.`]
+        : [h('b', null, 'In CODE SUGGESTED: '), c.headline]),
     ])
   }
   return h('div', { class: ['ch-box', c.changed ? 'ch-box--changed' : 'ch-box--same'] }, [
@@ -150,8 +155,8 @@ export function useCasesSection(spec, mode = 'suggested', name = null) {
     h('div', { class: 'vs-section-head' }, [
       h('span', { class: 'vs-section-title' }, general ? `Use cases: ${spec.title} in general` : 'Use cases'),
       h('span', { class: 'vs-section-hint' }, sug
-        ? `Suggested: ${changed} of ${rows.length} use cases change, ${rows.length - changed} stay the same. Switch to Before to compare row by row.`
-        : 'Before: how each use case looks in the product today. Switch to Suggested to see the same rows.'),
+        ? `Suggested: ${changed} of ${rows.length} use cases change, ${rows.length - changed} stay the same. Switch to CODE to compare row by row.`
+        : 'CODE: how each use case looks in the product today. Switch to CODE SUGGESTED to see the same rows.'),
     ]),
     general
       ? h('div', { class: 'vs-section-hint', style: 'margin:-4px 0 10px' }, `<${name}> becomes part of ${spec.title}. These rows show how ${spec.title} changes across the product; they are the same in both tabs.`)

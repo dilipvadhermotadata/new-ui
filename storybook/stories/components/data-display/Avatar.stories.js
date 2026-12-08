@@ -1,3 +1,4 @@
+import { rulesStory } from '../../_proposed/RulesView'
 import * as V from 'vue'
 import { allVariants, usage as vsUsage } from '../../_shared/VariantSheet'
 import { box, autoOpen, withTrigger } from '../../_shared/variant-helpers'
@@ -186,3 +187,6 @@ export const AllVariants = allVariants({
     },
   ],
 })
+
+/** Last on the page: which variant for which use case (CODE SUGGESTED; DEV SUGGESTED has its own page). */
+export const Rules = rulesStory('Avatar')

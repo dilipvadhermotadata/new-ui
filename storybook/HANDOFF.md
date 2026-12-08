@@ -9,6 +9,19 @@
   toolbars (.storybook/preview.js), network mock (stories/_shared/mock-api.js + fixtures.js),
   icon-registration wait, smoke test with parallel workers (scripts/smoke-test.mjs).
 
+## Update 2026-12-08 (later) — four tabs + rules
+- Toolbar: DEV | DEV SUGGESTED | CODE | CODE SUGGESTED (`designMode` dev · dev-suggested · before · suggested;
+  the old SUGGESTED is now CODE SUGGESTED, same value 'suggested').
+- DEV SUGGESTED (5 components): the developers' library (same M* components, no new code) with one
+  variant per use case: DEV today vs DEV suggested, a "Stop using" table, then the rules. Rendered by
+  stories/_proposed/RulesView.js devSuggestedPage in place of our page (stories/_shared/dev-library.js mounts
+  it with preview.js's configureApp).
+- Rules at the bottom of both suggested tabs ("which variant for which use case" + numbered rules +
+  Copy as Markdown / Download .md): data in stories/_proposed/rules.js (RULES[id].dev / .code). CODE SUGGESTED
+  rules are each component file's last story `Rules` (rulesStory) and also end the Suggested Design System
+  spec pages. Known library bug noted in the Alert rules: error banner icon and close are drawn in the
+  banner's own red (also on the developers' site).
+
 ## Update 2026-12-08 — DEV | CODE | SUGGESTED toolbar
 - The toolbar switch now has three tabs (global `designMode`): DEV ('dev'), CODE ('before', the old
   "Before"), SUGGESTED ('suggested'). Only the tabs a page has are shown.

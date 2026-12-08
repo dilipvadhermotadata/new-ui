@@ -190,3 +190,23 @@ html body {
 .ch-details summary { cursor: pointer; font-size: 12px; color: var(--page-link-color); }
 .uc-row { grid-template-columns: 200px minmax(260px, 1.4fr) minmax(260px, 1.4fr) 80px; min-height: 76px; }
 .ch-status--today { background: var(--neutral-lightest); color: var(--neutral-regular); }
+
+/* Variant rules (stories/_proposed/RulesView.js): last section of DEV SUGGESTED and CODE SUGGESTED */
+.rl-section { margin-top: 40px; padding-top: 24px; border-top: 2px solid var(--border-color); }
+.rl-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+.rl-title { font-size: 18px; font-weight: 600; color: var(--page-text-color); margin-bottom: 4px; }
+.rl-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.rl-btn { border: 1px solid var(--border-color); background: var(--page-background-color); color: var(--page-text-color); border-radius: 4px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.rl-btn:hover { border-color: var(--primary); color: var(--primary); }
+.rl-table { border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
+.rl-row { display: grid; grid-template-columns: 190px minmax(200px, 1fr) minmax(260px, 1.4fr) minmax(160px, .8fr); gap: 16px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border-color); font-size: 13px; color: var(--page-text-color); }
+.rl-row:first-child { border-top: 0; }
+.rl-row--head { background: var(--neutral-lightest); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--neutral-regular); padding: 8px 16px; }
+.rl-code { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.5; background: var(--neutral-lightest); border-radius: 6px; padding: 8px 10px; color: var(--page-text-color); }
+.rl-avoid { font-size: 12px; color: var(--neutral-regular); line-height: 1.45; }
+.rl-list { list-style: decimal; margin: 18px 0 0; padding-left: 26px; font-size: 14px; line-height: 1.6; color: var(--page-text-color); }
+.rl-list li { display: list-item; list-style: decimal; margin-bottom: 6px; padding-left: 4px; }
+.rl-note { margin-top: 14px; max-width: 900px; font-size: 13px; color: var(--page-text-color); background: var(--neutral-lightest); border-radius: 6px; padding: 10px 12px; }
+.rl-sheet .rl-section { margin-top: 0; padding-top: 0; border-top: 0; }
+.rl-pointer { font-size: 13px; color: var(--neutral-regular); border: 1px dashed var(--border-color); border-radius: 6px; padding: 12px 14px; }
+.rl-issues { margin-top: 16px; font-size: 13px; line-height: 1.5; color: var(--page-text-color); border-left: 4px solid var(--secondary-orange); background: var(--neutral-lightest); border-radius: 4px; padding: 10px 12px; }

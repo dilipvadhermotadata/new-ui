@@ -1,14 +1,16 @@
 // Storybook interface (manager) setup.
 //  - Sidebar like the reference design system: top-level groups are shown as
 //    root headings (INTRODUCTION, FOUNDATION, COMPONENTS, LAYOUT, …).
-//  - A "DEV | CODE | SUGGESTED" switch on the right of the toolbar. It sets the
-//    `designMode` global:
-//      DEV       ('dev')       = the developers' Storybook page for the component,
-//                               mirrored in dev-library/ (stories/_shared/dev-library.js);
-//                               offered on the components listed in dev-library-map.js
-//      CODE      ('before')    = the product code as it renders today
-//      SUGGESTED ('suggested') = the proposed new design system: few variants, clear API,
-//                               states, guidance and old → new migration (stories/_proposed/)
+//  - A "DEV | DEV SUGGESTED | CODE | CODE SUGGESTED" switch on the right of the
+//    toolbar. It sets the `designMode` global:
+//      DEV            ('dev')           the developers' Storybook page for the component,
+//                                       mirrored in dev-library/ (stories/_shared/dev-library.js)
+//      DEV SUGGESTED  ('dev-suggested') their library (same M* components) made consistent,
+//                                       ending with the variant rules (stories/_proposed/rules.js)
+//      CODE           ('before')        the product code as it renders today
+//      CODE SUGGESTED ('suggested')     the proposed new design system: few variants, clear API,
+//                                       states, guidance, migration and rules (stories/_proposed/)
+//    DEV and DEV SUGGESTED are offered on the components listed in dev-library-map.js.
 //    The CSS-only "After" restyle (stories/_shared/after.css, refinements.js)
 //    is kept in the code but no longer offered in the switch.
 //  - The switch is only offered on pages that look different in Suggested mode.
@@ -58,8 +60,8 @@ function DesignModeSwitch() {
   }
   // 'after' is no longer offered; old links that still carry it open as Suggested.
   // A mode this page does not have shows as CODE (the page shows the product code).
-  let mode = ['after', 'suggested'].includes(globals.designMode) ? 'suggested' : globals.designMode === 'dev' ? 'dev' : 'before'
-  if ((mode === 'dev' && !hasDev) || (mode === 'suggested' && !hasSuggested)) mode = 'before'
+  let mode = ['after', 'suggested'].includes(globals.designMode) ? 'suggested' : ['dev', 'dev-suggested'].includes(globals.designMode) ? globals.designMode : 'before'
+  if ((mode.startsWith('dev') && !hasDev) || (mode === 'suggested' && !hasSuggested)) mode = 'before'
   const option = (value, label, title) =>
     React.createElement(
       'button',
@@ -78,7 +80,8 @@ function DesignModeSwitch() {
           fontSize: 12,
           fontWeight: 600,
           letterSpacing: 0.3,
-          background: mode === value ? { dev: '#0369a1', before: '#475569', suggested: '#7c3aed' }[value] : 'transparent',
+          whiteSpace: 'nowrap',
+          background: mode === value ? { dev: '#0369a1', 'dev-suggested': '#0f766e', before: '#475569', suggested: '#7c3aed' }[value] : 'transparent',
           color: mode === value ? '#ffffff' : 'inherit',
         },
       },
@@ -88,7 +91,7 @@ function DesignModeSwitch() {
     'div',
     {
       role: 'group',
-      'aria-label': 'Design: DEV, CODE or SUGGESTED',
+      'aria-label': 'Design: DEV, DEV SUGGESTED, CODE or CODE SUGGESTED',
       style: {
         display: 'flex',
         alignItems: 'center',
@@ -102,8 +105,9 @@ function DesignModeSwitch() {
     },
     [
       hasDev && option('dev', 'DEV', "The developers' Storybook page for this component (motadata-ui-storybook)"),
+      hasDev && option('dev-suggested', 'DEV SUGGESTED', "The developers' library made consistent: one variant per use case, with rules"),
       option('before', 'CODE', 'The product code as it renders today'),
-      hasSuggested && option('suggested', 'SUGGESTED', 'The proposed new design system: fewer variants, clear API'),
+      hasSuggested && option('suggested', 'CODE SUGGESTED', 'The proposed new design system: fewer variants, clear API, with rules'),
     ].filter(Boolean)
   )
 }
@@ -151,7 +155,7 @@ addons.register(`${ADDON_ID}/scroll-next`, (api) => {
 addons.register(ADDON_ID, () => {
   addons.add(`${ADDON_ID}/tool`, {
     type: types.TOOLEXTRA,
-    title: 'DEV / CODE / SUGGESTED',
+    title: 'DEV / DEV SUGGESTED / CODE / CODE SUGGESTED',
     match: () => true,
     render: () => React.createElement(DesignModeSwitch),
   })

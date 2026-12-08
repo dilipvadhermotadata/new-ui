@@ -12,6 +12,7 @@ import { setup } from '@storybook/vue3-vite'
 import { createPinia, setActivePinia } from 'pinia'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { ConfigProvider } from 'ant-design-vue'
+import { h } from 'vue'
 import { withThemeByDataAttribute } from '@storybook/addon-themes'
 import PortalVue from 'portal-vue'
 
@@ -34,7 +35,7 @@ import { setAppInstance, registerBaseComponents, registerRichEditor } from '@com
 import { registerDirectives } from '@directives'
 import { installSwitches } from '../stories/_proposed/switch/make'
 import { installScrollNext } from '../stories/_shared/scroll-next'
-import { installDevLibrary, setDevPage } from '../stories/_shared/dev-library'
+import { installDevLibrary, setDevPage, registerAppSetup } from '../stories/_shared/dev-library'
 
 // Scroll past the end of a page to open the next one in the sidebar.
 installScrollNext()
@@ -92,7 +93,9 @@ function applySession(role) {
 // file loads (e.g. date ranges in the user's timezone) need a session.
 applySession('technician')
 
-setup((app) => {
+// The same setup for every story's Vue app and for the DEV SUGGESTED page
+// (stories/_shared/dev-library.js mounts that page in its own app).
+const configureApp = (app) => {
   setAppInstance(app)
   app.use(pinia)
   applySession('technician')
@@ -106,7 +109,8 @@ setup((app) => {
   registerDirectives(app)
   // Before | Suggested: product components with an adapter switch with the toolbar.
   installSwitches(app)
-})
+}
+setup(configureApp)
 
 // Same Ant Design token bridge as App.vue, so text colours follow the theme.
 const antdTheme = {
@@ -122,11 +126,16 @@ const antdTheme = {
   },
 }
 
+// DEV SUGGESTED page: same app setup and Ant token bridge as a story.
+registerAppSetup(configureApp, {
+  setup: (_, { slots }) => () => h(ConfigProvider, { theme: antdTheme }, () => h('div', { class: 'sb-app-surface' }, slots.default?.())),
+})
+
 const withAppShell = (story, context) => {
   const dir = context.globals.direction || 'ltr'
   const mode = context.globals.designMode
-  // dev = DEV tab (developers' Storybook), before = CODE tab, suggested (or old 'after') = SUGGESTED tab
-  document.documentElement.setAttribute('data-design', ['after', 'suggested'].includes(mode) ? 'suggested' : mode === 'dev' ? 'dev' : 'before')
+  // dev = DEV, dev-suggested = DEV SUGGESTED, before = CODE, suggested (or old 'after') = CODE SUGGESTED
+  document.documentElement.setAttribute('data-design', ['after', 'suggested'].includes(mode) ? 'suggested' : ['dev', 'dev-suggested'].includes(mode) ? mode : 'before')
   setDevPage(context)
   document.documentElement.setAttribute('dir', dir)
   return {
@@ -180,7 +189,7 @@ const preview = {
   ],
   globalTypes: {
     // Driven by the Before/After switch in .storybook/manager.js (no toolbar menu here).
-    designMode: { description: "DEV = the developers' Storybook · CODE = the product code today · SUGGESTED = the proposed new design system" },
+    designMode: { description: "DEV = the developers' Storybook · DEV SUGGESTED = their library made consistent · CODE = the product code today · CODE SUGGESTED = the proposed new design system" },
     session: {
       description: 'Signed-in user (drives role-dependent UI and data loading)',
       toolbar: {
