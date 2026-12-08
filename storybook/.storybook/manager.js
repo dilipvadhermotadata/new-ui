@@ -1,11 +1,14 @@
 // Storybook interface (manager) setup.
 //  - Sidebar like the reference design system: top-level groups are shown as
 //    root headings (INTRODUCTION, FOUNDATION, COMPONENTS, LAYOUT, …).
-//  - A "Before | Suggested" switch on the right of the toolbar. It sets the
+//  - A "DEV | CODE | SUGGESTED" switch on the right of the toolbar. It sets the
 //    `designMode` global:
-//      Before    = the product as it renders today
-//      Suggested = the proposed new design system: few variants, clear API,
-//                  states, guidance and old → new migration (stories/_proposed/)
+//      DEV       ('dev')       = the developers' Storybook page for the component,
+//                               mirrored in dev-library/ (stories/_shared/dev-library.js);
+//                               offered on the components listed in dev-library-map.js
+//      CODE      ('before')    = the product code as it renders today
+//      SUGGESTED ('suggested') = the proposed new design system: few variants, clear API,
+//                               states, guidance and old → new migration (stories/_proposed/)
 //    The CSS-only "After" restyle (stories/_shared/after.css, refinements.js)
 //    is kept in the code but no longer offered in the switch.
 //  - The switch is only offered on pages that look different in Suggested mode.
@@ -14,6 +17,7 @@
 //    no suggested change, instead of a switch that does nothing.
 import React from 'react'
 import { addons, types, useGlobals, useChannel, useStorybookState } from 'storybook/manager-api'
+import { devComponentFor } from '../stories/_shared/dev-library-map.js'
 
 addons.setConfig({
   sidebar: { showRoots: true },
@@ -40,7 +44,9 @@ function DesignModeSwitch() {
     },
     [storyId]
   )
-  if (!switchable.has(storyId)) {
+  const hasDev = !!devComponentFor(storyId)
+  const hasSuggested = switchable.has(storyId)
+  if (!hasDev && !hasSuggested) {
     return React.createElement(
       'span',
       {
@@ -51,7 +57,9 @@ function DesignModeSwitch() {
     )
   }
   // 'after' is no longer offered; old links that still carry it open as Suggested.
-  const mode = ['after', 'suggested'].includes(globals.designMode) ? 'suggested' : 'before'
+  // A mode this page does not have shows as CODE (the page shows the product code).
+  let mode = ['after', 'suggested'].includes(globals.designMode) ? 'suggested' : globals.designMode === 'dev' ? 'dev' : 'before'
+  if ((mode === 'dev' && !hasDev) || (mode === 'suggested' && !hasSuggested)) mode = 'before'
   const option = (value, label, title) =>
     React.createElement(
       'button',
@@ -69,7 +77,8 @@ function DesignModeSwitch() {
           borderRadius: 4,
           fontSize: 12,
           fontWeight: 600,
-          background: mode === value ? { before: '#475569', after: '#16a34a', suggested: '#7c3aed' }[value] : 'transparent',
+          letterSpacing: 0.3,
+          background: mode === value ? { dev: '#0369a1', before: '#475569', suggested: '#7c3aed' }[value] : 'transparent',
           color: mode === value ? '#ffffff' : 'inherit',
         },
       },
@@ -79,7 +88,7 @@ function DesignModeSwitch() {
     'div',
     {
       role: 'group',
-      'aria-label': 'Design: before or suggested',
+      'aria-label': 'Design: DEV, CODE or SUGGESTED',
       style: {
         display: 'flex',
         alignItems: 'center',
@@ -92,9 +101,10 @@ function DesignModeSwitch() {
       },
     },
     [
-      option('before', 'Before', 'The product as it renders today'),
-      option('suggested', 'Suggested', 'The proposed new design system: fewer variants, clear API'),
-    ]
+      hasDev && option('dev', 'DEV', "The developers' Storybook page for this component (motadata-ui-storybook)"),
+      option('before', 'CODE', 'The product code as it renders today'),
+      hasSuggested && option('suggested', 'SUGGESTED', 'The proposed new design system: fewer variants, clear API'),
+    ].filter(Boolean)
   )
 }
 
@@ -141,7 +151,7 @@ addons.register(`${ADDON_ID}/scroll-next`, (api) => {
 addons.register(ADDON_ID, () => {
   addons.add(`${ADDON_ID}/tool`, {
     type: types.TOOLEXTRA,
-    title: 'Before / Suggested',
+    title: 'DEV / CODE / SUGGESTED',
     match: () => true,
     render: () => React.createElement(DesignModeSwitch),
   })

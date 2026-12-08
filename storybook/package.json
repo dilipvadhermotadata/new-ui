@@ -10,7 +10,8 @@
     "deploy-pages": "npm run build-storybook && node scripts/deploy-pages.mjs",
     "preview-static": "vite preview --outDir storybook-static --port 6007",
     "test:smoke": "node scripts/smoke-test.mjs",
-    "screens": "node scripts/route-map.mjs"
+    "screens": "node scripts/route-map.mjs",
+    "sync-dev": "node scripts/sync-dev-library.mjs"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^11.0.2",

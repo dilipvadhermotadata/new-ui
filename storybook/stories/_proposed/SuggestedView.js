@@ -92,7 +92,7 @@ export const suggestedStory = (spec) => ({
 /**
  * "What changed" note for one product component, shown on its sheet in both
  * toolbar modes (data from changes.js).
- *   before:    states that Before is the product as it is, and previews the change
+ *   before:    (CODE tab) states that it is the product code as it is, and previews the change
  *   suggested: "No changes" or the numbered list of changes with product counts
  */
 export function changesBox(name, mode) {
@@ -100,10 +100,10 @@ export function changesBox(name, mode) {
   const n = c.notes.length
   if (mode !== 'suggested') {
     return h('div', { class: 'ch-box ch-box--before' }, [
-      h('div', { class: 'ch-title' }, [h('span', { class: 'ch-pill ch-pill--today' }, 'Before'), 'The product today. Nothing is changed on this tab.']),
+      h('div', { class: 'ch-title' }, [h('span', { class: 'ch-pill ch-pill--today' }, 'CODE'), 'The product code today. Nothing is changed on this tab.']),
       h('div', { class: 'ch-line' }, c.changed
-        ? [h('b', null, 'In Suggested: '), `${c.headline} ${n} change${n === 1 ? '' : 's'}. Switch to Suggested to review them.`]
-        : [h('b', null, 'In Suggested: '), c.headline]),
+        ? [h('b', null, 'In SUGGESTED: '), `${c.headline} ${n} change${n === 1 ? '' : 's'}. Switch to SUGGESTED to review them.`]
+        : [h('b', null, 'In SUGGESTED: '), c.headline]),
     ])
   }
   return h('div', { class: ['ch-box', c.changed ? 'ch-box--changed' : 'ch-box--same'] }, [

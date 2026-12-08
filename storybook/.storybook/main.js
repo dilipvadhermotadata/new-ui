@@ -120,7 +120,11 @@ const config = {
     name: '@storybook/vue3-vite',
     options: {},
   },
-  staticDirs: [{ from: '../../motadata-itsm-frontend-vue3/public', to: '/' }],
+  staticDirs: [
+    { from: '../../motadata-itsm-frontend-vue3/public', to: '/' },
+    // DEV tab: copy of the developers' Storybook pages (scripts/sync-dev-library.mjs)
+    { from: '../dev-library', to: '/dev-library' },
+  ],
   docs: { defaultName: 'Docs' },
   core: { disableTelemetry: true },
 

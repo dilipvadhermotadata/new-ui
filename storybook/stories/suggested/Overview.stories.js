@@ -48,7 +48,7 @@ const Overview = {
       h('div', { class: 'sgo' }, [
         h('div', { class: 'sg-eyebrow' }, 'Suggested · new design system'),
         h('h1', null, 'A smaller, consistent design system for ServiceOps'),
-        h('p', null, 'Today the product uses many overlapping components and variants, each styled on its own. The suggested system replaces them with a small set of industry-standard components (same model as IBM Carbon, Atlassian, Shopify Polaris and GitHub Primer), built on one set of tokens. Switch the toolbar between Before and Suggested on any component page to compare.'),
+        h('p', null, 'Today the product uses many overlapping components and variants, each styled on its own. The suggested system replaces them with a small set of industry-standard components (same model as IBM Carbon, Atlassian, Shopify Polaris and GitHub Primer), built on one set of tokens. Switch the toolbar between CODE (the product today) and SUGGESTED on any component page to compare; on Alert, AutoComplete, Avatar, Badge and Button, DEV shows the developers’ Storybook page.'),
 
         h('div', { class: 'sgo-kpis' }, [
           h('div', { class: 'sgo-kpi sgo-kpi--before' }, [h('div', { class: 'sgo-kpi-value' }, `${fmt(usedCount)} → ${fmt(specs.length)}`), h('div', { class: 'sgo-kpi-label' }, `used product components → suggested components (${fmt(replacedUsed)} replaced, ${nonVisual.length} logic-only, ${thirdParty.length} third-party kept)`)]),

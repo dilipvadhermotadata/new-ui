@@ -1,5 +1,6 @@
 /**
- * The toolbar's Before | Suggested choice as a reactive ref, read from
+ * The toolbar's CODE ('before') | SUGGESTED choice as a reactive ref, read from
+ * (DEV, 'dev', is handled by stories/_shared/dev-library.js and reads as CODE here)
  * html[data-design] (set by the decorator in .storybook/preview.js).
  *
  * markSwitchable(): called by everything that looks different in Suggested

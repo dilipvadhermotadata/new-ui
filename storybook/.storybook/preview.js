@@ -34,9 +34,12 @@ import { setAppInstance, registerBaseComponents, registerRichEditor } from '@com
 import { registerDirectives } from '@directives'
 import { installSwitches } from '../stories/_proposed/switch/make'
 import { installScrollNext } from '../stories/_shared/scroll-next'
+import { installDevLibrary, setDevPage } from '../stories/_shared/dev-library'
 
 // Scroll past the end of a page to open the next one in the sidebar.
 installScrollNext()
+// DEV tab: the developers' Storybook page in place of ours (stories/_shared/dev-library.js).
+installDevLibrary()
 import { useAuthStore } from '@state/auth/authStore'
 
 // ---------------------------------------------------------------------------
@@ -121,7 +124,10 @@ const antdTheme = {
 
 const withAppShell = (story, context) => {
   const dir = context.globals.direction || 'ltr'
-  document.documentElement.setAttribute('data-design', ['after', 'suggested'].includes(context.globals.designMode) ? 'suggested' : 'before')
+  const mode = context.globals.designMode
+  // dev = DEV tab (developers' Storybook), before = CODE tab, suggested (or old 'after') = SUGGESTED tab
+  document.documentElement.setAttribute('data-design', ['after', 'suggested'].includes(mode) ? 'suggested' : mode === 'dev' ? 'dev' : 'before')
+  setDevPage(context)
   document.documentElement.setAttribute('dir', dir)
   return {
     components: { story, ConfigProvider },
@@ -174,7 +180,7 @@ const preview = {
   ],
   globalTypes: {
     // Driven by the Before/After switch in .storybook/manager.js (no toolbar menu here).
-    designMode: { description: 'Before = the product today · Suggested = the proposed new design system' },
+    designMode: { description: "DEV = the developers' Storybook · CODE = the product code today · SUGGESTED = the proposed new design system" },
     session: {
       description: 'Signed-in user (drives role-dependent UI and data loading)',
       toolbar: {

@@ -9,6 +9,17 @@
   toolbars (.storybook/preview.js), network mock (stories/_shared/mock-api.js + fixtures.js),
   icon-registration wait, smoke test with parallel workers (scripts/smoke-test.mjs).
 
+## Update 2026-12-08 — DEV | CODE | SUGGESTED toolbar
+- The toolbar switch now has three tabs (global `designMode`): DEV ('dev'), CODE ('before', the old
+  "Before"), SUGGESTED ('suggested'). Only the tabs a page has are shown.
+- DEV = the developers' Storybook (https://motadata-ui-storybook.surge.sh), mirrored byte-for-byte into
+  `dev-library/` (served at /dev-library/) for Alert, AutoComplete, Avatar, Badge, Button. Their page
+  is shown in a frame in place of ours (stories/_shared/dev-library.js); our story → their story with
+  the same id suffix, else their Docs page. Follows our Light/Dark toolbar (their own default is Dark).
+- Add a component: a line in stories/_shared/dev-library-map.js, then `npm run sync-dev`
+  (re-run it too when the developers update their site). The copy's iframe.html is patched so their
+  preview does not send channel messages to ours.
+
 ## Update 2026-12-07
 - Before | Suggested switch is now only offered on pages that change in Suggested mode (wrapped
   product components and "not defined" pages report themselves via markSwitchable() in

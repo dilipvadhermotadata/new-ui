@@ -1,0 +1,15 @@
+{
+  "source": "https://motadata-ui-storybook.surge.sh",
+  "syncedAt": "2026-12-08T11:41:58.395Z",
+  "components": [
+    "Feedback/Alert",
+    "Data Entry/AutoComplete",
+    "Data Display/Avatar",
+    "Data Display/Badge",
+    "General/Button"
+  ],
+  "files": 44,
+  "missingOnSource": [
+    "this-image-does-not-exist.png"
+  ]
+}
