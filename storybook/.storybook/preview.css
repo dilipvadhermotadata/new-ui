@@ -208,6 +208,21 @@ html body {
 .rl-list li { display: list-item; list-style: decimal; margin-bottom: 6px; padding-left: 4px; }
 .rl-note { margin-top: 14px; max-width: 900px; font-size: 13px; color: var(--page-text-color); background: var(--neutral-lightest); border-radius: 6px; padding: 10px 12px; }
 .rl-sheet .rl-section { margin-top: 0; padding-top: 0; border-top: 0; }
+/* Rules as their own section at the end of the page (both suggested tabs): a separate box under the page box. */
+.rl-standalone { margin-top: 32px; padding: 28px 40px 36px; border: 1px solid var(--border-color); border-top: 4px solid #0f766e; border-radius: 8px; background: var(--page-background-color); }
+.rl-standalone--code { border-top-color: #7c3aed; }
+.rl-standalone .rl-section { margin-top: 0; padding-top: 0; border-top: 0; }
+.rl-standalone .rl-row { grid-template-columns: minmax(120px, 170px) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, .9fr); gap: 12px; }
+.rl-standalone .uc-cell, .rl-standalone .rl-code, .rl-standalone .rl-avoid { min-width: 0; }
+.rl-standalone .rl-code { white-space: pre-wrap; overflow-wrap: break-word; }
+/* CODE SUGGESTED: the Rules story on the docs page is shown without the story frame, toolbar or "Show code". */
+.rl-story { padding: 0; }
+.sb-anchor[id$='--rules'] .sbdocs-preview { border: 0 !important; box-shadow: none !important; background: transparent !important; padding-top: 0 !important; margin-top: 8px; }
+.sb-anchor[id$='--rules'] .sbdocs-preview > div:not(.docs-story) { display: none !important; }
+.sb-anchor[id$='--rules'] .docs-story { padding: 0 !important; background: transparent !important; }
+.sb-anchor[id$='--rules'] .innerZoomElementWrapper > div { border: 0 !important; }
+.sb-anchor[id$='--rules'] .sbdocs-preview-actions { display: none !important; }
+.sb-anchor[id$='--rules'] .rl-standalone { margin-top: 0; }
 .rl-pointer { font-size: 13px; color: var(--neutral-regular); border: 1px dashed var(--border-color); border-radius: 6px; padding: 12px 14px; }
 .rl-issues { margin-top: 16px; font-size: 13px; line-height: 1.5; color: var(--page-text-color); border-left: 4px solid var(--secondary-orange); background: var(--neutral-lightest); border-radius: 4px; padding: 10px 12px; }
 

@@ -1,3 +1,4 @@
+import { rulesStory } from '../../_proposed/RulesView'
 import * as V from 'vue'
 import { allVariants, usage as vsUsage } from '../../_shared/VariantSheet'
 import { box, autoOpen, withTrigger } from '../../_shared/variant-helpers'
@@ -37,7 +38,7 @@ const meta = {
     setup: () => ({ args }),
     template: `
       <div style="width:520px">
-        <MCollapse :key="JSON.stringify(args.defaultActiveKey) + args.accordion" v-bind="args">
+        <MCollapse :key="String(JSON.stringify(args.defaultActiveKey)) + '-' + String(args.accordion)" v-bind="args">
           <MCollapsePanel key="details" header="Request details">
             Requester Meera Iyer reports that the VPN client disconnects every 10 minutes on Windows 11.
           </MCollapsePanel>
@@ -146,3 +147,6 @@ export const AllVariants = allVariants({
     { prop: 'destroyInactivePanel', default: 'false', values: [false, true] },
   ],
 })
+
+// Last story: CODE SUGGESTED rules (stories/_proposed/rules-code-c.js).
+export const Rules = rulesStory('Collapse')

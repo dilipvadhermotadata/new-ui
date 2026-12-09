@@ -1,3 +1,4 @@
+import { rulesStory } from '../../_proposed/RulesView'
 import * as V from 'vue'
 import { allVariants, usage as vsUsage } from '../../_shared/VariantSheet'
 import { box, autoOpen, withTrigger } from '../../_shared/variant-helpers'
@@ -221,3 +222,6 @@ export const AllVariants = allVariants({
     { title: 'States', items: [{ label: 'loading', props: { loading: true } }] },
   ],
 })
+
+// Last story: CODE SUGGESTED rules (stories/_proposed/rules-code-c.js).
+export const Rules = rulesStory('Card')

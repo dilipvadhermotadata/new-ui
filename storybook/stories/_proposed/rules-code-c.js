@@ -1,0 +1,261 @@
+/**
+ * CODE SUGGESTED rules for the C components (Card, Checkbox, Collapse, Comment,
+ * ConfirmBtn): the proposed design system (Ds* components, specs/<id>.js) with one
+ * variant per use case. Same shape as RULES[id].code in rules.js.
+ *
+ * Only use cases the product uses today (usage counts from the product code).
+ * Comment and ConfirmBtn have no new component: they stay product components,
+ * built from the suggested Avatar and Button.
+ */
+import { h } from 'vue'
+import { used, usesOf, icon, row, col } from './helpers'
+import DsButton from './DsButton.vue'
+import DsCard from './DsCard.vue'
+import DsCheckbox from './DsCheckbox.vue'
+import DsFormField from './DsFormField.vue'
+import DsAccordion from './DsAccordion.vue'
+import DsAvatar from './DsAvatar.vue'
+import DsDivider from './DsDivider.vue'
+
+const w = (render, width = 300) => () => h('div', { style: `width:${width}px;max-width:100%` }, [render()])
+const card = (props, title, body, slots = {}) => () => h(DsCard, { title, ...props }, { default: () => body, ...slots })
+const iconBtn = (name, label, props = {}) => h(DsButton, { variant: 'tertiary', size: 'sm', iconOnly: true, 'aria-label': label, ...props }, { default: icon(name) })
+const cb = (props) => () => h(DsCheckbox, props)
+const acc = (items, props = {}) => () => h(DsAccordion, { items, modelValue: [items[0].key], ...props })
+const SECTIONS = [
+  { key: 'details', title: 'Request details', content: 'Category: Hardware · Impact: Low' },
+  { key: 'sla', title: 'SLA', content: 'Resolution due today 17:30.' },
+]
+const comment = (name, time, text, { reply, indent } = {}) =>
+  h('div', { style: `display:flex;gap:10px;align-items:flex-start;${indent ? 'margin-left:42px;' : ''}` }, [
+    h(DsAvatar, { name, size: 'md' }),
+    h('div', { style: 'min-width:0' }, [
+      h('div', { style: 'font-size:12px;color:var(--neutral-regular)' }, [h('b', { style: 'color:var(--page-text-color);font-weight:600' }, name), ` · ${time}`]),
+      h('div', { style: 'font-size:13px;margin-top:2px' }, text),
+      reply ? h(DsButton, { variant: 'link', size: 'sm', style: 'padding:0;margin-top:4px' }, () => 'Reply') : null,
+    ]),
+  ])
+
+export const CODE_C = {
+  Card: {
+    component: '<Card>',
+    useCases: [
+      {
+        title: 'A block of related content',
+        where: 'Widgets, summaries and detail sections: one topic per card',
+        use: w(card({}, 'Open requests', '128 open · 12 breaching SLA'), 280),
+        code: '<Card title="Open requests">128 open · 12 breaching SLA</Card>',
+        avoid: 'shadow, bordered=false, overview-card / pii-card classes',
+        count: usesOf('MCard'),
+      },
+      {
+        title: 'Card with an action',
+        where: 'Edit, refresh or "View all" in the header',
+        use: w(card({}, 'REQ-1042', 'Laptop does not start', { actions: () => iconBtn('pencil', 'Edit REQ-1042') }), 280),
+        code: '<Card title="REQ-1042">\n  <template #actions><Button variant="tertiary" size="sm" icon-only aria-label="Edit"><Icon name="pencil" /></Button></template>\n  …\n</Card>',
+        avoid: 'links or icons placed differently per screen',
+      },
+      {
+        title: 'Section inside a card',
+        where: 'Sub-sections of an asset or a configuration',
+        use: w(card({}, 'Asset', [h('div', { style: 'font-weight:600;font-size:13px' }, 'Hardware'), h(DsDivider, { spacing: 'sm' }), 'CPU · Memory · Disk']), 280),
+        code: '<Card title="Asset">\n  <h4>Hardware</h4><Divider spacing="sm" />…\n</Card>',
+        avoid: 'a card inside a card (type="inner")',
+        count: used('MCard', 'type', ['inner']),
+      },
+      {
+        title: 'Dense dashboard',
+        where: 'Small widgets in a grid',
+        use: w(card({ padding: 'sm' }, 'SLA breaches', '12'), 220),
+        code: '<Card title="SLA breaches" padding="sm">12</Card>',
+        avoid: 'bodyStyle padding set by hand',
+        count: used('MCard', 'bodyStyle', ['(dynamic)']),
+      },
+      {
+        title: 'The whole card is clickable',
+        where: 'Choose a template or a service',
+        use: w(card({ interactive: true }, 'Service request', 'I need something'), 220),
+        code: '<Card title="Service request" interactive @click="choose">…</Card>',
+        avoid: 'hoverable on cards with buttons inside',
+      },
+    ],
+    rules: [
+      'One card look: white, 1px border, 8px corners, no shadow. Do not set bordered, shadow or card classes.',
+      'One topic per card, with a title. Content without a title is not a card.',
+      'At most one action in the header (#actions): a tertiary icon-only Button with an aria-label, or "View all".',
+      'No card inside a card: use a heading and a Divider.',
+      'Two paddings only: md (16px) by default, sm (12px) for dense dashboards.',
+      'interactive only when the whole card is one click target; then no buttons inside it.',
+    ],
+  },
+
+  Checkbox: {
+    component: '<Checkbox>',
+    useCases: [
+      {
+        title: 'A yes/no option in a form',
+        where: '"Notify requester", "Include asset user"',
+        use: cb({ label: 'Notify requester', modelValue: true }),
+        code: '<Checkbox v-model="form.notify" label="Notify requester" />',
+        avoid: 'v-model together with :checked; variant="info"',
+        count: usesOf('MCheckbox') + usesOf('FlotoCheckbox'),
+      },
+      {
+        title: 'Option with an explanation',
+        where: 'Settings that need one line of detail',
+        use: cb({ label: 'Email on status change', description: 'Sends an email when the status changes.', modelValue: true }),
+        code: '<Checkbox v-model="s.email" label="Email on status change"\n  description="Sends an email when the status changes." />',
+        avoid: 'hand-made grey text under the checkbox',
+      },
+      {
+        title: 'Select rows',
+        where: 'Selection column in tables and pick lists',
+        use: () => row([h(DsCheckbox, { modelValue: true, 'aria-label': 'Select INC-1024' }), h('span', { style: 'font-size:13px' }, 'INC-1024 · Mail server down')]),
+        code: '<Checkbox :model-value="isSelected(row)" :aria-label="`Select ${row.name}`"\n  @update:model-value="toggle(row)" />',
+        avoid: 'a checkbox without a label or aria-label',
+      },
+      {
+        title: 'Select all',
+        where: 'Header of a selectable list',
+        use: cb({ label: 'Select all', indeterminate: true }),
+        code: '<Checkbox :model-value="all" :indeterminate="some && !all" label="Select all" />',
+        avoid: 'indeterminate anywhere else',
+        count: used('MCheckbox', 'indeterminate', ['(dynamic)', 'true']),
+      },
+      {
+        title: 'Several related choices',
+        where: 'Days, channels, modules',
+        use: w(() => h(DsFormField, { label: 'Notify on', help: 'Choose at least one.' }, () => col(['Email', 'SMS', 'Portal'].map((l, i) => h(DsCheckbox, { label: l, modelValue: i === 0 })))), 260),
+        code: '<FormField label="Notify on" help="Choose at least one.">\n  <Checkbox v-for="c in channels" :key="c" v-model="form[c]" :label="c" />\n</FormField>',
+        avoid: 'MCheckboxGroup in one wrapping row; class vertical-checkbox',
+        count: usesOf('MCheckboxGroup') + usesOf('FlotoCheckboxGroup'),
+      },
+      {
+        title: 'Not available',
+        where: 'Locked in edit mode or by a licence',
+        use: cb({ label: 'Auto-assign', disabled: true, modelValue: true }),
+        code: '<Checkbox v-model="s.auto" label="Auto-assign" disabled title="Needs the Pro licence" />',
+        avoid: 'hiding the option without a reason',
+        count: used('MCheckbox', 'disabled', ['(dynamic)', 'true']),
+      },
+    ],
+    rules: [
+      'Bind with v-model only. Do not set :checked as well.',
+      'One size (16px) and one colour. Remove size="sm" and colour variants.',
+      'Every checkbox has a label; in table rows use an aria-label that names the row.',
+      'Add detail with description, never with hand-made text under the box.',
+      'indeterminate only on a "Select all" whose children are partly selected.',
+      'Several related choices: a FormField with a label, checkboxes stacked 8px apart.',
+      'Use a Switch, not a checkbox, for a setting that applies at once without Save.',
+      'A disabled checkbox says why (title or help text).',
+    ],
+  },
+
+  Collapse: {
+    component: '<Accordion>',
+    useCases: [
+      {
+        title: 'Sections of a form, drawer or settings page',
+        where: 'Export drawer, notification settings, report builder',
+        use: w(acc(SECTIONS), 300),
+        code: '<Accordion v-model="open" :items="sections" />',
+        avoid: 'bordered on/off per screen, collapse-menu, grey-header, ghost',
+        count: usesOf('MCollapse'),
+      },
+      {
+        title: 'One section open at a time',
+        where: 'Steps of a setup form',
+        use: w(acc(SECTIONS, { multiple: false }), 300),
+        code: '<Accordion v-model="open" :items="steps" :multiple="false" />',
+        avoid: 'accordion set differently per screen',
+      },
+      {
+        title: 'Record side panel',
+        where: 'Request sidebar: details, SLA, custom fields',
+        use: w(acc([{ ...SECTIONS[0], meta: '6 fields' }, { ...SECTIONS[1], meta: 'Due in 2h 15m' }], { appearance: 'flush' }), 300),
+        code: '<Accordion appearance="flush" v-model="open" :items="panels" />',
+        avoid: 'chevron at the end (sidebar-v2-panel-collapse)',
+      },
+      {
+        title: 'Count or summary in the header',
+        where: '"Pinned (3)", "Due in 2h"',
+        use: w(acc([{ key: 'pinned', title: 'Pinned', meta: '3 fields', content: '3 pinned fields.' }]), 300),
+        code: "<Accordion :items=\"[{ key: 'pinned', title: 'Pinned', meta: '3 fields', content }]\" />",
+        avoid: 'counts typed into the title text',
+      },
+    ],
+    rules: [
+      'Use Accordion for every show/hide section; it replaces MCollapse, MCollapsePanel and FlotoExpandableView.',
+      'Two appearances: bordered (a box) in pages and drawers, flush (rows with dividers) in side panels.',
+      'The chevron is always at the start and turns when open.',
+      'Several sections may be open; set :multiple="false" only for step-by-step forms.',
+      'Open the first section by default (v-model); never open all of them.',
+      'Put counts and short status in meta, not in the title.',
+      'Disable a section only with a reason in its meta ("No access").',
+    ],
+  },
+
+  Comment: {
+    component: '<MComment>',
+    useCases: [
+      {
+        title: 'A message in a conversation',
+        where: 'Request conversation, notes, email history',
+        use: w(() => comment('Jane Cooper', '2 hours ago', 'Restarted the mail service; the queue is draining now.', { reply: true }), 320),
+        code: '<MComment :author="c.user.name" :datetime="relativeTime(c.at)">\n  <template #avatar><Avatar :name="c.user.name" :src="c.user.avatar" size="md" /></template>\n  {{ c.text }}\n</MComment>',
+        avoid: 'avatar-src without a name; a round avatar; exact timestamps as the only time',
+        count: usesOf('MComment'),
+      },
+      {
+        title: 'A reply',
+        where: 'Answer to one message',
+        use: w(() => col([comment('Jane Cooper', '2 hours ago', 'Restarted the mail service.'), comment('Ravi Patel', '1 hour ago', 'Thanks, confirmed.', { indent: true })], 12), 320),
+        code: '<MComment …>\n  <MComment v-for="r in c.replies" :key="r.id" … />\n</MComment>',
+        avoid: 'replies more than one level deep',
+      },
+    ],
+    rules: [
+      'MComment stays the product component; its avatar is the suggested Avatar, square, size md (32).',
+      'Always pass the person\'s name: the avatar shows initials when there is no picture.',
+      'Show relative time ("2 hours ago") with the exact date in a tooltip.',
+      'Replies go one level deep only.',
+      'The reply box is a TextField (textarea) and a Button, not an MComment.',
+    ],
+  },
+
+  ConfirmBtn: {
+    component: '<FlotoDeleteBtn>',
+    useCases: [
+      {
+        title: 'Delete a row, card or list item',
+        where: 'Trash icon in tables, lists, chips (221 delete buttons)',
+        use: () => iconBtn('trash-alt', 'Delete INC-1024', { tone: 'danger' }),
+        code: "<FlotoDeleteBtn only-icon :message=\"t('delete_confirm', { name: item.name })\"\n  :aria-label=\"`Delete ${item.name}`\" @confirm=\"remove(item.id)\" />",
+        avoid: 'the bordered trash button; MConfirmBtn built per screen',
+        count: usesOf('FlotoDeleteBtn'),
+      },
+      {
+        title: 'Delete is not allowed now',
+        where: 'Item in use, no permission',
+        use: () => iconBtn('trash-alt', 'Delete', { tone: 'danger', disabled: true }),
+        code: '<FlotoDeleteBtn only-icon :disabled="item.inUse" title="In use by 3 requests" … />',
+        avoid: 'hiding the button without a reason',
+      },
+      {
+        title: 'Destructive action on a whole page',
+        where: 'Delete a request, close a project',
+        use: () => h(DsButton, { variant: 'primary', tone: 'danger' }, () => 'Delete request'),
+        code: '<Button variant="primary" tone="danger" @click="confirmDialog.open()">Delete request</Button>',
+        avoid: 'a small confirm bubble for an action that removes a whole record',
+      },
+    ],
+    rules: [
+      'Deletes in rows, cards and lists use FlotoDeleteBtn only-icon: a tertiary icon-only Button with tone="danger" and a confirm bubble.',
+      'Run the action only in @confirm, never on the click.',
+      'The question is translated, on one line, and names what is deleted.',
+      'The confirm button is red (danger); the bubble keeps its default placement and width.',
+      'Deleting a whole record from its page uses ConfirmDialog, not the bubble.',
+      'A disabled delete says why (title).',
+    ],
+  },
+}

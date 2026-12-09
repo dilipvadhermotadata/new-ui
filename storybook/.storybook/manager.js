@@ -57,7 +57,7 @@ function DesignModeSwitch() {
   )
   const c = devComponentFor(storyId)
   const hasDev = !!c
-  const hasSuggested = hasDev || switchable.has(storyId)
+  const hasSuggested = !!c?.code || switchable.has(storyId)
   // 'after' is no longer offered; old links that still carry it open as CODE SUGGESTED.
   const wanted = globals.designMode === 'after' ? 'suggested' : MODES.includes(globals.designMode) ? globals.designMode : 'before'
   if (!hasDev && !hasSuggested) {

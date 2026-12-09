@@ -1,3 +1,4 @@
+import { rulesStory } from '../../_proposed/RulesView'
 import { ref, computed } from 'vue'
 import { fn, expect, userEvent, within, waitFor } from 'storybook/test'
 import MCheckbox from '@ui/components/Checkbox/Checkbox.vue'
@@ -230,3 +231,6 @@ export const DisabledIgnoresClick = {
     await expect(args.onChange).not.toHaveBeenCalled()
   },
 }
+
+// Last story: CODE SUGGESTED rules (stories/_proposed/rules-code-c.js).
+export const Rules = rulesStory('Checkbox')

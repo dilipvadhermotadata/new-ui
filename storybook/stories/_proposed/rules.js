@@ -29,6 +29,8 @@ import DsAlert from './DsAlert.vue'
 import DsAvatar from './DsAvatar.vue'
 import DsBadge from './DsBadge.vue'
 import DsSelect from './DsSelect.vue'
+import { DEV_C } from './rules-dev-c'
+import { CODE_C } from './rules-code-c'
 
 // ---- small render helpers ----------------------------------------------------
 const mb = (props, label = 'Save', slots = {}) => today('MButton', props, label, slots)
@@ -535,6 +537,10 @@ export const RULES = {
     },
   },
 }
+
+// C components: DEV SUGGESTED (rules-dev-c.js) and CODE SUGGESTED (rules-code-c.js).
+for (const [id, dev] of Object.entries(DEV_C)) RULES[id] = { ...(RULES[id] || {}), dev }
+for (const [id, code] of Object.entries(CODE_C)) RULES[id] = { ...(RULES[id] || {}), code }
 
 /** Rules for a component id ('Button'), or null. */
 export const rulesFor = (id) => RULES[id] || null

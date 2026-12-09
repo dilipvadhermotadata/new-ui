@@ -1,3 +1,4 @@
+import { rulesStory } from '../../_proposed/RulesView'
 import { fn, expect, userEvent, within, waitFor } from 'storybook/test'
 import MConfirmBtn from '@ui/components/ConfirmBtn/ConfirmBtn.vue'
 import { h as hVs, resolveComponent as rcVs } from 'vue'
@@ -131,3 +132,6 @@ export const CancelFlow = {
     await expect(args.onConfirm).not.toHaveBeenCalled()
   },
 }
+
+// Last story: CODE SUGGESTED rules (stories/_proposed/rules-code-c.js).
+export const Rules = rulesStory('ConfirmBtn')

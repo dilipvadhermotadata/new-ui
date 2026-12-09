@@ -123,6 +123,14 @@ export function rulesSection(doc, kind) {
 }
 
 /**
+ * The rules as their own block at the end of the page, outside the page's main
+ * box, the same in DEV SUGGESTED and CODE SUGGESTED.
+ */
+export function rulesBlock(doc, kind) {
+  return h('div', { class: ['rl-standalone', `rl-standalone--${kind}`] }, [rulesSection(doc, kind)])
+}
+
+/**
  * "On this page" on the right, like Storybook's docs pages (same width, title, line
  * and active item). Follows the scroll and jumps to a section on click.
  */
@@ -194,7 +202,8 @@ export function devSuggestedPage(id) {
   ].filter(Boolean)
   return h('div', { class: 'vs-page pt-layout' }, [
     h(PageToc, { tree: toc }),
-    h('div', { class: 'vs-sheet sg-sheet pt-main' }, [
+    h('div', { class: 'pt-main' }, [
+    h('div', { class: 'vs-sheet sg-sheet' }, [
       h('div', { class: 'vs-header', id: 'dsg-overview' }, [
         h('div', { class: 'sg-eyebrow' }, 'DEV SUGGESTED · the developers’ library, made consistent'),
         h('div', { class: 'vs-title' }, [h('code', null, doc.component)]),
@@ -206,7 +215,7 @@ export function devSuggestedPage(id) {
         ]),
         h('div', { class: 'rl-note' }, [
           h('b', null, 'Same component, no new code. '),
-          `Everything on this page is the real ${doc.component} from the product library, the component the developers document, drawn with the developers’ own styles. Only which props are used changes. The rules are in the last section.`,
+          `Everything on this page is the real ${doc.component} from the product library, the component the developers document, drawn with the developers’ own styles. Only which props are used changes. The rules follow in their own section at the end of the page.`,
         ]),
       ]),
 
@@ -237,8 +246,10 @@ export function devSuggestedPage(id) {
             ]),
           ])
         : null,
+    ]),
 
-      rulesSection(doc, 'dev'),
+    // Rules: a separate section after the page box.
+    rulesBlock(doc, 'dev'),
     ]),
   ])
 }
@@ -254,7 +265,7 @@ export function rulesStory(id) {
       markSwitchable()
       return () =>
         designMode.value === 'suggested'
-          ? h('div', { class: 'vs-sheet sg-sheet rl-sheet' }, [rulesSection(doc, 'code')])
+          ? rulesBlock(doc, 'code')
           : h('div', { class: 'rl-pointer' }, [
               h('b', null, 'Rules: which variant for which use case. '),
               'They belong to the suggested designs: switch to CODE SUGGESTED (or DEV SUGGESTED) in the toolbar to see them.',
@@ -263,7 +274,7 @@ export function rulesStory(id) {
   })
   return {
     name: 'Rules',
-    parameters: { layout: 'fullscreen', controls: { disable: true }, actions: { disable: true } },
-    render: () => ({ components: { Rules }, template: '<div style="padding:16px"><Rules /></div>' }),
+    parameters: { layout: 'fullscreen', controls: { disable: true }, actions: { disable: true }, docs: { canvas: { sourceState: 'none', withToolbar: false } } },
+    render: () => ({ components: { Rules }, template: '<div class="rl-story"><Rules /></div>' }),
   }
 }

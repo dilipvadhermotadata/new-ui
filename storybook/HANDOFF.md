@@ -90,3 +90,17 @@ Design-system change log + skill + management report:
 - DEV SUGGESTED has an "On this page" list on the right like Storybook's docs (RulesView.js `PageToc`, styles `.pt-*`
   in preview.css): Overview · Use cases · Stop using · Rules (the N rules · variant per use case · known issue).
   The rules section now starts with the numbered rules, then the variant table, then known issues (also in the Markdown).
+
+## C components added (DEV · DEV SUGGESTED)
+- Card, Checkbox, Collapse, Comment, ConfirmBtn mirrored from the developers' site (dev-library-map.js; `npm run sync-dev`).
+- DEV SUGGESTED rules for them live in `stories/_proposed/rules-dev-c.js` (merged into RULES in rules.js).
+- `code: true` in dev-library-map.js marks components that also have a CODE SUGGESTED page; the toolbar shows
+  CODE SUGGESTED only for those (or for stories in the switchable list).
+- Developers' Layout/Container and Foundation/Colors were not mirrored: no matching page of ours / not a component.
+
+## Rules: own section at the end of both suggested tabs
+- `rulesBlock(doc, kind)` (RulesView.js) wraps the rules in `.rl-standalone`: a separate box under the page box
+  (green top line on DEV SUGGESTED, purple on CODE SUGGESTED).
+- CODE SUGGESTED: the last story `Rules` (rulesStory) is shown on the docs page without the story frame,
+  toolbar or "Show code" (preview.css `.sb-anchor[id$='--rules']`).
+- CODE SUGGESTED rules for Card, Checkbox, Collapse (Accordion), Comment, ConfirmBtn: `stories/_proposed/rules-code-c.js`.
