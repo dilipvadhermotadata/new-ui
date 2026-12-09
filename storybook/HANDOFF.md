@@ -104,3 +104,9 @@ Design-system change log + skill + management report:
 - CODE SUGGESTED: the last story `Rules` (rulesStory) is shown on the docs page without the story frame,
   toolbar or "Show code" (preview.css `.sb-anchor[id$='--rules']`).
 - CODE SUGGESTED rules for Card, Checkbox, Collapse (Accordion), Comment, ConfirmBtn: `stories/_proposed/rules-code-c.js`.
+
+## "Where it is used in the product": Used as column
+- `npm run screens` (scripts/route-map.mjs) now also records how each tag is written: static props, label, icon
+  (`screens.json` → `variants[name]`, and a 4th field per screen entry = the variant indexes on that screen).
+- LiveScreens.js shows, per screen, up to 3 previews of the real product component with those props (bound values
+  left out), the tag as code and its use count; clicking a preview opens the screen in the product.

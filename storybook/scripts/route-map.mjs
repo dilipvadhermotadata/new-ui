@@ -210,6 +210,62 @@ const SPEC_RE = /(?:from\s*|import\s*\(\s*(?:\/\*[\s\S]*?\*\/\s*)?|import\s+)['"
 const TAG_RE = /<([A-Za-z][\w-]*)/g
 const edges = new Map() // file → Set(files)
 const tagsIn = new Map() // file → Set(tracked names)
+
+// ---- how each tag is written: static props, label and icon, for the "Used as" preview column.
+const sigList = {} // name → [{ a: attrs, t: label, i: icon, n: uses }]
+const sigIndex = {} // name → Map(key → index)
+const sigsIn = new Map() // file → Map(name → Set(sig index))
+const DROP_ATTR = /^(v-|@|#|ref$|key$|id$|style$|data-|aria-|tabindex$|test-id$|data-test)/
+const literal = (v) => {
+  const x = v.trim()
+  if (x === 'true' || x === 'false') return x === 'true'
+  if (/^-?\d+(\.\d+)?$/.test(x)) return Number(x)
+  const m = x.match(/^'([^']*)'$/) || x.match(/^`([^`$]*)`$/)
+  return m ? m[1] : undefined
+}
+const camel = (k) => k.replace(/-(\w)/g, (_, c) => c.toUpperCase())
+function parseTag(name, attrsText, inner) {
+  const a = {}
+  for (const m of attrsText.matchAll(/([:@#]?[\w.:-]+)(?:\s*=\s*("[^"]*"|'[^']*'))?/g)) {
+    let k = m[1]
+    const raw = m[2] ? m[2].slice(1, -1) : undefined
+    if (k.startsWith('v-bind:')) k = ':' + k.slice(7)
+    const bound = k.startsWith(':')
+    const key = bound ? k.slice(1) : k
+    if (DROP_ATTR.test(k) || DROP_ATTR.test(key) || /^on[A-Z]/.test(key)) continue
+    if (bound) { const v = literal(raw ?? ''); a[camel(key)] = v === undefined ? '…' : v }
+    else a[camel(key)] = raw === undefined ? true : raw
+  }
+  let t, i
+  if (inner != null) {
+    const ic = inner.match(/<(?:MIcon|m-icon|FlotoIcon)\b[^>]*?\s:?name="'?([\w-]+)'?"/)
+    if (ic) i = ic[1]
+    const txt = inner.replace(/<[^>]*>/g, ' ').replace(/\{\{\s*\$?t[c]?\(\s*'([\w.-]+)'[^}]*\}\}/g, (_, k) => humanize(k.split('.').pop())).replace(/\{\{[^}]*\}\}/g, '…').replace(/\s+/g, ' ').trim()
+    if (txt && txt.length <= 40 && !/[<>]/.test(txt)) t = txt
+  }
+  return { a, t, i }
+}
+function collectSigs(f, body) {
+  const map = new Map()
+  for (const m of body.matchAll(/<([A-Za-z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g)) {
+    const name = m[1].includes('-') || /^[a-z]/.test(m[1]) ? pascal(m[1]) : m[1]
+    if (!tracked.has(name)) continue
+    let inner = null
+    if (!m[3]) {
+      const close = body.indexOf(`</${m[1]}`, m.index + m[0].length)
+      if (close > 0 && close - (m.index + m[0].length) < 600) inner = body.slice(m.index + m[0].length, close)
+    }
+    const sig = parseTag(name, m[2], inner)
+    const key = JSON.stringify(sig)
+    sigList[name] ??= []; sigIndex[name] ??= new Map()
+    let idx = sigIndex[name].get(key)
+    if (idx === undefined) { idx = sigList[name].push({ ...sig, n: 0 }) - 1; sigIndex[name].set(key, idx) }
+    sigList[name][idx].n++
+    if (!map.has(name)) map.set(name, new Set())
+    map.get(name).add(idx)
+  }
+  sigsIn.set(norm(f), map)
+}
 for (const f of files) {
   const n = norm(f)
   const t = text.get(n)
@@ -224,6 +280,7 @@ for (const f of files) {
   const tags = new Set()
   if (f.endsWith('.vue') || /h\(|template:/.test(t)) {
     const body = f.endsWith('.vue') ? t.replace(/<style[\s\S]*?<\/style>/g, '') : t
+    if (f.endsWith('.vue')) collectSigs(f, (body.match(/<template[\s\S]*<\/template>/) || [''])[0])
     for (const m of body.matchAll(TAG_RE)) {
       const name = m[1].includes('-') || /^[a-z]/.test(m[1]) ? pascal(m[1]) : m[1]
       if (tracked.has(name)) tags.add(name)
@@ -244,10 +301,12 @@ const nameOf = (n) => {
 // ---------------------------------------------------------------- 3. screens
 const comp = {} // name → Map(routeIndex → inName|null)
 // Keep the nearest occurrence per screen: depth 0 = the route's own view writes the tag.
-const add = (name, ri, inName, depth) => {
+const add = (name, ri, inName, depth, file) => {
   comp[name] ??= new Map()
   const cur = comp[name].get(ri)
-  if (cur === undefined || depth < cur[1]) comp[name].set(ri, [inName, depth])
+  const s = [...(sigsIn.get(file)?.get(name) || [])]
+  if (cur === undefined || depth < cur[1]) comp[name].set(ri, [inName, depth, new Set(s)])
+  else if (depth === cur[1]) for (const x of s) cur[2].add(x)
 }
 allRoutes.forEach((r, ri) => {
   const start = r.views.map(norm).filter((v) => edges.has(v))
@@ -255,7 +314,7 @@ allRoutes.forEach((r, ri) => {
   const q = [...start]
   while (q.length) {
     const cur = q.shift()
-    for (const t of tagsIn.get(cur) || []) add(t, ri, dist.get(cur) === 0 ? null : nameOf(cur), dist.get(cur))
+    for (const t of tagsIn.get(cur) || []) add(t, ri, dist.get(cur) === 0 ? null : nameOf(cur), dist.get(cur), cur)
     for (const nx of edges.get(cur) || []) if (!dist.has(nx)) { dist.set(nx, dist.get(cur) + 1); q.push(nx) }
   }
 })
@@ -273,7 +332,7 @@ for (const [file, title, p] of LAYOUTS) {
   const dist = new Map([[n, 0]]), q = [n]
   while (q.length) {
     const cur = q.shift()
-    for (const t of tagsIn.get(cur) || []) add(t, ri, dist.get(cur) === 0 ? null : nameOf(cur), dist.get(cur))
+    for (const t of tagsIn.get(cur) || []) add(t, ri, dist.get(cur) === 0 ? null : nameOf(cur), dist.get(cur), cur)
     for (const nx of edges.get(cur) || []) if (!dist.has(nx)) { dist.set(nx, dist.get(cur) + 1); q.push(nx) }
   }
 }
@@ -293,13 +352,13 @@ const out = allRoutes.map((r) => {
   return { path: r.path, title, module: r.module || 'other', needsRecord, open }
 })
 const components = {}
-for (const [name, m] of Object.entries(comp)) components[name] = [...m.entries()].map(([ri, [inName, d]]) => [ri, inName, d]).sort((a, b) => a[2] - b[2] || a[0] - b[0])
+for (const [name, m] of Object.entries(comp)) components[name] = [...m.entries()].map(([ri, [inName, d, sg]]) => [ri, inName, d, [...sg].sort((x, y) => sigList[name][y].n - sigList[name][x].n).slice(0, 6)]).sort((a, b) => a[2] - b[2] || a[0] - b[0])
 // Used in the code, but only in files no route reaches (e.g. workflow action nodes nothing imports).
 const unreachable = [...tracked].filter((n) => !components[n] && (usage[n]?.uses || usage[n]?.count || 0) > 0)
   .map((n) => ({ name: n, files: files.filter((f) => tagsIn.get(norm(f))?.has(n)).map(rel) }))
 const unused = [...tracked].filter((n) => !components[n] && !(usage[n]?.uses || usage[n]?.count || 0))
 
-fs.writeFileSync(OUT, JSON.stringify({ generated: new Date().toISOString().slice(0, 10), routes: out, components, unreachable }) + '\n')
+fs.writeFileSync(OUT, JSON.stringify({ generated: new Date().toISOString().slice(0, 10), routes: out, components, variants: Object.fromEntries(Object.keys(components).map((n) => [n, sigList[n] || []])), unreachable }) + '\n')
 
 const withScreens = Object.keys(components).filter((n) => tracked.has(n)).length
 console.log(`routes files: ${routesFiles.length} (top-level ${topFiles.length}); screens: ${out.length} (${out.filter((r) => r.needsRecord).length} need a record)`)
