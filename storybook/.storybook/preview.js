@@ -34,11 +34,8 @@ import { registerPluginComponents } from '@/plugins'
 import { setAppInstance, registerBaseComponents, registerRichEditor } from '@components/_globals.js'
 import { registerDirectives } from '@directives'
 import { installSwitches } from '../stories/_proposed/switch/make'
-import { installScrollNext } from '../stories/_shared/scroll-next'
 import { installDevLibrary, setDevPage, registerAppSetup } from '../stories/_shared/dev-library'
 
-// Scroll past the end of a page to open the next one in the sidebar.
-installScrollNext()
 // DEV tab: the developers' Storybook page in place of ours (stories/_shared/dev-library.js).
 installDevLibrary()
 import { useAuthStore } from '@state/auth/authStore'

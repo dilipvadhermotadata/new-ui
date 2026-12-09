@@ -39,10 +39,8 @@
   stories/_proposed/switch/mode.js; .storybook/manager.js shows "No suggested changes on this page"
   elsewhere). Spec pages' "today" column always renders the untouched product component
   (helpers.js `today()` uses `W.__orig`). manager.js changes need a Storybook restart.
-- Scroll to continue: on docs pages and the Introduction / Audit / Suggested sections, scrolling
-  ~600px past the end opens the next sidebar page (bar "Keep scrolling: <next page>"). Preview side:
-  stories/_shared/scroll-next.js (installed in preview.js); sidebar order + navigation: manager.js.
-  Component playground stories don't move on.
+- Scroll to continue (auto-open next/previous page at the bottom/top) was REMOVED on 2026-12-09
+  at the user's request: it moved pages by accident. Pages now only change from the sidebar.
 - Story ids lost their category segment (components-data-display-avatar--x → components-avatar--x).
 - Re-verify done: 97/137 earlier failures now pass. The 40 left are in failed-ids.txt
   (run: `node scripts/smoke-test.mjs http://localhost:6011 --workers=1 --ids=failed-ids.txt`).
@@ -77,3 +75,18 @@ Design-system change log + skill + management report:
   LESS_TO_CSS_IN_JS_MIGRATION.md, docs/dashboard-redesign-plan.md, .planning/detail-page-v2, CLAUDE.md rules,
   and this Storybook. Ask the user for their own changes (e.g. button design-system consolidation) —
   there is no git history in either project.
+
+## Update 2026-12-09: DEV-R and DEV-R SUGGESTED tried and removed
+
+- Two extra tabs were built (the developers' stories re-drawn in our theme, and a page from the product's own use cases)
+  and then removed at the user's request: the developers' live website is the reference. Tabs stay
+  DEV · DEV SUGGESTED · CODE · CODE SUGGESTED.
+- Kept from that work: DEV SUGGESTED now uses the developers' published stylesheet (dev-library/assets/iframe-*.css)
+  and switches our product styles off on that page (stories/_shared/dev-library.js devStyles), because the local
+  product CSS differs from their site (button corners 4px vs 8px, colour-variant buttons, link colour).
+- CODE SUGGESTED rules were trimmed to what the product uses (no lg button, no alert title/action,
+  no avatar xs/lg/presence, no dot-only badge).
+- Scroll-to-next/previous page was removed.
+- DEV SUGGESTED has an "On this page" list on the right like Storybook's docs (RulesView.js `PageToc`, styles `.pt-*`
+  in preview.css): Overview · Use cases · Stop using · Rules (the N rules · variant per use case · known issue).
+  The rules section now starts with the numbered rules, then the variant table, then known issues (also in the Markdown).

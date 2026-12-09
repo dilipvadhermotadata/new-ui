@@ -210,3 +210,34 @@ html body {
 .rl-sheet .rl-section { margin-top: 0; padding-top: 0; border-top: 0; }
 .rl-pointer { font-size: 13px; color: var(--neutral-regular); border: 1px dashed var(--border-color); border-radius: 6px; padding: 12px 14px; }
 .rl-issues { margin-top: 16px; font-size: 13px; line-height: 1.5; color: var(--page-text-color); border-left: 4px solid var(--secondary-orange); background: var(--neutral-lightest); border-radius: 4px; padding: 10px 12px; }
+
+
+/* DEV SUGGESTED: "On this page" on the right, matching Storybook's docs table of contents
+   (160px, 48px gap, 12.25px uppercase title, 2px line, active item #006deb). */
+.pt-layout { display: flex; flex-direction: row-reverse; justify-content: center; align-items: flex-start; gap: 48px; }
+.pt-main { flex: 1 1 auto; min-width: 0; max-width: 1000px; }
+.pt-toc { flex: 0 0 160px; width: 160px; position: sticky; top: 32px; max-height: calc(100vh - 64px); overflow-y: auto; }
+.pt-title { font-size: 12.25px; font-weight: 600; line-height: 32px; text-transform: uppercase; color: #2e3338; margin: 0 0 10px; letter-spacing: normal; }
+.pt-list { list-style: none; margin: 0; padding: 0; border-left: 2px solid #ecf2f9; }
+.pt-list--sub { border-left: 0; margin-left: 0; }
+.pt-item { list-style: none; position: relative; margin: 0 0 0 20px; padding: 3px 0; font-size: 14px; line-height: 21px; }
+.pt-list--sub .pt-item { margin-left: 12px; }
+.pt-link { color: #2e3338; text-decoration: none; display: inline-block; }
+.pt-link:hover { color: #006deb; }
+.pt-link.is-active { color: #006deb; font-weight: 600; }
+.pt-link.is-active::before { content: ''; position: absolute; left: -22px; top: 3px; bottom: 3px; width: 2px; background: #006deb; }
+.pt-list--sub .pt-link.is-active::before { left: -34px; }
+body[data-theme='dark-theme'] .pt-title, body[data-theme='dark-theme'] .pt-link { color: var(--page-text-color); }
+body[data-theme='dark-theme'] .pt-list { border-left-color: var(--border-color); }
+@media (max-width: 899px) { .pt-toc { display: none; } }
+
+/* Rules: sub-parts linked from "On this page" */
+.rl-sub { margin-top: 22px; scroll-margin-top: 24px; }
+.rl-sub-title { font-size: 15px; font-weight: 600; color: var(--page-text-color); margin-bottom: 10px; }
+.rl-sub .rl-list { margin-top: 0; }
+.rl-section, .vs-section, .vs-header { scroll-margin-top: 24px; }
+/* DEV SUGGESTED page is narrower next to "On this page": tables share the width instead of fixed minimums */
+.pt-main .uc-row { grid-template-columns: minmax(130px, 180px) minmax(0, 1.3fr) minmax(0, 1.3fr) 56px; gap: 12px; }
+.pt-main .rl-row { grid-template-columns: minmax(120px, 170px) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, .9fr); gap: 12px; }
+.pt-main .uc-cell, .pt-main .rl-code, .pt-main .rl-avoid { min-width: 0; }
+.pt-main .rl-code { white-space: pre-wrap; overflow-wrap: break-word; }

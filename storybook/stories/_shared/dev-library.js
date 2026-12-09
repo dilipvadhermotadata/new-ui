@@ -115,12 +115,14 @@ async function showSuggested(key) {
   frame.hidden = true
   frame.removeAttribute('src')
   pageEl.hidden = false
-  if (pageKey === key && pageApp) return
+  const want = key
+  if (pageKey === want && pageApp) return
   unmountPage()
-  pageKey = key
-  const { devSuggestedPage } = await import('../_proposed/RulesView')
-  if (pageKey !== key) return
-  const app = createApp({ render: () => (Wrapper ? h(Wrapper, null, () => devSuggestedPage(key)) : devSuggestedPage(key)) })
+  pageKey = want
+  const views = await import('../_proposed/RulesView')
+  if (pageKey !== want) return
+  const page = () => views.devSuggestedPage(key)
+  const app = createApp({ render: () => (Wrapper ? h(Wrapper, null, page) : page()) })
   configureApp?.(app)
   app.mount(pageEl)
   pageApp = app
@@ -137,9 +139,64 @@ function showFrame(target) {
   } else fit()
 }
 
+/**
+ * DEV SUGGESTED uses the developers' published styles (the stylesheet of their built
+ * Storybook, mirrored in dev-library/), loaded after ours, so every component looks
+ * exactly as on their site. Our local product styles differ in places (button corners
+ * 4px instead of 8px, colour-variant buttons, link colour …), and the developers'
+ * site is the reference. Our page layout and docs stay as they are.
+ */
+let devCssHref = null
+// Our product and proposal styles (Vite dev ids / built file names). Switched off on
+// DEV SUGGESTED so only the developers' stylesheet styles the components; Storybook's
+// own styles and .storybook/preview.css (page layout) stay on.
+const OUR_STYLES = /motadata-itsm-frontend-vue3|motadata-ui-vue3|stories\/_shared\/(tailwind|after)\.css|stories\/_proposed\//
+const isOurs = (el) => el.id !== 'sb-dev-styles' && OUR_STYLES.test(el.getAttribute('data-vite-dev-id') || '')
+let styleWatch = null
+function ourStyles(off) {
+  for (const el of document.querySelectorAll('style[data-vite-dev-id]')) if (isOurs(el)) el.media = off ? 'not all' : ''
+  if (off && !styleWatch) {
+    styleWatch = new MutationObserver((list) => {
+      for (const m of list) for (const n of m.addedNodes) if (n.tagName === 'STYLE' && isOurs(n)) n.media = 'not all'
+    })
+    styleWatch.observe(document.head, { childList: true })
+  } else if (!off && styleWatch) {
+    styleWatch.disconnect()
+    styleWatch = null
+  }
+}
+async function devStyles(on) {
+  let link = document.getElementById('sb-dev-styles')
+  ourStyles(on)
+  if (!on) {
+    if (link) link.disabled = true
+    return
+  }
+  if (!devCssHref) {
+    try {
+      const html = await (await fetch('dev-library/iframe.html')).text()
+      const m = /href="\.\/(assets\/iframe-[^"]+\.css)"/.exec(html)
+      devCssHref = m ? `dev-library/${m[1]}` : ''
+    } catch {
+      devCssHref = ''
+    }
+  }
+  if (!devCssHref) return
+  if (!link) {
+    link = document.createElement('link')
+    link.id = 'sb-dev-styles'
+    link.rel = 'stylesheet'
+    link.href = devCssHref
+  }
+  link.disabled = false
+  document.head.appendChild(link) // keep it last so it wins over our product styles
+}
+
 async function update() {
   if (typeof document === 'undefined') return
   const c = devComponentFor(state.id)
+  // DEV SUGGESTED shows the developers' components as they look on their site.
+  devStyles(!!c && state.mode === 'dev-suggested')
   const html = document.documentElement
   const hide = () => {
     html.removeAttribute('data-dev-library')
@@ -189,8 +246,7 @@ export function installDevLibrary() {
   const style = document.createElement('style')
   style.textContent = `
     html[data-dev-library] #storybook-root,
-    html[data-dev-library] #storybook-docs,
-    html[data-dev-library] .sb-scroll-next { display: none !important; }
+    html[data-dev-library] #storybook-docs { display: none !important; }
     #sb-dev-library { position: absolute; inset: 0 0 auto 0; z-index: 10; background: var(--page-background-color, #fff); min-height: 100vh; }
     #sb-dev-library[hidden], #sb-dev-library [hidden] { display: none !important; }
     #sb-dev-library iframe { display: block; width: 100%; border: 0; }`

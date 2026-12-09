@@ -8,7 +8,7 @@
  *                             SUGGESTED rules at the bottom of its docs page
  *   rulesMarkdown(doc, kind)  the rules as Markdown, to hand over
  */
-import { h, defineComponent, ref } from 'vue'
+import { h, defineComponent, ref, onMounted, onBeforeUnmount } from 'vue'
 import { rulesFor } from './rules'
 import { designMode, markSwitchable } from './switch/mode'
 
@@ -25,15 +25,15 @@ export function rulesMarkdown(doc, kind) {
     '',
     `Based on ${k.base}. Follow these rules on every screen so the same use case always looks the same.`,
     '',
+    '## Rules',
+    '',
+    ...doc.rules.map((r, i) => `${i + 1}. ${r}`),
+    '',
     '## Which variant for which use case',
     '',
     '| Use case | Where | Write | Do not use |',
     '| --- | --- | --- | --- |',
     ...doc.useCases.map((u) => `| ${u.title} | ${u.where || ''} | \`${u.code.replace(/\n/g, ' ').replace(/\|/g, '\\|')}\` | ${u.avoid || ''} |`),
-    '',
-    '## Rules',
-    '',
-    ...doc.rules.map((r, i) => `${i + 1}. ${r}`),
   ]
   if (doc.issues?.length) lines.push('', '## Known library issues', '', ...doc.issues.map((t) => `- ${t}`))
   if (doc.retire?.length) {
@@ -75,42 +75,127 @@ const CopyButton = defineComponent({
   },
 })
 
-/** The last section of a suggested tab. */
+/**
+ * The last section of a suggested tab: the rules first (numbered, short), then
+ * which variant for which use case, then known library issues. Each part has an id
+ * so the page's "On this page" list can link to it.
+ */
 export function rulesSection(doc, kind) {
   const k = KIND[kind]
-  return h('section', { class: 'vs-section rl-section', id: `rules-${kind}` }, [
+  const id = (part) => `rules-${kind}${part ? `-${part}` : ''}`
+  return h('section', { class: 'vs-section rl-section', id: id() }, [
     h('div', { class: 'rl-head' }, [
       h('div', null, [
         h('div', { class: 'sg-eyebrow' }, `${k.tab} · rules`),
-        h('div', { class: 'rl-title' }, `Rules for ${doc.component}: which variant for which use case`),
+        h('div', { class: 'rl-title' }, `Rules for ${doc.component}`),
         h('div', { class: 'vs-section-hint' }, `For UX designers and developers. Based on ${k.base}. Follow them on every screen so the same use case always looks the same.`),
       ]),
       h(CopyButton, { text: rulesMarkdown(doc, kind), file: `${doc.component.replace(/[<>\s]/g, '').replace(/searchable$/, '')}-${kind}-rules.md` }),
     ]),
-    h('div', { class: 'rl-table' }, [
-      h('div', { class: 'rl-row rl-row--head' }, ['Use case', 'Looks like', 'Write this', 'Do not use'].map((c) => h('div', null, c))),
-      ...doc.useCases.map((u) =>
-        h('div', { class: 'rl-row' }, [
-          h('div', { class: 'uc-case' }, [h('b', null, u.title), u.where ? h('div', { class: 'uc-where' }, u.where) : null]),
-          h('div', { class: 'uc-cell uc-suggested' }, [u.use()]),
-          h('pre', { class: 'rl-code' }, u.code),
-          h('div', { class: 'rl-avoid' }, u.avoid || '—'),
-        ])
-      ),
+
+    h('div', { class: 'rl-sub', id: id('list') }, [
+      h('div', { class: 'rl-sub-title' }, `The ${doc.rules.length} rules`),
+      h('ol', { class: 'rl-list' }, doc.rules.map((r) => h('li', null, r))),
     ]),
-    doc.issues?.length ? h('div', { class: 'rl-issues' }, [h('b', null, 'Known library issue: '), ...doc.issues.map((t) => h('span', null, t))]) : null,
-    h('ol', { class: 'rl-list' }, doc.rules.map((r) => h('li', null, r))),
+
+    h('div', { class: 'rl-sub', id: id('table') }, [
+      h('div', { class: 'rl-sub-title' }, 'Which variant for which use case'),
+      h('div', { class: 'rl-table' }, [
+        h('div', { class: 'rl-row rl-row--head' }, ['Use case', 'Looks like', 'Write this', 'Do not use'].map((c) => h('div', null, c))),
+        ...doc.useCases.map((u) =>
+          h('div', { class: 'rl-row' }, [
+            h('div', { class: 'uc-case' }, [h('b', null, u.title), u.where ? h('div', { class: 'uc-where' }, u.where) : null]),
+            h('div', { class: 'uc-cell uc-suggested' }, [u.use()]),
+            h('pre', { class: 'rl-code' }, u.code),
+            h('div', { class: 'rl-avoid' }, u.avoid || '—'),
+          ])
+        ),
+      ]),
+    ]),
+
+    doc.issues?.length
+      ? h('div', { class: 'rl-sub', id: id('issues') }, [
+          h('div', { class: 'rl-sub-title' }, 'Known library issue'),
+          h('div', { class: 'rl-issues' }, doc.issues.map((t) => h('div', null, t))),
+        ])
+      : null,
   ])
 }
+
+/**
+ * "On this page" on the right, like Storybook's docs pages (same width, title, line
+ * and active item). Follows the scroll and jumps to a section on click.
+ */
+const PageToc = defineComponent({
+  props: { tree: { type: Array, required: true } },
+  setup(props) {
+    const flat = (list) => list.flatMap((it) => [it, ...flat(it.children || [])])
+    const active = ref(props.tree[0]?.id)
+    const onScroll = () => {
+      const items = flat(props.tree)
+      let cur = items[0]?.id
+      for (const it of items) {
+        const el = document.getElementById(it.id)
+        if (el && el.offsetParent !== null && el.getBoundingClientRect().top <= 120) cur = it.id
+      }
+      // at the very bottom the last section is the active one
+      if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = items.at(-1)?.id
+      active.value = cur
+    }
+    // The page is mounted before it is shown and its examples render late: measure again when its size changes.
+    let resize = null
+    onMounted(() => {
+      window.addEventListener('scroll', onScroll, { passive: true })
+      resize = new ResizeObserver(() => requestAnimationFrame(onScroll))
+      resize.observe(document.body)
+      onScroll()
+    })
+    onBeforeUnmount(() => {
+      window.removeEventListener('scroll', onScroll)
+      resize?.disconnect()
+    })
+    const go = (e, id) => {
+      e.preventDefault()
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      active.value = id
+    }
+    const item = (it) => {
+      const on = active.value === it.id
+      return h('li', { class: 'pt-item' }, [
+        h('a', { href: `#${it.id}`, class: ['pt-link', on && 'is-active'], 'aria-current': on ? 'location' : undefined, onClick: (e) => go(e, it.id) }, it.label),
+        it.children?.length ? h('ul', { class: 'pt-list pt-list--sub' }, it.children.map(item)) : null,
+      ])
+    }
+    return () =>
+      h('aside', { class: 'pt-toc' }, [
+        h('nav', { 'aria-labelledby': 'pt-toc-title' }, [h('h2', { id: 'pt-toc-title', class: 'pt-title' }, 'On this page'), h('ul', { class: 'pt-list' }, props.tree.map(item))]),
+      ])
+  },
+})
 
 /** The whole DEV SUGGESTED page for a component. */
 export function devSuggestedPage(id) {
   const doc = rulesFor(id)?.dev
   if (!doc) return h('div', { class: 'vs-page' }, 'No DEV SUGGESTED page for this component yet.')
   const changed = doc.useCases.filter((u) => u.today).length
-  return h('div', { class: 'vs-page' }, [
-    h('div', { class: 'vs-sheet sg-sheet' }, [
-      h('div', { class: 'vs-header' }, [
+  const toc = [
+    { id: 'dsg-overview', label: 'Overview' },
+    { id: 'dsg-use-cases', label: 'Use cases' },
+    doc.retire?.length ? { id: 'dsg-stop-using', label: 'Stop using' } : null,
+    {
+      id: 'rules-dev',
+      label: 'Rules',
+      children: [
+        { id: 'rules-dev-list', label: `The ${doc.rules.length} rules` },
+        { id: 'rules-dev-table', label: 'Variant per use case' },
+        doc.issues?.length ? { id: 'rules-dev-issues', label: 'Known library issue' } : null,
+      ].filter(Boolean),
+    },
+  ].filter(Boolean)
+  return h('div', { class: 'vs-page pt-layout' }, [
+    h(PageToc, { tree: toc }),
+    h('div', { class: 'vs-sheet sg-sheet pt-main' }, [
+      h('div', { class: 'vs-header', id: 'dsg-overview' }, [
         h('div', { class: 'sg-eyebrow' }, 'DEV SUGGESTED · the developers’ library, made consistent'),
         h('div', { class: 'vs-title' }, [h('code', null, doc.component)]),
         h('div', { class: 'vs-intro' }, doc.summary),
@@ -121,11 +206,11 @@ export function devSuggestedPage(id) {
         ]),
         h('div', { class: 'rl-note' }, [
           h('b', null, 'Same component, no new code. '),
-          `Everything on this page is the real ${doc.component} from the product library, the component the developers document. Only which props are used changes. The rules are at the bottom.`,
+          `Everything on this page is the real ${doc.component} from the product library, the component the developers document, drawn with the developers’ own styles. Only which props are used changes. The rules are in the last section.`,
         ]),
       ]),
 
-      h('section', { class: 'vs-section uc-section' }, [
+      h('section', { class: 'vs-section uc-section', id: 'dsg-use-cases' }, [
         h('div', { class: 'vs-section-head' }, [
           h('span', { class: 'vs-section-title' }, 'Use cases'),
           h('span', { class: 'vs-section-hint' }, `${changed} use cases: what the developers document today, and the one variant to use instead.`),
@@ -144,7 +229,7 @@ export function devSuggestedPage(id) {
       ]),
 
       doc.retire?.length
-        ? h('section', { class: 'vs-section' }, [
+        ? h('section', { class: 'vs-section', id: 'dsg-stop-using' }, [
             h('div', { class: 'vs-section-head' }, [h('span', { class: 'vs-section-title' }, 'Stop using'), h('span', { class: 'vs-section-hint' }, 'documented today, replaced by the rules below')]),
             h('table', { class: 'ov-table' }, [
               h('thead', null, h('tr', null, ['Today', 'Use instead', 'Uses in the product'].map((c) => h('th', null, c)))),
