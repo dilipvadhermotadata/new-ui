@@ -46,10 +46,12 @@ const ICONS = { info: 'info', success: 'circle-check', warning: 'circle-alert', 
   --ds-alert-fg: var(--blue-600);
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
-  font-size: var(--text-sm, 13px);
-  line-height: 20px;
+  /* Same box as the live product alert: 35 px high for one line, 12 px text on a 19 px line,
+     16 px icon 16 px from the left edge, text starting 36 px from the left edge. */
+  gap: 8px;
+  padding: 7px 12px 7px 11px;
+  font-size: 12px;
+  line-height: 19px;
   color: var(--page-text-color);
   background: color-mix(in srgb, var(--ds-alert-fg) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--ds-alert-fg) 25%, transparent);
@@ -58,24 +60,47 @@ const ICONS = { info: 'info', success: 'circle-check', warning: 'circle-alert', 
 .ds-alert--banner {
   border-radius: 0;
   border-width: 0 0 1px;
-  padding: 8px 16px;
+  padding: 8px 12px 7px 12px;
   align-items: center;
 }
 .ds-alert--success { --ds-alert-fg: var(--green-600); }
 .ds-alert--warning { --ds-alert-fg: var(--secondary-orange); }
 .ds-alert--danger { --ds-alert-fg: var(--secondary-red); }
-.ds-alert__icon { display: inline-flex; align-items: center; height: 20px; color: var(--ds-alert-fg); font-size: 14px; flex: none; }
-.ds-alert__icon svg { width: 14px; height: 14px; }
-.ds-alert__body { flex: 1; min-width: 0; }
+.ds-alert__icon { display: inline-flex; align-items: center; height: 19px; color: var(--ds-alert-fg); font-size: 16px; flex: none; }
+.ds-alert__icon svg { width: 16px; height: 16px; }
+.ds-alert__body { flex: 0 1 auto; min-width: 0; }
 .ds-alert__title { font-weight: 600; }
-.ds-alert__action { flex: none; display: flex; align-items: center; }
+/* Action (one at most: "View error details", "Retry"). Minimal, as in Linear, Vercel and Stripe: no box,
+   just the words in the text colour, semi-bold, with a small arrow, at the end of the row before the close
+   control. The alert's colour already says what kind of message it is; a box around the action would be a
+   second container inside the first. Underline on hover only. */
+.ds-alert { flex-wrap: wrap; }
+.ds-alert__body { flex: 1 1 240px; }
+.ds-alert__action { flex: none; display: flex; align-items: center; margin-left: auto; padding-left: 16px; height: 19px; }
+.ds-alert__action > :is(a, button) {
+  display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none;
+  color: var(--page-text-color); font-size: 12px; font-weight: 600; line-height: 19px;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.ds-alert__action > :is(a, button)::after {
+  content: ''; width: 12px; height: 12px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform .12s ease;
+}
+.ds-alert__action > :is(a, button):hover { text-decoration: underline; text-underline-offset: 2px; }
+.ds-alert__action > :is(a, button):hover::after { transform: translateX(2px); }
+.ds-alert__action > :is(a, button):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 2px; }
+.ds-alert__message a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.ds-alert__message a:hover { color: var(--ds-alert-fg); }
 .ds-alert__close {
+  margin-left: 12px;
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   padding: 0;
   border: 0;
   border-radius: 4px;

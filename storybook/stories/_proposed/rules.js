@@ -22,8 +22,8 @@
  *   rules       numbered rules, short imperatives
  *   issues?     library bugs the rules depend on (shown above the rules)
  */
-import { h } from 'vue'
-import { used, usesOf, icon, today, variants, row } from './helpers'
+import { h, resolveComponent } from 'vue'
+import { used, usesOf, icon, today, variants, row, col } from './helpers'
 import DsButton from './DsButton.vue'
 import DsAlert from './DsAlert.vue'
 import DsAvatar from './DsAvatar.vue'
@@ -196,38 +196,38 @@ export const RULES = {
       useCases: [
         {
           title: 'Something failed or is blocked',
-          where: 'Bulk update errors, import errors, read-only because of a rule',
-          today: variants([['error, icon hidden, class', alert({ type: 'error', banner: true, showIcon: false, closable: false, class: 'bulk-update-alert' }, '3 of the selected requests cannot be updated.')], ['error, closable', alert({ type: 'error', banner: true }, '3 of the selected requests cannot be updated.')]]),
-          use: w(alert({ type: 'error', banner: true, closable: false }, '3 of the selected requests cannot be updated.'), 360),
-          code: '<MAlert type="error" banner :closable="false">3 of the selected requests cannot be updated.</MAlert>',
+          where: 'Bulk update errors on 25 list screens, SSL certificate apply failed, sign-in errors',
+          today: variants([['error, icon hidden, class', alert({ type: 'error', banner: true, showIcon: false, closable: false, class: 'bulk-update-alert' }, 'Requests bulk operation failed because of error.')], ['error, closable', alert({ type: 'error', banner: true }, 'Requests bulk operation failed because of error.')]]),
+          use: w(alert({ type: 'error', banner: true, closable: false }, 'Requests bulk operation failed because of error.'), 360),
+          code: '<MAlert type="error" banner :closable="false">Requests bulk operation failed because of error.</MAlert>',
           avoid: ':show-icon="false", closable errors, bulk-update-alert class',
           count: used('MAlert', 'type', ['error']),
         },
         {
           title: 'Something to check',
-          where: 'SLA at risk, licence expires soon, scheduled maintenance',
-          today: variants([['warning, class', alert({ type: 'warning', banner: true, closable: false, class: 'light-warning-alert' }, 'Scheduled maintenance tonight at 22:00.')]]),
-          use: w(alert({ type: 'warning', banner: true, closable: false }, 'Scheduled maintenance tonight at 22:00.'), 360),
-          code: '<MAlert type="warning" banner :closable="false">Scheduled maintenance tonight at 22:00.</MAlert>',
+          where: 'Change schedule conflict, SSL certificate applied to only some services, licence expiry on the dashboard',
+          today: variants([['warning, class', alert({ type: 'warning', banner: true, closable: false, class: 'light-warning-alert' }, 'Change schedule conflict detected. Click here to view.')]]),
+          use: w(alert({ type: 'warning', banner: true, closable: false }, 'Change schedule conflict detected. Click here to view.'), 360),
+          code: '<MAlert type="warning" banner :closable="false">Change schedule conflict detected. Click here to view.</MAlert>',
           avoid: 'light-warning-alert class',
           count: used('MAlert', 'type', ['warning']),
         },
         {
           title: 'A notice the user may close',
-          where: 'New feature, tips, information about the page',
-          today: variants([['info', alert({ type: 'info', banner: true }, 'Approvals now run in parallel.')]]),
-          use: w(alert({ type: 'info', banner: true }, 'Approvals now run in parallel.'), 360),
-          code: '<MAlert type="info" banner @close="hideNotice">Approvals now run in parallel.</MAlert>',
+          where: 'Dashboard: configure security questions',
+          today: variants([['info', alert({ type: 'info', banner: true }, 'Configure Security Questions?')]]),
+          use: w(alert({ type: 'info', banner: true }, 'Configure Security Questions?'), 360),
+          code: '<MAlert type="info" banner @close="hideNotice">Configure Security Questions?</MAlert>',
           avoid: 'info for errors or warnings',
           count: used('MAlert', 'type', ['info']),
         },
         {
-          title: 'A result with a title and detail',
-          where: 'Import finished, a summary that must stay visible',
-          today: variants([['success, no description', alert({ type: 'success' }, undefined, { message: () => 'Import finished' })]]),
-          use: w(alertMD({ type: 'success' }, 'Import finished', '120 assets imported, 3 skipped.'), 360),
-          code: '<MAlert type="success">\n  <template #message>Import finished</template>\n  <template #description>120 assets imported, 3 skipped.</template>\n</MAlert>',
-          avoid: 'leaving #description empty (placeholder text shows), an alert for a quick "Saved"',
+          title: 'A finished result',
+          where: 'SSL certificate dialog: applied to all services. The only success alert the live product shows (the success banners on the sign-in pages are never filled)',
+          today: variants([['success, icon hidden', alert({ type: 'success', banner: true, showIcon: false, closable: false }, 'SSL certificate applied successfully.')]]),
+          use: w(alert({ type: 'success', banner: true, closable: false }, 'SSL certificate applied successfully.'), 390),
+          code: '<MAlert type="success" banner :closable="false">SSL certificate applied successfully.</MAlert>',
+          avoid: ':show-icon="false"; a title (#message / #description): no live screen uses one; an alert for a quick "Saved"',
           count: used('MAlert', 'type', ['success']),
         },
       ],
@@ -241,8 +241,10 @@ export const RULES = {
       ],
       rules: [
         'Pick the type by meaning: error = something failed or is blocked, warning = something to check, info = a notice, success = a finished result that must stay visible.',
-        'One line of text: banner, with the text in the default slot. A title and an explanation: #message and #description, always both filled.',
+        'One line of text: banner, with the text in the default slot. No title (#message / #description): no live screen uses one.',
         'Always show the icon of the type. Never :show-icon="false".',
+        'At most one link in an alert, right after the text, in the text colour, bold and underlined (not blue, not in the tone colour: too light on the tint).',
+        'All four types look the same apart from colour: light tinted background, thin border, coloured icon and close control, normal text. No solid filled alerts (error included, see the library issue).',
         'error and warning alerts about a condition that is still true use :closable="false"; they disappear when the condition is fixed. info and success alerts may be closed.',
         'Do not replace the close control (#close-btn) or the type icon (#icon), and do not restyle with classes.',
         'Put the alert next to what it is about; show at most one alert per area, the most serious one.',
@@ -250,24 +252,33 @@ export const RULES = {
         'Listen to @close when the page keeps state about the alert.',
       ],
       issues: [
-        'Library bug, also on the developers’ page: the error banner draws its icon and its close control in the same red as its background, so neither can be seen. Rules 3 and 4 need MAlert’s error banner fixed (light red background like the other types, or a white icon and close control).',
+        'Library bug, also on the developers’ page: the error banner is filled with solid red and draws its icon and close control in that same red, so neither can be seen, and it does not match warning, info and success. Fix to ask for: draw error like the other three types (light red background, red border, red icon and close, normal text). The DEV SUGGESTED column and the rules show the error alert with this fix; the DEV TODAY column shows it as it is today.',
       ],
     },
     code: {
       component: '<Alert>',
       useCases: [
-        { title: 'Some selected items cannot be changed', where: 'Above a list after a bulk action (25 screens)', use: w(ds(DsAlert, { tone: 'warning' }, '3 of the selected requests cannot be updated.'), 360), code: '<Alert tone="warning">3 of the selected requests cannot be updated.</Alert>', avoid: 'danger for a partial result, hiding the icon' },
-        { title: 'Something failed or is blocked', where: 'Errors that stay until fixed', use: w(ds(DsAlert, { tone: 'danger' }, '3 of the selected requests cannot be updated.'), 360), code: '<Alert tone="danger">3 of the selected requests cannot be updated.</Alert>', avoid: 'dismissible errors' },
-        { title: 'Something to check', where: 'SLA at risk, licence expires soon', use: w(ds(DsAlert, { tone: 'warning' }, 'Licence expires in 5 days.'), 360), code: '<Alert tone="warning">Licence expires in 5 days.</Alert>', avoid: 'danger for things that are only unusual' },
-        { title: 'Notice the user may close', where: 'Tips, new features', use: w(ds(DsAlert, { tone: 'info', dismissible: true }, 'Approvals now run in parallel.'), 360), code: '<Alert tone="info" dismissible>Approvals now run in parallel.</Alert>', avoid: 'a banner for a tip' },
-        { title: 'Whole page or panel', where: 'Read-only mode, maintenance', use: w(ds(DsAlert, { tone: 'warning', variant: 'banner' }, 'Scheduled maintenance tonight at 22:00.'), 360), code: '<Alert tone="warning" variant="banner">Scheduled maintenance tonight at 22:00.</Alert>', avoid: 'more than one banner' },
+        { title: 'Something failed or is blocked', where: 'Bulk update errors on 25 list screens, SSL certificate apply failed, sign-in errors', use: w(ds(DsAlert, { tone: 'danger' }, 'SSL certificate apply failed.'), 360), code: '<Alert tone="danger">SSL certificate apply failed.</Alert>', avoid: 'dismissible errors; warning for a real failure' },
+        { title: 'Needs attention, nothing has failed yet', where: 'SSL certificate applied to only some services, change schedule conflict, licence expiry on the dashboard', use: () => col([w(ds(DsAlert, { tone: 'warning' }, 'SSL certificate applied to some services.'), 390)(), w(ds(DsAlert, { tone: 'warning' }, 'Change schedule conflict detected. Click here to view.'), 390)()], 8), code: '<Alert tone="warning">SSL certificate applied to some services.</Alert>\n<Alert tone="warning">Change schedule conflict detected. Click here to view.</Alert>', avoid: 'danger for a partial result or something only unusual; hiding the icon' },
+        { title: 'Notice the user may close', where: 'Dashboard: configure security questions', use: w(ds(DsAlert, { tone: 'info', dismissible: true }, 'Configure Security Questions?'), 360), code: '<Alert tone="info" dismissible>Configure Security Questions?</Alert>', avoid: 'a banner for a tip; info for a problem' },
+        { title: 'A finished result', where: 'SSL certificate dialog: applied to all services. The only success alert the live product shows (the success banners on the sign-in pages are never filled)', use: w(ds(DsAlert, { tone: 'success' }, 'SSL certificate applied successfully.'), 390), code: '<Alert tone="success">SSL certificate applied successfully.</Alert>', avoid: 'a title (no live screen uses one); a success alert for a quick "Saved" (use Toast)' },
+        { title: 'Whole page or panel (banner)', where: 'Top of a page: bulk update errors above a list, change schedule conflict. Banner is the position; the tone still follows the meaning.', use: () => col([w(ds(DsAlert, { tone: 'danger', variant: 'banner' }, 'Requests bulk operation failed because of error.'), 360)(), w(ds(DsAlert, { tone: 'warning', variant: 'banner' }, 'Change schedule conflict detected. Click here to view.'), 360)()], 8), code: '<Alert tone="danger" variant="banner">Requests bulk operation failed because of error.</Alert>\n<Alert tone="warning" variant="banner">Change schedule conflict detected. Click here to view.</Alert>', avoid: 'more than one banner per page; a banner inside the content' },
       ],
+      colors: [
+        { tone: 'danger', meaning: 'Failed or blocked', token: '--secondary-red', light: '#EC5B5B', dark: '#EC5B5B', fillLight: '#FDEBEB', fillDark: '#221926', borderLight: '#FAD6D6', borderDark: '#40232E', icon: 'circle-x' },
+        { tone: 'warning', meaning: 'Needs attention, not failed', token: '--secondary-orange', light: '#F47C22', dark: '#FA9950', fillLight: '#FEEFE4', fillDark: '#242025', borderLight: '#FCDEC8', borderDark: '#44322B', icon: 'circle-alert' },
+        { tone: 'info', meaning: 'A notice', token: '--blue-600', light: '#155DFC', dark: '#155DFC', fillLight: '#E3ECFF', fillDark: '#09193A', borderLight: '#C4D6FE', borderDark: '#0A2356', icon: 'info' },
+        { tone: 'success', meaning: 'A finished result', token: '--green-600', light: '#16A34A', dark: '#16A34A', fillLight: '#E3F4E9', fillDark: '#092224', borderLight: '#C5E8D2', borderDark: '#0B352A', icon: 'circle-check' },
+      ],
+      colorsNote: 'One formula for every tone: background = the tone colour at 12% (color-mix(in srgb, var(--token) 12%, transparent)), border = the same colour at 25%, icon and close = the tone colour at 100%, text = --page-text-color (#1D2A3E light, #CAD3E2 dark). Hex values are the result on the page background (#FFFFFF light, #07101F dark). Always write the token in code, never the hex. Checked against the live build (172.20.21.18): the tokens are the same; today info and success already use 12% and 25%, warning uses 14% and 30%, and error is a solid #F17A73 (--secondary-red-light) block with its icon in the same colour, so the icon cannot be seen. Suggested: the one 12% / 25% formula for all four.',
       rules: [
-        'tone by meaning: danger = failed or blocking, warning = will fail soon, info = notice, success = finished result.',
-        'variant="inline" next to the content it is about; variant="banner" only at the top of a page, drawer or dialog, and only one.',
-        'The icon is always shown; colour never carries the meaning alone.',
-        'dismissible only for information. Errors stay until they are fixed.',
-        'Not for field validation (under the field) or "saved" confirmations (Toast).',
+        'tone by meaning only: danger = failed or blocked, warning = needs attention but nothing has failed, info = a notice, success = a finished result. Never pick a tone for its colour.',
+        'variant is the position, not the meaning: inline next to the content it is about; banner only at the top of a page, drawer or dialog, one per page. A banner uses the same tone it would have inline.',
+        'Colours come only from the tone (see "Colours per tone"): tinted background, thin border, coloured icon, normal text. No solid filled alerts, no custom colours or classes.',
+        'The icon is always shown, so colour never carries the meaning alone.',
+        'At most one action ("View error details", "Retry") in the #action slot: plain words with a small arrow (no box, no blue) at the end of the row, before the close control, in the text colour, semi-bold; underline on hover. Icon and text 8 px apart. A link that is part of the sentence ("Learn more") stays inline in the text.',
+        'dismissible only for info. danger and warning stay until the condition is fixed; success stays until the user leaves the page.',
+        'Not for field validation (show it under the field) or a quick "Saved" (use Toast).',
       ],
     },
   },
@@ -537,6 +548,44 @@ export const RULES = {
     },
   },
 }
+
+// ---- Alert at live size: the same widths and real markup as the live product screens.
+// Real text and markup from the product (components/item-selection-list/ticket-list.vue and the English strings).
+const BULK = 'Requests bulk operation failed because of error.'
+const bulkToday = () => today('MAlert', { type: 'error', banner: true, showIcon: false, class: 'bulk-update-alert' }, () => [
+  h('span', { class: 'ml-2 text-secondary-red' }, BULK),
+  h('b', { class: 'text-underline ml-2 text-secondary-red inline-flex items-center whitespace-nowrap', style: 'text-decoration: underline' }, [h('span', null, 'View error details'), h(resolveComponent('MIcon'), { name: 'chevron-right', class: 'ml-1' })]),
+])()
+const viewErrors = () => h('a', { href: 'javascript:;' }, 'View error details')
+const LIVE_TODAY = {
+  list: bulkToday,
+  dashboard: () => today('MAlert', { type: 'warning', banner: true }, 'License Will Expired At')(),
+  signin: () => h('div', { style: 'display:flex;flex-direction:column;gap:16px' }, [
+    today('MAlert', { type: 'error', banner: true, showIcon: false, closable: false }, () => h('div', { class: '!mx-3' }, 'Invalid Credentials, Please try again.'))(),
+  ]),
+}
+const LIVE_CONTEXTS = [
+  { key: 'list', title: 'List page, above the list', where: 'Bulk update errors on 25 list screens (requests, assets, projects …)', width: null },
+  { key: 'dashboard', title: 'Dashboard, top of the page', where: 'Licence expiring. The real text today is "License Will Expired At": the string has no place for the date (copy bug to report)', width: null },
+  { key: 'signin', title: 'Sign-in card', where: 'Login, forgot and reset password, MFA: inside the 440 px card (390 px for content). Only error banners are shown here', width: 390 },
+]
+const LIVE_DEV = {
+  list: () => alert({ type: 'error', banner: true, closable: false }, () => [BULK, ' ', viewErrors()])(),
+  dashboard: () => alert({ type: 'warning', banner: true, closable: false }, 'License Will Expired At')(),
+  signin: () => h('div', { style: 'display:flex;flex-direction:column;gap:16px' }, [
+    alert({ type: 'error', banner: true, closable: false }, 'Invalid Credentials, Please try again.')(),
+  ]),
+}
+const LIVE_CODE = {
+  list: () => h(DsAlert, { tone: 'danger' }, { default: () => BULK, action: viewErrors }),
+  dashboard: () => h(DsAlert, { tone: 'warning', variant: 'banner' }, () => 'License Will Expired At'),
+  signin: () => h('div', { style: 'display:flex;flex-direction:column;gap:16px' }, [
+    h(DsAlert, { tone: 'danger' }, () => 'Invalid Credentials, Please try again.'),
+  ]),
+}
+// Not attached to the rules: a before/after comparison is review material, not a rule (the tabs already compare).
+// Kept here so it can be shown in a review page if needed: RULES.Alert.code.liveSize = …
+void LIVE_CONTEXTS, LIVE_TODAY, LIVE_DEV, LIVE_CODE
 
 // C components: DEV SUGGESTED (rules-dev-c.js) and CODE SUGGESTED (rules-code-c.js).
 for (const [id, dev] of Object.entries(DEV_C)) RULES[id] = { ...(RULES[id] || {}), dev }

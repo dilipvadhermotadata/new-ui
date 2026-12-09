@@ -110,3 +110,18 @@ Design-system change log + skill + management report:
   (`screens.json` → `variants[name]`, and a 4th field per screen entry = the variant indexes on that screen).
 - LiveScreens.js shows, per screen, up to 3 previews of the real product component with those props (bound values
   left out), the tag as code and its use count; clicking a preview opens the screen in the product.
+
+## Alert at live size
+- Live build (172.20.21.18) alert CSS = local product CSS (same 25 rules, only property order differs), so CODE renders like live.
+- Live alert: one-line banner, 35 px high, 12 px text / 19 px line, 16 px icon 16 px from the left, no title anywhere.
+- DsAlert re-sized to the same box (35 px). No titled alert in the rules (no live screen uses one).
+- Rules docs may have `liveSize` (RulesView draws "At live size"); NOT attached any more: before/after is review material, the tabs compare.
+  Widths: list and dashboard = full content width; sign-in card = 390 px (auth-page-shell max-width 440 − padding).
+- "Where it is used" rows: screen link on top, then the component as written there with its REAL text.
+  `npm run screens` fetches the product's English strings (public endpoint, shared + each *-module; ~10k) from
+  PRODUCT_URL (default http://localhost:3001) and keeps a copy in scripts/locale-en.json for when the product is off.
+  Text that comes from data at runtime shows as an underlined italic placeholder (class ls-ph).
+- Found while doing this: the success banners on the sign-in pages are never filled (dead code); the dashboard
+  licence alert text is "License Will Expired At" (string has no place for the date).
+- "Where it is used" is grouped by distinct usage, not by screen: one card per way the component is written
+  (same props and text; class/style ignored), with "Shows when", the tag, and the screens that show it (6, then "+ N more").

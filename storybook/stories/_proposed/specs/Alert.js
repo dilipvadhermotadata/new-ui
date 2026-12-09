@@ -3,18 +3,18 @@
  */
 import { h } from 'vue'
 import DsAlert from '../DsAlert.vue'
-import DsButton from '../DsButton.vue'
 import { used, usesOf, col, today } from '../helpers'
 
 const TONES = ['info', 'success', 'warning', 'danger']
 const MSG = {
-  info: 'SLA timers pause while the request is in Pending status.',
-  success: 'Mail server connected. Incoming emails will create requests.',
-  warning: 'Your licence expires in 12 days. Renew it to keep creating requests.',
-  danger: 'Could not connect to the mail server. Check the host and port.',
+  // Real product messages (the product's English strings), not invented examples.
+  info: 'This apply status is no longer available.',
+  success: 'SSL certificate applied successfully.',
+  warning: 'SSL certificate applied to some services.',
+  danger: 'SSL certificate apply failed.',
 }
 const alert = (props, text, slots = {}) => () => h(DsAlert, props, { default: () => text, ...slots })
-const link = (label) => () => h(DsButton, { variant: 'link' }, () => label)
+const link = (label) => () => h('a', { href: 'javascript:;' }, label)
 const wide = (render) => () => h('div', { style: 'width:520px' }, [render()])
 const narrow = (render) => () => h('div', { style: 'width:100%;max-width:440px' }, [render()])
 /** Today: the product alert as it is written in the product (banner, default slot). */
@@ -80,9 +80,9 @@ export default {
     {
       title: 'Message the user can close',
       where: 'Tips and "what is new" notes',
-      today: ma({ type: 'info', showIcon: true, closable: true }, 'New: you can now merge duplicate requests.'),
+      today: ma({ type: 'info', showIcon: true, closable: true }, 'Configure Security Questions?'),
       todayNote: 'Any alert can have a ×, errors included.',
-      suggested: da({ tone: 'info', dismissible: true }, 'New: you can now merge duplicate requests.'),
+      suggested: da({ tone: 'info', dismissible: true }, 'Configure Security Questions?'),
       change: 'Only information can be closed; errors stay until the problem is fixed.',
       count: used('MAlert', 'closable', ['true']),
     },
@@ -90,9 +90,9 @@ export default {
   api: [
     { prop: 'tone', values: 'info · success · warning · danger', default: 'info', note: 'danger for something that failed or blocks the user; warning for something that will fail soon.' },
     { prop: 'variant', values: 'inline · banner', default: 'inline', note: 'banner only at the top of a page, drawer or dialog; inline next to the content it is about.' },
-    { prop: 'title', values: 'string', default: '—', note: 'Optional. Use it when the message is two sentences or more.' },
+    { prop: 'title', values: 'string', default: '—', note: 'Not used: no live screen has an alert with a title. Keep the message to one line.' },
     { prop: 'dismissible', values: 'boolean', default: 'false', note: 'Only for information. Errors stay until they are fixed.' },
-    { prop: '#action', values: 'slot', default: '—', note: 'One link or tertiary button: "Renew licence", "Retry".' },
+    { prop: '#action', values: 'slot', default: '—', note: 'At most one action ("View error details", "Retry"): plain words with a small arrow at the end of the row, before the close control (no box). A link that is part of the sentence goes in the text instead.' },
   ],
   sections: [
     {
@@ -108,30 +108,29 @@ export default {
     {
       title: 'options',
       items: [
-        { label: 'title', render: wide(alert({ tone: 'warning', title: 'Licence expiring' }, 'Your licence expires in 12 days. Renew it to keep creating requests.')) },
-        { label: '#action', render: wide(alert({ tone: 'danger' }, 'Could not sync with Active Directory.', { action: link('Retry') })) },
-        { label: 'dismissible', render: wide(alert({ tone: 'info', dismissible: true }, 'New: you can now merge duplicate requests.')) },
-        { label: 'title + action + dismissible', render: wide(alert({ tone: 'success', title: 'Import finished', dismissible: true }, '248 assets imported, 3 skipped.', { action: link('View report') })) },
+        { label: '#action: plain words with an arrow, at the end of the row', render: wide(alert({ tone: 'danger' }, 'Requests bulk operation failed because of error.', { action: link('View error details') })) },
+        { label: 'dismissible (info only)', render: wide(alert({ tone: 'info', dismissible: true }, 'Configure Security Questions?')) },
+        { label: 'link that is part of the sentence: inline, underlined', render: wide(alert({ tone: 'warning' }, ['Change schedule conflict detected. ', h('a', { href: 'javascript:;' }, 'Click here to view.')])) },
       ],
     },
     {
       title: 'in context',
-      hint: 'banner at the top of a settings page, inline above a form section',
+      hint: 'banner at the top of a list, inline inside a dialog: the two places the live product uses alerts',
       items: [
         {
-          label: 'settings page with a banner',
+          label: 'list page: bulk update errors above the list',
           render: () =>
             h('div', { style: 'width:560px;border:1px solid var(--border-color);border-radius:8px;overflow:hidden' }, [
-              h(DsAlert, { tone: 'danger', variant: 'banner' }, { default: () => 'Could not connect to the mail server.', action: link('Check settings') }),
-              h('div', { style: 'padding:16px 20px;font-size:13px;color:var(--neutral-regular)' }, 'Email server · Incoming · support@acme.com'),
+              h(DsAlert, { tone: 'danger', variant: 'banner' }, { default: () => 'Requests bulk operation failed because of error.', action: link('View error details') }),
+              h('div', { style: 'padding:16px 20px;font-size:13px;color:var(--neutral-regular)' }, 'Requests list …'),
             ]),
         },
         {
-          label: 'inline, next to the section it is about',
+          label: 'inline, inside the SSL certificate dialog',
           render: () =>
             col([
-              h('div', { style: 'font-weight:600;font-size:14px' }, 'SLA policy'),
-              h(DsAlert, { tone: 'info' }, () => 'Changes apply to new requests only.'),
+              h('div', { style: 'font-weight:600;font-size:14px' }, 'Apply SSL certificate'),
+              h(DsAlert, { tone: 'warning' }, () => 'SSL certificate applied to some services.'),
             ], 8, 420),
         },
       ],

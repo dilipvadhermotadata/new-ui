@@ -35,6 +35,11 @@ export function rulesMarkdown(doc, kind) {
     '| --- | --- | --- | --- |',
     ...doc.useCases.map((u) => `| ${u.title} | ${u.where || ''} | \`${u.code.replace(/\n/g, ' ').replace(/\|/g, '\\|')}\` | ${u.avoid || ''} |`),
   ]
+  if (doc.colors?.length) {
+    lines.push('', '## Colours per tone', '', '| Tone | Use for | Token | Light | Dark | Background 12% (light · dark) | Border 25% (light · dark) | Icon |', '| --- | --- | --- | --- | --- | --- | --- | --- |',
+      ...doc.colors.map((c) => `| ${c.tone} | ${c.meaning} | var(${c.token}) | ${c.light} | ${c.dark} | ${c.fillLight} · ${c.fillDark} | ${c.borderLight} · ${c.borderDark} | ${c.icon} |`))
+    if (doc.colorsNote) lines.push('', doc.colorsNote)
+  }
   if (doc.issues?.length) lines.push('', '## Known library issues', '', ...doc.issues.map((t) => `- ${t}`))
   if (doc.retire?.length) {
     lines.push('', '## Stop using', '', '| Today | Use instead |', '| --- | --- |', ...doc.retire.map((r) => `| ${r.from} | ${r.to} |`))
@@ -113,6 +118,42 @@ export function rulesSection(doc, kind) {
       ]),
     ]),
 
+    doc.liveSize?.length
+      ? h('div', { class: 'rl-sub', id: id('live') }, [
+          h('div', { class: 'rl-sub-title' }, 'At live size: today and suggested at the same width'),
+          h('div', { class: 'vs-section-hint' }, 'Each case is drawn at the width it has on the live product screens, with the real markup used there today. The numbers under each alert are measured here: width × height in px.'),
+          ...doc.liveSize.map((c) =>
+            h('div', { class: 'ls-case' }, [
+              h('div', { class: 'ls-case-head' }, [h('b', null, c.title), h('span', { class: 'uc-where' }, ` · ${c.where} · ${c.width ? `${c.width} px wide` : 'full width of the content area'}`)]),
+              ...[['Live project', c.today, ''], [`${KIND[kind].tab}`, c.use, 'ls-suggested']].map(([label, render, cls]) =>
+                h('div', { class: ['ls-frame-wrap', cls] }, [
+                  h('div', { class: 'ls-frame-label' }, label),
+                  h(Measured, { width: c.width }, () => render()),
+                ])
+              ),
+            ])
+          ),
+        ])
+      : null,
+
+    doc.colors?.length
+      ? h('div', { class: 'rl-sub', id: id('colors') }, [
+          h('div', { class: 'rl-sub-title' }, 'Colours per tone'),
+          h('table', { class: 'ov-table rl-colors' }, [
+            h('thead', null, h('tr', null, ['Tone', 'Use for', 'Colour token', 'Background (12%)', 'Border (25%)', 'Icon and close (100%)'].map((c) => h('th', null, c)))),
+            h('tbody', null, doc.colors.map((c) => h('tr', null, [
+              h('td', null, h('span', { class: 'rl-tone', style: `--tone: var(${c.token})` }, c.tone)),
+              h('td', null, c.meaning),
+              h('td', null, [h('code', { class: 'rl-token' }, c.token), h('div', { class: 'rl-hex' }, `${c.light} light`), h('div', { class: 'rl-hex' }, `${c.dark} dark`)]),
+              h('td', null, [h('span', { class: 'rl-sw', style: `background: color-mix(in srgb, var(${c.token}) 12%, transparent)` }), h('span', { class: 'rl-hex' }, `${c.fillLight} · ${c.fillDark}`)]),
+              h('td', null, [h('span', { class: 'rl-sw', style: `background: color-mix(in srgb, var(${c.token}) 25%, transparent)` }), h('span', { class: 'rl-hex' }, `${c.borderLight} · ${c.borderDark}`)]),
+              h('td', null, [h('span', { class: 'rl-sw', style: `background: var(${c.token})` }), h('span', { class: 'rl-hex' }, `icon ${c.icon}`)]),
+            ]))),
+          ]),
+          doc.colorsNote ? h('div', { class: 'rl-note' }, doc.colorsNote) : null,
+        ])
+      : null,
+
     doc.issues?.length
       ? h('div', { class: 'rl-sub', id: id('issues') }, [
           h('div', { class: 'rl-sub-title' }, 'Known library issue'),
@@ -121,6 +162,27 @@ export function rulesSection(doc, kind) {
       : null,
   ])
 }
+
+/** Shows its content at a given width and prints the measured size of each alert inside. */
+const Measured = defineComponent({
+  props: { width: { type: Number, default: null } },
+  setup(props, { slots }) {
+    const el = ref(null)
+    const sizes = ref([])
+    let ro = null
+    const measure = () => {
+      if (!el.value) return
+      sizes.value = [...el.value.querySelectorAll('.ant-alert, .ds-alert')].map((a) => `${Math.round(a.offsetWidth)} × ${Math.round(a.offsetHeight)}`)
+    }
+    onMounted(() => { ro = new ResizeObserver(() => requestAnimationFrame(measure)); ro.observe(el.value); setTimeout(measure, 300) })
+    onBeforeUnmount(() => ro?.disconnect())
+    return () =>
+      h('div', { class: 'ls-frame' }, [
+        h('div', { ref: el, class: 'ls-frame-box', style: props.width ? `width:${props.width}px;max-width:100%` : 'width:100%' }, slots.default?.()),
+        h('div', { class: 'ls-size' }, sizes.value.length ? sizes.value.map((s) => `${s} px`).join('   ·   ') : '…'),
+      ])
+  },
+})
 
 /**
  * The rules as their own block at the end of the page, outside the page's main
@@ -196,6 +258,7 @@ export function devSuggestedPage(id) {
       children: [
         { id: 'rules-dev-list', label: `The ${doc.rules.length} rules` },
         { id: 'rules-dev-table', label: 'Variant per use case' },
+        doc.liveSize?.length ? { id: 'rules-dev-live', label: 'At live size' } : null,
         doc.issues?.length ? { id: 'rules-dev-issues', label: 'Known library issue' } : null,
       ].filter(Boolean),
     },

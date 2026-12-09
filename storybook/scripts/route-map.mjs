@@ -211,6 +211,83 @@ const TAG_RE = /<([A-Za-z][\w-]*)/g
 const edges = new Map() // file → Set(files)
 const tagsIn = new Map() // file → Set(tracked names)
 
+// ---- the product's English text strings, so previews show the real message instead of a key.
+// The product loads them from its server (public endpoint); the last copy is kept in scripts/locale-en.json.
+const LOCALE_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'locale-en.json')
+let LOCALE = {}
+try {
+  const base = process.env.PRODUCT_URL || 'http://localhost:3001'
+  // module text (auth-module, asset-module …): every *-module name the product code asks for
+  const mods = [...new Set([...files].flatMap((f) => [...(text.get(norm(f)) || '').matchAll(/['"]([a-z0-9-]+-module)['"]/g)].map((m) => m[1])))]
+    .filter((m) => !/^(test|mock|x|some-other|not-a|failing|unknown|fallback|target)-module$/.test(m))
+  const get = async (list) => {
+    const r = await fetch(`${base}/api/public/frontend/lang/data/en`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list), signal: AbortSignal.timeout(15000) })
+    return r.ok ? r.json() : null
+  }
+  const shared = await get([])
+  if (shared) {
+    for (const [k, v] of Object.entries(shared)) if (typeof v === 'string') LOCALE[k] = v
+    // module sections come nested ({ 'auth-module': { … } }); the server answers 500 for names it does not know
+    let ok = 0
+    for (const m of mods) {
+      const raw = await get([m]).catch(() => null)
+      const sec = raw?.[m]
+      if (!sec || typeof sec !== 'object') continue
+      ok++
+      for (const [k2, v2] of Object.entries(sec)) if (typeof v2 === 'string') LOCALE[k2] ??= v2
+    }
+    console.log(`text strings: shared + ${ok} of ${mods.length} modules`)
+    fs.writeFileSync(LOCALE_FILE, JSON.stringify(LOCALE))
+  } else console.log('text strings: product did not answer')
+} catch (e) { console.log(`text strings: product not reachable (${e.message}), using the last copy`) }
+if (!Object.keys(LOCALE).length && fs.existsSync(LOCALE_FILE)) LOCALE = JSON.parse(fs.readFileSync(LOCALE_FILE, 'utf8'))
+console.log(`text strings: ${Object.keys(LOCALE).length}`)
+const escHtml = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+/** t('key', { a: …, b: 'x' }) / tc('key', n) / $t('key') → the English text; unknown placeholders stay as {name}. */
+function translate(expr) {
+  const m = expr.match(/^\s*\$?(tc?)\(\s*['"]([\w.-]+)['"]\s*(?:,([\s\S]*))?\)\s*$/)
+  if (!m) return undefined
+  let txt = LOCALE[m[2]] ?? LOCALE[m[2].split('.').pop()]
+  if (typeof txt !== 'string') return humanize(m[2].split('.').pop())
+  for (let i = 0; i < 3 && /@:[\w.-]+/.test(txt); i++) txt = txt.replace(/@:([\w.-]+)/g, (_, k) => LOCALE[k] ?? k)
+  if (txt.includes(' | ')) { const parts = txt.split(' | '); txt = m[1] === 'tc' ? parts[parts.length - 1] : parts[0] }
+  const args = m[3] || ''
+  return txt.replace(/\{(\w+)\}/g, (all, name) => {
+    const a = args.match(new RegExp(`\\b${name}\\s*:\\s*('([^']*)'|\\$?tc?\\(\\s*'([\\w.-]+)'[^)]*\\))`))
+    if (a) return a[2] ?? translate(a[1]) ?? all
+    return all
+  })
+}
+const PH = (x) => x.replace(/\{(\w+)\}/g, '<i class="ls-ph" title="Filled in by the screen">$1</i>')
+/** Inner markup kept for the preview: plain HTML tags with class/style only, product components unwrapped, text translated. */
+function innerHtml(inner) {
+  let x = inner.replace(/<!--[\s\S]*?-->/g, '').replace(/<template\b[^>]*>|<\/template>/g, '')
+  x = x.replace(/<(?:MIcon|m-icon|FlotoIcon)\b[^>]*?\/?>(?:\s*<\/(?:MIcon|m-icon|FlotoIcon)>)?/g, '')
+  const parts = []
+  let last = 0
+  for (const m of x.matchAll(/\{\{([\s\S]*?)\}\}|<(\/?)([A-Za-z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g)) {
+    parts.push(escHtml(x.slice(last, m.index).replace(/\s+/g, ' ')))
+    last = m.index + m[0].length
+    if (m[1] !== undefined) {
+      const t = translate(m[1])
+      if (t !== undefined) { parts.push(PH(escHtml(t))); continue }
+      // data from the screen: show what it is (errorMessage → "error message") as a marked placeholder
+      const v = m[1].trim().match(/^[\w$.?]+$/) ? m[1].trim().split(/[.?]+/).filter(Boolean).pop() : ''
+      const hint = v === 'length' ? 'count' : v && !/^(value|item|x|v|i|e|data)$/.test(v) ? v.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]/g, ' ').toLowerCase() : 'text from the screen'
+      parts.push(`<i class="ls-ph" title="Filled in by the screen">${escHtml(hint)}</i>`)
+      continue
+    }
+    const tag = m[3].toLowerCase()
+    if (!/^(span|b|strong|i|em|a|div|p|br|u|small)$/.test(tag)) continue // product component: keep its content only
+    if (m[2]) { parts.push(`</${tag}>`); continue }
+    const cls = (m[4].match(/\sclass="([^"]*)"/) || [])[1]
+    const sty = (m[4].match(/\sstyle="([^"]*)"/) || [])[1]
+    parts.push(`<${tag}${cls ? ` class="${escHtml(cls)}"` : ''}${sty ? ` style="${escHtml(sty)}"` : ''}${m[5] || tag === 'br' ? ' /' : ''}>`)
+  }
+  parts.push(escHtml(x.slice(last).replace(/\s+/g, ' ')))
+  return parts.join('').replace(/\s+/g, ' ').trim()
+}
+
 // ---- how each tag is written: static props, label and icon, for the "Used as" preview column.
 const sigList = {} // name → [{ a: attrs, t: label, i: icon, n: uses }]
 const sigIndex = {} // name → Map(key → index)
@@ -233,17 +310,21 @@ function parseTag(name, attrsText, inner) {
     const bound = k.startsWith(':')
     const key = bound ? k.slice(1) : k
     if (DROP_ATTR.test(k) || DROP_ATTR.test(key) || /^on[A-Z]/.test(key)) continue
-    if (bound) { const v = literal(raw ?? ''); a[camel(key)] = v === undefined ? '…' : v }
+    if (bound) { let v = literal(raw ?? ''); if (v === undefined) v = translate(raw ?? ''); a[camel(key)] = v === undefined ? '…' : v }
     else a[camel(key)] = raw === undefined ? true : raw
   }
-  let t, i
+  let t, i, x
   if (inner != null) {
     const ic = inner.match(/<(?:MIcon|m-icon|FlotoIcon)\b[^>]*?\s:?name="'?([\w-]+)'?"/)
     if (ic) i = ic[1]
-    const txt = inner.replace(/<[^>]*>/g, ' ').replace(/\{\{\s*\$?t[c]?\(\s*'([\w.-]+)'[^}]*\}\}/g, (_, k) => humanize(k.split('.').pop())).replace(/\{\{[^}]*\}\}/g, '…').replace(/\s+/g, ' ').trim()
-    if (txt && txt.length <= 40 && !/[<>]/.test(txt)) t = txt
+    const html = innerHtml(inner)
+    const txt = html.replace(/<[^>]*>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
+    if (txt && txt.length <= 200) {
+      t = txt
+      if (/<[a-z]/.test(html)) x = html
+    }
   }
-  return { a, t, i }
+  return x ? { a, t, i, x } : { a, t, i }
 }
 function collectSigs(f, body) {
   const map = new Map()
@@ -253,9 +334,15 @@ function collectSigs(f, body) {
     let inner = null
     if (!m[3]) {
       const close = body.indexOf(`</${m[1]}`, m.index + m[0].length)
-      if (close > 0 && close - (m.index + m[0].length) < 600) inner = body.slice(m.index + m[0].length, close)
+      if (close > 0 && close - (m.index + m[0].length) < 2500) inner = body.slice(m.index + m[0].length, close)
     }
     const sig = parseTag(name, m[2], inner)
+    // when it shows: its own v-if, or the v-if of the nearest wrapper just above it
+    const own = m[2].match(/\sv-(?:if|show)="([^"]*)"/)
+    const before = body.slice(Math.max(0, m.index - 260), m.index)
+    const wrap = [...before.matchAll(/\sv-(?:if|show|else-if)="([^"]*)"/g)].pop()
+    const cond = own ? own[1] : wrap && !/<\/\w/.test(before.slice(wrap.index)) ? wrap[1] : ''
+    if (cond) sig.w = cond.replace(/\s+/g, ' ').trim().slice(0, 120)
     const key = JSON.stringify(sig)
     sigList[name] ??= []; sigIndex[name] ??= new Map()
     let idx = sigIndex[name].get(key)

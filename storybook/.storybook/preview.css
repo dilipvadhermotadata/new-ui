@@ -256,3 +256,38 @@ body[data-theme='dark-theme'] .pt-list { border-left-color: var(--border-color);
 .pt-main .rl-row { grid-template-columns: minmax(120px, 170px) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, .9fr); gap: 12px; }
 .pt-main .uc-cell, .pt-main .rl-code, .pt-main .rl-avoid { min-width: 0; }
 .pt-main .rl-code { white-space: pre-wrap; overflow-wrap: break-word; }
+
+/* DEV SUGGESTED: the error alert drawn like warning, info and success (tinted background, coloured icon and
+   close, normal text), as the suggested fix for the library bug. Only in the "suggested" cells: the DEV TODAY
+   column keeps showing the bug as the developers' library draws it today. */
+html[data-design='dev-suggested'] :is(.uc-suggested, .ls-suggested) .ant-alert-error {
+  color: inherit; background: color-mix(in srgb, var(--secondary-red) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--secondary-red) 25%, transparent); border-radius: 8px; box-shadow: none;
+}
+html[data-design='dev-suggested'] :is(.uc-suggested, .ls-suggested) .ant-alert-error .ant-alert-icon,
+html[data-design='dev-suggested'] :is(.uc-suggested, .ls-suggested) .ant-alert-error .ant-alert-close-icon .anticon { color: var(--secondary-red); }
+html[data-design='dev-suggested'] :is(.uc-suggested, .ls-suggested) .ant-alert-error .ant-alert-message,
+html[data-design='dev-suggested'] :is(.uc-suggested, .ls-suggested) .ant-alert-error .ant-alert-description,
+html[data-design='dev-suggested'] :is(.uc-suggested, .ls-suggested) .ant-alert-error h4 { color: inherit; }
+[data-theme='dark-theme'] :is(.uc-suggested, .ls-suggested) .ant-alert-error { background: color-mix(in srgb, var(--secondary-red) 22%, transparent) !important; border-color: color-mix(in srgb, var(--secondary-red) 40%, transparent) !important; }
+
+/* Rules: "Colours per tone" table */
+.rl-colors td { vertical-align: middle; }
+.rl-tone { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--page-text-color); }
+.rl-tone::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--tone); }
+.rl-sw { display: inline-block; width: 28px; height: 18px; border-radius: 4px; border: 1px solid var(--border-color); vertical-align: middle; margin-right: 8px; }
+.rl-hex { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--neutral-regular); }
+.rl-standalone .uc-cell > * { max-width: 100%; min-width: 0; }
+.rl-standalone .uc-cell .ds-alert { max-width: 100%; }
+.rl-colors .rl-token { white-space: nowrap; font-size: 11px; }
+.rl-colors td:nth-child(4) .rl-hex, .rl-colors td:nth-child(5) .rl-hex { white-space: nowrap; }
+
+/* Rules: "At live size" (today and suggested at the live width, measured) */
+.ls-case { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--border-color); border-radius: 8px; }
+.ls-case-head { font-size: 13px; color: var(--page-text-color); margin-bottom: 10px; }
+.ls-frame-wrap { margin-top: 10px; }
+.ls-frame-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--neutral-regular); margin-bottom: 6px; }
+.ls-frame-box { box-sizing: border-box; }
+.ls-size { margin-top: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--neutral-regular); }
+/* DEV SUGGESTED: a link inside an alert uses the text colour, bold and underlined (as the CODE SUGGESTED alert). */
+html[data-design='dev-suggested'] :is(.uc-suggested, .ls-suggested) .ant-alert a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
