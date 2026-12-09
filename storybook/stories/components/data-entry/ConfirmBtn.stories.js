@@ -54,22 +54,6 @@ export const Playground = {}
 
 const confirmTrigger = () => hVs(rcVs('MButton'), { variant: 'default' }, () => 'Delete')
 /** MConfirmBtn options. Only the trigger is shown; the confirm opens on click. */
-export const AllVariants = allVariants({
-  component: MConfirmBtn,
-  name: 'MConfirmBtn',
-  slot: confirmTrigger,
-  sections: [
-    section('MConfirmBtn', 'okType', ['danger', 'primary', 'default'], { default: 'danger' }),
-    section(
-      'MConfirmBtn',
-      'placement',
-      ['rightBottom', 'top', 'topLeft', 'topRight', 'bottom', 'bottomLeft', 'bottomRight', 'left', 'leftTop', 'leftBottom', 'right', 'rightTop'],
-      { default: 'rightBottom', hint: 'where the confirm opens' },
-    ),
-    section('MConfirmBtn', 'disabled', [false, true], { default: false }),
-  ],
-})
-
 export const CustomTriggerAndTitle = {
   args: { okText: 'Delete', placement: 'bottomLeft' },
   render: (args) => ({
@@ -135,3 +119,19 @@ export const CancelFlow = {
 
 // Last story: CODE SUGGESTED rules (stories/_proposed/rules-code-c.js).
 export const Rules = rulesStory('ConfirmBtn')
+
+export const AllVariants = allVariants({
+  component: MConfirmBtn,
+  name: 'MConfirmBtn',
+  slot: confirmTrigger,
+  sections: [
+    section('MConfirmBtn', 'okType', ['danger', 'primary', 'default'], { default: 'danger' }),
+    section(
+      'MConfirmBtn',
+      'placement',
+      ['rightBottom', 'top', 'topLeft', 'topRight', 'bottom', 'bottomLeft', 'bottomRight', 'left', 'leftTop', 'leftBottom', 'right', 'rightTop'],
+      { default: 'rightBottom', hint: 'where the confirm opens' },
+    ),
+    section('MConfirmBtn', 'disabled', [false, true], { default: false }),
+  ],
+})

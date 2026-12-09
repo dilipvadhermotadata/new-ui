@@ -152,6 +152,8 @@ const vsCommentNested = V.defineComponent({
 })
 
 /** Comment has no style props: only content shapes. */
+export const Rules = rulesStory('Comment')
+
 export const AllVariants = allVariants({
   component: MComment,
   name: 'MComment',
@@ -170,4 +172,3 @@ export const AllVariants = allVariants({
 })
 
 // Last story: CODE SUGGESTED rules (stories/_proposed/rules-code-c.js).
-export const Rules = rulesStory('Comment')

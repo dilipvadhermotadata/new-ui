@@ -61,24 +61,6 @@ export default meta
 export const Playground = {}
 
 /** MSwitch sizes and states, with product usage. */
-export const AllVariants = allVariants({
-  component: MSwitch,
-  name: 'MSwitch',
-  sections: [
-    section('MSwitch', 'size', ['small', 'default'], { default: 'default', props: { checked: true } }),
-    section('MSwitch', 'checked', [false, true], { default: false }),
-    section('MSwitch', 'loading', [false, true], { default: false, props: { checked: true } }),
-    section('MSwitch', 'disabled', [false, true], { default: false, props: { checked: true } }),
-    section('MSwitch', 'indeterminate', [false, true], { default: false }),
-    section('MSwitch', 'checkedChildren', ['(none)', 'ON'], {
-      title: 'labels (checkedChildren / unCheckedChildren)',
-      default: '(none)',
-      props: { checked: true },
-      itemProps: (v) => (v === '(none)' ? {} : { checkedChildren: 'ON', unCheckedChildren: 'OFF' }),
-    }),
-  ],
-})
-
 export const Sizes = {
   render: () => ({
     components: { MSwitch },
@@ -172,3 +154,21 @@ export const DisabledIgnoresClick = {
     await expect(sw).toHaveAttribute('aria-checked', 'true')
   },
 }
+
+export const AllVariants = allVariants({
+  component: MSwitch,
+  name: 'MSwitch',
+  sections: [
+    section('MSwitch', 'size', ['small', 'default'], { default: 'default', props: { checked: true } }),
+    section('MSwitch', 'checked', [false, true], { default: false }),
+    section('MSwitch', 'loading', [false, true], { default: false, props: { checked: true } }),
+    section('MSwitch', 'disabled', [false, true], { default: false, props: { checked: true } }),
+    section('MSwitch', 'indeterminate', [false, true], { default: false }),
+    section('MSwitch', 'checkedChildren', ['(none)', 'ON'], {
+      title: 'labels (checkedChildren / unCheckedChildren)',
+      default: '(none)',
+      props: { checked: true },
+      itemProps: (v) => (v === '(none)' ? {} : { checkedChildren: 'ON', unCheckedChildren: 'OFF' }),
+    }),
+  ],
+})

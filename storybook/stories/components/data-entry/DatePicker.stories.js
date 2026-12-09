@@ -76,24 +76,6 @@ export default meta
 export const Playground = {}
 
 /** MDatePicker modes and states. The product renders it in one place; screens use FlotoDatePicker. */
-export const AllVariants = allVariants({
-  component: MDatePicker,
-  name: 'MDatePicker',
-  base: { modelValue: BASE },
-  wrap: width(220),
-  sections: [
-    section('MDatePicker', 'showTime', ['(default: date + time)', false], {
-      title: 'showTime',
-      default: '(default: date + time)',
-      itemProps: (v) => (v === false ? { showTime: false } : {}),
-    }),
-    section('MDatePicker', 'allowClear', [true, false], { default: true }),
-    section('MDatePicker', 'editable', [false, true], { default: false }),
-    section('MDatePicker', 'disabled', [false, true], { default: false }),
-    { title: 'empty value', items: [{ label: 'placeholder', props: { modelValue: undefined } }] },
-  ],
-})
-
 export const DateOnly = { args: { modelValue: BASE } }
 
 export const DateTime = {
@@ -185,3 +167,21 @@ export const OpenDateTimePanel = {
     await waitFor(() => expect(body.getByRole('button', { name: 'Select Date' })).toBeVisible())
   },
 }
+
+export const AllVariants = allVariants({
+  component: MDatePicker,
+  name: 'MDatePicker',
+  base: { modelValue: BASE },
+  wrap: width(220),
+  sections: [
+    section('MDatePicker', 'showTime', ['(default: date + time)', false], {
+      title: 'showTime',
+      default: '(default: date + time)',
+      itemProps: (v) => (v === false ? { showTime: false } : {}),
+    }),
+    section('MDatePicker', 'allowClear', [true, false], { default: true }),
+    section('MDatePicker', 'editable', [false, true], { default: false }),
+    section('MDatePicker', 'disabled', [false, true], { default: false }),
+    { title: 'empty value', items: [{ label: 'placeholder', props: { modelValue: undefined } }] },
+  ],
+})

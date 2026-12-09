@@ -209,6 +209,8 @@ export const LoadThenShow = {
 }
 
 /** Bordered, shadow, type and states, with product usage. */
+export const Rules = rulesStory('Card')
+
 export const AllVariants = allVariants({
   component: MCard,
   name: 'MCard',
@@ -224,4 +226,3 @@ export const AllVariants = allVariants({
 })
 
 // Last story: CODE SUGGESTED rules (stories/_proposed/rules-code-c.js).
-export const Rules = rulesStory('Card')

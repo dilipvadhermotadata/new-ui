@@ -53,17 +53,6 @@ const groupSlot = () => [
   hVs(rcVs('MInput'), { placeholder: 'Port', style: 'width:40%' }),
 ]
 /** MInputGroup: compact on or off, and sizes. */
-export const AllVariants = allVariants({
-  component: MInputGroup,
-  name: 'MInputGroup',
-  slot: groupSlot,
-  wrap: width(260),
-  sections: [
-    section('MInputGroup', 'compact', [false, true], { default: false }),
-    section('MInputGroup', 'size', ['small', 'default', 'large'], { default: 'default', props: { compact: true } }),
-  ],
-})
-
 export const Compact = {
   render: () => ({
     components: { MInputGroup },
@@ -107,3 +96,14 @@ export const EditGroupedValue = {
     await waitFor(() => expect(canvas.getByTestId('rule')).toHaveTextContent('greater_than 24'))
   },
 }
+
+export const AllVariants = allVariants({
+  component: MInputGroup,
+  name: 'MInputGroup',
+  slot: groupSlot,
+  wrap: width(260),
+  sections: [
+    section('MInputGroup', 'compact', [false, true], { default: false }),
+    section('MInputGroup', 'size', ['small', 'default', 'large'], { default: 'default', props: { compact: true } }),
+  ],
+})

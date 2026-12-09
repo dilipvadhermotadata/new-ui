@@ -245,7 +245,7 @@ console.log(`text strings: ${Object.keys(LOCALE).length}`)
 const escHtml = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 /** t('key', { a: …, b: 'x' }) / tc('key', n) / $t('key') → the English text; unknown placeholders stay as {name}. */
 function translate(expr) {
-  const m = expr.match(/^\s*\$?(tc?)\(\s*['"]([\w.-]+)['"]\s*(?:,([\s\S]*))?\)\s*$/)
+  const m = expr.match(/^\s*(?:\$|__)?(tc?)\(\s*['"]([\w.-]+)['"]\s*(?:,([\s\S]*))?\)\s*$/)
   if (!m) return undefined
   let txt = LOCALE[m[2]] ?? LOCALE[m[2].split('.').pop()]
   if (typeof txt !== 'string') return humanize(m[2].split('.').pop())
@@ -426,6 +426,18 @@ for (const [file, title, p] of LAYOUTS) {
 
 // Titles, record routes, parent list to open first.
 const freePaths = new Set(allRoutes.filter((r) => !r.path.includes(':')).map((r) => r.path))
+// The screen's resource as the product names it ("Requests", "Knowledge"), for messages like "{resource} … failed".
+function resourceName(p, mod) {
+  const segs = p.split('/').filter((x) => x && !x.startsWith(':') && !/^(admin|support-portal)$/.test(x)).reverse()
+  for (const sg of [...segs, mod || '']) {
+    const base = sg.replace(/-(list|detail|view|create|edit|management)$/g, '').replace(/-/g, '_')
+    for (const k of [base, base.replace(/s$/, ''), base.split('_').pop()]) {
+      const v = LOCALE[k]
+      if (typeof v === 'string' && v.length < 40) return v.includes(' | ') ? v.split(' | ').pop() : v
+    }
+  }
+  return humanize((segs[0] || mod || 'items').replace(/-/g, ' '))
+}
 const out = allRoutes.map((r) => {
   const segs = (r.name || '').split('.').filter((s) => s && s !== 'admin')
   const fromPath = r.path.split('/').filter((x) => x && !x.startsWith(':')).map(humanize).join(' › ') || 'Home'
@@ -436,7 +448,7 @@ const out = allRoutes.map((r) => {
     const parts = r.path.split('/')
     for (let i = parts.findIndex((s) => s.startsWith(':')); i > 0; i--) { const p = parts.slice(0, i).join('/'); if (p && freePaths.has(p)) { open = p; break } }
   }
-  return { path: r.path, title, module: r.module || 'other', needsRecord, open }
+  return { path: r.path, title, module: r.module || 'other', needsRecord, open, res: resourceName(r.path, r.module) }
 })
 const components = {}
 for (const [name, m] of Object.entries(comp)) components[name] = [...m.entries()].map(([ri, [inName, d, sg]]) => [ri, inName, d, [...sg].sort((x, y) => sigList[name][y].n - sigList[name][x].n).slice(0, 6)]).sort((a, b) => a[2] - b[2] || a[0] - b[0])

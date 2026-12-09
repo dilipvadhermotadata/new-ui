@@ -88,24 +88,6 @@ export default meta
 export const Playground = {}
 
 /** MTreeSelect modes and states. Not used directly in the product (pickers use FlotoTreePicker). */
-export const AllVariants = allVariants({
-  component: MTreeSelect,
-  name: 'MTreeSelect',
-  base: { options: CATEGORIES, placeholder: 'Select category' },
-  wrap: width(240),
-  sections: [
-    section('MTreeSelect', 'selection', ['single', 'multiple', 'treeCheckable'], {
-      title: 'selection',
-      default: 'single',
-      itemProps: (v) =>
-        v === 'single' ? { modelValue: 211 } : v === 'multiple' ? { multiple: true, modelValue: [31, 32] } : { treeCheckable: true, modelValue: [31, 32] },
-    }),
-    section('MTreeSelect', 'size', ['small', 'middle', 'large'], { default: 'middle', props: { modelValue: 211 } }),
-    section('MTreeSelect', 'allowClear', [true, false], { default: true, props: { modelValue: 211 } }),
-    section('MTreeSelect', 'disabled', [false, true], { default: false, props: { modelValue: 211 } }),
-  ],
-})
-
 export const Preselected = { args: { modelValue: 211 } }
 
 export const Multiple = { args: { multiple: true, modelValue: [31, 32], placeholder: 'Select categories' } }
@@ -190,3 +172,21 @@ export const SearchAndSelect = {
     await waitFor(() => expect(canvas.getByTestId('value')).toHaveTextContent('31'))
   },
 }
+
+export const AllVariants = allVariants({
+  component: MTreeSelect,
+  name: 'MTreeSelect',
+  base: { options: CATEGORIES, placeholder: 'Select category' },
+  wrap: width(240),
+  sections: [
+    section('MTreeSelect', 'selection', ['single', 'multiple', 'treeCheckable'], {
+      title: 'selection',
+      default: 'single',
+      itemProps: (v) =>
+        v === 'single' ? { modelValue: 211 } : v === 'multiple' ? { multiple: true, modelValue: [31, 32] } : { treeCheckable: true, modelValue: [31, 32] },
+    }),
+    section('MTreeSelect', 'size', ['small', 'middle', 'large'], { default: 'middle', props: { modelValue: 211 } }),
+    section('MTreeSelect', 'allowClear', [true, false], { default: true, props: { modelValue: 211 } }),
+    section('MTreeSelect', 'disabled', [false, true], { default: false, props: { modelValue: 211 } }),
+  ],
+})

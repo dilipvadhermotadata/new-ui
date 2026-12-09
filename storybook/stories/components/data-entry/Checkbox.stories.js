@@ -73,29 +73,6 @@ const CB_OPTIONS = [
 ]
 const cbGroup = usageOf('MCheckboxGroup')
 /** MCheckbox and MCheckboxGroup, with product usage. */
-export const AllVariants = allVariants({
-  component: MCheckbox,
-  name: 'MCheckbox',
-  slot: 'Notify requester',
-  sections: compact([
-    section('MCheckbox', 'variant', ['default', 'info'], { default: 'default', props: { checked: true } }),
-    section('MCheckbox', 'checked', [false, true], { default: false }),
-    section('MCheckbox', 'indeterminate', [false, true], { default: false }),
-    section('MCheckbox', 'disabled', [false, true], { default: false, props: { checked: true } }),
-    section('MCheckbox', 'size', [], { hint: 'MCheckbox has no size prop' }),
-    {
-      title: 'MCheckboxGroup',
-      hint: `${cbGroup.uses} uses in ${cbGroup.files} files`,
-      component: MCheckboxGroup,
-      slot: '',
-      items: [
-        { label: 'options', props: { options: CB_OPTIONS, modelValue: ['email'] }, count: cbGroup.uses },
-        { label: 'disabled', props: { options: CB_OPTIONS, modelValue: ['email'], disabled: true }, count: (cbGroup.props.disabled || {})['true'] || 0 },
-      ],
-    },
-  ]),
-})
-
 export const States = {
   render: () => ({
     components: { MCheckbox },
@@ -234,3 +211,26 @@ export const DisabledIgnoresClick = {
 
 // Last story: CODE SUGGESTED rules (stories/_proposed/rules-code-c.js).
 export const Rules = rulesStory('Checkbox')
+
+export const AllVariants = allVariants({
+  component: MCheckbox,
+  name: 'MCheckbox',
+  slot: 'Notify requester',
+  sections: compact([
+    section('MCheckbox', 'variant', ['default', 'info'], { default: 'default', props: { checked: true } }),
+    section('MCheckbox', 'checked', [false, true], { default: false }),
+    section('MCheckbox', 'indeterminate', [false, true], { default: false }),
+    section('MCheckbox', 'disabled', [false, true], { default: false, props: { checked: true } }),
+    section('MCheckbox', 'size', [], { hint: 'MCheckbox has no size prop' }),
+    {
+      title: 'MCheckboxGroup',
+      hint: `${cbGroup.uses} uses in ${cbGroup.files} files`,
+      component: MCheckboxGroup,
+      slot: '',
+      items: [
+        { label: 'options', props: { options: CB_OPTIONS, modelValue: ['email'] }, count: cbGroup.uses },
+        { label: 'disabled', props: { options: CB_OPTIONS, modelValue: ['email'], disabled: true }, count: (cbGroup.props.disabled || {})['true'] || 0 },
+      ],
+    },
+  ]),
+})

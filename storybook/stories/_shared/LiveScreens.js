@@ -8,6 +8,7 @@
 import { h, defineComponent, ref, computed, resolveComponent, onErrorCaptured } from 'vue'
 import screens from './screens.json'
 import { productBase, productUrl, setProductBase, DEFAULT } from './product-url'
+import { guideFor } from './screen-guides'
 
 const CSS = `
 .ls { margin-top: 14px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--page-background-color); }
@@ -33,6 +34,16 @@ const CSS = `
 .ls-on a:hover { text-decoration: underline; }
 .ls-sep { color: var(--neutral-regular); padding: 0 2px; }
 .ls-link-btn { border: 0; background: none; padding: 0; color: var(--page-link-color); font-size: 12px; cursor: pointer; }
+.ls-guide { font-size: 12px; color: var(--page-text-color); line-height: 1.55; }
+.ls-guide-head { margin-bottom: 4px; }
+.ls-guide-head a { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--page-link-color); text-decoration: none; overflow-wrap: anywhere; }
+.ls-guide ol { margin: 0; padding-left: 20px; list-style: decimal; }
+.ls-guide li { display: list-item; list-style: decimal; }
+.ls-setup { padding: 6px 10px; border-radius: 6px; background: var(--neutral-lightest); }
+.ls-guide li { margin: 2px 0; }
+.ls-msg { margin-top: 4px; }
+.ls-dead { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); font-size: 12px; color: var(--neutral-regular); line-height: 1.6; }
+.ls-dead b { color: var(--page-text-color); }
 .ls-when { font-size: 12px; color: var(--page-text-color); line-height: 1.5; }
 .ls-when b { font-weight: 600; }
 .ls-when code { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--neutral-regular); overflow-wrap: anywhere; }
@@ -67,6 +78,22 @@ const ensureStyle = () => {
 }
 
 const SHOW_VARIANTS = 3
+/** A real value for each gap the screen fills at run time, so previews read like the live product. */
+const sampleFor = (name, ctx) => {
+  const n = name.toLowerCase()
+  // outside messages (a button label, a tag), show the value's own name as plain words: "Button text" → "Button text"
+  if (!ctx.block && !/^(resource|count|field)$/.test(n)) return n === 'text from the screen' ? 'Label' : n.charAt(0).toUpperCase() + n.slice(1)
+  if (n === 'resource') return ctx.res || 'Requests'
+  if (n === 'count') return '3'
+  if (n === 'field') return 'Name'
+  if (/licen[cs]e/.test(n)) return 'License Will Expired At'
+  if (/auth failed/.test(n)) return 'Invalid Credentials, Please try again.'
+  if (/register/.test(n)) return 'Failed to register; please try again.'
+  if (/product/.test(n)) return 'Microsoft Office'
+  if (/csv|import|file/i.test(ctx.where || '')) return 'The selected file could not be read. Please check the file and try again.'
+  return 'Something Went Wrong.' // the product server's own generic message
+}
+const fillGaps = (html, ctx) => html.replace(/<i class="ls-ph"[^>]*>([^<]*)<\/i>/g, (_, name) => sampleFor(name, ctx).replace(/&/g, '&amp;').replace(/</g, '&lt;'))
 /** When it shows, in steps a tester can follow; from the v-if written around it in the product code. */
 const WHEN = [
   [/bulkUpdateErrors|generalErrors/, 'Select items in the list → run a bulk action (update, delete …) → the server says some items failed. Not shown when everything succeeds.'],
@@ -91,7 +118,7 @@ const tagText = (name, v) => {
 /** Renders the real product component with the props written on that screen (bound values left out). */
 const Preview = defineComponent({
   name: 'LsPreview',
-  props: { comp: String, v: Object },
+  props: { comp: String, v: Object, ctx: { type: Object, default: () => ({}) } },
   setup(props) {
     const failed = ref(false)
     onErrorCaptured(() => { failed.value = true; return false })
@@ -102,13 +129,13 @@ const Preview = defineComponent({
       const p = Object.fromEntries(Object.entries(props.v.a).filter(([, x]) => x !== '…'))
       // Text written as a bound prop (:message="msg") comes from the screen: show it as a marked placeholder.
       const bound = ['message', 'title', 'description', 'text'].find((k) => props.v.a[k] === '…')
-      const label = props.v.t && props.v.t !== '…' ? props.v.t : props.v.i ? null : bound ? null : 'Label'
+      const ctx = { ...props.ctx, block: BLOCK.test(props.comp) }
+      const sample = sampleFor(bound || 'message', ctx)
+      const label = props.v.x ? null : props.v.t && props.v.t !== '…' ? props.v.t : BLOCK.test(props.comp) ? sample : props.v.i ? null : 'Label'
       const kids = () => [
         // an icon inside richer content (a link's chevron) is part of that content, not the component's own icon
-        props.v.i && (!props.v.x || /Button|Badge|Avatar|Tag/.test(props.comp)) ? h(resolveComponent('MIcon'), { name: props.v.i }) : null,
-        props.v.x ? h('span', { innerHTML: props.v.x }) : label,
-        !props.v.x && !label && bound ? h('i', { class: 'ls-ph', title: 'Filled in by the screen' }, bound) : null,
-        !props.v.x && !label && !bound && BLOCK.test(props.comp) ? h('i', { class: 'ls-ph', title: 'Filled in by the screen' }, 'text from the screen') : null,
+        props.v.i && !/Alert/.test(props.comp) && (!props.v.x || /Button|Badge|Avatar|Tag/.test(props.comp)) ? h(resolveComponent('MIcon'), { name: props.v.i }) : null,
+        props.v.x ? h('span', { innerHTML: fillGaps(props.v.x, ctx) }) : label,
       ].filter(Boolean)
       return h(C, p, { default: kids })
     }
@@ -171,37 +198,57 @@ export const LiveScreens = defineComponent({
       const cards = [...byLook.values()].map((g) => {
         const ms = [...g.members.values()]
         const rep = ms.reduce((a, b) => (b.n > a.n ? b : a))
-        return { rep, ways: ms.length, uses: ms.reduce((t, m) => t + m.n, 0), screens: [...g.screens.values()] }
+        const ws = [...new Set(ms.map((m) => m.w || ''))]
+        const guides = [...g.screens.values()].flatMap((r) => ws.map((w) => guideFor(props.name, r.path, w)).filter(Boolean).map((gd) => ({ r, gd })))
+        // nothing to design when every traced screen says the code never shows it and no screen is left untraced
+        const never = guides.length > 0 && guides.every((x) => x.gd.status === 'never') && guides.length >= g.screens.size
+        return { rep, ways: ms.length, uses: ms.reduce((t, m) => t + m.n, 0), screens: [...g.screens.values()], guides, never }
       }).sort((a, b) => b.screens.length - a.screens.length || b.uses - a.uses)
       const visible = cards.slice(0, shown.value)
 
+      const full = (path) => productUrl(path)
+      const fill = (txt) => txt.replace(/\{base\}/g, base.replace(/\/$/, ''))
+      // A card holds only what a designer needs: the message, where it appears and how to make it appear.
       const card = (c, k) => {
         const first = c.screens.find((r) => target(r))
+        const shownGuides = c.guides.filter((x) => x.gd.status === 'shows')
         const open_ = expanded.value[k]
         const list_ = open_ ? c.screens : c.screens.slice(0, SCREENS_SHOWN)
         return h('div', { class: 'ls-card' }, [
-          h('div', { class: ['ls-prev', BLOCK.test(props.name) ? '' : 'ls-prev--inline'], title: first ? `Open ${first.title} in the product` : undefined, onClick: first ? () => open(target(first)) : undefined }, [h(Preview, { comp: props.name, v: c.rep })]),
-          h('div', { class: 'ls-when' }, c.rep.w
-            ? [h('b', null, 'Shows when: '), whenText(c.rep.w), ' ', h('code', null, `v-if="${c.rep.w}"`)]
-            : [h('b', null, 'Shows: '), 'always, when the screen opens.']),
-          h('div', { class: 'ls-tag' }, [
-            h('b', null, tagText(props.name, c.rep)),
-            h('span', { class: 'ls-uses' }, `  · ${c.uses} use${c.uses === 1 ? '' : 's'} in the code${c.ways > 1 ? ` · written ${c.ways} slightly different ways (layout classes only)` : ''}`),
-          ]),
-          h('div', { class: 'ls-on' }, [
-            h('b', null, `On ${c.screens.length} screen${c.screens.length === 1 ? '' : 's'}: `),
-            ...list_.flatMap((r, i) => [i ? h('span', { class: 'ls-sep' }, ' · ') : null, target(r) ? link(target(r), r.title) : h('span', null, r.title)]),
-            c.screens.length > SCREENS_SHOWN
-              ? h('button', { type: 'button', class: 'ls-link-btn', onClick: () => (expanded.value = { ...expanded.value, [k]: !open_ }) }, open_ ? '  · show less' : `  · + ${c.screens.length - SCREENS_SHOWN} more`)
-              : null,
-          ]),
+          h('div', { class: ['ls-prev', BLOCK.test(props.name) ? '' : 'ls-prev--inline'], title: first ? `Open ${first.title} in the product` : undefined, onClick: first ? () => open(target(first)) : undefined }, [h(Preview, { comp: props.name, v: c.rep, ctx: { res: (first || c.screens[0])?.res, where: c.screens.map((r) => r.title).join(' ') + ' ' + (c.rep.w || '') } })]),
+          ...[...new Set(shownGuides.map((x) => x.gd.setup).filter(Boolean))].map((st) => h('div', { class: 'ls-guide ls-setup' }, [h('b', null, 'Set up once: '), fill(st)])),
+          shownGuides.length
+            ? shownGuides.map(({ r, gd }) =>
+                h('div', { class: 'ls-guide' }, [
+                  h('div', { class: 'ls-guide-head' }, [h('b', null, r.title), '  ', h('a', { href: full(target(r) || r.path), target: '_blank', rel: 'noopener' }, full(r.path))]),
+                  h('ol', null, [
+                    ...gd.steps.map((st) => h('li', null, fill(st))),
+                  ]),
+                  !c.rep.t ? h('div', { class: 'ls-msg' }, [h('b', null, 'Message: '), gd.message]) : null,
+                ])
+              ).concat(c.guides.some((x) => x.gd.status === 'never')
+                ? [h('div', { class: 'ls-uses' }, ['Also written on ', c.guides.filter((x) => x.gd.status === 'never').map((x) => x.r.title).join(', '), ', but the code never shows it there.'])]
+                : [])
+            : [
+                h('div', { class: 'ls-when' }, c.rep.w ? [h('b', null, 'Shows when: '), whenText(c.rep.w)] : [h('b', null, 'Shows: '), 'as soon as the screen opens.']),
+                h('div', { class: 'ls-on' }, [
+                  h('b', null, `${c.screens.length} screen${c.screens.length === 1 ? '' : 's'}: `),
+                  // One unbreakable item per screen: a name never splits across lines, so the wrap point cannot flip.
+                  ...list_.map((r, i) => h('span', { class: 'ls-item' }, [i ? h('span', { class: 'ls-sep', 'aria-hidden': 'true' }, '·') : null, target(r) ? link(target(r), c.screens.length <= SCREENS_SHOWN ? `${r.title} (${full(target(r))})` : r.title) : h('span', null, r.title)])),
+                  c.screens.length > SCREENS_SHOWN
+                    ? h('span', { class: 'ls-item' }, [h('span', { class: 'ls-sep', 'aria-hidden': 'true' }, '·'), h('button', { type: 'button', class: 'ls-link-btn', onClick: () => (expanded.value = { ...expanded.value, [k]: !open_ }) }, open_ ? 'show less' : `+ ${c.screens.length - SCREENS_SHOWN} more`)])
+                    : null,
+                ]),
+              ],
         ])
       }
+      const live = visible.filter((c) => !c.never)
+      const dead = cards.filter((c) => c.never)
 
       return h('details', { class: 'ls', open: true }, [
         h('summary', null, [
-          h('span', { class: 'ls-title' }, `Where it is used in the product: ${cards.length} distinct way${cards.length === 1 ? '' : 's'}, on ${list.length} screen${list.length === 1 ? '' : 's'}`),
-          h('span', { class: 'ls-meta' }, 'Each card is one way the component is written, shown once with its real text, when it appears and the screens that show it. Click the preview or a screen to open it in the product. Underlined italic words are filled in by the screen.'),
+          h('span', { class: 'ls-title' }, `Where it is used in the product: ${cards.length - dead.length} ${/Alert|Notification|Toast/.test(props.name) ? 'message' : 'way'}${cards.length - dead.length === 1 ? '' : 's'}, on ${list.length} screen${list.length === 1 ? '' : 's'}`),
+          h('span', { class: 'ls-meta' }, 'Each card: the message as users see it, where it appears and how to make it appear. Where the screen fills in a value (a name, a count, a server message), a real example is shown.'),
         ]),
         h('div', { class: 'ls-body' }, [
           h('div', { class: 'ls-bar' }, [
@@ -215,7 +262,14 @@ export const LiveScreens = defineComponent({
                 ]
               : h('button', { type: 'button', onClick: () => { draft.value = base; editing.value = true } }, 'Change'),
           ]),
-          ...visible.map((c, i) => card(c, i)),
+          ...live.map((c, i) => card(c, i)),
+          dead.length
+            ? h('div', { class: 'ls-dead' }, [
+                h('b', null, `Never shown in the product (${dead.length}): `),
+                'the code has the alert but nothing makes it appear, so there is nothing to design. ',
+                ...dead.flatMap((c, i) => c.guides.map((x, j) => [i || j ? ' · ' : '', `${x.r.title} (${x.r.path})`])).flat(),
+              ])
+            : null,
           cards.length > shown.value
             ? h('button', { type: 'button', class: 'ls-more', style: 'margin-top:10px', onClick: () => (shown.value += 20) }, `Show more (${cards.length - shown.value} left)`)
             : null,

@@ -102,20 +102,6 @@ const uploadTrigger = (item) =>
     ? hVs('div', null, '+ Upload')
     : hVs(rcVs('MButton'), { variant: 'default' }, () => 'Upload')
 /** MUpload list types and options, with product usage. */
-export const AllVariants = allVariants({
-  component: MUpload,
-  name: 'MUpload',
-  base: { customRequest: fakeUpload },
-  slot: uploadTrigger,
-  wrap: width(300),
-  sections: [
-    section('MUpload', 'listType', ['text', 'picture', 'picture-card'], { default: 'text', props: { defaultFileList: EXISTING.slice(0, 2) } }),
-    section('MUpload', 'showUploadList', [true, false], { default: true, props: { defaultFileList: EXISTING.slice(0, 2) } }),
-    section('MUpload', 'multiple', [false, true], { default: false }),
-    section('MUpload', 'disabled', [false, true], { default: false }),
-  ],
-})
-
 export const WithFileList = { args: { defaultFileList: EXISTING } }
 
 /** Drop zone: the whole dashed area is the trigger; files can be dropped on it. */
@@ -196,3 +182,17 @@ export const RemoveFile = {
     await waitFor(() => expect(canvas.queryByText('vpn-error-screenshot.png')).toBeNull())
   },
 }
+
+export const AllVariants = allVariants({
+  component: MUpload,
+  name: 'MUpload',
+  base: { customRequest: fakeUpload },
+  slot: uploadTrigger,
+  wrap: width(300),
+  sections: [
+    section('MUpload', 'listType', ['text', 'picture', 'picture-card'], { default: 'text', props: { defaultFileList: EXISTING.slice(0, 2) } }),
+    section('MUpload', 'showUploadList', [true, false], { default: true, props: { defaultFileList: EXISTING.slice(0, 2) } }),
+    section('MUpload', 'multiple', [false, true], { default: false }),
+    section('MUpload', 'disabled', [false, true], { default: false }),
+  ],
+})

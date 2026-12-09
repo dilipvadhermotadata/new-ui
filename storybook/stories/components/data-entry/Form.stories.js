@@ -92,38 +92,6 @@ const formSlot = () =>
   hVs(MFormItem, { label: 'Subject' }, { default: () => hVs(rcVs('MInput'), { placeholder: 'Short summary' }) })
 const fi = usageOf('MFormItem')
 /** MForm layouts and options, plus MFormItem states, with product usage. */
-export const AllVariants = allVariants({
-  component: MForm,
-  name: 'MForm',
-  slot: formSlot,
-  wrap: width(380),
-  sections: [
-    section('MForm', 'layout', ['vertical', 'horizontal', 'inline'], { default: 'vertical' }),
-    section('MForm', 'hideRequiredMark', [false, true], { default: false }),
-    section('MForm', 'allowReset', [false, true], { default: false }),
-    section('MForm', 'loading', [false, true], { default: false }),
-    {
-      ...section('MFormItem', 'validateStatus', ['(none)', 'success', 'warning', 'error', 'validating'], {
-        title: 'MFormItem validateStatus',
-        default: '(none)',
-        itemProps: (v) => (v === '(none)' ? {} : { validateStatus: v, error: v === 'error' ? 'Subject is required' : undefined, hasFeedback: true }),
-      }),
-      component: MFormItem,
-      props: { label: 'Subject' },
-      slot: () => hVs(rcVs('MInput'), { placeholder: 'Short summary' }),
-      wrap: width(260),
-      hint: `MFormItem: ${fi.uses} uses`,
-    },
-    {
-      ...section('MFormItem', 'required', [true, false], { default: true }),
-      component: MFormItem,
-      props: { label: 'Subject' },
-      slot: () => hVs(rcVs('MInput'), { placeholder: 'Short summary' }),
-      wrap: width(260),
-    },
-  ],
-})
-
 export const Layouts = {
   render: () => ({
     components: { MForm, MFormItem },
@@ -325,3 +293,35 @@ export const NewIncidentSubmit = {
     await waitFor(() => expect(canvas.getByText('Incident created')).toBeVisible())
   },
 }
+
+export const AllVariants = allVariants({
+  component: MForm,
+  name: 'MForm',
+  slot: formSlot,
+  wrap: width(380),
+  sections: [
+    section('MForm', 'layout', ['vertical', 'horizontal', 'inline'], { default: 'vertical' }),
+    section('MForm', 'hideRequiredMark', [false, true], { default: false }),
+    section('MForm', 'allowReset', [false, true], { default: false }),
+    section('MForm', 'loading', [false, true], { default: false }),
+    {
+      ...section('MFormItem', 'validateStatus', ['(none)', 'success', 'warning', 'error', 'validating'], {
+        title: 'MFormItem validateStatus',
+        default: '(none)',
+        itemProps: (v) => (v === '(none)' ? {} : { validateStatus: v, error: v === 'error' ? 'Subject is required' : undefined, hasFeedback: true }),
+      }),
+      component: MFormItem,
+      props: { label: 'Subject' },
+      slot: () => hVs(rcVs('MInput'), { placeholder: 'Short summary' }),
+      wrap: width(260),
+      hint: `MFormItem: ${fi.uses} uses`,
+    },
+    {
+      ...section('MFormItem', 'required', [true, false], { default: true }),
+      component: MFormItem,
+      props: { label: 'Subject' },
+      slot: () => hVs(rcVs('MInput'), { placeholder: 'Short summary' }),
+      wrap: width(260),
+    },
+  ],
+})

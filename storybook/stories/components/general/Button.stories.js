@@ -57,59 +57,6 @@ const VARIANTS = [
 const pencil = () => h(resolveComponent('MIcon'), { name: 'pencil' })
 
 /** Every variant, size and shape, with how often the product uses each one. */
-export const AllVariants = allVariants({
-  component: MButton,
-  name: 'MButton',
-  slot: 'Button',
-  intro:
-    'Grey chip = uses in the product code. Red = offered but never used. Amber = written in the product but not a value the button supports.',
-  sections: [
-    { prop: 'variant', default: 'primary', values: VARIANTS },
-    { title: 'variant + outline', hint: 'link, text and ghost cannot be outlined', prop: 'variant', default: 'primary', with: { outline: true }, values: VARIANTS.filter((v) => !['link', 'text', 'ghost'].includes(v)) },
-    { prop: 'size', default: 'default', values: ['small', 'default', 'large'] },
-    { prop: 'shape', default: 'default', values: ['default', 'round', 'circle'], slot: (i) => (i.label === 'circle' ? h(resolveComponent('MIcon'), { name: 'plus' }) : 'Button') },
-    {
-      title: 'Icon-only, circle',
-      hint: 'the most common pattern in the product',
-      prop: 'variant',
-      default: 'primary',
-      with: { shape: 'circle' },
-      values: ['primary', 'default', 'neutral-lighter', 'transparent', 'error', 'icon'],
-      slot: pencil,
-    },
-    {
-      title: 'shadow',
-      hint: 'on by default',
-      prop: 'shadow',
-      default: 'true',
-      values: [true, false],
-    },
-    {
-      title: 'type (native button type)',
-      hint: 'not the style: values like "primary" here do nothing',
-      prop: 'type',
-      default: 'button',
-      values: ['button', 'submit', 'reset'],
-    },
-    {
-      title: 'With icon',
-      items: [
-        { label: '#icon slot', props: {}, slot: () => [h(resolveComponent('MIcon'), { name: 'plus', class: 'mr-1' }), 'Create'] },
-        { label: 'icon in text', props: { variant: 'default' }, slot: () => [h(resolveComponent('MIcon'), { name: 'download', class: 'mr-2' }), 'Export'] },
-      ],
-    },
-    {
-      title: 'States',
-      items: [
-        { label: 'disabled', props: { disabled: true } },
-        { label: 'loading', props: { loading: true } },
-        { label: 'danger', props: { danger: true } },
-        { label: 'block', props: { block: true }, wrap: (el) => h('div', { style: 'width:220px' }, [el]) },
-      ],
-    },
-  ],
-})
-
 export const Variants = {
   render: () => ({
     components: { MButton },
@@ -178,3 +125,56 @@ export const ClickBehaviour = {
 
 /** Last on the page: which variant for which use case (CODE SUGGESTED; DEV SUGGESTED has its own page). */
 export const Rules = rulesStory('Button')
+
+export const AllVariants = allVariants({
+  component: MButton,
+  name: 'MButton',
+  slot: 'Button',
+  intro:
+    'Grey chip = uses in the product code. Red = offered but never used. Amber = written in the product but not a value the button supports.',
+  sections: [
+    { prop: 'variant', default: 'primary', values: VARIANTS },
+    { title: 'variant + outline', hint: 'link, text and ghost cannot be outlined', prop: 'variant', default: 'primary', with: { outline: true }, values: VARIANTS.filter((v) => !['link', 'text', 'ghost'].includes(v)) },
+    { prop: 'size', default: 'default', values: ['small', 'default', 'large'] },
+    { prop: 'shape', default: 'default', values: ['default', 'round', 'circle'], slot: (i) => (i.label === 'circle' ? h(resolveComponent('MIcon'), { name: 'plus' }) : 'Button') },
+    {
+      title: 'Icon-only, circle',
+      hint: 'the most common pattern in the product',
+      prop: 'variant',
+      default: 'primary',
+      with: { shape: 'circle' },
+      values: ['primary', 'default', 'neutral-lighter', 'transparent', 'error', 'icon'],
+      slot: pencil,
+    },
+    {
+      title: 'shadow',
+      hint: 'on by default',
+      prop: 'shadow',
+      default: 'true',
+      values: [true, false],
+    },
+    {
+      title: 'type (native button type)',
+      hint: 'not the style: values like "primary" here do nothing',
+      prop: 'type',
+      default: 'button',
+      values: ['button', 'submit', 'reset'],
+    },
+    {
+      title: 'With icon',
+      items: [
+        { label: '#icon slot', props: {}, slot: () => [h(resolveComponent('MIcon'), { name: 'plus', class: 'mr-1' }), 'Create'] },
+        { label: 'icon in text', props: { variant: 'default' }, slot: () => [h(resolveComponent('MIcon'), { name: 'download', class: 'mr-2' }), 'Export'] },
+      ],
+    },
+    {
+      title: 'States',
+      items: [
+        { label: 'disabled', props: { disabled: true } },
+        { label: 'loading', props: { loading: true } },
+        { label: 'danger', props: { danger: true } },
+        { label: 'block', props: { block: true }, wrap: (el) => h('div', { style: 'width:220px' }, [el]) },
+      ],
+    },
+  ],
+})

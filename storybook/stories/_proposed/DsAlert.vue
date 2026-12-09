@@ -7,11 +7,12 @@
   dismissible  shows a close button (emits dismiss)
   slots        default (message), #action (one link or tertiary button)
 
-  The icon always shows: colour alone never carries the meaning.
+  icon         the tone icon (default on). Turn it off only where the colour and the words already say it,
+               e.g. a bulk-error banner directly above its list. Without it the text starts at a 16 px inset.
 -->
 <template>
-  <div class="ds-alert" :class="[`ds-alert--${tone}`, `ds-alert--${variant}`]" :role="tone === 'danger' || tone === 'warning' ? 'alert' : 'status'">
-    <MIcon class="ds-alert__icon" :name="ICONS[tone]" aria-hidden="true" />
+  <div class="ds-alert" :class="[`ds-alert--${tone}`, `ds-alert--${variant}`, { 'ds-alert--no-icon': !icon }]" :role="tone === 'danger' || tone === 'warning' ? 'alert' : 'status'">
+    <MIcon v-if="icon" class="ds-alert__icon" :name="ICONS[tone]" aria-hidden="true" />
     <div class="ds-alert__body">
       <div v-if="title || $slots.title" class="ds-alert__title"><slot name="title">{{ title }}</slot></div>
       <div class="ds-alert__message"><slot /></div>
@@ -30,6 +31,7 @@ defineProps({
   variant: { type: String, default: 'inline', validator: (v) => ['inline', 'banner'].includes(v) },
   title: { type: String, default: '' },
   dismissible: { type: Boolean, default: false },
+  icon: { type: Boolean, default: true },
 })
 defineEmits(['dismiss'])
 // Lucide icons, the same shapes as the product's MAlert (tick, info, exclamation); error is a
@@ -74,8 +76,8 @@ const ICONS = { info: 'info', success: 'circle-check', warning: 'circle-alert', 
    just the words in the text colour, semi-bold, with a small arrow, at the end of the row before the close
    control. The alert's colour already says what kind of message it is; a box around the action would be a
    second container inside the first. Underline on hover only. */
-.ds-alert { flex-wrap: wrap; }
-.ds-alert__body { flex: 1 1 240px; }
+/* One row: the message shrinks and wraps inside itself; the action and the close × keep their place on the right. */
+.ds-alert__body { flex: 1 1 0; }
 .ds-alert__action { flex: none; display: flex; align-items: center; margin-left: auto; padding-left: 16px; height: 19px; }
 .ds-alert__action > :is(a, button) {
   display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none;
@@ -105,9 +107,15 @@ const ICONS = { info: 'info', success: 'circle-check', warning: 'circle-alert', 
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: var(--neutral-regular);
+  color: var(--ds-alert-fg);
   cursor: pointer;
 }
-.ds-alert__close:hover { background: var(--neutral-lightest); color: var(--page-text-color); }
-.ds-alert__close:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+/* The close control belongs to the alert: tone colour at rest, a slightly stronger tint of the same tone on hover
+   (never a neutral grey box on a coloured background), tone-coloured focus ring. */
+.ds-alert__close:hover { background: color-mix(in srgb, var(--ds-alert-fg) 16%, transparent); }
+.ds-alert__close:active { background: color-mix(in srgb, var(--ds-alert-fg) 24%, transparent); }
+.ds-alert__close:focus-visible { outline: 2px solid var(--ds-alert-fg); outline-offset: 1px; }
+/* No icon: 16 px inset left and right. On the 4 px grid, the same inset as the list cells under a
+   bulk-error banner (so the text lines up with the first column) and the spot where the icon would start. */
+.ds-alert--no-icon { --ds-alert-inset: 16px; padding-left: var(--ds-alert-inset); padding-right: var(--ds-alert-inset); }
 </style>

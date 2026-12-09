@@ -78,36 +78,6 @@ const RADIO_OPTIONS = [
 ]
 const radioUse = usageOf('MRadio')
 /** MRadioGroup (and MRadio) variants, with product usage. */
-export const AllVariants = allVariants({
-  component: MRadioGroup,
-  name: 'MRadioGroup',
-  base: { options: RADIO_OPTIONS, modelValue: 'auto' },
-  sections: compact([
-    section('MRadioGroup', 'asButton', [false, true], { default: false }),
-    section('MRadioGroup', 'variant', ['(none)', 'white'], {
-      default: '(none)',
-      props: { asButton: true },
-      itemProps: (v) => (v === '(none)' ? {} : { variant: v }),
-      hint: 'white = segmented control',
-    }),
-    section('MRadioGroup', 'buttonStyle', ['solid', 'outline'], { default: 'solid', props: { asButton: true } }),
-    section('MRadioGroup', 'size', ['small', 'default', 'large'], { default: 'default', props: { asButton: true } }),
-    section('MRadioGroup', 'block', [false, true], { default: false, props: { asButton: true, variant: 'white' }, wrap: width(360) }),
-    section('MRadioGroup', 'disabled', [false, true], { default: false }),
-    {
-      title: 'MRadio (single radio)',
-      hint: `${radioUse.uses} uses`,
-      component: MRadio,
-      slot: 'Automatic',
-      items: [
-        { label: 'default', props: { checked: true }, count: radioUse.uses },
-        { label: 'variant info', props: { checked: true, variant: 'info' }, count: 0 },
-      ],
-    },
-    notProps('MRadioGroup', ['searchable', 'asInput', 'rules', 'vid']),
-  ]),
-})
-
 export const ButtonStyle = {
   render: () => ({
     components: { MRadioGroup },
@@ -208,3 +178,33 @@ export const ButtonBarBehaviour = {
     await expect(canvas.getByText('Majority').closest('.ant-radio-button-wrapper')).toHaveClass('ant-radio-button-wrapper-checked')
   },
 }
+
+export const AllVariants = allVariants({
+  component: MRadioGroup,
+  name: 'MRadioGroup',
+  base: { options: RADIO_OPTIONS, modelValue: 'auto' },
+  sections: compact([
+    section('MRadioGroup', 'asButton', [false, true], { default: false }),
+    section('MRadioGroup', 'variant', ['(none)', 'white'], {
+      default: '(none)',
+      props: { asButton: true },
+      itemProps: (v) => (v === '(none)' ? {} : { variant: v }),
+      hint: 'white = segmented control',
+    }),
+    section('MRadioGroup', 'buttonStyle', ['solid', 'outline'], { default: 'solid', props: { asButton: true } }),
+    section('MRadioGroup', 'size', ['small', 'default', 'large'], { default: 'default', props: { asButton: true } }),
+    section('MRadioGroup', 'block', [false, true], { default: false, props: { asButton: true, variant: 'white' }, wrap: width(360) }),
+    section('MRadioGroup', 'disabled', [false, true], { default: false }),
+    {
+      title: 'MRadio (single radio)',
+      hint: `${radioUse.uses} uses`,
+      component: MRadio,
+      slot: 'Automatic',
+      items: [
+        { label: 'default', props: { checked: true }, count: radioUse.uses },
+        { label: 'variant info', props: { checked: true, variant: 'info' }, count: 0 },
+      ],
+    },
+    notProps('MRadioGroup', ['searchable', 'asInput', 'rules', 'vid']),
+  ]),
+})

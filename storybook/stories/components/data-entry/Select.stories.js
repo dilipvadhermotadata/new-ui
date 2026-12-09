@@ -107,25 +107,6 @@ const SEL_OPTIONS = [
   { value: 4, label: 'Urgent' },
 ]
 /** MSelect modes, sizes and states, with product usage. */
-export const AllVariants = allVariants({
-  component: MSelect,
-  name: 'MSelect',
-  base: { options: SEL_OPTIONS, placeholder: 'Select priority' },
-  wrap: width(200),
-  sections: compact([
-    section('MSelect', 'mode', ['default', 'multiple', 'tags'], {
-      default: 'default',
-      itemProps: (v) => (v === 'default' ? { mode: v, value: 3 } : { mode: v, value: [2, 3] }),
-    }),
-    section('MSelect', 'size', ['small', 'default', 'large'], { default: 'default', props: { value: 3 } }),
-    section('MSelect', 'allowClear', [true, false], { default: true, props: { value: 3 } }),
-    section('MSelect', 'showSearch', [false, true], { default: false }),
-    section('MSelect', 'loading', [false, true], { default: false }),
-    section('MSelect', 'disabled', [false, true], { default: false, props: { value: 3 } }),
-    notProps('MSelect', ['asInput', 'inputClasses']),
-  ]),
-})
-
 export const Preselected = { args: { value: 3 } }
 
 export const Sizes = {
@@ -313,3 +294,22 @@ export const SearchAndMultiSelect = {
     await waitFor(() => expect(canvas.getByTestId('value')).toHaveTextContent('[101,104]'))
   },
 }
+
+export const AllVariants = allVariants({
+  component: MSelect,
+  name: 'MSelect',
+  base: { options: SEL_OPTIONS, placeholder: 'Select priority' },
+  wrap: width(200),
+  sections: compact([
+    section('MSelect', 'mode', ['default', 'multiple', 'tags'], {
+      default: 'default',
+      itemProps: (v) => (v === 'default' ? { mode: v, value: 3 } : { mode: v, value: [2, 3] }),
+    }),
+    section('MSelect', 'size', ['small', 'default', 'large'], { default: 'default', props: { value: 3 } }),
+    section('MSelect', 'allowClear', [true, false], { default: true, props: { value: 3 } }),
+    section('MSelect', 'showSearch', [false, true], { default: false }),
+    section('MSelect', 'loading', [false, true], { default: false }),
+    section('MSelect', 'disabled', [false, true], { default: false, props: { value: 3 } }),
+    notProps('MSelect', ['asInput', 'inputClasses']),
+  ]),
+})

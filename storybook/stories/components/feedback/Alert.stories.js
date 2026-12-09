@@ -56,45 +56,71 @@ export default meta
 
 export const Playground = {}
 
+/* The real place: Organization › SSL certificate › Apply Status dialog (ssl-certificate-apply-status-modal.vue).
+   520 px wide, two service rows, then one banner for the result. Texts are the product's own strings. */
+const sslDialog = (title, rows, alert) => `
+  <div class="ant-modal sb-dialog" style="position:static;top:0;width:520px;max-width:100%;margin:0;padding:0">
+    <div class="ant-modal-content">
+      <div class="ant-modal-header"><div class="ant-modal-title">${title}</div></div>
+      <div class="ant-modal-body">
+        <div class="flex flex-col gap-2 mb-3">
+          ${rows.map(([name, label, color]) => `<div class="flex items-center justify-between border border-neutral-lighter rounded px-3 py-2"><span>${name}</span><span style="color:var(${color});font-size:12px">${label}</span></div>`).join('')}
+        </div>
+        ${alert}
+      </div>
+      <div class="ant-modal-footer"><div class="flex justify-end gap-2 w-full"><MButton variant="primary">Close</MButton></div></div>
+    </div>
+  </div>`
+
+/** The four types where the product really shows them: the SSL certificate "Apply Status" dialog (520 px). */
 export const Types = {
   render: () => ({
     components: { MAlert },
     template: `
-      <div class="sb-col" style="max-width:640px">
-        <MAlert type="success" :closable="false">
-          <template #message>Request resolved</template>
-          <template #description>INC-1038 was resolved by Aarav Shah. The requester has been notified.</template>
-        </MAlert>
-        <MAlert type="info" :closable="false">
-          <template #message>Scheduled maintenance</template>
-          <template #description>Exchange Online will be unavailable on Saturday from 22:00 to 23:30 IST.</template>
-        </MAlert>
-        <MAlert type="warning" :closable="false">
-          <template #message>SLA at risk</template>
-          <template #description>3 high-priority incidents breach their response SLA within the hour.</template>
-        </MAlert>
-        <MAlert type="error" :closable="false">
-          <template #message>Import failed</template>
-          <template #description>Row 14: "Department" value "Facilites" does not exist.</template>
-        </MAlert>
+      <div class="sb-dialogs">
+        ${sslDialog('SSL certificate applied successfully.', [['Web Server', 'Success', '--secondary-green'], ['RDP', 'Success', '--secondary-green']],
+          '<MAlert type="success" banner :closable="false">SSL certificate applied successfully.</MAlert>')}
+        ${sslDialog('SSL certificate applied to some services.', [['Web Server', 'Success', '--secondary-green'], ['RDP', 'Failed', '--secondary-red']],
+          '<MAlert type="warning" banner :closable="false">SSL certificate applied to some services.</MAlert>')}
+        ${sslDialog('SSL certificate apply failed.', [['Web Server', 'Failed', '--secondary-red'], ['RDP', 'Failed', '--secondary-red']],
+          '<MAlert type="error" banner :closable="false">SSL certificate apply failed.</MAlert>')}
+        ${sslDialog('Apply Status', [['Web Server', 'Pending', '--neutral-regular'], ['RDP', 'Pending', '--neutral-regular']],
+          '<MAlert type="info" banner :closable="false">This apply status is no longer available.</MAlert>')}
       </div>`,
   }),
 }
 
+/** Full-width banners as the product shows them: above a list, on the dashboard, in a change. */
 export const Banner = {
   render: () => ({
     components: { MAlert },
     template: `
-      <div class="sb-col" style="max-width:640px">
-        <MAlert type="info" banner :closable="false">This request is read-only because it is closed.</MAlert>
-        <MAlert type="warning" banner :closable="false">Your session expires in 5 minutes. Save your changes.</MAlert>
-        <MAlert type="error" banner :closable="false">2 of 12 requests could not be updated. Review the errors below.</MAlert>
-        <MAlert type="success" banner>Mail server connection verified.</MAlert>
+      <div class="sb-col">
+        <MAlert type="error" banner :closable="false">Requests bulk operation failed because of error. <a href="javascript:;">View error details</a></MAlert>
+        <MAlert type="warning" banner :closable="false">Change schedule conflict detected. <a href="javascript:;">Click here to view.</a></MAlert>
+        <MAlert type="info" banner>Configure Security Questions?</MAlert>
+        <MAlert type="success" banner :closable="false">SSL certificate applied successfully.</MAlert>
       </div>`,
   }),
 }
 
-export const WithoutIcon = { args: { showIcon: false, type: 'info', message: 'Heads up', description: 'Approvals are routed to the department head when the cost exceeds ₹50,000.' } }
+/**
+ * Without the icon (showIcon off), as the product does on the bulk-operation errors above lists (35 places).
+ * CODE: today the text touches the left edge (the product banner has no left padding without its icon).
+ * CODE SUGGESTED: a 16 px inset left and right, in line with the list cells below; keep this for banners directly above a list.
+ */
+export const WithoutIcon = {
+  render: () => ({
+    components: { MAlert },
+    template: `
+      <div class="sb-col">
+        <MAlert type="error" banner :show-icon="false" :closable="false">Requests bulk operation failed because of error. <a href="javascript:;">View error details</a></MAlert>
+        <MAlert type="warning" banner :show-icon="false" :closable="false">SSL certificate applied to some services.</MAlert>
+        <MAlert type="info" banner :show-icon="false" :closable="false">This apply status is no longer available.</MAlert>
+        <MAlert type="success" banner :show-icon="false" :closable="false">SSL certificate applied successfully.</MAlert>
+      </div>`,
+  }),
+}
 
 export const CustomIcon = {
   render: () => ({
@@ -128,6 +154,9 @@ export const Closable = {
   },
 }
 
+/** Last on the page: which variant for which use case (CODE SUGGESTED; DEV SUGGESTED has its own page). */
+export const Rules = rulesStory('Alert')
+
 /** Every type and option, with product usage. */
 export const AllVariants = allVariants({
   component: MAlert,
@@ -143,6 +172,3 @@ export const AllVariants = allVariants({
     { prop: 'closable', default: 'true', values: [true, false] },
   ],
 })
-
-/** Last on the page: which variant for which use case (CODE SUGGESTED; DEV SUGGESTED has its own page). */
-export const Rules = rulesStory('Alert')

@@ -30,7 +30,7 @@ export default {
   summary:
     'A message about the page or a section of it that stays until the problem is gone. Four tones, two placements: inline in the content, or a banner across the top of a page or panel. The icon is always shown, so the meaning never depends on colour alone.',
   before: `${usesOf('MAlert')} uses · ${used('MAlert', 'banner', ['true'])} are banner · icon hidden in ${used('MAlert', 'showIcon', ['false'])} · ${used('MAlert', 'type', ['error'])} are errors`,
-  after: '4 tones × 2 variants · icon always on · optional title, action, dismiss',
+  after: '4 tones × 2 variants · icon on by default (off only above a list) · optional title, action, dismiss',
   useCases: [
     {
       title: 'Something failed',
@@ -47,7 +47,7 @@ export default {
       today: ma({ type: 'error', showIcon: false }, MSG.danger),
       todayNote: 'Almost half of the alerts hide the icon, so only the colour says it is an error.',
       suggested: da({ tone: 'danger' }, MSG.danger),
-      change: 'The icon is always shown, so the meaning never depends on colour alone.',
+      change: 'The icon is on by default, so the meaning never depends on colour alone; it is turned off only for bulk-error banners above a list.',
       count: used('MAlert', 'showIcon', ['false']),
     },
     {
@@ -154,7 +154,7 @@ export default {
     { from: 'type="error"', to: 'tone="danger"', count: used('MAlert', 'type', ['error']) },
     { from: 'type="warning" · "info" · "success"', to: 'tone="warning" · "info" · "success"', count: used('MAlert', 'type', ['warning', 'info', 'success']) },
     { from: 'banner', to: 'variant="banner" (or inline when it sits inside content)', count: used('MAlert', 'banner', ['true']) },
-    { from: ':show-icon="false"', to: 'removed (icon always shown)', count: used('MAlert', 'showIcon', ['false']) },
+    { from: ':show-icon="false"', to: ':icon="false" only above a list; otherwise removed', count: used('MAlert', 'showIcon', ['false']) },
     { from: 'closable', to: 'dismissible (info only)', count: used('MAlert', 'closable', ['true']) },
   ],
 }

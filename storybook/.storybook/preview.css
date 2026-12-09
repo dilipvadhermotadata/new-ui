@@ -291,3 +291,144 @@ html[data-design='dev-suggested'] :is(.uc-suggested, .ls-suggested) .ant-alert-e
 .ls-size { margin-top: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--neutral-regular); }
 /* DEV SUGGESTED: a link inside an alert uses the text colour, bold and underlined (as the CODE SUGGESTED alert). */
 html[data-design='dev-suggested'] :is(.uc-suggested, .ls-suggested) .ant-alert a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ======================================================================================================
+   Minimal layer (applies to every page). One rule: at most one surface per example. Structure comes from
+   whitespace, type and hairlines, not from boxes inside boxes.
+   ====================================================================================================== */
+/* Storybook canvas: the one surface. A 1px hairline frame, 8px corners, no shadow, generous padding;
+   "Copy code" and "Show code" sit in its bottom-right corner, joined to the frame. */
+.sbdocs .sbdocs-preview { box-shadow: none !important; border: 1px solid var(--border-color) !important; border-radius: 8px !important; background: var(--page-background-color) !important; margin: 16px 0 0 !important; }
+.sbdocs .sbdocs-preview .docs-story { background: transparent !important; }
+.sbdocs .sbdocs-preview .docs-story { padding: 28px 32px 48px !important; border-radius: 8px; }
+.sbdocs .innerZoomElementWrapper > div { border: 0 !important; }
+.sbdocs .sbdocs-preview button { box-shadow: none !important; }
+.sbdocs .sbdocs-preview-actions { position: relative; z-index: 1; display: flex; justify-content: flex-end; margin: -41px 1px 48px 0 !important; pointer-events: none; }
+.sbdocs .sbdocs-preview-actions > div { display: flex; gap: 0 !important; pointer-events: auto; margin-left: auto !important; width: auto !important; flex: none !important; justify-content: flex-end !important; }
+.sbdocs .sbdocs-preview-actions button {
+  height: 33px; padding: 0 14px !important; margin: 0 !important; border: 0 !important; border-left: 1px solid var(--border-color) !important; border-top: 1px solid var(--border-color) !important;
+  background: var(--page-background-color) !important; color: var(--page-text-color) !important; font-size: 12px !important; font-weight: 500 !important; border-radius: 0 !important;
+}
+.sbdocs .sbdocs-preview-actions button:first-child { border-top-left-radius: 8px !important; }
+.sbdocs .sbdocs-preview-actions button:last-child { border-bottom-right-radius: 7px !important; }
+.sbdocs .sbdocs-preview-actions button svg { display: none; }
+.sbdocs .sbdocs-preview-actions button:hover { background: var(--neutral-lightest) !important; }
+
+/* Our page wrappers: no card around the whole page */
+.sbdocs .vs-page { padding: 0 !important; min-height: 0 !important; background: transparent !important; }
+.vs-sheet { border: 0 !important; padding: 0 !important; border-radius: 0 !important; background: transparent !important; max-width: none !important; }
+.vs-section { margin-top: 48px !important; }
+
+/* Status line (CODE / CODE SUGGESTED): a line of text, not a banner */
+.ch-box { border: 0 !important; background: transparent !important; padding: 0 !important; margin-top: 12px !important; }
+
+/* "Where it is used": a section with a heading, not a panel */
+.ls { border: 0 !important; background: transparent !important; border-radius: 0 !important; margin-top: 40px !important; }
+.ls > summary { padding: 0 0 6px !important; }
+.ls-body { padding: 0 !important; }
+.ls-card { padding: 20px 0 22px !important; }
+.ls-setup { background: transparent !important; padding: 0 !important; }
+
+/* Tables: row lines only */
+.uc-table, .rl-table { border: 0 !important; border-radius: 0 !important; }
+
+/* Notes, comparisons, do / don't: text with a thin coloured rule on top, no outline */
+.vs-notes, .sg-compare-cell, .sg-do, .sg-dont, .rl-pointer { border: 0 !important; border-radius: 0 !important; padding: 12px 0 0 !important; background: transparent !important; }
+.vs-notes--before, .sg-compare-cell--before { border-top: 2px solid var(--secondary-orange) !important; }
+.vs-notes--after, .sg-compare-cell--after, .sg-do { border-top: 2px solid var(--secondary-green) !important; }
+.sg-dont { border-top: 2px solid var(--secondary-red) !important; }
+.rl-issues { background: transparent !important; border-left-width: 2px !important; border-radius: 0 !important; }
+
+/* Rules: their own section, separated by space and one hairline */
+.rl-standalone { border: 0 !important; border-top: 1px solid var(--border-color) !important; border-radius: 0 !important; padding: 40px 0 0 !important; margin-top: 64px !important; background: transparent !important; }
+
+/* "On this page" (Storybook's list and the DEV SUGGESTED one): one flat list on a single 1px guide line;
+   the active section gets a 2px accent on that same line. Quiet grey text, current item in the text colour. */
+.sbdocs .toc-wrapper { padding-top: 8px; }
+.sbdocs .toc-wrapper .toc-list { border-left: 1px solid var(--border-color) !important; padding-left: 0 !important; margin: 0 !important; }
+.sbdocs .toc-wrapper .toc-list .toc-list { border-left: 0 !important; }
+.sbdocs .toc-wrapper .toc-list-item { margin: 0 !important; padding: 0 !important; }
+.sbdocs .toc-wrapper .toc-link { display: block; margin-left: -1px; padding: 5px 0 5px 14px !important; border-left: 2px solid transparent; font-size: 13px !important; line-height: 18px; color: var(--neutral-regular) !important; text-decoration: none !important; }
+.sbdocs .toc-wrapper .toc-link::before { display: none !important; }
+.sbdocs .toc-wrapper .toc-link:hover { color: var(--page-text-color) !important; }
+.sbdocs .toc-wrapper .is-active-link { border-left-color: var(--page-text-color); color: var(--page-text-color) !important; font-weight: 500 !important; }
+.sbdocs .toc-wrapper > :first-child { font-size: 11px !important; font-weight: 600 !important; letter-spacing: .06em; color: var(--neutral-regular) !important; }
+
+.pt-title { font-size: 11px !important; letter-spacing: .06em; color: var(--neutral-regular) !important; }
+.pt-list { border-left: 1px solid var(--border-color) !important; }
+.pt-list--sub { border-left: 0 !important; }
+.pt-item { margin: 0 !important; padding: 0 !important; font-size: 13px !important; line-height: 18px !important; }
+.pt-link { display: block !important; margin-left: -1px; padding: 5px 0 5px 14px; border-left: 2px solid transparent; color: var(--neutral-regular) !important; }
+.pt-list--sub .pt-link { padding-left: 26px; }
+.pt-link:hover { color: var(--page-text-color) !important; }
+.pt-link.is-active { border-left-color: var(--page-text-color); color: var(--page-text-color) !important; font-weight: 500 !important; }
+.pt-link.is-active::before { display: none !important; }
+
+/* Use-case tables: no grey header band, no grey or dashed cells; examples sit on the page, rows split by hairlines */
+.uc-row--head { background: transparent !important; border-bottom: 1px solid var(--border-color); }
+.uc-today, .uc-suggested { background: transparent !important; border: 0 !important; padding: 4px 0 !important; }
+.rl-note { background: transparent !important; border: 0 !important; padding: 0 !important; color: var(--neutral-regular); }
+.rl-note b { color: var(--page-text-color); }
+
+/* "Which variant for which use case": three columns (the code lives in the Markdown hand-off, not on the page).
+   The preview gets the room: the alert keeps its real one-line shape instead of wrapping. */
+.rl-row, .rl-standalone .rl-row, .pt-main .rl-row { grid-template-columns: minmax(160px, 220px) minmax(0, 2fr) minmax(160px, 1fr) !important; gap: 24px !important; }
+.rl-row .uc-cell { justify-content: stretch; }
+.rl-row .uc-cell > * { width: 100%; }
+
+/* "All variants": an appendix after the rules, on a light grey band, no frame and no code buttons */
+.sb-anchor[id$='--all-variants'] { margin-top: 64px; padding: 32px 32px 40px; background: var(--neutral-lightest); border-radius: 8px; }
+.sb-anchor[id$='--all-variants'] .sbdocs-preview { border: 0 !important; background: transparent !important; margin-top: 8px !important; }
+.sb-anchor[id$='--all-variants'] .sbdocs-preview .docs-story { padding: 0 !important; }
+.sb-anchor[id$='--all-variants'] .sbdocs-preview-actions { display: none !important; }
+
+/* Rules: no story description, no canvas padding; the rules sit in one bordered rounded rectangle right under the heading */
+.sb-anchor[id$='--rules'] > p { display: none !important; }
+.sbdocs .sb-anchor[id$='--rules'] .sbdocs-preview { margin: 12px 0 0 !important; }
+.sbdocs .sb-anchor[id$='--rules'] .sbdocs-preview .docs-story,
+.sbdocs .sb-anchor[id$='--rules'] .sbdocs-preview .docs-story > div { padding: 0 !important; }
+.rl-standalone { margin: 0 !important; padding: 28px 32px 32px !important; border: 1px solid var(--border-color) !important; border-radius: 12px !important; }
+
+/* All variants band: the lightest tint, not the grey of a panel */
+.sb-anchor[id$='--all-variants'] { background: color-mix(in srgb, var(--neutral-lightest) 35%, var(--page-background-color)) !important; }
+.rl-standalone > .rl-section { margin-top: 0 !important; }
+/* Rules: a full-width hairline between each part (header | the N rules | variant table | colours | known issue) */
+.rl-head { margin-bottom: 0 !important; padding-bottom: 24px; }
+.rl-sub { margin-top: 0 !important; padding-top: 24px; border-top: 1px solid var(--border-color); }
+.rl-sub + .rl-sub { margin-top: 24px !important; }
+.rl-head + .rl-sub { margin-top: 0 !important; }
+.rl-standalone .rl-sub, .rl-standalone .rl-head { margin-left: -32px; margin-right: -32px; padding-left: 32px; padding-right: 32px; }
+
+/* Rules belong to the suggested tabs only: on CODE the Rules section and its "On this page" entry are hidden */
+html[data-design='before'] .sb-anchor[id$='--rules'] { display: none !important; }
+html[data-design='before'] .toc-wrapper .toc-list-item:has(> .toc-link[href='#rules']) { display: none !important; }
+
+/* "N screens:" lists: whole items that wrap only between screens (no mid-name breaks), fixed gaps,
+   and no scroll anchoring on the docs page, so tiny layout shifts never move the scroll position. */
+.ls-on { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0; row-gap: 2px; }
+.ls-on > b { margin-right: 6px; }
+.ls-item { display: inline-flex; align-items: baseline; white-space: nowrap; max-width: 100%; min-width: 0; }
+.ls-item > a, .ls-item > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.ls-item > .ls-sep { padding: 0 8px !important; }
+.ls-card { contain: layout; }
+html, body, .sbdocs-wrapper { overflow-anchor: none; }
+
+/* "Colours per tone": a collapsed developer footer at the bottom of the rules box */
+.rl-footer { margin: 24px -32px -32px !important; padding: 0 32px; border-top: 1px solid var(--border-color); border-radius: 0 0 12px 12px; background: color-mix(in srgb, var(--neutral-lightest) 35%, var(--page-background-color)); }
+.rl-footer-sum { display: flex; align-items: center; gap: 10px; padding: 14px 0; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--page-text-color); list-style: none; }
+.rl-footer-sum::-webkit-details-marker { display: none; }
+.rl-footer-sum::after { content: '+'; margin-left: auto; font-size: 16px; color: var(--neutral-regular); }
+.rl-footer[open] > .rl-footer-sum::after { content: '−'; }
+.rl-footer-tag { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--neutral-regular); }
+.rl-footer[open] { padding-bottom: 24px; }
+.rl-footer .rl-note { margin-top: 12px; font-size: 12px; }
+/* All variants band: same hairline border and rounded corners as the rules box, background kept */
+.sb-anchor[id$='--all-variants'] { border: 1px solid var(--border-color); border-radius: 12px !important; }
+
+/* Controls that a suggested rule fixes: visibly off, with the reason under the description */
+.ds-fixed-control td:last-child > * { opacity: .45; pointer-events: none; }
+.ds-fixed-note { margin-top: 6px; font-size: 12px; color: var(--neutral-regular); }
+
+/* Alert "Types": the real 520 px Apply Status dialog, drawn in place (no overlay), side by side when there is room */
+.sb-dialogs { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.sb-dialog .ant-modal-content { box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 0 0 1px var(--border-color); }

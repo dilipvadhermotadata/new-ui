@@ -7,6 +7,8 @@
 // can create its API client. Every product API call is then answered by the
 // story's `parameters.mockApi` routes or the shared fixtures.
 import { setMockRoutes, requestLog } from '../stories/_shared/mock-api'
+import { watchFixedControls } from '../stories/_proposed/switch/fixed-controls'
+if (typeof window !== 'undefined') watchFixedControls()
 import { setup } from '@storybook/vue3-vite'
 
 import { createPinia, setActivePinia } from 'pinia'
@@ -224,7 +226,7 @@ const preview = {
       matchers: { color: /(background|color)$/i, date: /Date$/i },
     },
     a11y: { test: 'todo' },
-    docs: { toc: { headingSelector: 'h2, h3', title: 'On this page' } },
+    docs: { toc: { headingSelector: 'h3', title: 'On this page' } },
     options: {
       // Sidebar order lives in .storybook/main.js (`storySorts`): this Storybook
       // version sorts on the server and ignores storySort here.

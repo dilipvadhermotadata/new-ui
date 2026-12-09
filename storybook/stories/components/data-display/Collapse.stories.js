@@ -133,6 +133,8 @@ const vsPanels = () => [
 ]
 
 /** Bordered, accordion, icon position and ghost, with product usage. */
+export const Rules = rulesStory('Collapse')
+
 export const AllVariants = allVariants({
   component: MCollapse,
   name: 'MCollapse',
@@ -149,4 +151,3 @@ export const AllVariants = allVariants({
 })
 
 // Last story: CODE SUGGESTED rules (stories/_proposed/rules-code-c.js).
-export const Rules = rulesStory('Collapse')

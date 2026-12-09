@@ -35,7 +35,10 @@ import { CODE_C } from './rules-code-c'
 // ---- small render helpers ----------------------------------------------------
 const mb = (props, label = 'Save', slots = {}) => today('MButton', props, label, slots)
 const mbIcon = (props, name, label) => today('MButton', { 'aria-label': label, title: label, ...props }, undefined, { default: icon(name) })
-const ds = (C, props, label) => () => h(C, props, label === undefined ? undefined : { default: () => label })
+const ds = (C, props, label) => () => h(C, props, label === undefined ? undefined : { default: typeof label === 'function' ? label : () => label })
+// The product wraps this whole banner in a link (change-activity-tab.vue) but nothing looks clickable;
+// suggested: the link is the words that act, inline and underlined (rule: a link that is part of the sentence).
+const CONFLICT = () => ['Change schedule conflict detected. ', h('a', { href: 'javascript:;' }, 'Click here to view.')]
 const dsIcon = (props, name, label) => () => h(DsButton, { iconOnly: true, 'aria-label': label, ...props }, { default: icon(name) })
 const w = (render, width = 300) => () => h('div', { style: `width:${width}px;max-width:100%` }, [render()])
 const box = () => h('span', { style: 'display:inline-block;width:36px;height:36px;border-radius:4px;background:var(--neutral-lighter, #dee5ed)' })
@@ -207,8 +210,8 @@ export const RULES = {
           title: 'Something to check',
           where: 'Change schedule conflict, SSL certificate applied to only some services, licence expiry on the dashboard',
           today: variants([['warning, class', alert({ type: 'warning', banner: true, closable: false, class: 'light-warning-alert' }, 'Change schedule conflict detected. Click here to view.')]]),
-          use: w(alert({ type: 'warning', banner: true, closable: false }, 'Change schedule conflict detected. Click here to view.'), 360),
-          code: '<MAlert type="warning" banner :closable="false">Change schedule conflict detected. Click here to view.</MAlert>',
+          use: w(alert({ type: 'warning', banner: true, closable: false }, CONFLICT), 360),
+          code: '<MAlert type="warning" banner :closable="false">Change schedule conflict detected. <a :href="scheduleConflictHref" target="_blank">Click here to view.</a></MAlert>',
           avoid: 'light-warning-alert class',
           count: used('MAlert', 'type', ['warning']),
         },
@@ -259,10 +262,10 @@ export const RULES = {
       component: '<Alert>',
       useCases: [
         { title: 'Something failed or is blocked', where: 'Bulk update errors on 25 list screens, SSL certificate apply failed, sign-in errors', use: w(ds(DsAlert, { tone: 'danger' }, 'SSL certificate apply failed.'), 360), code: '<Alert tone="danger">SSL certificate apply failed.</Alert>', avoid: 'dismissible errors; warning for a real failure' },
-        { title: 'Needs attention, nothing has failed yet', where: 'SSL certificate applied to only some services, change schedule conflict, licence expiry on the dashboard', use: () => col([w(ds(DsAlert, { tone: 'warning' }, 'SSL certificate applied to some services.'), 390)(), w(ds(DsAlert, { tone: 'warning' }, 'Change schedule conflict detected. Click here to view.'), 390)()], 8), code: '<Alert tone="warning">SSL certificate applied to some services.</Alert>\n<Alert tone="warning">Change schedule conflict detected. Click here to view.</Alert>', avoid: 'danger for a partial result or something only unusual; hiding the icon' },
+        { title: 'Needs attention, nothing has failed yet', where: 'SSL certificate applied to only some services, change schedule conflict, licence expiry on the dashboard', use: () => col([w(ds(DsAlert, { tone: 'warning' }, 'SSL certificate applied to some services.'), 390)(), w(ds(DsAlert, { tone: 'warning' }, CONFLICT), 390)()], 8), code: '<Alert tone="warning">SSL certificate applied to some services.</Alert>\n<Alert tone="warning">Change schedule conflict detected. <a :href="scheduleConflictHref" target="_blank">Click here to view.</a></Alert>', avoid: 'danger for a partial result or something only unusual; hiding the icon' },
         { title: 'Notice the user may close', where: 'Dashboard: configure security questions', use: w(ds(DsAlert, { tone: 'info', dismissible: true }, 'Configure Security Questions?'), 360), code: '<Alert tone="info" dismissible>Configure Security Questions?</Alert>', avoid: 'a banner for a tip; info for a problem' },
         { title: 'A finished result', where: 'SSL certificate dialog: applied to all services. The only success alert the live product shows (the success banners on the sign-in pages are never filled)', use: w(ds(DsAlert, { tone: 'success' }, 'SSL certificate applied successfully.'), 390), code: '<Alert tone="success">SSL certificate applied successfully.</Alert>', avoid: 'a title (no live screen uses one); a success alert for a quick "Saved" (use Toast)' },
-        { title: 'Whole page or panel (banner)', where: 'Top of a page: bulk update errors above a list, change schedule conflict. Banner is the position; the tone still follows the meaning.', use: () => col([w(ds(DsAlert, { tone: 'danger', variant: 'banner' }, 'Requests bulk operation failed because of error.'), 360)(), w(ds(DsAlert, { tone: 'warning', variant: 'banner' }, 'Change schedule conflict detected. Click here to view.'), 360)()], 8), code: '<Alert tone="danger" variant="banner">Requests bulk operation failed because of error.</Alert>\n<Alert tone="warning" variant="banner">Change schedule conflict detected. Click here to view.</Alert>', avoid: 'more than one banner per page; a banner inside the content' },
+        { title: 'Whole page or panel (banner)', where: 'Top of a page: bulk update errors above a list, change schedule conflict. Banner is the position; the tone still follows the meaning.', use: () => col([w(ds(DsAlert, { tone: 'danger', variant: 'banner' }, 'Requests bulk operation failed because of error.'), 360)(), w(ds(DsAlert, { tone: 'warning', variant: 'banner' }, CONFLICT), 360)()], 8), code: '<Alert tone="danger" variant="banner">Requests bulk operation failed because of error.</Alert>\n<Alert tone="warning" variant="banner">Change schedule conflict detected. <a :href="scheduleConflictHref" target="_blank">Click here to view.</a></Alert>', avoid: 'more than one banner per page; a banner inside the content' },
       ],
       colors: [
         { tone: 'danger', meaning: 'Failed or blocked', token: '--secondary-red', light: '#EC5B5B', dark: '#EC5B5B', fillLight: '#FDEBEB', fillDark: '#221926', borderLight: '#FAD6D6', borderDark: '#40232E', icon: 'circle-x' },
@@ -274,8 +277,8 @@ export const RULES = {
       rules: [
         'tone by meaning only: danger = failed or blocked, warning = needs attention but nothing has failed, info = a notice, success = a finished result. Never pick a tone for its colour.',
         'variant is the position, not the meaning: inline next to the content it is about; banner only at the top of a page, drawer or dialog, one per page. A banner uses the same tone it would have inline.',
-        'Colours come only from the tone (see "Colours per tone"): tinted background, thin border, coloured icon, normal text. No solid filled alerts, no custom colours or classes.',
-        'The icon is always shown, so colour never carries the meaning alone.',
+        'Colours come only from the tone (see "Colours per tone" at the bottom): tinted background, thin border, coloured icon, normal text. No solid filled alerts, no custom colours or classes.',
+        'The icon is on by default, so colour never carries the meaning alone. Turn it off (:icon="false") only for a bulk-error banner directly above its list, where the words already say it; the text then starts at a 16 px inset, in line with the list below.',
         'At most one action ("View error details", "Retry") in the #action slot: plain words with a small arrow (no box, no blue) at the end of the row, before the close control, in the text colour, semi-bold; underline on hover. Icon and text 8 px apart. A link that is part of the sentence ("Learn more") stays inline in the text.',
         'dismissible only for info. danger and warning stay until the condition is fixed; success stays until the user leaves the page.',
         'Not for field validation (show it under the field) or a quick "Saved" (use Toast).',

@@ -106,12 +106,11 @@ export function rulesSection(doc, kind) {
     h('div', { class: 'rl-sub', id: id('table') }, [
       h('div', { class: 'rl-sub-title' }, 'Which variant for which use case'),
       h('div', { class: 'rl-table' }, [
-        h('div', { class: 'rl-row rl-row--head' }, ['Use case', 'Looks like', 'Write this', 'Do not use'].map((c) => h('div', null, c))),
+        h('div', { class: 'rl-row rl-row--head' }, ['Use case', 'Looks like', 'Do not use'].map((c) => h('div', null, c))),
         ...doc.useCases.map((u) =>
           h('div', { class: 'rl-row' }, [
             h('div', { class: 'uc-case' }, [h('b', null, u.title), u.where ? h('div', { class: 'uc-where' }, u.where) : null]),
             h('div', { class: 'uc-cell uc-suggested' }, [u.use()]),
-            h('pre', { class: 'rl-code' }, u.code),
             h('div', { class: 'rl-avoid' }, u.avoid || '—'),
           ])
         ),
@@ -136,9 +135,16 @@ export function rulesSection(doc, kind) {
         ])
       : null,
 
+    doc.issues?.length
+      ? h('div', { class: 'rl-sub', id: id('issues') }, [
+          h('div', { class: 'rl-sub-title' }, 'Known library issue'),
+          h('div', { class: 'rl-issues' }, doc.issues.map((t) => h('div', null, t))),
+        ])
+      : null,
+
     doc.colors?.length
-      ? h('div', { class: 'rl-sub', id: id('colors') }, [
-          h('div', { class: 'rl-sub-title' }, 'Colours per tone'),
+      ? h('details', { class: 'rl-footer', id: id('colors') }, [
+          h('summary', { class: 'rl-footer-sum' }, [h('span', { class: 'rl-footer-tag' }, 'For developers'), 'Colours per tone: tokens and hex values']),
           h('table', { class: 'ov-table rl-colors' }, [
             h('thead', null, h('tr', null, ['Tone', 'Use for', 'Colour token', 'Background (12%)', 'Border (25%)', 'Icon and close (100%)'].map((c) => h('th', null, c)))),
             h('tbody', null, doc.colors.map((c) => h('tr', null, [
@@ -151,13 +157,6 @@ export function rulesSection(doc, kind) {
             ]))),
           ]),
           doc.colorsNote ? h('div', { class: 'rl-note' }, doc.colorsNote) : null,
-        ])
-      : null,
-
-    doc.issues?.length
-      ? h('div', { class: 'rl-sub', id: id('issues') }, [
-          h('div', { class: 'rl-sub-title' }, 'Known library issue'),
-          h('div', { class: 'rl-issues' }, doc.issues.map((t) => h('div', null, t))),
         ])
       : null,
   ])

@@ -58,18 +58,6 @@ export default meta
 export const Playground = {}
 
 /** MRate options. Not used anywhere in the product. */
-export const AllVariants = allVariants({
-  component: MRate,
-  name: 'MRate',
-  base: { value: 3.5 },
-  sections: [
-    section('MRate', 'allowHalf', [true, false], { default: true, itemProps: (v) => ({ allowHalf: v, value: v ? 3.5 : 4 }) }),
-    section('MRate', 'count', [5, 10], { default: 5 }),
-    section('MRate', 'allowClear', [true, false], { default: true }),
-    section('MRate', 'disabled', [false, true], { default: false }),
-  ],
-})
-
 export const HalfStars = { args: { value: 3.5, allowHalf: true } }
 
 export const WholeStars = { args: { value: 4, allowHalf: false } }
@@ -155,3 +143,15 @@ export const RateBehaviour = {
     await expect(args.onChange).toHaveBeenLastCalledWith(0)
   },
 }
+
+export const AllVariants = allVariants({
+  component: MRate,
+  name: 'MRate',
+  base: { value: 3.5 },
+  sections: [
+    section('MRate', 'allowHalf', [true, false], { default: true, itemProps: (v) => ({ allowHalf: v, value: v ? 3.5 : 4 }) }),
+    section('MRate', 'count', [5, 10], { default: 5 }),
+    section('MRate', 'allowClear', [true, false], { default: true }),
+    section('MRate', 'disabled', [false, true], { default: false }),
+  ],
+})

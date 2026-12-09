@@ -168,6 +168,9 @@ const vsAvatarIcon = V.defineComponent({
 const vsAvatarImg = (name, i) => () => V.h(MAvatar, { size: 40, src: avatarSrcForSheet(name, i) })
 import { avatarSrc as avatarSrcForSheet } from '@sb/fixtures/data-display.js'
 
+/** Last on the page: which variant for which use case (CODE SUGGESTED; DEV SUGGESTED has its own page). */
+export const Rules = rulesStory('Avatar')
+
 /** Every shape, size and content type, with product usage. */
 export const AllVariants = allVariants({
   component: MAvatar,
@@ -187,6 +190,3 @@ export const AllVariants = allVariants({
     },
   ],
 })
-
-/** Last on the page: which variant for which use case (CODE SUGGESTED; DEV SUGGESTED has its own page). */
-export const Rules = rulesStory('Avatar')

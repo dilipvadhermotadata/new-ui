@@ -62,24 +62,6 @@ export default meta
 export const Playground = {}
 
 /** MTimePicker formats and states, with product usage. */
-export const AllVariants = allVariants({
-  component: MTimePicker,
-  name: 'MTimePicker',
-  base: { value: '18:00' },
-  wrap: width(160),
-  sections: [
-    section('MTimePicker', 'format', ['hh:mm A', 'HH:mm', 'HH:mm:ss'], {
-      default: 'hh:mm A',
-      itemProps: (v) => ({ format: v, use12Hours: v === 'hh:mm A' }),
-    }),
-    section('MTimePicker', 'use12Hours', [true, false], { default: true, itemProps: (v) => ({ use12Hours: v, format: v ? 'hh:mm A' : 'HH:mm' }) }),
-    section('MTimePicker', 'size', ['small', 'middle', 'large'], { default: 'middle' }),
-    section('MTimePicker', 'allowClear', [true, false], { default: true }),
-    section('MTimePicker', 'editable', [false, true], { default: false }),
-    section('MTimePicker', 'disabled', [false, true], { default: false }),
-  ],
-})
-
 export const TwentyFourHour = { args: { value: '18:00', format: 'HH:mm', use12Hours: false } }
 
 export const WithSeconds = { args: { value: '23:59:59', format: 'HH:mm:ss', use12Hours: false } }
@@ -131,3 +113,21 @@ export const OpenAndPick = {
     await waitFor(() => expect(input).toHaveValue('11:00'))
   },
 }
+
+export const AllVariants = allVariants({
+  component: MTimePicker,
+  name: 'MTimePicker',
+  base: { value: '18:00' },
+  wrap: width(160),
+  sections: [
+    section('MTimePicker', 'format', ['hh:mm A', 'HH:mm', 'HH:mm:ss'], {
+      default: 'hh:mm A',
+      itemProps: (v) => ({ format: v, use12Hours: v === 'hh:mm A' }),
+    }),
+    section('MTimePicker', 'use12Hours', [true, false], { default: true, itemProps: (v) => ({ use12Hours: v, format: v ? 'hh:mm A' : 'HH:mm' }) }),
+    section('MTimePicker', 'size', ['small', 'middle', 'large'], { default: 'middle' }),
+    section('MTimePicker', 'allowClear', [true, false], { default: true }),
+    section('MTimePicker', 'editable', [false, true], { default: false }),
+    section('MTimePicker', 'disabled', [false, true], { default: false }),
+  ],
+})

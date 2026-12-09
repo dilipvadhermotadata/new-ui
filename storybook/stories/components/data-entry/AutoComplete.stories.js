@@ -78,21 +78,6 @@ export default meta
 export const Playground = {}
 
 const AC_OPTIONS = [{ value: 'aarav.shah@example.com' }, { value: 'priya.nair@example.com' }, { value: 'admin@example.com' }]
-/** MAutoComplete sizes and states, with product usage. */
-export const AllVariants = allVariants({
-  component: MAutoComplete,
-  name: 'MAutoComplete',
-  base: { options: AC_OPTIONS, placeholder: 'Email address' },
-  wrap: width(220),
-  sections: [
-    section('MAutoComplete', 'size', ['small', 'middle', 'large'], { default: 'middle' }),
-    section('MAutoComplete', 'bordered', [true, false], { default: true }),
-    section('MAutoComplete', 'allowClear', [true, false], { default: true, props: { value: 'aarav.shah@example.com' } }),
-    section('MAutoComplete', 'backfill', [false, true], { default: false }),
-    section('MAutoComplete', 'disabled', [false, true], { default: false }),
-  ],
-})
-
 /** E-mail recipients: suggest `name@domain` completions as the user types. */
 export const EmailSuggestions = {
   render: () => ({
@@ -162,3 +147,18 @@ export const TypeAndChoose = {
 
 /** Last on the page: which variant for which use case (CODE SUGGESTED; DEV SUGGESTED has its own page). */
 export const Rules = rulesStory('AutoComplete')
+
+/** MAutoComplete sizes and states, with product usage. */
+export const AllVariants = allVariants({
+  component: MAutoComplete,
+  name: 'MAutoComplete',
+  base: { options: AC_OPTIONS, placeholder: 'Email address' },
+  wrap: width(220),
+  sections: [
+    section('MAutoComplete', 'size', ['small', 'middle', 'large'], { default: 'middle' }),
+    section('MAutoComplete', 'bordered', [true, false], { default: true }),
+    section('MAutoComplete', 'allowClear', [true, false], { default: true, props: { value: 'aarav.shah@example.com' } }),
+    section('MAutoComplete', 'backfill', [false, true], { default: false }),
+    section('MAutoComplete', 'disabled', [false, true], { default: false }),
+  ],
+})

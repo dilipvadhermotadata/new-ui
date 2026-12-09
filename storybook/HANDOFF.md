@@ -125,3 +125,23 @@ Design-system change log + skill + management report:
   licence alert text is "License Will Expired At" (string has no place for the date).
 - "Where it is used" is grouped by distinct usage, not by screen: one card per way the component is written
   (same props and text; class/style ignored), with "Shows when", the tag, and the screens that show it (6, then "+ N more").
+- Cards are lean (designer view): message preview, where (full link) and how to make it appear. No v-if, tag or counts.
+  Traced steps live in stories/_shared/screen-guides.js (key component|route|v-if; status shows/never, setup, steps,
+  message, source file:line). Only add a guide after reading the code path end to end. Cards whose traced screens
+  are all 'never' are listed once at the bottom as "Never shown in the product".
+- Minimal layout: a global "Minimal layer" at the end of .storybook/preview.css removes nested boxes (canvas shadow/frame,
+  page sheet card, CODE banner, "Where it is used" panel, table outlines, grey cells, notes). Rule: one surface at most per example.
+- "On this page" lists only section headings (docs.toc.headingSelector 'h3', no "Stories" group); one 1px guide line,
+  2px accent on the active item. The DEV SUGGESTED list (.pt-*) uses the same look.
+- Canvas = the one surface: 1px hairline frame, 8px corners, no shadow, padding 28/32/48; "Show code" and "Copy code"
+  sit inside its bottom-right corner (sbdocs-preview-actions pulled up with a negative margin). Everything inside is unboxed.
+- Page order: stories → Rules → All variants. AllVariants is the LAST export in every *.stories.js (24 files moved,
+  JSDoc comments kept with their own story). All variants is an appendix on a light grey band (no frame, no code buttons).
+- "Which variant for which use case" on the page has 3 columns (Use case | Looks like | Do not use). The code
+  ("Write this") stays only in the Copy/Download Markdown hand-off for developers.
+- Rules show only on the suggested tabs: on CODE (data-design='before') the Rules section and its 'On this page' entry are hidden (CSS at the end of preview.css).
+- Controls a suggested rule fixes (e.g. Alert showIcon: icon always on) are disabled on CODE SUGGESTED with the reason under the description. List them in stories/_proposed/switch/fixed-controls.js (FIXED).
+- Alert stories use real product context: Types = the SSL "Apply Status" dialog (520 px) in its four states; Banner and
+  Without Icon = real full-width messages. DsAlert: optional `icon` (default on; off only for bulk-error banners above a list,
+  text then at a 16 px inset), close button in the tone colour with a tone tint on hover (no grey box). Finding: product MAlert
+  banner without icon has 0 left padding.

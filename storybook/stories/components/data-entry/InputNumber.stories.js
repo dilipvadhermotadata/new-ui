@@ -64,20 +64,6 @@ export default meta
 export const Playground = {}
 
 /** Sizes, precision and states of MInputNumber, with product usage. */
-export const AllVariants = allVariants({
-  component: MInputNumber,
-  name: 'MInputNumber',
-  base: { modelValue: 42 },
-  wrap: width(160),
-  sections: compact([
-    section('MInputNumber', 'size', ['small', 'middle', 'large'], { default: 'middle' }),
-    section('MInputNumber', 'precision', [0, 2], { default: 2 }),
-    section('MInputNumber', 'disabled', [false, true], { default: false }),
-    section('MInputNumber', 'readOnly', [false, true], { default: false }),
-    notProps('MInputNumber', ['type', 'rules']),
-  ]),
-})
-
 export const Sizes = {
   render: () => ({
     components: { MInputNumber },
@@ -172,3 +158,17 @@ export const StepAndClamp = {
     await waitFor(() => expect(canvas.getByTestId('value')).toHaveTextContent('3'))
   },
 }
+
+export const AllVariants = allVariants({
+  component: MInputNumber,
+  name: 'MInputNumber',
+  base: { modelValue: 42 },
+  wrap: width(160),
+  sections: compact([
+    section('MInputNumber', 'size', ['small', 'middle', 'large'], { default: 'middle' }),
+    section('MInputNumber', 'precision', [0, 2], { default: 2 }),
+    section('MInputNumber', 'disabled', [false, true], { default: false }),
+    section('MInputNumber', 'readOnly', [false, true], { default: false }),
+    notProps('MInputNumber', ['type', 'rules']),
+  ]),
+})

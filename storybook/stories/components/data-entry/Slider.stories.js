@@ -56,23 +56,6 @@ export default meta
 
 export const Playground = {}
 
-/** MSlider options, with product usage. */
-export const AllVariants = allVariants({
-  component: MSlider,
-  name: 'MSlider',
-  base: { modelValue: 4, min: 0, max: 10 },
-  wrap: width(220),
-  sections: compact([
-    section('MSlider', 'dots', [false, true], { default: false }),
-    section('MSlider', 'disabled', [false, true], { default: false }),
-    section('MSlider', 'marks', ['(none)', 'marks'], {
-      default: '(none)',
-      itemProps: (v) => (v === '(none)' ? {} : { marks: { 0: '0', 5: '5', 10: '10' } }),
-    }),
-    notProps('MSlider', ['tooltipOpen', 'tooltipVisible'], 'written in the product, passed through to Ant (tooltipVisible is deprecated)'),
-  ]),
-})
-
 /** AI suggestion confidence threshold with marks (as in AI Management). */
 export const Marks = {
   args: {
@@ -145,3 +128,20 @@ export const ClickTrack = {
     await userEvent.unhover(rail)
   },
 }
+
+/** MSlider options, with product usage. */
+export const AllVariants = allVariants({
+  component: MSlider,
+  name: 'MSlider',
+  base: { modelValue: 4, min: 0, max: 10 },
+  wrap: width(220),
+  sections: compact([
+    section('MSlider', 'dots', [false, true], { default: false }),
+    section('MSlider', 'disabled', [false, true], { default: false }),
+    section('MSlider', 'marks', ['(none)', 'marks'], {
+      default: '(none)',
+      itemProps: (v) => (v === '(none)' ? {} : { marks: { 0: '0', 5: '5', 10: '10' } }),
+    }),
+    notProps('MSlider', ['tooltipOpen', 'tooltipVisible'], 'written in the product, passed through to Ant (tooltipVisible is deprecated)'),
+  ]),
+})

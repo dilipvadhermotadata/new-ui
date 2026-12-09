@@ -57,19 +57,6 @@ export default meta
 export const Playground = {}
 
 /** MInputSearch variants. The product never renders it directly (search inputs use FlotoSearchBar). */
-export const AllVariants = allVariants({
-  component: MInputSearch,
-  name: 'MInputSearch',
-  base: { placeholder: 'Search requests' },
-  wrap: width(240),
-  sections: [
-    section('MInputSearch', 'enterButton', [false, true], { default: false }),
-    section('MInputSearch', 'size', ['small', 'middle', 'large'], { default: 'middle' }),
-    section('MInputSearch', 'loading', [false, true], { default: false, props: { enterButton: true } }),
-    section('MInputSearch', 'disabled', [false, true], { default: false }),
-  ],
-})
-
 export const EnterButton = { args: { enterButton: true } }
 
 export const Loading = { args: { enterButton: true, loading: true, modelValue: 'printer' } }
@@ -102,3 +89,16 @@ export const SearchBehaviour = {
     await expect(args.onSearch).toHaveBeenCalledTimes(2)
   },
 }
+
+export const AllVariants = allVariants({
+  component: MInputSearch,
+  name: 'MInputSearch',
+  base: { placeholder: 'Search requests' },
+  wrap: width(240),
+  sections: [
+    section('MInputSearch', 'enterButton', [false, true], { default: false }),
+    section('MInputSearch', 'size', ['small', 'middle', 'large'], { default: 'middle' }),
+    section('MInputSearch', 'loading', [false, true], { default: false, props: { enterButton: true } }),
+    section('MInputSearch', 'disabled', [false, true], { default: false }),
+  ],
+})

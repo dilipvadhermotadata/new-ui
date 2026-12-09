@@ -157,6 +157,9 @@ export const LiveCount = {
 
 const vsBadgeTarget = () => V.h('span', { style: 'display:inline-block;width:36px;height:36px;border-radius:6px;background:var(--neutral-lightest)' })
 
+/** Last on the page: which variant for which use case (CODE SUGGESTED; DEV SUGGESTED has its own page). */
+export const Rules = rulesStory('Badge')
+
 /** Count, dot, status and colour, with product usage. */
 export const AllVariants = allVariants({
   component: MBadge,
@@ -178,6 +181,3 @@ export const AllVariants = allVariants({
     { prop: 'color', hint: 'falls through to ant Badge', values: ['blue', 'green', 'red', 'orange', 'purple'], props: { count: 7 } },
   ],
 })
-
-/** Last on the page: which variant for which use case (CODE SUGGESTED; DEV SUGGESTED has its own page). */
-export const Rules = rulesStory('Badge')

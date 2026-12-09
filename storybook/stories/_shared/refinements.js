@@ -192,7 +192,7 @@ Object.assign(refinements, {
   MAlert: {
     issues: ['73 of 74 alerts are banners and 54 are errors.', 'showIcon is switched off 35 times and closable off 37 times, so the same message looks different on different pages.'],
     changes: ['Banner by default. Always an icon. Not closable unless asked.', 'Four types kept: info · success · warning · error. 4px radius, tokens only.'],
-    map: byProp({ banner: () => 'banner (default)', showIcon: () => 'icon always shown', closable: (v) => (String(v) === 'true' ? 'closable (opt-in)' : 'not closable (default)') }),
+    map: byProp({ banner: () => 'banner (default)', showIcon: (v) => (String(v) === 'false' ? 'icon off (only above a list)' : 'icon on'), closable: (v) => (String(v) === 'true' ? 'closable (opt-in)' : 'not closable (default)') }),
   },
 
   MModal: {

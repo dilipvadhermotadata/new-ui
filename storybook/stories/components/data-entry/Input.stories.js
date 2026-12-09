@@ -74,22 +74,6 @@ export default meta
 export const Playground = {}
 
 /** Every type, size and state of MInput, with how often the product uses each. */
-export const AllVariants = allVariants({
-  component: MInput,
-  name: 'MInput',
-  base: { placeholder: 'Type here' },
-  wrap: width(200),
-  sections: compact([
-    section('MInput', 'type', ['text', 'password', 'textarea', 'number', 'search'], { default: 'text' }),
-    section('MInput', 'size', ['small', 'middle', 'large'], { default: 'middle' }),
-    section('MInput', 'bordered', [true, false], { default: true }),
-    section('MInput', 'allowClear', [false, true], { default: false, props: { modelValue: 'VPN issue' } }),
-    section('MInput', 'disabled', [false, true], { default: false, props: { modelValue: 'VPN issue' } }),
-    section('MInput', 'readOnly', [false, true], { default: false, props: { modelValue: 'VPN issue' } }),
-    notProps('MInput', ['clearable', 'readonly', 'loading'], 'not MInput props: clearable and loading do nothing (use allowClear); readonly only works as a plain HTML attribute (use readOnly)'),
-  ]),
-})
-
 export const Sizes = {
   render: () => ({
     components: { MInput },
@@ -231,3 +215,19 @@ export const ClearBehaviour = {
     await expect(canvas.getByTestId('value')).toHaveTextContent('')
   },
 }
+
+export const AllVariants = allVariants({
+  component: MInput,
+  name: 'MInput',
+  base: { placeholder: 'Type here' },
+  wrap: width(200),
+  sections: compact([
+    section('MInput', 'type', ['text', 'password', 'textarea', 'number', 'search'], { default: 'text' }),
+    section('MInput', 'size', ['small', 'middle', 'large'], { default: 'middle' }),
+    section('MInput', 'bordered', [true, false], { default: true }),
+    section('MInput', 'allowClear', [false, true], { default: false, props: { modelValue: 'VPN issue' } }),
+    section('MInput', 'disabled', [false, true], { default: false, props: { modelValue: 'VPN issue' } }),
+    section('MInput', 'readOnly', [false, true], { default: false, props: { modelValue: 'VPN issue' } }),
+    notProps('MInput', ['clearable', 'readonly', 'loading'], 'not MInput props: clearable and loading do nothing (use allowClear); readonly only works as a plain HTML attribute (use readOnly)'),
+  ]),
+})

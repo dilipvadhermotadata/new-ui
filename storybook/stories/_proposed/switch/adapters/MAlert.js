@@ -13,6 +13,7 @@ export default (p, slots, { bool }) => {
       tone: TONE[p.type || 'success'] || 'info',
       variant: banner ? 'banner' : 'inline',
       dismissible: p.closable === undefined ? true : bool(p.closable),
+      icon: p.showIcon === undefined ? true : bool(p.showIcon),
       onDismiss: p.onClose,
       class: p.class,
       style: p.style,
