@@ -56,10 +56,10 @@ defineProps({
 }
 .ds-card--sm { --ds-p: 12px; }
 .ds-card__header { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px var(--ds-p); border-bottom: 1px solid var(--border-color); box-sizing: border-box; }
-.ds-card__title { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; }
+.ds-card__title { flex: 1; min-width: 0; font-size: var(--ds-text-base); font-weight: 600; }
 .ds-card__actions { display: flex; gap: 4px; margin: -4px 0; }
-.ds-card__body { padding: var(--ds-p); font-size: 13px; color: var(--neutral-dark); }
-.ds-card__footer { display: flex; align-items: center; gap: 8px; padding: 10px var(--ds-p); border-top: 1px solid var(--border-color); font-size: 12px; color: var(--neutral-regular); }
+.ds-card__body { padding: var(--ds-p); font-size: var(--ds-text-body); color: var(--neutral-dark); }
+.ds-card__footer { display: flex; align-items: center; gap: 8px; padding: 10px var(--ds-p); border-top: 1px solid var(--border-color); font-size: var(--ds-text-small); color: var(--neutral-regular); }
 .ds-card--interactive { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
 .ds-card--interactive:hover,
 .ds-card--interactive[data-state='hover'] { border-color: var(--neutral-regular); box-shadow: var(--shadow-card); }

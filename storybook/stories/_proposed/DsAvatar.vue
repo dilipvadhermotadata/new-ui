@@ -84,15 +84,15 @@ const initials = computed(() => {
 .ds-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .ds-avatar__initials { display: block; max-width: 88%; overflow: hidden; white-space: nowrap; text-overflow: clip; text-align: center; }
 .ds-avatar--circle { border-radius: 50%; overflow: visible; }
-.ds-avatar--xs { --ds-s: 20px; font-size: 9px; }
-.ds-avatar--sm { --ds-s: 24px; font-size: 10px; }
-.ds-avatar--md { --ds-s: 32px; font-size: 13px; }
-.ds-avatar--lg { --ds-s: 40px; font-size: 15px; }
-.ds-avatar--xl { --ds-s: 64px; font-size: 22px; border-radius: 6px; }
+.ds-avatar--xs { --ds-s: 20px; font-size: var(--ds-text-micro); }
+.ds-avatar--sm { --ds-s: 24px; font-size: var(--ds-text-micro); }
+.ds-avatar--md { --ds-s: 32px; font-size: var(--ds-text-body); }
+.ds-avatar--lg { --ds-s: 40px; font-size: var(--ds-text-title); }
+.ds-avatar--xl { --ds-s: 64px; font-size: var(--ds-text-display); border-radius: 6px; }
 .ds-avatar__icon { --ds-icon: 60%; width: 60%; height: 60%; }
 .ds-avatar__icon svg { width: 100% !important; height: 100% !important; }
 .ds-avatar__slot { display: inline-flex; font-size: 60%; }
-.ds-avatar--xl .ds-avatar__slot { font-size: 28px; }
+.ds-avatar--xl .ds-avatar__slot { --ds-icon: 28px; font-size: 28px; } /* icon size, not text */
 .ds-avatar__status {
   position: absolute; right: -2px; bottom: -2px;
   width: 30%; height: 30%; min-width: 6px; min-height: 6px;

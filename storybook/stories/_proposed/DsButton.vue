@@ -3,7 +3,8 @@
   Not used by the product yet: it is the target API shown to the team.
 
   variant  primary | secondary | tertiary | link     (default: secondary)
-  tone     default | danger                          (default: default)
+  tone     default | danger | inherit                (default: default)
+           inherit: tertiary only, takes the colour of what it sits on (close × in an alert)
   size     sm 28px | md 32px | lg 40px               (default: md)
   iconOnly square button; aria-label is required
   loading, disabled, block
@@ -17,7 +18,7 @@
     :href="href"
     :type="href ? undefined : type"
     class="ds-btn"
-    :class="[`ds-btn--${variant}`, `ds-btn--${size}`, tone === 'danger' && 'ds-btn--danger', iconOnly && 'ds-btn--icon', block && 'ds-btn--block', loading && 'ds-btn--loading']"
+    :class="[`ds-btn--${variant}`, `ds-btn--${size}`, tone === 'danger' && 'ds-btn--danger', tone === 'inherit' && 'ds-btn--inherit', iconOnly && 'ds-btn--icon', block && 'ds-btn--block', loading && 'ds-btn--loading']"
     :disabled="href ? undefined : disabled || loading"
     :aria-disabled="disabled || loading || undefined"
     :aria-busy="loading || undefined"
@@ -35,7 +36,7 @@
 defineOptions({ name: 'DsButton' })
 defineProps({
   variant: { type: String, default: 'secondary', validator: (v) => ['primary', 'secondary', 'tertiary', 'link'].includes(v) },
-  tone: { type: String, default: 'default', validator: (v) => ['default', 'danger'].includes(v) },
+  tone: { type: String, default: 'default', validator: (v) => ['default', 'danger', 'inherit'].includes(v) },
   size: { type: String, default: 'md', validator: (v) => ['sm', 'md', 'lg'].includes(v) },
   iconOnly: { type: Boolean, default: false },
   loading: { type: Boolean, default: false },
@@ -55,7 +56,7 @@ defineProps({
 .ds-btn {
   --ds-h: 30px;
   --ds-px: 12px;
-  --ds-fs: 0.8rem;
+  --ds-fs: var(--ds-text-body);
   --ds-bg: transparent;
   --ds-fg: var(--page-text-color);
   --ds-bd: transparent;
@@ -113,9 +114,9 @@ defineProps({
 }
 
 /* Sizes: small toolbars 26px (product .button-action-sm), default 30px (product @btn-height), large 36px */
-.ds-btn--sm { --ds-h: 26px; --ds-px: 10px; --ds-fs: 0.75rem; }
-.ds-btn--md { --ds-h: 30px; --ds-px: 12px; --ds-fs: 0.8rem; }
-.ds-btn--lg { --ds-h: 36px; --ds-px: 16px; --ds-fs: 0.875rem; }
+.ds-btn--sm { --ds-h: 26px; --ds-px: 10px; --ds-fs: var(--ds-text-small); }
+.ds-btn--md { --ds-h: 30px; --ds-px: 12px; --ds-fs: var(--ds-text-body); }
+.ds-btn--lg { --ds-h: 36px; --ds-px: 16px; --ds-fs: var(--ds-text-base); }
 .ds-btn--icon { width: var(--ds-h); padding: 0; }
 .ds-btn--block { display: flex; width: 100%; }
 
@@ -175,6 +176,12 @@ defineProps({
   --ds-fg-hover: var(--secondary-red-dark);
 }
 .ds-btn--link.ds-btn--danger { --ds-fg: var(--secondary-red); }
+/* Inherit tone: the colour of the surface it sits on, a tint of it on hover (never a grey box on a coloured banner) */
+.ds-btn--tertiary.ds-btn--inherit {
+  --ds-fg: currentColor;
+  --ds-fg-hover: currentColor;
+  --ds-bg-hover: color-mix(in srgb, currentColor 16%, transparent);
+}
 
 /* Loading */
 .ds-btn--loading { cursor: progress; }

@@ -34,7 +34,7 @@ const id = `ds-tip-${Math.random().toString(36).slice(2, 8)}`
   width: max-content;
   max-width: 240px;
   padding: 6px 8px;
-  font-size: 12px;
+  font-size: var(--ds-text-small);
   line-height: 16px;
   font-weight: 400;
   text-align: left;

@@ -78,7 +78,7 @@ const onKey = (e) => {
 .ds-tab {
   position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none;
   height: var(--ds-h); padding: 0 8px; border: 0; background: transparent; border-radius: 4px 4px 0 0;
-  font: 500 1em/21px inherit; color: var(--detail-text-secondary, var(--neutral-regular)); cursor: pointer; white-space: nowrap;
+  font-family: inherit /* what renders today: the old shorthand was invalid, so only family/size applied */; color: var(--detail-text-secondary, var(--neutral-regular)); cursor: pointer; white-space: nowrap;
 }
 .ds-tab:hover:not(:disabled):not(.ds-tab--active), .ds-tab[data-state='hover'] { color: var(--page-text-color); background: var(--grid-header-hover-bg, var(--neutral-lightest)); }
 .ds-tab:focus-visible, .ds-tab[data-state='focus'] { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 4px; }
@@ -87,7 +87,7 @@ const onKey = (e) => {
 .ds-tab__count {
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: 4px;
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: 600; background: var(--grid-header-hover-bg, var(--neutral-lightest)); color: var(--neutral-regular);
+  font-size: var(--ds-text-caption); font-weight: 600; background: var(--grid-header-hover-bg, var(--neutral-lightest)); color: var(--neutral-regular);
 }
 .ds-tab--active .ds-tab__count { background: var(--primary-faded-bg); color: var(--primary); }
 

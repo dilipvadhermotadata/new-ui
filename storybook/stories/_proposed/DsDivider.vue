@@ -40,7 +40,7 @@ defineProps({
 .ds-divider--sm { --ds-m: 8px; }
 .ds-divider--horizontal { width: 100%; height: 0; border-top: 1px solid var(--border-color); margin: var(--ds-m) 0; }
 .ds-divider--vertical { display: inline-block; align-self: stretch; width: 0; min-height: 16px; border-left: 1px solid var(--border-color); margin: 0 var(--ds-m); }
-.ds-divider--label { display: flex; align-items: center; gap: 12px; width: 100%; margin: var(--ds-m) 0; font-size: 12px; color: var(--neutral-regular); }
+.ds-divider--label { display: flex; align-items: center; gap: 12px; width: 100%; margin: var(--ds-m) 0; font-size: var(--ds-text-small); color: var(--neutral-regular); }
 .ds-divider--label::before,
 .ds-divider--label::after { content: ''; flex: 1; border-top: 1px solid var(--border-color); }
 .ds-divider-dot { margin: 0 6px; color: var(--neutral-regular); }

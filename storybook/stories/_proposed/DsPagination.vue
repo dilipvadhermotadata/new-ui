@@ -80,8 +80,8 @@ const pages = computed(() => {
 </script>
 
 <style>
-.ds-pager { --ds-h: 28px; display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--neutral-regular); }
-.ds-pager--md { --ds-h: 32px; font-size: 14px; }
+.ds-pager { --ds-h: 28px; display: flex; align-items: center; gap: 4px; font-size: var(--ds-text-body); color: var(--neutral-regular); }
+.ds-pager--md { --ds-h: 32px; font-size: var(--ds-text-base); }
 .ds-pager__spacer { flex: 1; }
 .ds-pager__range { color: var(--page-text-color); }
 .ds-pager__sizes { display: inline-flex; align-items: center; gap: 8px; margin-right: 12px; }

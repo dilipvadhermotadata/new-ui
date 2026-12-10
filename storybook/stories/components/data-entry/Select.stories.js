@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { fn, expect, userEvent, within, waitFor } from 'storybook/test'
 import MSelect from '@ui/components/Select/Select.vue'
 import MSelectOption from '@ui/components/Select/Option.vue'
@@ -86,7 +86,9 @@ const meta = {
     components: { MSelect },
     setup() {
       const value = ref(args.value)
-      const { value: _v, ...rest } = args
+      // Read the args live, so changes in Controls apply (a copy made here would not).
+      const rest = computed(() => { const { value: _v, ...r } = args; return r })
+      watch(() => args.value, (v) => (value.value = v))
       return { rest, value }
     },
     template: `

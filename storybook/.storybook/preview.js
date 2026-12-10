@@ -24,6 +24,7 @@ import '@/design/app.less'
 import '@/components/chat/chat.css'
 import 'vue-color/style.css'
 import './preview.css'
+import '../stories/_proposed/tokens.css' // design-system tokens (type roles) for the suggested components
 // Consistent-styling layer for product components, active in Suggested mode
 // (html[data-design='suggested']) on sheets that have no new component.
 import '../stories/_shared/after.css'

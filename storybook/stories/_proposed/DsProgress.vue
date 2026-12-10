@@ -51,7 +51,7 @@ const C = 2 * Math.PI * 17
 </script>
 
 <style>
-.ds-progress { --ds-pg: var(--blue-600); --ds-pg-h: 4px; display: flex; flex-direction: column; gap: 6px; width: 100%; font-size: 13px; color: var(--page-text-color); }
+.ds-progress { --ds-pg: var(--blue-600); --ds-pg-h: 4px; display: flex; flex-direction: column; gap: 6px; width: 100%; font-size: var(--ds-text-body); color: var(--page-text-color); }
 .ds-progress--md { --ds-pg-h: 8px; }
 .ds-progress--success, .ds-progress-ring.ds-progress--success { --ds-pg: var(--secondary-green); }
 .ds-progress--warning, .ds-progress-ring.ds-progress--warning { --ds-pg: var(--secondary-orange); }
@@ -59,23 +59,23 @@ const C = 2 * Math.PI * 17
 .ds-progress__head { display: flex; justify-content: space-between; gap: 8px; }
 .ds-progress__value { color: var(--neutral-regular); font-variant-numeric: tabular-nums; }
 .ds-progress__line { display: flex; align-items: center; gap: 8px; }
-.ds-progress__line .ds-progress__value { flex: none; min-width: 32px; font-size: 12px; }
+.ds-progress__line .ds-progress__value { flex: none; min-width: 32px; font-size: var(--ds-text-small); }
 .ds-progress__track { flex: 1; position: relative; height: var(--ds-pg-h); border-radius: 999px; background: var(--progress-bar-bg, var(--neutral-lighter)); overflow: hidden; }
 .ds-progress__bar { display: block; height: 100%; border-radius: 999px; background: var(--ds-pg); transition: width 0.3s; }
 .ds-progress--indeterminate .ds-progress__bar { position: absolute; width: 35%; animation: ds-progress-slide 1.4s ease-in-out infinite; }
 @keyframes ds-progress-slide { from { left: -35%; } to { left: 100%; } }
 @media (prefers-reduced-motion: reduce) { .ds-progress--indeterminate .ds-progress__bar { animation-duration: 3s; } }
-.ds-progress__help { font-size: 12px; color: var(--neutral-regular); }
+.ds-progress__help { font-size: var(--ds-text-small); color: var(--neutral-regular); }
 .ds-progress-ring { --ds-pg: var(--blue-600); position: relative; display: inline-flex; width: 40px; height: 40px; }
 .ds-progress-ring svg { width: 100%; height: 100%; }
 .ds-progress-ring--md { width: 72px; height: 72px; }
-.ds-progress-ring--md .ds-progress-ring__text { font-size: 15px; }
+.ds-progress-ring--md .ds-progress-ring__text { font-size: var(--ds-text-title); }
 .ds-progress-ring svg { transform: rotate(-90deg); }
 .ds-progress-ring circle { fill: none; stroke-width: 4; }
 .ds-progress-ring__track { stroke: var(--progress-bar-bg, var(--neutral-lighter)); }
 .ds-progress-ring__value { stroke: var(--ds-pg); stroke-linecap: round; }
 .ds-progress-ring__text {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-size: 10px; font-weight: 600; letter-spacing: -0.02em; color: var(--page-text-color); font-variant-numeric: tabular-nums;
+  font-size: var(--ds-text-micro); font-weight: 600; letter-spacing: -0.02em; color: var(--page-text-color); font-variant-numeric: tabular-nums;
 }
 </style>

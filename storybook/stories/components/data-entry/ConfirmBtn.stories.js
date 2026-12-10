@@ -1,4 +1,5 @@
 import { rulesStory } from '../../_proposed/RulesView'
+import { PLAYGROUND_STAGE } from '../../_shared/variant-helpers'
 import { fn, expect, userEvent, within, waitFor } from 'storybook/test'
 import MConfirmBtn from '@ui/components/ConfirmBtn/ConfirmBtn.vue'
 import { h as hVs, resolveComponent as rcVs } from 'vue'
@@ -43,8 +44,9 @@ const meta = {
   },
   render: (args) => ({
     components: { MConfirmBtn },
-    setup: () => ({ args }),
-    template: `<div style="padding:8px 8px 140px"><MConfirmBtn v-bind="args" /></div>`,
+    // MConfirmBtn copies placement, texts and okType once at mount, so remount it on every change.
+    setup: () => ({ args, stage: PLAYGROUND_STAGE, key: () => [args.placement, args.okText, args.cancelText, args.okType, JSON.stringify(args.overlayStyle || {})].join('|') }),
+    template: `<div :style="stage"><MConfirmBtn :key="key()" v-bind="args" /></div>`,
   }),
   parameters: { layout: 'padded' },
 }

@@ -71,7 +71,7 @@ button.ds-step__head:hover .ds-step__title { text-decoration: underline; }
 button.ds-step__head:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ds-step__marker {
   flex: none; width: var(--ds-m); height: var(--ds-m); border-radius: 50%; box-sizing: border-box;
-  display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; font-size: var(--ds-text-body); font-weight: 600;
   border: 1px solid var(--border-color-hover, var(--border-color)); background: var(--neutral-lightest); color: var(--neutral-regular);
 }
 .ds-step--complete .ds-step__marker,
@@ -82,7 +82,7 @@ button.ds-step__head:focus-visible { outline: 2px solid var(--primary); outline-
 .ds-step--upcoming .ds-step__title { color: var(--neutral-regular); }
 .ds-step--error .ds-step__title, .ds-step--error .ds-step__desc { color: var(--secondary-red); }
 .ds-step--disabled { opacity: .55; }
-.ds-step__desc { font-size: 0.8rem; color: var(--neutral-regular); line-height: 16px; }
+.ds-step__desc { font-size: var(--ds-text-body); color: var(--neutral-regular); line-height: 16px; }
 .ds-step__line { background: var(--border-color); }
 .ds-step:last-child .ds-step__line { display: none; }
 .ds-step--complete .ds-step__line { background: var(--primary); }

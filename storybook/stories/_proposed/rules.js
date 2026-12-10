@@ -22,13 +22,14 @@
  *   rules       numbered rules, short imperatives
  *   issues?     library bugs the rules depend on (shown above the rules)
  */
-import { h, resolveComponent } from 'vue'
+import { h, ref, defineComponent, resolveComponent } from 'vue'
 import { used, usesOf, icon, today, variants, row, col } from './helpers'
 import DsButton from './DsButton.vue'
 import DsAlert from './DsAlert.vue'
 import DsAvatar from './DsAvatar.vue'
 import DsBadge from './DsBadge.vue'
 import DsSelect from './DsSelect.vue'
+import { searchRequesters } from './sample-server'
 import { DEV_C } from './rules-dev-c'
 import { CODE_C } from './rules-code-c'
 import { DEV_D } from './rules-dev-d'
@@ -48,6 +49,26 @@ const ASSETS = ['Laptop', 'Laptop charger', 'Monitor', 'Mouse', 'Keyboard'].map(
 const alert = (props, text, slots = {}) => today('MAlert', props, text, slots)
 const alertMD = (props, title, desc) => today('MAlert', props, undefined, { message: () => title, description: () => desc })
 const ac = (props) => today('MAutoComplete', { options: ASSETS, placeholder: 'Search assets…', style: 'width:100%', ...props })
+// Server-backed autocomplete with sample data: type → "Loading…" → matching requesters.
+const ServerAutoComplete = defineComponent({
+  name: 'ServerAutoComplete',
+  setup() {
+    const options = ref([])
+    const loading = ref(false)
+    let seq = 0
+    const onSearch = async (q) => {
+      const id = ++seq
+      loading.value = true
+      options.value = [{ value: 'Loading…', disabled: true }]
+      const rows = await searchRequesters(q)
+      if (id !== seq) return // an older answer never replaces a newer one
+      loading.value = false
+      options.value = rows.length ? rows.map((r) => ({ value: r.label })) : [{ value: 'No requester found', disabled: true }]
+    }
+    return () => today('MAutoComplete', { options: options.value, loading: loading.value, filterOption: false, placeholder: 'Search requester…', style: 'width:100%', onSearch, onFocus: () => onSearch('') })()
+  },
+})
+const serverAc = () => h(ServerAutoComplete)
 const av = (props, text = 'AS') => today('MAvatar', props, undefined, { icon: typeof text === 'function' ? text : () => text })
 const badge = (props, slot) => today('MBadge', props, undefined, slot ? { default: slot } : {})
 
@@ -327,8 +348,8 @@ export const RULES = {
         {
           title: 'Suggestions from the server',
           where: 'Searching while the user types',
-          today: w(ac({ loading: true }), 180),
-          use: w(ac({ loading: true }), 240),
+          today: w(serverAc, 180),
+          use: w(serverAc, 240),
           code: '<MAutoComplete :loading="searching" :options="options" @search="onSearch" />',
           avoid: 'an empty list while loading',
           count: used('MAutoComplete', 'loading', ['(dynamic)']),
@@ -365,7 +386,7 @@ export const RULES = {
         'Pass suggestions with :options. Never put options in an #options slot.',
         'Keep the border and the clear icon (the defaults).',
         'Two sizes: the default in forms, size="small" only in filter bars and tables.',
-        'Set :loading while suggestions come from the server.',
+        'Suggestions from the server: on @search set :loading and show a "Loading…" row, then replace :options with the answer; ignore an older answer that arrives after a newer one.',
         'Use :backfill="true" only for tag-like inputs.',
         'The placeholder names what to type: "Search assets…".',
       ],
@@ -375,14 +396,14 @@ export const RULES = {
       useCases: [
         { title: 'Pick from a long list', where: 'More than 8 options', use: w(() => h(DsSelect, { options: ASSETS.map((o) => ({ value: o.value, label: o.value })), searchable: true, placeholder: 'Select asset' }), 240), code: '<Select searchable :options="assetOptions" placeholder="Select asset" />', avoid: 'a separate autocomplete component' },
         { title: 'Pick from a short list', where: '8 options or fewer', use: w(() => h(DsSelect, { options: ASSETS.slice(0, 3).map((o) => ({ value: o.value, label: o.value })), placeholder: 'Select asset' }), 240), code: '<Select :options="options" placeholder="Select asset" />', avoid: 'searchable on short lists' },
-        { title: 'Suggestions from the server', where: 'Type-ahead search', use: w(() => h(DsSelect, { options: [], searchable: true, loading: true, placeholder: 'Search requester' }), 240), code: '<Select searchable :loading="loading" :options="requesterOptions" />', avoid: 'loading all options at once' },
+        { title: 'Suggestions from the server', where: 'Type-ahead search', use: w(() => h(DsSelect, { loadOptions: searchRequesters, searchable: true, placeholder: 'Search requester' }), 240), code: '<Select searchable :load-options="searchRequesters" />', avoid: 'loading all options at once' },
         { title: 'Dense filter or table', where: 'Filter bars', use: w(() => h(DsSelect, { options: ASSETS.map((o) => ({ value: o.value, label: o.value })), size: 'sm', placeholder: 'Asset' }), 180), code: '<Select size="sm" :options="options" />', avoid: 'sm in normal forms' },
       ],
       rules: [
         'Every list uses Select; type-ahead is Select searchable (combobox mode where a new value is allowed, such as an email address).',
         'Turn on searchable when there are more than 8 options.',
         'Options come from a data adapter as [{ value, label }], never from a picker component per domain.',
-        'Set loading while remote options load.',
+        'Options from the server: pass load-options (query → options). The list shows "Loading…" while it waits, then the results; never an empty list or a spinner that does not stop.',
         'clearable only for optional fields.',
         'size="sm" in filter bars and tables, md everywhere else.',
         'The placeholder names the thing: "Select asset", "Search requester".',

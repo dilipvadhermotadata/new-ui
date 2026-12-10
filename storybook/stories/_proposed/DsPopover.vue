@@ -44,14 +44,14 @@ defineProps({
   /* The library's popover radius (override/popover.less): 4px, like dropdowns. */
   border-radius: 4px;
   box-shadow: var(--shadow-card), 0 4px 12px rgb(0 0 0 / 0.08);
-  font-size: 13px;
+  font-size: var(--ds-text-body);
   line-height: 20px;
   text-align: left;
 }
 .ds-pop__panel--sm { width: 240px; }
 .ds-pop__panel--md { width: 320px; }
 .ds-pop__panel--lg { width: 400px; }
-.ds-pop__head { padding: 12px 16px 0; font-weight: 600; font-size: 14px; }
+.ds-pop__head { padding: 12px 16px 0; font-weight: 600; font-size: var(--ds-text-base); }
 .ds-pop__body { padding: 12px 16px; }
 .ds-pop__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border-color); }
 </style>

@@ -1,0 +1,30 @@
+/*
+ * Design-system tokens for the suggested components (CODE SUGGESTED).
+ * Sizes come from the product's own scale (motadata-itsm-frontend-vue3/src/design/variable.less);
+ * this file only names the roles and adds line heights and weights. Components use these
+ * tokens (or <DsText>), never a hard-coded font size.
+ */
+:root {
+  /* Text roles: size / line height */
+  --ds-text-micro: var(--text-micro);       /* 10px: only inside tiny parts (20-24px avatars, progress rings) */
+  --ds-text-caption: var(--text-caption);   /* 11px: tiny meta, counters */
+  --ds-text-caption-lh: 16px;
+  --ds-text-small: var(--text-sm);          /* 12px: help text, meta, table secondary */
+  --ds-text-small-lh: 16px;
+  --ds-text-body: var(--text-body);         /* 13px: default UI text */
+  --ds-text-body-lh: 20px;
+  --ds-text-base: var(--text-base);         /* 14px: reading text, dialog body */
+  --ds-text-base-lh: 20px;
+  --ds-text-title: var(--text-title);       /* 15px: panel, card and section titles */
+  --ds-text-title-lh: 22px;
+  --ds-text-heading: var(--text-regular);   /* 16px: dialog, drawer and empty-state titles (product h5) */
+  --ds-text-heading-lh: 24px;
+  --ds-text-page: var(--text-lg);           /* 18px: page titles (product detail-page title) */
+  --ds-text-page-lh: 28px;
+  --ds-text-display: var(--text-display);   /* 22px: numbers on dashboards */
+  --ds-text-display-lh: 28px;
+  /* Weights */
+  --ds-weight-regular: 400;
+  --ds-weight-medium: 500;
+  --ds-weight-semibold: 600;
+}

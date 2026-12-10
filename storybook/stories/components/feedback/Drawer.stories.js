@@ -47,7 +47,8 @@ const meta = {
         open.value = false
         args.onClose()
       }
-      const { onClose, ...props } = args
+      // Read the args live (a copy made here would ignore later Controls changes).
+      const props = V.computed(() => { const { onClose, ...rest } = args; return rest })
       return { props, open, close }
     },
     template: `

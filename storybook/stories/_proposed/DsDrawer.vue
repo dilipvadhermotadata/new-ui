@@ -21,7 +21,7 @@
           <div v-if="subtitle" class="ds-drawer__subtitle">{{ subtitle }}</div>
         </div>
         <slot name="headerActions" />
-        <button type="button" class="ds-drawer__close" aria-label="Close" @click="$emit('update:open', false)"><MIcon name="x" aria-hidden="true" /></button>
+        <DsButton variant="tertiary" icon-only aria-label="Close" @click="$emit('update:open', false)"><DsIcon name="x" /></DsButton>
       </header>
       <div class="ds-drawer__body"><slot /></div>
       <footer v-if="$slots.footer" class="ds-drawer__foot"><slot name="footer" /></footer>
@@ -30,6 +30,8 @@
 </template>
 
 <script setup>
+import DsButton from './DsButton.vue'
+import DsIcon from './DsIcon.vue'
 defineOptions({ name: 'DsDrawer' })
 defineProps({
   title: { type: String, required: true },
@@ -54,7 +56,7 @@ const id = `ds-drawer-${Math.random().toString(36).slice(2, 8)}`
   color: var(--page-text-color);
   background: var(--drawer-background-color);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
-  font-size: 14px;
+  font-size: var(--ds-text-base);
   line-height: 20px;
 }
 .ds-drawer--sm { width: 480px; }
@@ -62,11 +64,8 @@ const id = `ds-drawer-${Math.random().toString(36).slice(2, 8)}`
 .ds-drawer--lg { width: 960px; }
 .ds-drawer__head { display: flex; align-items: center; gap: 8px; padding: 14px 12px 14px 20px; border-bottom: 1px solid var(--border-color); }
 .ds-drawer__titles { flex: 1; min-width: 0; }
-.ds-drawer__title { margin: 0; font-size: 16px; font-weight: 600; line-height: 24px; color: var(--page-text-color); }
-.ds-drawer__subtitle { font-size: 12px; color: var(--neutral-regular); }
-.ds-drawer__close { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: 4px; background: transparent; color: var(--neutral-regular); cursor: pointer; flex: none; }
-.ds-drawer__close:hover { background: var(--neutral-lightest); color: var(--page-text-color); }
-.ds-drawer__close:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.ds-drawer__title { margin: 0; font-size: var(--ds-text-heading); font-weight: var(--ds-weight-semibold); line-height: var(--ds-text-heading-lh); color: var(--page-text-color); }
+.ds-drawer__subtitle { font-size: var(--ds-text-small); color: var(--neutral-regular); }
 .ds-drawer__body { flex: 1; overflow: auto; padding: 20px; }
 .ds-drawer__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border-color); background: var(--drawer-background-color); }
 @media (max-width: 760px) { .ds-drawer { width: 100%; } }

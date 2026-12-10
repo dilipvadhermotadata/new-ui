@@ -58,7 +58,7 @@ const set = (v) => {
 .ds-seg__item {
   height: 28px; padding: 0 12px; border: 0; border-radius: 5px;
   background: transparent; color: var(--neutral-regular);
-  font-family: inherit; font-size: 0.8rem; font-weight: 400; line-height: 1; cursor: pointer; white-space: nowrap;
+  font-family: inherit; font-size: var(--ds-text-body); font-weight: 400; line-height: 1; cursor: pointer; white-space: nowrap;
   transition: background-color 0.15s, color 0.15s;
 }
 .ds-seg--sm .ds-seg__item { height: 24px; padding: 0 10px; }

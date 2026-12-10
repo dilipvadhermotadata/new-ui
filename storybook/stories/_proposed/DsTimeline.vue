@@ -58,10 +58,10 @@ defineProps({
 </script>
 
 <style>
-.ds-timeline { --ds-tl-gap: 16px; display: flex; flex-direction: column; font-size: 13px; line-height: 20px; color: var(--page-text-color); }
+.ds-timeline { --ds-tl-gap: 16px; display: flex; flex-direction: column; font-size: var(--ds-text-body); line-height: 20px; color: var(--page-text-color); }
 .ds-timeline--compact { --ds-tl-gap: 8px; }
 .ds-timeline__day {
-  margin: 8px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+  margin: 8px 0; font-size: var(--ds-text-caption); font-weight: 600; letter-spacing: 0.04em;
   text-transform: uppercase; color: var(--neutral-regular);
 }
 .ds-timeline__day:first-child { margin-top: 0; }
@@ -90,7 +90,7 @@ defineProps({
 .ds-timeline__line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .ds-timeline__text { color: var(--page-text-color); }
 .ds-timeline__arrow { color: var(--neutral-regular); }
-.ds-timeline__time { margin-left: auto; padding-left: 12px; font-size: 12px; color: var(--neutral-regular); white-space: nowrap; }
+.ds-timeline__time { margin-left: auto; padding-left: 12px; font-size: var(--ds-text-small); color: var(--neutral-regular); white-space: nowrap; }
 .ds-timeline__comment {
   margin-top: 6px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px;
   background: var(--page-background-color); white-space: pre-line;

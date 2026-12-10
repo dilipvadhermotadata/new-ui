@@ -108,18 +108,18 @@ const toggleAll = () => (sel.value = allSelected.value ? [] : [...keys.value])
   border-radius: 8px;
   background: var(--page-background-color);
   overflow: hidden;
-  font-size: 14px;
+  font-size: var(--ds-text-base);
   color: var(--page-text-color);
   width: 100%;
 }
-.ds-table--compact { --ds-row-h: 36px; font-size: 13px; }
+.ds-table--compact { --ds-row-h: 36px; font-size: var(--ds-text-body); }
 .ds-table__scroll { overflow: auto; }
 .ds-table table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .ds-table th {
   height: 36px;
   padding: 0 12px;
   text-align: left;
-  font-size: 12px;
+  font-size: var(--ds-text-small);
   font-weight: 600;
   color: var(--neutral-regular);
   background: var(--neutral-lightest);
@@ -150,8 +150,8 @@ const toggleAll = () => (sel.value = allSelected.value ? [] : [...keys.value])
   display: flex; align-items: center; gap: 8px; padding: 6px 12px;
   background: var(--primary-faded-bg); border-bottom: 1px solid var(--border-color); min-height: 44px; box-sizing: border-box;
 }
-.ds-table__bulk-count { font-weight: 600; font-size: 13px; margin-right: 8px; }
-.ds-table__bulk-clear { margin-left: auto; border: 0; background: none; color: var(--page-link-color); font-size: 13px; cursor: pointer; }
+.ds-table__bulk-count { font-weight: 600; font-size: var(--ds-text-body); margin-right: 8px; }
+.ds-table__bulk-clear { margin-left: auto; border: 0; background: none; color: var(--page-link-color); font-size: var(--ds-text-body); cursor: pointer; }
 .ds-table__state { padding: 24px; }
 .ds-table__footer { border-top: 1px solid var(--border-color); padding: 8px 12px; }
 .ds-table__sk {

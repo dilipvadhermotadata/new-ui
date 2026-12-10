@@ -63,23 +63,23 @@ defineProps({
 </script>
 
 <style>
-.ds-filterbar { display: flex; flex-direction: column; gap: 8px; width: 100%; font-size: 13px; color: var(--page-text-color); }
+.ds-filterbar { display: flex; flex-direction: column; gap: 8px; width: 100%; font-size: var(--ds-text-body); color: var(--page-text-color); }
 .ds-filterbar__row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ds-filterbar__spacer { flex: 1; }
 .ds-filterbar__actions { display: flex; gap: 8px; }
 .ds-filterbar__search { width: 280px; }
 .ds-filterbar__view {
   display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px;
-  border: 0; border-radius: 4px; background: transparent; font: 600 14px/1 inherit; color: var(--page-text-color); cursor: pointer;
+  border: 0; border-radius: 4px; background: transparent; font-family: inherit; font-size: var(--ds-text-body) /* what renders today: the old shorthand was invalid, so only family/size applied */; color: var(--page-text-color); cursor: pointer;
 }
 .ds-filterbar__view:hover { background: var(--neutral-lightest); }
 .ds-filterbar__view:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ds-filterbar__query { width: 520px; gap: 8px; }
-.ds-filterbar__query code { flex: 1; min-width: 0; font: 12px/20px ui-monospace, Consolas, monospace; color: var(--page-text-color); background: none; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ds-filterbar__mode { font-size: 11px; font-weight: 600; color: var(--blue-600); background: var(--blue-50); border-radius: 4px; padding: 0 6px; line-height: 18px; }
+.ds-filterbar__query code { flex: 1; min-width: 0; font: var(--ds-text-small)/20px ui-monospace, Consolas, monospace; color: var(--page-text-color); background: none; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-filterbar__mode { font-size: var(--ds-text-caption); font-weight: 600; color: var(--blue-600); background: var(--blue-50); border-radius: 4px; padding: 0 6px; line-height: 18px; }
 .ds-filterbar__chip {
   display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 4px 0 8px;
-  border: 1px solid var(--border-color-input); border-radius: 4px; background: var(--page-background-color); font-size: 12px;
+  border: 1px solid var(--border-color-input); border-radius: 4px; background: var(--page-background-color); font-size: var(--ds-text-small);
 }
 .ds-filterbar__field { color: var(--neutral-regular); }
 .ds-filterbar__chip button { display: inline-flex; padding: 2px; border: 0; background: transparent; color: var(--neutral-regular); cursor: pointer; border-radius: 2px; }

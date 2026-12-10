@@ -1,5 +1,5 @@
 import { rulesStory } from '../../_proposed/RulesView'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { fn, expect, userEvent, within, waitFor } from 'storybook/test'
 import MCheckbox from '@ui/components/Checkbox/Checkbox.vue'
 import MCheckboxGroup from '@ui/components/Checkbox/CheckboxGroup.vue'
@@ -48,10 +48,13 @@ const meta = {
     components: { MCheckbox },
     setup() {
       const checked = ref(args.checked)
-      const { checked: _c, onChange, default: label, ...rest } = args
+      // Read the args live, so changes in Controls apply (a copy made here would not).
+      const rest = computed(() => { const { checked: _c, onChange, default: label, ...r } = args; return r })
+      const label = computed(() => args.default)
+      watch(() => args.checked, (v) => (checked.value = v))
       const handle = (v) => {
         checked.value = v
-        onChange?.(v)
+        args.onChange?.(v)
       }
       return { rest, checked, handle, label }
     },

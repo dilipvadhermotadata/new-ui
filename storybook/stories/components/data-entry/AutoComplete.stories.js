@@ -62,7 +62,8 @@ const meta = {
         text.value = v || ''
         args.onChange?.(v)
       }
-      const { onChange: _c, ...rest } = args
+      // Read the args live, so changes in Controls apply (a copy made here would not).
+      const rest = computed(() => { const { onChange: _c, ...r } = args; return r })
       const options = computed(() => args.options || filtered.value)
       return { rest, options, text, onChange }
     },

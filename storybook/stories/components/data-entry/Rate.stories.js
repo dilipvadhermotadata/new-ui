@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { fn, expect, userEvent, within, waitFor } from 'storybook/test'
 import MRate from '@ui/components/Rate/Rate.vue'
 import { h as hVs, resolveComponent as rcVs } from 'vue'
@@ -39,10 +39,12 @@ const meta = {
     components: { MRate },
     setup() {
       const value = ref(args.value)
-      const { value: _v, onChange, ...rest } = args
+      // Read the args live, so changes in Controls apply (a copy made here would not).
+      const rest = computed(() => { const { value: _v, onChange, ...r } = args; return r })
+      watch(() => args.value, (v) => (value.value = v))
       const handle = (v) => {
         value.value = v
-        onChange?.(v)
+        args.onChange?.(v)
       }
       return { rest, value, handle }
     },

@@ -46,13 +46,13 @@ const for_ = props.for
 <style>
 .ds-field { display: flex; flex-direction: column; gap: 4px; width: 100%; }
 /* The product form label (ant form + design/form.less): 12px grey. Kept. */
-.ds-field__label { font-size: 12px; font-weight: 400; line-height: 18px; color: var(--neutral-regular); }
+.ds-field__label { font-size: var(--ds-text-small); font-weight: 400; line-height: 18px; color: var(--neutral-regular); }
 .ds-field__req { color: var(--secondary-red); margin-left: 2px; }
 .ds-field__opt { margin-left: 4px; font-weight: 400; color: var(--neutral-regular); }
 .ds-field__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ds-field__msg { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; color: var(--neutral-regular); }
+.ds-field__msg { display: flex; align-items: center; gap: 4px; font-size: var(--ds-text-small); line-height: 16px; color: var(--neutral-regular); }
 .ds-field__msg--error { color: var(--secondary-red); }
-.ds-field__readonly { font-size: 0.8rem; line-height: 20px; color: var(--page-text-color); }
+.ds-field__readonly { font-size: var(--ds-text-body); line-height: 20px; color: var(--page-text-color); }
 .ds-field--horizontal { display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: baseline; }
 .ds-field--horizontal .ds-field__label { font-weight: 400; color: var(--neutral-regular); }
 </style>

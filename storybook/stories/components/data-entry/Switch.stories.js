@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { fn, expect, userEvent, within, waitFor } from 'storybook/test'
 import MSwitch from '@ui/components/Switch/Switch.vue'
 import { h as hVs, resolveComponent as rcVs } from 'vue'
@@ -41,10 +41,12 @@ const meta = {
     components: { MSwitch },
     setup() {
       const checked = ref(args.checked)
-      const { checked: _c, onChange, ...rest } = args
+      // Read the args live, so changes in Controls apply (a copy made here would not).
+      const rest = computed(() => { const { checked: _c, onChange, ...r } = args; return r })
+      watch(() => args.checked, (v) => (checked.value = v))
       const handle = (v) => {
         checked.value = v
-        onChange?.(v)
+        args.onChange?.(v)
       }
       return { rest, checked, handle }
     },

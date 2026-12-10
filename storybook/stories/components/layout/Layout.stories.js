@@ -68,7 +68,7 @@ const meta = {
           <MAvatar size="small">AS</MAvatar>
         </MLayoutHeader>
         <MLayout style="flex-direction:row">
-          <MLayoutSider v-bind="args" v-model:collapsed="collapsed" @update:collapsed="args['onUpdate:collapsed']"
+          <MLayoutSider :key="[args.breakpoint, args.collapsedWidth, args.collapsible, args.reverseArrow, args.theme].join('|')" v-bind="args" v-model:collapsed="collapsed" @update:collapsed="args['onUpdate:collapsed']"
                         style="border-inline-end:1px solid var(--border-color)">
             <MMenu v-model:selectedKeys="selected" mode="inline" :theme="args.theme" style="border-inline-end:0">
               <MMenuItem v-for="item in nav" :key="item.key">

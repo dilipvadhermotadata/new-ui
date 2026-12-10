@@ -126,7 +126,7 @@ function onKey(i, e) {
 /* The product slider (ant + design/slider.less): 4px light rail, dark fill,
    14px white handle with a 2px dark ring. Only change: the value is always
    shown next to the track. */
-.ds-slider { display: flex; align-items: flex-start; gap: 16px; width: 100%; font-size: 0.8rem; color: var(--page-text-color); }
+.ds-slider { display: flex; align-items: flex-start; gap: 16px; width: 100%; font-size: var(--ds-text-body); color: var(--page-text-color); }
 .ds-slider__track-wrap { flex: 1; min-width: 120px; padding: 10px 7px 0; }
 .ds-slider__track { position: relative; height: 4px; border-radius: 2px; background: var(--neutral-lighter); cursor: pointer; touch-action: none; }
 .ds-slider__fill { position: absolute; top: 0; height: 100%; border-radius: 2px; background: var(--page-text-color); }
@@ -140,7 +140,7 @@ function onKey(i, e) {
 .ds-slider__thumb:focus-visible,
 .ds-slider__thumb--focus { outline: 2px solid var(--border-color-input-hover); outline-offset: 2px; }
 .ds-slider__marks { position: relative; height: 20px; margin-top: 8px; }
-.ds-slider__mark { position: absolute; transform: translateX(-50%); font-size: 12px; color: var(--neutral-regular); white-space: nowrap; }
+.ds-slider__mark { position: absolute; transform: translateX(-50%); font-size: var(--ds-text-small); color: var(--neutral-regular); white-space: nowrap; }
 .ds-slider__inputs { display: flex; gap: 8px; flex: none; }
 .ds-slider__value { flex: none; min-width: 48px; padding-top: 2px; text-align: right; font-variant-numeric: tabular-nums; }
 .ds-slider--disabled .ds-slider__track { cursor: not-allowed; }

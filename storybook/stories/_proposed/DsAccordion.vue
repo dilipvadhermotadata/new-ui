@@ -53,7 +53,7 @@ const toggle = (k) => {
 </script>
 
 <style>
-.ds-acc { width: 100%; color: var(--page-text-color); font-size: 13px; }
+.ds-acc { width: 100%; color: var(--page-text-color); font-size: var(--ds-text-body); }
 .ds-acc--bordered { border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
 .ds-acc__item + .ds-acc__item { border-top: 1px solid var(--border-color); }
 .ds-acc--flush .ds-acc__item { border-bottom: 1px solid var(--border-color); }
@@ -62,7 +62,7 @@ const toggle = (k) => {
 .ds-acc__trigger {
   display: flex; align-items: center; gap: 8px; width: 100%;
   min-height: 40px; padding: 0 12px; border: 0; background: transparent;
-  font: 600 13px/1.3 inherit; color: inherit; text-align: left; cursor: pointer;
+  font-family: inherit; font-size: var(--ds-text-body) /* what renders today: the old shorthand was invalid, so only family/size applied */; color: inherit; text-align: left; cursor: pointer;
 }
 .ds-acc--flush .ds-acc__trigger { padding: 0 4px; }
 .ds-acc__trigger:hover:not(:disabled) { background: var(--neutral-lightest); }
@@ -71,7 +71,7 @@ const toggle = (k) => {
 .ds-acc__chevron { flex: none; color: var(--neutral-regular); transition: transform .15s; }
 .ds-acc__item--open .ds-acc__chevron { transform: rotate(90deg); }
 .ds-acc__title { flex: 1; }
-.ds-acc__meta { font-weight: 400; font-size: 12px; color: var(--neutral-regular); }
+.ds-acc__meta { font-weight: 400; font-size: var(--ds-text-small); color: var(--neutral-regular); }
 .ds-acc__panel { padding: 0 12px 14px 36px; color: var(--neutral-dark); line-height: 1.5; }
 .ds-acc--flush .ds-acc__panel { padding-left: 28px; }
 @media (prefers-reduced-motion: reduce) { .ds-acc__chevron { transition: none; } }

@@ -58,7 +58,7 @@ watch(() => props.modelValue, (v) => (text.value = v))
 .ds-search__clear { display: inline-flex; padding: 2px; border: 0; background: transparent; color: var(--neutral-regular); cursor: pointer; border-radius: 2px; }
 .ds-search__clear:hover { color: var(--page-text-color); background: var(--neutral-lightest); }
 .ds-search__kbd {
-  font: 500 11px/16px ui-monospace, Consolas, monospace; padding: 0 5px; border-radius: 4px;
+  font: 500 var(--ds-text-caption)/16px ui-monospace, Consolas, monospace; padding: 0 5px; border-radius: 4px;
   border: 1px solid var(--border-color); color: var(--neutral-regular); background: var(--neutral-lightest);
 }
 </style>

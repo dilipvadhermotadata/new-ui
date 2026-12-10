@@ -1,3 +1,4 @@
+import { PLAYGROUND_STAGE } from '../../_shared/variant-helpers'
 import { rulesStory } from '../../_proposed/RulesView'
 import { h, resolveComponent } from 'vue'
 import { allVariants, usageOf } from '../../_shared/VariantSheet'
@@ -58,8 +59,8 @@ const meta = {
   },
   render: (args) => ({
     components: { MDropdown },
-    setup: () => ({ args }),
-    template: '<div style="min-height:220px"><MDropdown v-bind="args" /></div>',
+    setup: () => ({ args, stage: PLAYGROUND_STAGE }),
+    template: '<div :style="stage"><MDropdown :key="String(args.placement) + String(args.trigger)" v-bind="args" /></div>',
   }),
 }
 export default meta

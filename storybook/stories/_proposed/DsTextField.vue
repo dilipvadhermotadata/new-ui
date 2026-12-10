@@ -83,5 +83,5 @@ const onInput = (e) => set(props.type === 'number' && e.target.value !== '' ? Nu
 
 <style>
 .ds-textfield { display: flex; flex-direction: column; gap: 4px; width: 100%; }
-.ds-textfield__count { align-self: flex-end; font-size: 12px; line-height: 16px; color: var(--neutral-regular); }
+.ds-textfield__count { align-self: flex-end; font-size: var(--ds-text-small); line-height: 16px; color: var(--neutral-regular); }
 </style>

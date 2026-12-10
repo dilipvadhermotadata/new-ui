@@ -8,6 +8,12 @@
  */
 import { h, ref, onMounted, defineComponent, resolveComponent } from 'vue'
 
+/**
+ * Playground area for overlays with a placement control: the trigger sits in the
+ * middle with room on every side, so each placement opens where it says.
+ */
+export const PLAYGROUND_STAGE = 'display:flex;align-items:center;justify-content:center;min-height:340px;padding:24px'
+
 export const box = (width, extra = '') => (el) => h('div', { style: `width:${width}px;${extra}` }, [el])
 
 const AutoOpen = defineComponent({

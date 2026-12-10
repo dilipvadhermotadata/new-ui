@@ -16,6 +16,7 @@
 <template>
   <div ref="root" class="ds-date" :class="staticPanel && 'ds-date--static'">
     <div
+      ref="anchor"
       class="ds-control ds-date__control"
       :class="[size === 'sm' && 'ds-control--sm', invalid && 'ds-control--invalid', disabled && 'ds-control--disabled', isOpen && 'ds-control--open']"
       :data-state="forceState"
@@ -36,7 +37,8 @@
       </button>
     </div>
 
-    <div v-if="isOpen" class="ds-menu ds-date__panel" :class="!staticPanel && 'ds-date__panel--float'" @click.stop>
+    <Teleport to="body" :disabled="staticPanel">
+    <div v-if="isOpen" ref="panel" class="ds-menu ds-date__panel" :class="!staticPanel && 'ds-date__panel--float'" :style="staticPanel ? undefined : float.style.value" @click.stop>
       <div v-if="mode !== 'time'" class="ds-cal">
         <div class="ds-cal__head">
           <button type="button" class="ds-cal__nav" aria-label="Previous month" @click="shift(-1)"><DsIcon name="lucide-chevron-left" size="sm" /></button>
@@ -66,11 +68,13 @@
         </span>
       </div>
     </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { useFloating } from './useFloating'
 import './forms.css'
 import DsIcon from './DsIcon.vue'
 
@@ -164,6 +168,10 @@ const open = ref(false)
 const root = ref(null)
 const timeList = ref(null)
 const isOpen = computed(() => props.staticPanel || open.value)
+// The panel floats at the top level of the page, so no table, card or preview can cut it off.
+const anchor = ref(null)
+const panel = ref(null)
+const float = useFloating(anchor, panel, computed(() => open.value && !props.staticPanel), { onClose: () => (open.value = false) })
 const today = new Date()
 const view = ref({ y: (start.value || today).getFullYear(), m: (start.value || today).getMonth() })
 const draftStart = ref(start.value)
@@ -186,7 +194,7 @@ watch(isOpen, async (v) => {
   await nextTick()
   timeList.value?.querySelector('.ds-menu__item--selected')?.scrollIntoView({ block: 'center' })
 })
-const onDoc = (e) => { if (open.value && root.value && !root.value.contains(e.target)) close() }
+const onDoc = (e) => { if (open.value && root.value && !root.value.contains(e.target) && !panel.value?.contains(e.target)) close() }
 const onKey = (e) => { if (e.key === 'Escape') close() }
 onMounted(() => { document.addEventListener('mousedown', onDoc); document.addEventListener('keydown', onKey) })
 onBeforeUnmount(() => { document.removeEventListener('mousedown', onDoc); document.removeEventListener('keydown', onKey) })
@@ -294,17 +302,17 @@ const clear = () => {
 .ds-date__panel { display: inline-grid; grid-template-columns: auto auto; align-self: flex-start; column-gap: 8px; margin-top: 4px; padding: 8px; }
 /* Opened by a click: floats over the page like the product picker. In
    staticPanel samples it stays in the page flow, so nothing overlaps it. */
-.ds-date__panel--float { position: absolute; top: 100%; left: 0; z-index: 30; }
+.ds-date__panel--float { position: fixed; z-index: 2000; margin-top: 0; }
 .ds-cal { width: 252px; }
 .ds-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-.ds-cal__title { font-size: 0.8rem; font-weight: 600; }
+.ds-cal__title { font-size: var(--ds-text-body); font-weight: 600; }
 .ds-cal__nav { display: inline-flex; padding: 6px; border: 0; border-radius: 4px; background: transparent; color: var(--neutral-regular); cursor: pointer; }
 .ds-cal__nav:hover { background: var(--neutral-lightest); color: var(--page-text-color); }
 .ds-cal__grid { display: grid; grid-template-columns: repeat(7, 36px); row-gap: 2px; }
-.ds-cal__wd { height: 28px; line-height: 28px; text-align: center; font-size: 12px; color: var(--neutral-regular); }
+.ds-cal__wd { height: 28px; line-height: 28px; text-align: center; font-size: var(--ds-text-small); color: var(--neutral-regular); }
 .ds-cal__day {
   height: 32px; padding: 0; border: 0; border-radius: 4px; background: transparent;
-  font: inherit; font-size: 0.8rem; line-height: 32px; text-align: center; color: var(--page-text-color); cursor: pointer;
+  font: inherit; font-size: var(--ds-text-body); line-height: 32px; text-align: center; color: var(--page-text-color); cursor: pointer;
 }
 .ds-cal__day:hover { background: var(--neutral-lightest); }
 .ds-cal__day:focus-visible { outline: 2px solid var(--border-color-input-hover); outline-offset: -2px; }
@@ -318,6 +326,6 @@ const clear = () => {
 .ds-time__item { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; color: inherit; }
 .ds-date__foot { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border-color); }
 .ds-date__presets { display: flex; gap: 12px; }
-.ds-date__link { white-space: nowrap; padding: 0; border: 0; background: transparent; color: var(--page-link-color, var(--primary)); font-family: inherit; font-size: 0.8rem; font-weight: 500; line-height: 1.4; cursor: pointer; }
+.ds-date__link { white-space: nowrap; padding: 0; border: 0; background: transparent; color: var(--page-link-color, var(--primary)); font-family: inherit; font-size: var(--ds-text-body); font-weight: 500; line-height: 1.4; cursor: pointer; }
 .ds-date__link:hover { text-decoration: underline; }
 </style>

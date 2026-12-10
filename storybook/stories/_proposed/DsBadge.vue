@@ -71,14 +71,14 @@ defineProps({
   padding: 0 8px;
   border-radius: 4px;
   border: 1px solid transparent;
-  font-size: 12px;
+  font-size: var(--ds-text-small);
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   vertical-align: middle;
 }
 .ds-badge__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.ds-badge--sm { --ds-h: 20px; padding: 0 6px; font-size: 11px; }
+.ds-badge--sm { --ds-h: 20px; padding: 0 6px; font-size: var(--ds-text-caption); }
 .ds-badge--count { min-width: var(--ds-h); justify-content: center; border-radius: 999px; padding: 0 6px; font-variant-numeric: tabular-nums; }
 
 /* Tones: one colour pair each, from the product palette */

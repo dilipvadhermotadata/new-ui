@@ -97,7 +97,7 @@ const used = computed(() => props.text.replace(/<[^>]+>/g, '').length + (props.m
   display: flex; flex-direction: column;
   border: 1px solid var(--border-color-input); border-radius: 4px;
   background: var(--page-background-color); color: var(--page-text-color);
-  font-size: 14px; line-height: 20px;
+  font-size: var(--ds-text-base); line-height: 20px;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .ds-rte:hover:not(.ds-rte--disabled):not(.ds-rte--readonly) { border-color: var(--border-color-input-hover); }
@@ -127,9 +127,9 @@ const used = computed(() => props.text.replace(/<[^>]+>/g, '').length + (props.m
 .ds-rte__files { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .ds-rte__file {
   display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px;
-  border: 1px solid var(--border-color); border-radius: 4px; font-size: 12px;
+  border: 1px solid var(--border-color); border-radius: 4px; font-size: var(--ds-text-small);
 }
 .ds-rte__file-size { color: var(--neutral-regular); }
-.ds-rte__count { font-size: 12px; color: var(--neutral-regular); white-space: nowrap; }
+.ds-rte__count { font-size: var(--ds-text-small); color: var(--neutral-regular); white-space: nowrap; }
 .ds-rte__count--over { color: var(--secondary-red); }
 </style>

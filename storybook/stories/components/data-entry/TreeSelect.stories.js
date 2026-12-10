@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { fn, expect, userEvent, within, waitFor } from 'storybook/test'
 import MTreeSelect from '@ui/components/TreeSelect/TreeSelect.vue'
 import { h as hVs, resolveComponent as rcVs } from 'vue'
@@ -69,10 +69,12 @@ const meta = {
     components: { MTreeSelect },
     setup() {
       const value = ref(args.modelValue)
-      const { modelValue, onChange, ...rest } = args
+      // Read the args live, so changes in Controls apply (a copy made here would not).
+      const rest = computed(() => { const { modelValue, onChange, ...r } = args; return r })
+      watch(() => args.modelValue, (v) => (value.value = v))
       const handle = (v) => {
         value.value = v
-        onChange?.(v)
+        args.onChange?.(v)
       }
       return { rest, value, handle }
     },

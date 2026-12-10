@@ -75,7 +75,7 @@ defineProps({
 .ds-shell {
   display: flex; flex-direction: column; width: 100%; overflow: hidden;
   border: 1px solid var(--border-color); border-radius: 8px; background: var(--page-background-color);
-  font-size: 14px; color: var(--page-text-color);
+  font-size: var(--ds-text-base); color: var(--page-text-color);
 }
 .ds-shell__top {
   flex: none; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px 0 16px;
@@ -91,7 +91,7 @@ defineProps({
   border-right: 1px solid var(--border-color); background: var(--nav-panel-bg); box-sizing: border-box; overflow: auto;
 }
 .ds-shell__nav--collapsed { width: 56px; align-items: center; }
-.ds-shell__group { padding: 12px 8px 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--neutral-regular); }
+.ds-shell__group { padding: 12px 8px 4px; font-size: var(--ds-text-caption); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--neutral-regular); }
 .ds-shell__group:first-child { padding-top: 0; }
 .ds-shell__group-rule { width: 24px; height: 1px; background: var(--border-color); margin: 8px 0; }
 .ds-shell__item {
@@ -105,7 +105,7 @@ defineProps({
 .ds-shell__item .ds-icon, .ds-shell__item svg { color: var(--neutral-regular); }
 .ds-shell__item--active .ds-icon, .ds-shell__item--active svg { color: var(--primary); }
 .ds-shell__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.ds-shell__count { font-size: 12px; color: var(--neutral-regular); }
+.ds-shell__count { font-size: var(--ds-text-small); color: var(--neutral-regular); }
 .ds-shell__collapse { color: var(--neutral-regular); }
 .ds-shell__main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: auto; }
 .ds-shell__toolbar { position: sticky; top: 0; z-index: 2; padding: 8px 24px; border-bottom: 1px solid var(--border-color); background: var(--page-background-color); }

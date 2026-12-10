@@ -23,7 +23,7 @@ defineProps({
 </script>
 
 <style>
-.ds-spinner { --ds-sp: 24px; display: inline-flex; align-items: center; gap: 8px; color: var(--neutral-regular); font-size: 13px; }
+.ds-spinner { --ds-sp: 24px; display: inline-flex; align-items: center; gap: 8px; color: var(--neutral-regular); font-size: var(--ds-text-body); }
 .ds-spinner--sm { --ds-sp: 16px; }
 .ds-spinner--lg { --ds-sp: 32px; }
 .ds-spinner__ring {

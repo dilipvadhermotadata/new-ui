@@ -157,3 +157,26 @@ Design-system change log + skill + management report:
 - Product facts found: FlotoNoData ignores its message/description props (only the #message slot works) and size="sm" does nothing;
   FlotoLoadError draws a large red h1 unless size="small"; MDivider has no light-variant prop; 148 of 329 MDividers carry one of 39 margin classes.
 - A new DEV component needs a Storybook restart: the toolbar (manager) reads dev-library-map.js only at startup.
+
+## Component standard + phase 1 of the rebuild (2026-12-10)
+- COMPONENT-STANDARD.md: layers (tokens → atoms → molecules → organisms, composed only from our own parts),
+  page order (Carbon / Base Web / Spectrum), playground contract (every control tested on a loaded page).
+- Playgrounds fixed: placement opens where it says (PLAYGROUND_STAGE in variant-helpers.js, args read live,
+  read-once product components remounted with :key). A component page no longer borrows another spec's use cases.
+- Phase 1 done: tokens.css (type roles on the product scale --text-*), DsText atom + Suggested page "Text";
+  DsButton tone="inherit"; closes in Alert/Dialog/Drawer/Toast are DsButton; MIcon → DsIcon in Alert/Dialog/Drawer/Toast/EmptyState.
+  Toast action is now DsButton link (product link blue instead of dark semibold).
+- Next, one phase at a time: 2 = replace the ~100 hard-coded font sizes with tokens/DsText; 3 = composed confirm
+  bubble (DsIcon + DsText + DsButton) for ConfirmBtn/FlotoDeleteBtn, check Card/Dialog/Drawer/EmptyState/Toast, real
+  FormField/TextField in rules pages; 4 = playground cleanup (no-control for mount-only/technical props, FIXED reasons).
+- Phase 2 done (2026-12-10): every font size in Ds*.vue, forms.css and switch/overlays.css is a --ds-text-* token
+  (only the 28px icon in the xl avatar stays). Roles: micro 10 (tiny parts only), caption 11, small 12, body 13,
+  base 14, title 15, heading 16 (dialog/drawer/empty titles = product h5), page 18 (= product detail title), display 22.
+  Intended visible changes: control/menu text 12.8 → 13px, xs avatar initials 9 → 10px, page header title 20 → 18px.
+  Found: `font: 600 13px/1.3 inherit` (Accordion, FilterBar, Tabs) was invalid CSS and never applied; replaced with
+  what actually renders. Verified by measuring every .ds-* part on all 37 Suggested pages before/after.
+- Floating panels (2026-12-10): DsSelect and DsDatePicker panels are teleported to <body> via
+  _proposed/useFloating.js (fixed position, flip up, stay in viewport, follow scroll, one open at a time,
+  outside click/Esc closes). DsSelect gained loadOptions (debounced, latest answer wins) and option.avatar.
+  _proposed/sample-server.js = sample requesters with a server-like delay; the "Suggestions from the server"
+  rows on AutoComplete (DEV SUGGESTED + CODE SUGGESTED) are live. Rules in COMPONENT-STANDARD.md §4–5.

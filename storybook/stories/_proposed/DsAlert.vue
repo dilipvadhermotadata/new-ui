@@ -12,19 +12,21 @@
 -->
 <template>
   <div class="ds-alert" :class="[`ds-alert--${tone}`, `ds-alert--${variant}`, { 'ds-alert--no-icon': !icon }]" :role="tone === 'danger' || tone === 'warning' ? 'alert' : 'status'">
-    <MIcon v-if="icon" class="ds-alert__icon" :name="ICONS[tone]" aria-hidden="true" />
+    <DsIcon v-if="icon" class="ds-alert__icon" :name="ICONS[tone]" />
     <div class="ds-alert__body">
       <div v-if="title || $slots.title" class="ds-alert__title"><slot name="title">{{ title }}</slot></div>
       <div class="ds-alert__message"><slot /></div>
     </div>
     <div v-if="$slots.action" class="ds-alert__action"><slot name="action" /></div>
-    <button v-if="dismissible" type="button" class="ds-alert__close" aria-label="Dismiss" @click="$emit('dismiss')">
-      <MIcon name="x" aria-hidden="true" />
-    </button>
+    <DsButton v-if="dismissible" class="ds-alert__close" variant="tertiary" tone="inherit" size="sm" icon-only aria-label="Dismiss" @click="$emit('dismiss')">
+      <DsIcon name="x" />
+    </DsButton>
   </div>
 </template>
 
 <script setup>
+import DsButton from './DsButton.vue'
+import DsIcon from './DsIcon.vue'
 defineOptions({ name: 'DsAlert' })
 defineProps({
   tone: { type: String, default: 'info', validator: (v) => ['info', 'success', 'warning', 'danger'].includes(v) },
@@ -52,7 +54,7 @@ const ICONS = { info: 'info', success: 'circle-check', warning: 'circle-alert', 
      16 px icon 16 px from the left edge, text starting 36 px from the left edge. */
   gap: 8px;
   padding: 7px 12px 7px 11px;
-  font-size: 12px;
+  font-size: var(--ds-text-small);
   line-height: 19px;
   color: var(--page-text-color);
   background: color-mix(in srgb, var(--ds-alert-fg) 12%, transparent);
@@ -68,8 +70,7 @@ const ICONS = { info: 'info', success: 'circle-check', warning: 'circle-alert', 
 .ds-alert--success { --ds-alert-fg: var(--green-600); }
 .ds-alert--warning { --ds-alert-fg: var(--secondary-orange); }
 .ds-alert--danger { --ds-alert-fg: var(--secondary-red); }
-.ds-alert__icon { display: inline-flex; align-items: center; height: 19px; color: var(--ds-alert-fg); font-size: 16px; flex: none; }
-.ds-alert__icon svg { width: 16px; height: 16px; }
+.ds-alert__icon { display: inline-flex; align-items: center; height: 19px; color: var(--ds-alert-fg); flex: none; }
 .ds-alert__body { flex: 0 1 auto; min-width: 0; }
 .ds-alert__title { font-weight: 600; }
 /* Action (one at most: "View error details", "Retry"). Minimal, as in Linear, Vercel and Stripe: no box,
@@ -81,7 +82,7 @@ const ICONS = { info: 'info', success: 'circle-check', warning: 'circle-alert', 
 .ds-alert__action { flex: none; display: flex; align-items: center; margin-left: auto; padding-left: 16px; height: 19px; }
 .ds-alert__action > :is(a, button) {
   display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none;
-  color: var(--page-text-color); font-size: 12px; font-weight: 600; line-height: 19px;
+  color: var(--page-text-color); font-size: var(--ds-text-small); font-weight: 600; line-height: 19px;
   text-decoration: none; white-space: nowrap; cursor: pointer;
 }
 .ds-alert__action > :is(a, button)::after {
@@ -95,24 +96,7 @@ const ICONS = { info: 'info', success: 'circle-check', warning: 'circle-alert', 
 .ds-alert__action > :is(a, button):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 2px; }
 .ds-alert__message a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .ds-alert__message a:hover { color: var(--ds-alert-fg); }
-.ds-alert__close {
-  margin-left: 12px;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 19px;
-  height: 19px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--ds-alert-fg);
-  cursor: pointer;
-}
-/* The close control belongs to the alert: tone colour at rest, a slightly stronger tint of the same tone on hover
-   (never a neutral grey box on a coloured background), tone-coloured focus ring. */
-.ds-alert__close:hover { background: color-mix(in srgb, var(--ds-alert-fg) 16%, transparent); }
+.ds-alert__close { margin: -4px -4px -4px 8px; flex: none; color: var(--ds-alert-fg); } /* our Button, tertiary, tone inherit */
 .ds-alert__close:active { background: color-mix(in srgb, var(--ds-alert-fg) 24%, transparent); }
 .ds-alert__close:focus-visible { outline: 2px solid var(--ds-alert-fg); outline-offset: 1px; }
 /* No icon: 16 px inset left and right. On the 4 px grid, the same inset as the list cells under a

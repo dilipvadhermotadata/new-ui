@@ -32,7 +32,7 @@ const meta = {
     },
     template: `
       <div style="width:420px">
-        <MInputGroup v-bind="args">
+        <MInputGroup :key="JSON.stringify(args)" v-bind="args">
           <MSelect v-model:value="operator" style="width:45%" :allow-clear="false" :options="[
             { value: 'greater_than', label: 'Greater than' },
             { value: 'less_than', label: 'Less than' },

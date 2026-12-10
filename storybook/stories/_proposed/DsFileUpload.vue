@@ -108,7 +108,7 @@ const remove = (f) => { list.value = list.value.filter((x) => x !== f); emit('re
 </script>
 
 <style>
-.ds-upload { display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem; color: var(--page-text-color); }
+.ds-upload { display: flex; flex-direction: column; gap: 8px; font-size: var(--ds-text-body); color: var(--page-text-color); }
 .ds-upload__input { display: none; }
 .ds-upload__zone {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -126,9 +126,9 @@ const remove = (f) => { list.value = list.value.filter((x) => x !== f); emit('re
 .ds-upload__zone--over .ds-upload__zone-icon { color: var(--primary); }
 .ds-upload__browse { color: var(--page-link-color); font-weight: 500; }
 .ds-upload__zone--disabled .ds-upload__browse { color: inherit; }
-.ds-upload__help { font-size: 12px; color: var(--neutral-regular); }
+.ds-upload__help { font-size: var(--ds-text-small); color: var(--neutral-regular); }
 .ds-upload__trigger { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.ds-upload__error { font-size: 12px; color: var(--secondary-red); }
+.ds-upload__error { font-size: var(--ds-text-small); color: var(--secondary-red); }
 .ds-upload__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .ds-upload__file {
   display: flex; align-items: center; gap: 8px;
@@ -139,8 +139,8 @@ const remove = (f) => { list.value = list.value.filter((x) => x !== f); emit('re
 .ds-upload__file--error .ds-upload__file-icon { color: var(--secondary-red); }
 .ds-upload__file-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .ds-upload__file-row { display: flex; align-items: baseline; gap: 8px; }
-.ds-upload__file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-.ds-upload__file-meta { font-size: 12px; color: var(--neutral-regular); white-space: nowrap; }
+.ds-upload__file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ds-text-body); }
+.ds-upload__file-meta { font-size: var(--ds-text-small); color: var(--neutral-regular); white-space: nowrap; }
 .ds-upload__file--error .ds-upload__file-meta { color: var(--secondary-red); }
 .ds-upload__bar { height: 4px; border-radius: 2px; background: var(--neutral-lighter); overflow: hidden; }
 .ds-upload__bar span { display: block; height: 100%; background: var(--primary); border-radius: 2px; }

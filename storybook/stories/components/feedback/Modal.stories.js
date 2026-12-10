@@ -1,7 +1,7 @@
 import * as V from 'vue'
 import { allVariants, usage as vsUsage } from '../../_shared/VariantSheet'
 import { box, autoOpen, withTrigger } from '../../_shared/variant-helpers'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { fn, expect, userEvent, within, waitFor } from 'storybook/test'
 import MModal from '@ui/components/Modal/Modal.vue'
 
@@ -51,7 +51,8 @@ const meta = {
     components: { MModal },
     setup() {
       const open = ref(false)
-      const { onSuccess, onCancel, ...props } = args
+      // Read the args live, so changes in Controls apply (a copy made here would not).
+      const props = computed(() => { const { onSuccess, onCancel, ...r } = args; return r })
       return { args, props, open }
     },
     template: `

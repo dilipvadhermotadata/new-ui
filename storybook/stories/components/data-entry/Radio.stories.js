@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { fn, expect, userEvent, within, waitFor } from 'storybook/test'
 import MRadioGroup from '@ui/components/Radio/RadioGroup.vue'
 import MRadio from '@ui/components/Radio/Radio.vue'
@@ -56,7 +56,9 @@ const meta = {
     components: { MRadioGroup },
     setup() {
       const value = ref(args.modelValue)
-      const { modelValue, ...rest } = args
+      // Read the args live, so changes in Controls apply (a copy made here would not).
+      const rest = computed(() => { const { modelValue, ...r } = args; return r })
+      watch(() => args.modelValue, (v) => (value.value = v))
       return { rest, value }
     },
     template: `

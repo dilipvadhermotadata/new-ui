@@ -1,6 +1,6 @@
 import * as V from 'vue'
 import { allVariants, usage as vsUsage } from '../../_shared/VariantSheet'
-import { box, autoOpen, withTrigger } from '../../_shared/variant-helpers'
+import { box, autoOpen, withTrigger, PLAYGROUND_STAGE } from '../../_shared/variant-helpers'
 import { expect, userEvent, within, waitFor } from 'storybook/test'
 import MTooltip from '@ui/components/Tooltip/Tooltip.vue'
 import MButton from '@ui/components/Button/Button.vue'
@@ -38,10 +38,10 @@ const meta = {
   },
   render: (args) => ({
     components: { MTooltip, MButton },
-    setup: () => ({ args }),
+    setup: () => ({ args, stage: PLAYGROUND_STAGE }),
     template: `
-      <div style="padding:80px 160px">
-        <MTooltip :key="String(args.disabled) + args.trigger" v-bind="args">
+      <div :style="stage">
+        <MTooltip :key="String(args.disabled) + args.trigger + args.placement" v-bind="args">
           <template #trigger><MButton variant="default" shape="circle" aria-label="Assign to me"><MIcon name="user-check" /></MButton></template>
           {{ args.default }}
         </MTooltip>

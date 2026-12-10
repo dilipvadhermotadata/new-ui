@@ -10,7 +10,7 @@
 <template>
   <div class="ds-empty" :class="[`ds-empty--${size}`, `ds-empty--${variant}`]" :role="variant === 'error' ? 'alert' : undefined">
     <div class="ds-empty__icon" aria-hidden="true">
-      <slot name="icon"><MIcon :name="ICONS[variant]" /></slot>
+      <slot name="icon"><DsIcon :name="ICONS[variant]" :size="size === 'sm' ? 'sm' : 'lg'" /></slot>
     </div>
     <div class="ds-empty__title">{{ title }}</div>
     <div v-if="description" class="ds-empty__desc">{{ description }}</div>
@@ -19,6 +19,7 @@
 </template>
 
 <script setup>
+import DsIcon from './DsIcon.vue'
 defineOptions({ name: 'DsEmptyState' })
 defineProps({
   variant: { type: String, default: 'empty', validator: (v) => ['empty', 'no-results', 'error', 'no-access'].includes(v) },
@@ -49,19 +50,16 @@ const ICONS = { empty: 'inbox', 'no-results': 'search', error: 'triangle-alert',
   border-radius: 50%;
   background: var(--neutral-lightest);
   color: var(--neutral-regular);
-  font-size: 24px;
   margin-bottom: 16px;
 }
-.ds-empty__icon svg { width: 24px; height: 24px; }
-.ds-empty--sm .ds-empty__icon svg { width: 16px; height: 16px; }
 .ds-empty--error .ds-empty__icon { background: var(--severity-critical-lightest); color: var(--secondary-red); }
 .ds-empty--no-access .ds-empty__icon { background: var(--secondary-orange-lighter); color: var(--secondary-orange); }
-.ds-empty__title { font-size: 16px; font-weight: 600; line-height: 24px; }
-.ds-empty__desc { margin-top: 4px; font-size: 13px; line-height: 20px; color: var(--neutral-regular); }
+.ds-empty__title { font-size: var(--ds-text-heading); font-weight: var(--ds-weight-semibold); line-height: var(--ds-text-heading-lh); }
+.ds-empty__desc { margin-top: 4px; font-size: var(--ds-text-body); line-height: 20px; color: var(--neutral-regular); }
 .ds-empty__actions { display: flex; gap: 8px; margin-top: 16px; }
 .ds-empty--sm { padding: 16px; }
-.ds-empty--sm .ds-empty__icon { width: 36px; height: 36px; font-size: 16px; margin-bottom: 8px; }
-.ds-empty--sm .ds-empty__title { font-size: 14px; line-height: 20px; }
-.ds-empty--sm .ds-empty__desc { font-size: 12px; line-height: 18px; }
+.ds-empty--sm .ds-empty__icon { width: 36px; height: 36px; margin-bottom: 8px; }
+.ds-empty--sm .ds-empty__title { font-size: var(--ds-text-base); line-height: 20px; }
+.ds-empty--sm .ds-empty__desc { font-size: var(--ds-text-small); line-height: 18px; }
 .ds-empty--sm .ds-empty__actions { margin-top: 10px; }
 </style>

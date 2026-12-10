@@ -149,18 +149,18 @@ export function useCasesSection(spec, mode = 'suggested', name = null) {
   if (!rows.length) return null
   const sug = mode === 'suggested'
   const changed = rows.filter((u) => !u.same).length
-  // A component with no rows of its own shows the general rows of the spec it moves into.
+  // A component with no rows of its own shows no use cases here: borrowing the rows of the
+  // spec it moves into (e.g. Button rows on the ConfirmBtn page) mixes in other components.
+  // Its own use cases are in its Rules section.
   const general = name && spec.replaces?.length && name !== spec.replaces[0] && !rows.some((u) => u.from?.includes(name))
+  if (general) return null
   return h('section', { class: 'vs-section uc-section' }, [
     h('div', { class: 'vs-section-head' }, [
-      h('span', { class: 'vs-section-title' }, general ? `Use cases: ${spec.title} in general` : 'Use cases'),
+      h('span', { class: 'vs-section-title' }, 'Use cases'),
       h('span', { class: 'vs-section-hint' }, sug
         ? `Suggested: ${changed} of ${rows.length} use cases change, ${rows.length - changed} stay the same. Switch to CODE to compare row by row.`
         : 'CODE: how each use case looks in the product today. Switch to CODE SUGGESTED to see the same rows.'),
     ]),
-    general
-      ? h('div', { class: 'vs-section-hint', style: 'margin:-4px 0 10px' }, `<${name}> becomes part of ${spec.title}. These rows show how ${spec.title} changes across the product; they are the same in both tabs.`)
-      : null,
     h('div', { class: 'uc-table' }, [
       h('div', { class: 'uc-row uc-row--head' }, ['Use case', sug ? 'Suggested' : 'Today', sug ? 'What changes' : 'What you see today', 'Places'].map((c) => h('div', null, c))),
       ...rows.map((u) =>
