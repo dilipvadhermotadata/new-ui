@@ -14,7 +14,7 @@
   <div class="ds-pop" :class="`ds-pop--${placement}`">
     <div v-if="$slots.trigger" class="ds-pop__trigger"><slot name="trigger" /></div>
     <div class="ds-pop__panel" :class="`ds-pop__panel--${size}`" role="dialog" :aria-label="title || undefined">
-      <div v-if="title" class="ds-pop__head">{{ title }}</div>
+      <DsText v-if="title" as="div" variant="base" weight="semibold" class="ds-pop__head">{{ title }}</DsText>
       <div class="ds-pop__body"><slot /></div>
       <div v-if="$slots.footer" class="ds-pop__foot"><slot name="footer" /></div>
     </div>
@@ -22,6 +22,7 @@
 </template>
 
 <script setup>
+import DsText from './DsText.vue'
 defineOptions({ name: 'DsPopover' })
 defineProps({
   title: { type: String, default: '' },
@@ -43,7 +44,7 @@ defineProps({
   border: 1px solid var(--border-color);
   /* The library's popover radius (override/popover.less): 4px, like dropdowns. */
   border-radius: 4px;
-  box-shadow: var(--shadow-card), 0 4px 12px rgb(0 0 0 / 0.08);
+  box-shadow: var(--ds-shadow-sm);
   font-size: var(--ds-text-body);
   line-height: 20px;
   text-align: left;
@@ -51,7 +52,7 @@ defineProps({
 .ds-pop__panel--sm { width: 240px; }
 .ds-pop__panel--md { width: 320px; }
 .ds-pop__panel--lg { width: 400px; }
-.ds-pop__head { padding: 12px 16px 0; font-weight: 600; font-size: var(--ds-text-base); }
+.ds-pop__head { padding: 12px 16px 0; } /* type: Text base semibold */
 .ds-pop__body { padding: 12px 16px; }
 .ds-pop__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border-color); }
 </style>

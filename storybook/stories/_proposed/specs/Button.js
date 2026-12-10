@@ -2,12 +2,21 @@
  * Suggested: Button. Replaces MButton, FlotoDeleteBtn, FlotoBackButton and
  * FlotoLink used as a button.
  */
-import { h } from 'vue'
+import { h, resolveComponent } from 'vue'
 import DsButton from '../DsButton.vue'
+import DsIcon from '../DsIcon.vue'
 import { used, usesOf, icon, usesOfAll, today, variants, row } from '../helpers'
 
 const btn = (props, label = 'Button', slots = {}) => () => h(DsButton, props, { default: () => label, ...slots })
 const BUTTON_VARIANTS = ['primary', 'secondary', 'tertiary', 'link']
+// Link-style button with our Icon before or after the text, at rest or forced to hover.
+const lk = (label, { lead, trail, state } = {}) => () =>
+  h(DsButton, { variant: 'link', forceState: state }, {
+    ...(lead ? { leading: () => h(DsIcon, { name: lead }) } : {}),
+    default: () => label,
+    ...(trail ? { trailing: () => h(DsIcon, { name: trail }) } : {}),
+  })
+const mlk = (label, lead) => () => h(resolveComponent('MButton'), { variant: 'link' }, () => [lead ? h(resolveComponent('MIcon'), { name: lead, class: 'mr-1' }) : null, label])
 const mb = (props, label = 'Save') => today('MButton', props, label)
 const mbIcon = (props, name) => today('MButton', props, undefined, { default: icon(name) })
 const dsIcon = (props, name, label) => () => h(DsButton, { iconOnly: true, 'aria-label': label, ...props }, { default: icon(name) })
@@ -16,7 +25,7 @@ export default {
   id: 'Button',
   group: 'Actions',
   component: 'DsButton',
-  replaces: ['MButton', 'FlotoDeleteBtn', 'FlotoBackButton', 'FlotoLink', 'MFloatButton', 'MFloatButtonGroup', 'MConfirmBtn', 'FlotoBorderedActions'],
+  replaces: ['MButton', 'FlotoBackButton', 'FlotoLink', 'MFloatButton', 'MFloatButtonGroup', 'FlotoBorderedActions'],
   title: 'Button',
   summary:
     'Four emphasis levels and one danger tone, three sizes, and a square icon-only button. Same model as Carbon, Polaris and Atlassian: emphasis says how important the action is, tone says whether it is destructive. Built from the product’s own button: the same 30px height, 0.8rem text, 4px corners and primary / default / transparent colours; only the extra variants, sizes and shapes go.',
@@ -86,13 +95,12 @@ export default {
       count: used('MButton', 'size', ['small', 'sm', 'xs']),
     },
     {
-      title: 'Text link action',
-      where: 'Actions inside a sentence or a list',
-      today: mb({ variant: 'link' }, 'View details'),
-      todayNote: 'Link-style button.',
-      suggested: btn({ variant: 'link' }, 'View details'),
-      same: true,
-      change: 'Looks and works the same.',
+      title: 'Link-style action',
+      where: '"Clear all", "Show all / Show less", "+ Add task", "View more ⌄" (12 uses)',
+      today: variants([['text', mlk('Clear all')], ['icon before', mlk('Add task', 'plus')]]),
+      todayNote: 'Ant’s own blue (#1677ff, not the product link colour), 15px side padding, a lighter blue on hover; screens remove the padding with !px-0.',
+      suggested: variants([['text', lk('Clear all')], ['icon before', lk('Add task', { lead: 'plus' })], ['icon after', lk('View more', { trail: 'lucide-chevron-down' })]]),
+      change: 'The text colour instead of blue, no padding (lines up with the text), dotted underline that turns solid on hover; the icon takes the same colour.',
       count: used('MButton', 'variant', ['link']),
     },
     {
@@ -137,6 +145,18 @@ export default {
         { label: '#leading', render: btn({ variant: 'primary' }, 'Create', { leading: icon('plus') }) },
         { label: '#leading · secondary', render: btn({ variant: 'secondary' }, 'Export', { leading: icon('download') }) },
         { label: '#trailing', render: btn({ variant: 'tertiary' }, 'More', { trailing: icon('chevron-down') }) },
+      ],
+    },
+    {
+      title: 'link',
+      hint: 'variant="link": text only, an icon before (#leading) or after (#trailing) the text · default and hover',
+      items: [
+        { label: 'text · default', render: lk('Clear all') },
+        { label: 'text · hover', render: lk('Clear all', { state: 'hover' }) },
+        { label: 'icon before · default', render: lk('Add task', { lead: 'plus' }) },
+        { label: 'icon before · hover', render: lk('Add task', { lead: 'plus', state: 'hover' }) },
+        { label: 'icon after · default', render: lk('View more', { trail: 'lucide-chevron-down' }) },
+        { label: 'icon after · hover', render: lk('View more', { trail: 'lucide-chevron-down', state: 'hover' }) },
       ],
     },
     {
@@ -198,11 +218,11 @@ export default {
     { from: 'size: lg · large', to: 'size="lg"', count: used('MButton', 'size', ['lg', 'large']) },
     { from: ':shadow="false" · rounded · shape="round" · shape="square"', to: 'removed (one look)', count: used('MButton', 'shadow', ['false']) + used('MButton', 'rounded', ['true', 'false']) + used('MButton', 'shape', ['square', 'round']) },
     { from: 'type="primary" · "transparent" · "danger" (invalid)', to: 'removed (type is only button/submit/reset)', count: used('MButton', 'type', ['primary', 'transparent', 'danger']) },
-    { from: '<FlotoDeleteBtn> (icon or text, with a confirm popover)', to: 'tone="danger" + iconOnly, confirm via ConfirmDialog', count: usesOf('FlotoDeleteBtn') },
+    { from: '<FlotoDeleteBtn> (icon or text, with a confirm popover)', to: 'tone="danger" iconOnly inside ConfirmBubble (see ConfirmBubble)', count: usesOf('FlotoDeleteBtn') },
     { from: '<FlotoLink as-button> (router link styled as a button)', to: '<Button href> / :to', count: used('FlotoLink', 'asButton', ['true']) },
     { from: '<FlotoBackButton>', to: 'variant="tertiary" iconOnly + arrow-left', count: usesOf('FlotoBackButton') },
     { from: '<MFloatButton> · <MFloatButtonGroup>', to: 'variant="primary" iconOnly (floating position by layout)', count: usesOfAll(['MFloatButton', 'MFloatButtonGroup']) },
-    { from: '<MConfirmBtn>', to: 'tone="danger" + ConfirmDialog', count: usesOf('MConfirmBtn') },
+    { from: '<MConfirmBtn>', to: 'ConfirmBubble (see ConfirmBubble)', count: usesOf('MConfirmBtn') },
     { from: '<FlotoBorderedActions> (hover-revealed action group)', to: 'group of tertiary iconOnly buttons', count: usesOf('FlotoBorderedActions') },
   ],
 }

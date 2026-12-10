@@ -3,6 +3,7 @@
  */
 import { h } from 'vue'
 import DsAlert from '../DsAlert.vue'
+import DsButton from '../DsButton.vue'
 import { used, usesOf, col, today } from '../helpers'
 
 const TONES = ['info', 'success', 'warning', 'danger']
@@ -110,7 +111,7 @@ export default {
       items: [
         { label: '#action: plain words with an arrow, at the end of the row', render: wide(alert({ tone: 'danger' }, 'Requests bulk operation failed because of error.', { action: link('View error details') })) },
         { label: 'dismissible (info only)', render: wide(alert({ tone: 'info', dismissible: true }, 'Configure Security Questions?')) },
-        { label: 'link that is part of the sentence: inline, underlined', render: wide(alert({ tone: 'warning' }, ['Change schedule conflict detected. ', h('a', { href: 'javascript:;' }, 'Click here to view.')])) },
+        { label: 'link in the sentence: Button variant="link", semi-bold, dotted → solid on hover', render: wide(alert({ tone: 'warning' }, ['Change schedule conflict detected. ', h(DsButton, { variant: 'link', href: 'javascript:;' }, () => 'Click here to view.')])) },
       ],
     },
     {

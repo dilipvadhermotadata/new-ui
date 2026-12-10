@@ -33,7 +33,7 @@ const switchable = new Set()
 
 // The four tabs. DEV and DEV SUGGESTED follow the developers' published site.
 const TABS = [
-  { value: 'dev', label: 'DEV', color: '#0369a1', title: "The developers' Storybook page, exactly as published (motadata-ui-storybook)", dev: true },
+  { value: 'dev', label: 'DEV', color: '#0369a1', title: "The developers' Storybook page, exactly as published (motadata-ui-storybook)", mirror: true },
   { value: 'dev-suggested', label: 'DEV SUGGESTED', color: '#0f766e', title: "The developers' library made consistent: one variant per use case, with rules", dev: true },
   { value: 'before', label: 'CODE', color: '#475569', title: 'The product code as it renders today' },
   { value: 'suggested', label: 'CODE SUGGESTED', color: '#7c3aed', title: 'The proposed design system, from the live use cases, with rules', suggested: true },
@@ -57,6 +57,8 @@ function DesignModeSwitch() {
   )
   const c = devComponentFor(storyId)
   const hasDev = !!c
+  // DEV mirrors the developers' page; a component they have no page for gets DEV SUGGESTED only.
+  const hasMirror = !!c?.dev
   const hasSuggested = !!c?.code || switchable.has(storyId)
   // 'after' is no longer offered; old links that still carry it open as CODE SUGGESTED.
   const wanted = globals.designMode === 'after' ? 'suggested' : MODES.includes(globals.designMode) ? globals.designMode : 'before'
@@ -72,7 +74,7 @@ function DesignModeSwitch() {
   }
   // A mode this page does not have shows as CODE (the page shows the product code).
   let mode = wanted
-  if ((mode.startsWith('dev') && !hasDev) || (mode === 'suggested' && !hasSuggested)) mode = 'before'
+  if ((mode.startsWith('dev') && !hasDev) || (mode === 'dev' && !hasMirror) || (mode === 'suggested' && !hasSuggested)) mode = 'before'
   const option = (t) =>
     React.createElement(
       'button',
@@ -114,7 +116,7 @@ function DesignModeSwitch() {
         alignSelf: 'center',
       },
     },
-    TABS.filter((t) => (t.dev ? hasDev : t.suggested ? hasSuggested : true)).map(option)
+    TABS.filter((t) => (t.mirror ? hasMirror : t.dev ? hasDev : t.suggested ? hasSuggested : true)).map(option)
   )
 }
 

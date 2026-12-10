@@ -67,5 +67,5 @@ const set = (v) => {
 .ds-radio__dot--on { border-color: var(--primary); background: radial-gradient(circle, var(--primary) 0 3px, var(--page-background-color) 3.5px); }
 .ds-radio__dot--invalid { border-color: var(--secondary-red); }
 .ds-choice--disabled .ds-radio__dot { background: var(--bg-disabled); border-color: var(--border-color-input); }
-.ds-choice--disabled .ds-radio__dot--on { border-color: var(--button-disabled-text); background: radial-gradient(circle, var(--button-disabled-text) 0 3px, var(--bg-disabled) 3.5px); }
+.ds-choice--disabled .ds-radio__dot--on { border-color: var(--ds-text-disabled); background: radial-gradient(circle, var(--ds-text-disabled) 0 3px, var(--bg-disabled) 3.5px); }
 </style>

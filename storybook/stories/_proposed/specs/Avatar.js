@@ -3,19 +3,23 @@
  */
 import { h } from 'vue'
 import DsAvatar from '../DsAvatar.vue'
+import DsAvatarGroup from '../DsAvatarGroup.vue'
+import { PEOPLE as FACES } from '../samples'
 import { used, usesOf, row, col, today, variants } from '../helpers'
 import { avatarSvg } from '@sb/fixtures/base-components.js'
 
 // Use cases: the real product avatar today vs the suggested Avatar.
 const AARAV = avatarSvg('AS', '#3279be')
 const fua = (props) => today('FlotoUserAvatar', { avatar: AARAV, ...props })
-const ds = (props) => () => h(DsAvatar, { name: 'Aarav Shah', src: AARAV, ...props })
+const ds = (props) => () => h(DsAvatar, { name: FACES[0].name, src: FACES[0].src, ...props })
 
 // Local placeholder photo (no external request).
-const PHOTO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#c7d2fe"/><circle cx="40" cy="32" r="14" fill="#6366f1"/><path d="M14 80c3-16 14-24 26-24s23 8 26 24z" fill="#6366f1"/></svg>')
+const PHOTO = FACES[3].src
 const a = (props) => () => h(DsAvatar, props)
 const SIZES = { xs: 20, sm: 24, md: 32, lg: 40, xl: 64 }
-const PEOPLE = ['Priya Sharma', 'Arjun Mehta', 'Neha Kapoor', 'Rahul Verma', 'Sara Khan', 'Vikram Rao']
+const NAMES = FACES.map((p) => p.name)
+const label = (t) => h('div', { style: 'font-size:12px;color:var(--neutral-regular);margin:0 0 6px' }, t)
+const stack = (...kids) => h('div', { style: 'display:flex;flex-direction:column;gap:14px' }, kids)
 
 export default {
   id: 'Avatar',
@@ -24,15 +28,19 @@ export default {
   replaces: ['FlotoUserAvatar', 'MAvatar', 'FlotoAvatarName'],
   title: 'Avatar',
   summary:
-    'People and teams, kept as the product shows them today: a square tile with 4px corners on the grey fill. Only the sizes are tidied into one scale, and initials show when there is no photo. Optional presence dot and a “+N” group.',
+    'A person or a thing as a photo, one letter or an icon, in a square with rounded corners. The colour comes from the name, so one person is always one colour on every screen. Photo falls back to the letter. Optional online/offline dot, an edit button for your own photo, and AvatarGroup for several people.',
   before: `3 components · ${usesOf('FlotoUserAvatar') + usesOf('MAvatar') + usesOf('FlotoAvatarName')} uses · 11 size values (20, 24, 25, 30, 32, 35, 70, small, medium, large …)`,
-  after: 'Same square look · 5 sizes (20 · 24 · 32 · 40 · 64) · initials fallback · presence dot',
+  after: 'Square · 5 sizes (20 · 24 · 32 · 40 · 64) · photo → letter → icon · colour from the name · online/offline dot · edit button · AvatarGroup (4 + "+N")',
   api: [
-    { prop: 'name', values: 'string', default: '—', note: 'Gives initials, tooltip and accessible name.' },
-    { prop: 'src', values: 'URL', default: '—', note: 'Falls back to initials, then to a person icon, if it fails.' },
-    { prop: 'size', values: 'xs 20 · sm 24 · md 32 · lg 40 · xl 64', default: 'sm', note: 'xs in tables, sm in lists and fields, md in conversation, xl in profile headers. Product pixel sizes snap to the nearest step.' },
-    { prop: 'shape', values: 'square · circle', default: 'square', note: 'square for people and teams, as in the product today. circle only for non-person marks.' },
-    { prop: 'status', values: 'online · away · busy · offline', default: '—', note: 'Presence of technicians in chat and assignment.' },
+    { prop: 'name', values: 'string', default: '—', note: 'The person or thing. Gives the one letter, the accessible name and the colour.' },
+    { prop: 'src', values: 'URL', default: '—', note: 'Photo. Falls back to the letter if missing or broken — never an empty box.' },
+    { prop: 'initials', values: 'string', default: 'first letter of name', note: 'Overrides the letter. One character at every size; "+N" for a count.' },
+    { prop: 'icon', values: 'icon name', default: '—', note: 'A thing rather than a person (team, group, service account). Icon on slate, sized to the box: 12 · 14 · 16 · 20 · 28.' },
+    { prop: 'size', values: 'xs 20 · sm 24 · md 32 · lg 40 · xl 64', default: 'sm', note: 'xs dense table cells · sm lists, fields, pickers · md chat, cards, user menu · lg hover card, contact card · xl profile page and drawer. Old pixel sizes snap to the nearest step.' },
+    { prop: 'tone', values: 'slate · blue · green · amber · rose · purple', default: 'from the name', note: 'Leave it unset: the name picks the colour, so the same person is the same colour everywhere. slate is kept for "+N", things and no name.' },
+    { prop: 'status', values: 'online · offline', default: '—', note: 'Dot on the bottom-right corner, ringed in the page colour. Chat only.' },
+    { prop: 'editable', values: 'boolean', default: 'false', note: 'Pencil button on the corner (your own profile). Opens the file picker; emits select(file).' },
+    { prop: '<AvatarGroup :people :max :size>', values: '[{ name, src, role }] · 4', default: 'max 4', note: 'Overlapping squares with a 2px ring; 4 shown, the rest in a "+N" chip that opens a list; name tooltips.' },
   ],
   useCases: [
     {
@@ -41,7 +49,7 @@ export default {
       today: variants([['20', fua({ size: 20 })], ['small', fua({ size: 'small' })], ['24', fua({ size: 24 })], ['25', fua({ size: 25 })]]),
       todayNote: 'Square avatars in four different sizes (20, small, 24, 25) in the same kind of place.',
       suggested: () => row([ds({ size: 'xs' })(), ds({ size: 'sm' })()], 12),
-      change: 'Same square avatar; one size for tables (xs, 20px) and one for lists and fields (sm, 24px) instead of four.',
+      change: 'Two steps instead of four sizes: xs (20) in dense table cells, sm (24) in lists and fields.',
       count: used('FlotoUserAvatar', 'size', ['20', 'small', '24', '25', 'medium']),
     },
     {
@@ -67,8 +75,8 @@ export default {
       where: 'Users who never uploaded a picture',
       today: fua({ avatar: undefined, icon: 'user', size: 32 }),
       todayNote: 'The same grey person icon for everyone.',
-      suggested: () => row([h(DsAvatar, { name: 'Priya Sharma', size: 'md' }), h(DsAvatar, { name: 'Rahul Verma', size: 'md' })], 8),
-      change: 'Same grey tile, but shows the person’s initials when there is no photo; the person icon stays as the last fallback.',
+      suggested: () => row(FACES.slice(7).map((p) => h(DsAvatar, { name: p.name, size: 'md' })), 8),
+      change: 'The first letter of the name on a colour that comes from the name, instead of the same grey icon for everyone; the icon stays only for unknown users.',
       count: used('FlotoUserAvatar', 'avatar', ['(not set)']),
     },
     {
@@ -76,8 +84,8 @@ export default {
       where: 'Technicians in chat and assignment',
       today: fua({ size: 32, showOnlineStatus: true, isOnline: true }),
       todayNote: 'A dot for online or offline.',
-      suggested: () => row(['online', 'away', 'busy'].map((s) => h(DsAvatar, { name: 'Aarav Shah', src: AARAV, size: 'md', status: s })), 8),
-      change: 'Same dot in the same corner, plus away and busy.',
+      suggested: () => row(['online', 'offline'].map((s) => h(DsAvatar, { name: 'Aarav Shah', src: FACES[0].src, size: 'md', status: s })), 8),
+      change: 'Same dot in the same corner, online (green) or offline (grey), only in chat.',
       count: used('FlotoUserAvatar', 'showOnlineStatus', ['true']),
     },
     {
@@ -97,55 +105,102 @@ export default {
       from: ['MAvatar'],
       today: today('MAvatar', { shape: 'square', size: 32, src: avatarSvg('NT', '#14a37f') }),
       todayNote: 'Square picture for a team.',
-      suggested: () => h(DsAvatar, { name: 'Network Team', size: 'md', src: avatarSvg('NT', '#14a37f') }),
-      same: true,
-      change: 'Looks the same; the size comes from the 4-step scale.',
+      suggested: () => h(DsAvatar, { name: 'Network Team', size: 'md', icon: 'lucide-users' }),
+      change: 'A team is a thing: the group icon on slate, so it never looks like a person.',
       count: usesOf('MAvatar'),
     },
   ],
   sections: [
-    { title: 'size', items: Object.entries(SIZES).map(([s, px]) => ({ label: `${s} · ${px}px`, render: a({ name: 'Priya Sharma', size: s }) })) },
     {
-      title: 'content',
-      hint: 'image → initials → icon',
+      title: 'size',
+      hint: 'one letter at every size; corners 4 · 4 · 4 · 6 · 8',
+      items: Object.entries(SIZES).map(([k, px]) => ({ label: `${k} · ${px}px`, render: () => row([h(DsAvatar, { name: NAMES[1], size: k }), h(DsAvatar, { name: NAMES[1], src: FACES[1].src, size: k })], 8) })),
+    },
+    {
+      title: 'tone',
+      hint: 'unset = from the name (same person, same colour); set one only for things like teams',
       items: [
-        { label: 'initials', render: a({ name: 'Priya Sharma', size: 'md' }) },
-        { label: 'image', render: a({ name: 'Arjun Mehta', size: 'md', src: PHOTO }) },
-        { label: 'broken image → initials', render: a({ name: 'Arjun Mehta', size: 'md', src: '/not-found.png' }) },
-        { label: 'no name → icon', render: a({ size: 'md' }) },
-        { label: 'team', render: a({ name: 'Network Team', size: 'md' }) },
+        { label: 'explicit', render: () => row(['slate', 'blue', 'green', 'amber', 'rose', 'purple'].map((t) => h(DsAvatar, { name: t, tone: t, size: 'md' })), 6) },
+        { label: 'from the name', render: () => row(NAMES.slice(0, 6).map((n) => h(DsAvatar, { name: n, size: 'md' })), 6) },
+        { label: `${NAMES[2]}, three times — same colour`, render: () => row([1, 2, 3].map(() => h(DsAvatar, { name: NAMES[2], size: 'md' })), 6) },
       ],
     },
-    { title: 'people', hint: 'same grey tile as today; initials tell people apart', items: PEOPLE.slice(0, 4).map((n) => ({ label: n, render: a({ name: n, size: 'md' }) })) },
-    { title: 'status', items: ['online', 'away', 'busy', 'offline'].map((s) => ({ label: s, render: a({ name: 'Neha Kapoor', size: 'md', status: s }) })) },
+    {
+      title: 'content',
+      hint: 'photo → letter → icon',
+      items: [
+        { label: 'photo', render: () => row(FACES.slice(0, 4).map((p) => h(DsAvatar, { name: p.name, src: p.src, size: 'md' })), 6) },
+        { label: 'no photo → letter', render: () => row(FACES.slice(7).map((p) => h(DsAvatar, { name: p.name, size: 'md' })), 6) },
+        { label: 'broken photo → letter', render: a({ name: NAMES[3], size: 'md', src: '/not-found.png' }) },
+        { label: 'thing (team · group · service account)', render: () => row(['lucide-users', 'shield', 'bot', 'building-2'].map((i, n) => h(DsAvatar, { name: ['Network Team', 'Change Advisory Board', 'Automation', 'Motadata'][n], icon: i, size: 'md' })), 6) },
+        { label: 'unknown / system → person icon', render: a({ size: 'md' }) },
+      ],
+    },
+    {
+      title: 'status',
+      hint: 'chat only: a dot on the corner, ringed in the page colour',
+      items: [
+        { label: 'online', render: a({ name: NAMES[0], src: FACES[0].src, size: 'md', status: 'online' }) },
+        { label: 'offline', render: a({ name: NAMES[4], src: FACES[4].src, size: 'md', status: 'offline' }) },
+        { label: 'letter · online', render: a({ name: NAMES[7], size: 'md', status: 'online' }) },
+        { label: 'every size', render: () => row(Object.keys(SIZES).map((k) => h(DsAvatar, { name: NAMES[5], src: FACES[5].src, size: k, status: 'online' })), 12) },
+      ],
+    },
+    {
+      title: 'edit',
+      hint: 'own profile only: the pencil button opens the file picker',
+      items: [
+        { label: 'xl · photo', render: a({ name: NAMES[1], src: FACES[1].src, size: 'xl', editable: true }) },
+        { label: 'xl · letter', render: a({ name: NAMES[8], size: 'xl', editable: true }) },
+        { label: 'lg', render: a({ name: NAMES[0], src: FACES[0].src, size: 'lg', editable: true }) },
+      ],
+    },
+    {
+      title: 'group',
+      hint: 'AvatarGroup: overlapping squares, 2px ring; 4 shown, the rest in a slate "+N" chip that opens a list; hover = name',
+      items: [
+        { label: 'default — 4, then "+N"', render: () => h(DsAvatarGroup, { people: FACES.slice(0, 6) }) },
+        { label: 'max 3', render: () => h(DsAvatarGroup, { people: FACES.slice(0, 6), max: 3 }) },
+        { label: 'letters', render: () => h(DsAvatarGroup, { people: FACES.map((p) => ({ name: p.name })), size: 'md' }) },
+        { label: 'nothing hidden — no chip', render: () => h(DsAvatarGroup, { people: FACES.slice(0, 3), size: 'md' }) },
+        { label: 'every size', render: () => stack(...Object.keys(SIZES).map((k) => h(DsAvatarGroup, { people: FACES.slice(0, 6), size: k }))) },
+        { label: '"+N" open', render: () => h('div', { style: 'height:190px' }, [h(DsAvatarGroup, { people: FACES, staticMenu: true })]) },
+      ],
+    },
     {
       title: 'in context',
       items: [
-        { label: 'group with +N', render: () => h('span', { class: 'ds-avatar-group' }, [...PEOPLE.slice(0, 4).map((n) => h(DsAvatar, { name: n, size: 'sm' })), h(DsAvatar, { name: '+3', size: 'sm' })]) },
         {
           label: 'assignee field',
-          render: () =>
-            row([h(DsAvatar, { name: 'Rahul Verma', size: 'sm', status: 'online' }), col([h('span', { style: 'font-size:13px' }, 'Rahul Verma'), h('span', { style: 'font-size:12px;color:var(--neutral-regular)' }, 'Network Team')], 0)], 8),
+          render: () => row([h(DsAvatar, { name: NAMES[2], src: FACES[2].src, size: 'sm' }), col([h('span', { style: 'font-size:13px' }, NAMES[2]), h('span', { style: 'font-size:12px;color:var(--neutral-regular)' }, 'Network Team')], 0)], 8),
         },
+        {
+          label: 'chat list',
+          render: () => col(FACES.slice(0, 3).map((p, i) => row([h(DsAvatar, { name: p.name, src: p.src, size: 'md', status: i === 2 ? 'offline' : 'online' }), h('span', { style: 'font-size:13px' }, p.name)], 10)), 10),
+        },
+        { label: 'viewing this request', render: () => row([h(DsAvatarGroup, { people: FACES.slice(0, 7), size: 'sm' }), h('span', { style: 'font-size:12px;color:var(--neutral-regular)' }, '7 viewing')], 8) },
       ],
     },
   ],
   guidance: {
     do: [
-      'Always pass the name, even with an image: it is the alt text and tooltip.',
-      'Keep avatars square, as the product shows them today.',
-      'Show at most 4 avatars in a group, then +N.',
+      'Always pass the name, even with a photo: it is the letter, the colour, the alt text and the tooltip.',
+      'Leave tone unset for people, so the same person is the same colour on every screen.',
+      'Use icon for things (team, group, service account) so they never look like a person.',
+      'Show several people with AvatarGroup: 4, then a "+N" chip that opens the rest.',
     ],
     dont: [
-      'Don’t use pixel sizes outside the scale (25, 30, 35, 70).',
-      'Don’t switch people to round avatars: every avatar in the product is square today.',
+      'Don’t use pixel sizes outside the scale (25, 30, 35, 50, 70).',
+      'Don’t use round avatars: our system is square with rounded corners.',
+      'Don’t pick a colour per row or per screen; don’t use slate for a person.',
       'Don’t use the presence dot for ticket status; use a Badge.',
     ],
   },
   migration: [
-    { from: 'size: 20 · small', to: 'size="xs" (20)', count: used('FlotoUserAvatar', 'size', ['20', 'small']) },
-    { from: 'size: 24 · 25 · medium', to: 'size="sm" (24)', count: used('FlotoUserAvatar', 'size', ['24', '25', 'medium']) },
-    { from: 'size: 30 · 32 · 35', to: 'size="md" (32)', count: used('FlotoUserAvatar', 'size', ['30', '32', '35']) },
+    { from: 'size: 20', to: 'size="xs" (20)', count: used('FlotoUserAvatar', 'size', ['20']) },
+    { from: 'size: small · 24 · 25', to: 'size="sm" (24)', count: used('FlotoUserAvatar', 'size', ['small', '24', '25']) },
+    { from: 'size: 30 · 32 · 35 · medium', to: 'size="md" (32)', count: used('FlotoUserAvatar', 'size', ['30', '32', '35', 'medium']) },
+    { from: '<UsersAvatarList> · current-watching-users (round, overlapping)', to: '<AvatarGroup :people>' },
     { from: 'size: 70 · large', to: 'size="xl" (64)', count: used('FlotoUserAvatar', 'size', ['70', 'large']) },
     { from: 'size bound to a variable / not set', to: 'review: pick from the scale', count: used('FlotoUserAvatar', 'size', ['(dynamic)', '(not set)']) },
     { from: '<MAvatar> · <FlotoAvatarName>', to: '<Avatar> (+ name text beside it)', count: usesOf('MAvatar') + usesOf('FlotoAvatarName') },

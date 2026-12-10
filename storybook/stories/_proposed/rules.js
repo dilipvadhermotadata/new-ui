@@ -22,18 +22,23 @@
  *   rules       numbered rules, short imperatives
  *   issues?     library bugs the rules depend on (shown above the rules)
  */
-import { h, ref, defineComponent, resolveComponent } from 'vue'
+import { h, ref, nextTick, defineComponent, resolveComponent } from 'vue'
 import { used, usesOf, icon, today, variants, row, col } from './helpers'
 import DsButton from './DsButton.vue'
 import DsAlert from './DsAlert.vue'
 import DsAvatar from './DsAvatar.vue'
 import DsBadge from './DsBadge.vue'
 import DsSelect from './DsSelect.vue'
-import { searchRequesters } from './sample-server'
+import DsIcon from './DsIcon.vue'
+import { searchRequesters, searchSnmpTables, ASSET_NAMES, PLUGIN_KEYS, EXISTING_TAGS } from './sample-server'
+import DsAutoComplete from './DsAutoComplete.vue'
+import DsAvatarGroup from './DsAvatarGroup.vue'
+import { PEOPLE } from './samples'
 import { DEV_C } from './rules-dev-c'
 import { CODE_C } from './rules-code-c'
 import { DEV_D } from './rules-dev-d'
 import { CODE_D } from './rules-code-d'
+import { DEV_P, CODE_P } from './rules-placeholder'
 
 // ---- small render helpers ----------------------------------------------------
 const mb = (props, label = 'Save', slots = {}) => today('MButton', props, label, slots)
@@ -41,7 +46,10 @@ const mbIcon = (props, name, label) => today('MButton', { 'aria-label': label, t
 const ds = (C, props, label) => () => h(C, props, label === undefined ? undefined : { default: typeof label === 'function' ? label : () => label })
 // The product wraps this whole banner in a link (change-activity-tab.vue) but nothing looks clickable;
 // suggested: the link is the words that act, inline and underlined (rule: a link that is part of the sentence).
-const CONFLICT = () => ['Change schedule conflict detected. ', h('a', { href: 'javascript:;' }, 'Click here to view.')]
+// The link in the sentence: CODE = our link Button (href → it renders an <a>); DEV = MButton variant="link"
+// in the suggested look (text colour, dotted underline, no box), set inline so it flows with the text.
+const CONFLICT = () => ['Change schedule conflict detected. ', h(DsButton, { variant: 'link', href: 'javascript:;' }, () => 'Click here to view.')]
+const CONFLICT_DEV = () => ['Change schedule conflict detected. ', h(resolveComponent('MButton'), { variant: 'link', class: 'sb-mlink sb-mlink--in-text' }, () => 'Click here to view.')]
 const dsIcon = (props, name, label) => () => h(DsButton, { iconOnly: true, 'aria-label': label, ...props }, { default: icon(name) })
 const w = (render, width = 300) => () => h('div', { style: `width:${width}px;max-width:100%` }, [render()])
 const box = () => h('span', { style: 'display:inline-block;width:36px;height:36px;border-radius:4px;background:var(--neutral-lighter, #dee5ed)' })
@@ -50,6 +58,27 @@ const alert = (props, text, slots = {}) => today('MAlert', props, text, slots)
 const alertMD = (props, title, desc) => today('MAlert', props, undefined, { message: () => title, description: () => desc })
 const ac = (props) => today('MAutoComplete', { options: ASSETS, placeholder: 'Search assets…', style: 'width:100%', ...props })
 // Server-backed autocomplete with sample data: type → "Loading…" → matching requesters.
+// CODE SUGGESTED AutoComplete samples: live (type, ↓ ↑, Enter), suggestions from sample data / sample server.
+const dac = (props) => () => h(DsAutoComplete, { options: ASSET_NAMES, placeholder: 'Search assets…', ...props })
+// "Add a tag": tags as removable Badges + a small AutoComplete; Enter or a pick adds the tag (the product's tags input).
+const TagAdder = defineComponent({
+  setup() {
+    const tags = ref(['vpn', 'laptop'])
+    const text = ref('')
+    const add = (t) => {
+      const v = String(t || '').trim().toLowerCase()
+      if (v && !tags.value.includes(v)) tags.value = [...tags.value, v]
+      nextTick(() => (text.value = '')) // clear the field for the next tag (after the pick has updated it)
+    }
+    return () => h('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:6px' }, [
+      ...tags.value.map((t) => h(DsBadge, { key: t, label: t, removable: true, onRemove: () => (tags.value = tags.value.filter((x) => x !== t)) })),
+      h('div', { style: 'flex:1;min-width:140px' }, [h(DsAutoComplete, {
+        size: 'sm', placeholder: 'Add a tag', options: EXISTING_TAGS.filter((t) => !tags.value.includes(t)),
+        modelValue: text.value, 'onUpdate:modelValue': (v) => (text.value = v), onSelect: add, onEnter: add,
+      })]),
+    ])
+  },
+})
 const ServerAutoComplete = defineComponent({
   name: 'ServerAutoComplete',
   setup() {
@@ -69,6 +98,29 @@ const ServerAutoComplete = defineComponent({
   },
 })
 const serverAc = () => h(ServerAutoComplete)
+// Link-style buttons, at rest and on hover. CODE: our Button + Icon. DEV: MButton variant="link";
+// its hover cannot be forced, so the hover sample carries the measured hover colour (Ant #69b1ff).
+// fix: the suggested look (text colour, no side padding, underline on hover) until the library default changes.
+const lk = (label, { lead, trail, state, size } = {}) => () =>
+  h(DsButton, { variant: 'link', size, forceState: state }, {
+    ...(lead ? { leading: () => h(DsIcon, { name: lead }) } : {}),
+    default: () => label,
+    ...(trail ? { trailing: () => h(DsIcon, { name: trail }) } : {}),
+  })
+const lkStates = (label, opts) => variants([['default', lk(label, opts)], ['hover', lk(label, { ...opts, state: 'hover' })]])
+const mlk = (label, { lead, trail, hover, fix } = {}) => () =>
+  h(resolveComponent('MButton'), { variant: 'link', class: fix ? ['sb-mlink', hover && 'sb-mlink--hover'] : undefined, style: !fix && hover ? 'color:#69b1ff' : undefined }, () => [
+    lead ? h(resolveComponent('MIcon'), { name: lead, class: 'mr-1' }) : null,
+    label,
+    trail ? h(resolveComponent('MIcon'), { name: trail, class: 'ml-1' }) : null,
+  ])
+const mlkStates = (label, opts) => variants([['default', mlk(label, { ...opts, fix: true })], ['hover', mlk(label, { ...opts, fix: true, hover: true })]])
+// DEV SUGGESTED group: product square avatars side by side as UsersAvatarList draws them (4, then "N+"), with name tooltips.
+const devGroup = (n = 7, max = 4) => () => h('div', { style: 'display:flex;align-items:center;gap:8px' }, [
+  ...PEOPLE.slice(0, n > max ? max : n).map((p) => h(resolveComponent('MTooltip'), null, { trigger: () => h('span', null, [today('FlotoUserAvatar', { size: 'small', avatar: p.src, defaultText: p.name })()]), default: () => p.name })),
+  n > max ? today('FlotoUserAvatar', { size: 'small', icon: '' }, undefined, { default: () => h('span', { class: 'text-neutral' }, `${n - max}+`) })() : null,
+])
+const avRow = (kids, gap = 8) => h('div', { style: `display:flex;align-items:center;gap:${gap}px;flex-wrap:wrap` }, kids)
 const av = (props, text = 'AS') => today('MAvatar', props, undefined, { icon: typeof text === 'function' ? text : () => text })
 const badge = (props, slot) => today('MBadge', props, undefined, slot ? { default: slot } : {})
 
@@ -145,13 +197,31 @@ export const RULES = {
           count: used('MButton', 'size', ['small', 'sm', 'xs']),
         },
         {
-          title: 'Action inside text',
-          where: 'View details, Show all inside a sentence or a list',
-          today: mb({ variant: 'link' }, 'View details'),
-          use: mb({ variant: 'link' }, 'View details'),
-          code: '<MButton variant="link">View details</MButton>',
-          avoid: 'text variant, plain <a> styled as a button',
-          count: used('MButton', 'variant', ['link']),
+          title: 'Text action',
+          where: '"Clear all", "Reset to default" in footers; "Show all (12) / Show less" under lists (5 uses)',
+          today: mlk('Clear all'),
+          use: mlkStates('Clear all'),
+          code: '<MButton variant="link" @click="clearAll">{{ t(\'clear_all\') }}</MButton>',
+          avoid: 'variant="text" or a plain <a href="javascript:;">',
+          count: 5,
+        },
+        {
+          title: 'Link with an icon before the text',
+          where: '"+ Add task", "+ Add milestone", "+ Add value", "View variance history", "Customize layout" (5 uses)',
+          today: variants([['+ Add task', mlk('Add task', { lead: 'plus' })], ['history', mlk('View variance history', { lead: 'lucide-history' })], ['settings', mlk('Customize layout', { lead: 'lucide-settings' })]]),
+          use: mlkStates('Add task', { lead: 'plus' }),
+          code: '<MButton variant="link"><MIcon name="plus" class="mr-1" />{{ t(\'add_task\') }}</MButton>',
+          avoid: 'classes that remove padding or recolour it (!px-0, text-(--page-link-color)!)',
+          count: 5,
+        },
+        {
+          title: 'Link with an icon after the text',
+          where: '"View more ⌄ / View less ⌃" under lists and calendar events (2 uses)',
+          today: mlk('View more', { trail: 'lucide-chevron-down' }),
+          use: mlkStates('View more', { trail: 'lucide-chevron-down' }),
+          code: '<MButton variant="link" @click="expanded = !expanded">\n  {{ expanded ? t(\'view_less\') : t(\'view_more\') }}\n  <MIcon :name="expanded ? \'lucide-chevron-up\' : \'lucide-chevron-down\'" class="ml-1" />\n</MButton>',
+          avoid: 'an icon before the text for show more / less',
+          count: 2,
         },
         {
           title: 'Submit a form',
@@ -185,6 +255,7 @@ export const RULES = {
         'A form’s save button is type="submit" and gets :loading while the request runs. type is never used for colour.',
         'Write the main action first, then the others (left to right in LTR).',
         'Do not restyle a button with classes or inline styles. If a style is missing, ask the library team to add it.',
+        'variant="link" for a light text action: text only ("Clear all"), MIcon before the text with class="mr-1" (add, history, settings), or after it with class="ml-1" (view more / less chevron). Library change needed: today it uses Ant\'s blue (#1677ff, hover #69b1ff) and 15px side padding; it should be the text colour (var(--page-text-color)), no side padding, grey dotted underline that turns into a solid line in the text colour on hover. Do not recolour it per screen.',
       ],
     },
     code: {
@@ -196,11 +267,14 @@ export const RULES = {
         { title: 'Icon-only', where: 'Row and card actions', use: () => row([dsIcon({ variant: 'tertiary' }, 'pencil', 'Edit')(), dsIcon({ variant: 'tertiary', tone: 'danger' }, 'trash-alt', 'Delete')()], 4), code: '<Button variant="tertiary" icon-only aria-label="Edit"><Icon name="pencil" /></Button>', avoid: 'round buttons, no aria-label' },
         { title: 'Delete or remove', where: 'Destructive actions, confirmed', use: () => row([ds(DsButton, { variant: 'primary', tone: 'danger' }, 'Delete')(), ds(DsButton, { variant: 'secondary', tone: 'danger' }, 'Remove')()]), code: '<Button variant="primary" tone="danger">Delete</Button>', avoid: 'a red colour variant' },
         { title: 'Dense rows', where: 'Tables, filters, toolbars', use: ds(DsButton, { variant: 'secondary', size: 'sm' }, 'Apply'), code: '<Button variant="secondary" size="sm">Apply</Button>', avoid: 'lg in tables' },
-        { title: 'Action inside text', where: 'View details inside a sentence', use: ds(DsButton, { variant: 'link' }, 'View details'), code: '<Button variant="link">View details</Button>', avoid: 'tertiary inside text' },
+        { title: 'Text action', where: '"Clear all", "Reset to default", "Show all (12) / Show less" (5 uses)', use: lkStates('Clear all'), code: '<Button variant="link">Clear all</Button>', avoid: 'tertiary or a plain <a href="javascript:;">', count: 5 },
+        { title: 'Link with an icon before the text', where: '"+ Add task", "+ Add value", "View variance history", "Customize layout" (5 uses)', use: () => col([lkStates('Add task', { lead: 'plus' })(), lkStates('View variance history', { lead: 'lucide-history' })()], 8), code: '<Button variant="link">\n  <template #leading><Icon name="plus" /></template>Add task\n</Button>', avoid: 'a + typed as text; icons in another colour', count: 5 },
+        { title: 'Link with an icon after the text', where: '"View more ⌄ / View less ⌃", calendar events (2 uses)', use: lkStates('View more', { trail: 'lucide-chevron-down' }), code: '<Button variant="link" :aria-expanded="expanded">\n  {{ expanded ? \'View less\' : \'View more\' }}\n  <template #trailing><Icon :name="expanded ? \'lucide-chevron-up\' : \'lucide-chevron-down\'" /></template>\n</Button>', avoid: 'the chevron before the text', count: 2 },
       ],
       rules: [
         'One variant="primary" per view, for the main action. Everything else is secondary, tertiary or link.',
-        'secondary for actions next to the main one, tertiary for toolbars, tables and icon buttons, link only inside text.',
+        'secondary for actions next to the main one, tertiary for toolbars, tables and icon buttons, link for a light text action ("Clear all", "+ Add task", "View more").',
+        'variant="link": the text colour (not blue), no padding (it lines up with the text around it), a light grey dotted underline that turns into a solid line in the text colour on hover and focus. An icon goes in #leading (add, history, settings) or #trailing (show more / less chevron) and takes the same colour. A link that goes to another page is a Link, not a Button.',
         'Destructive actions use tone="danger" on any variant, and are confirmed with a ConfirmDialog.',
         'Icon-only buttons use iconOnly with an aria-label; it is also the tooltip.',
         'size="sm" in tables, filters, popovers and toolbars; md everywhere else. No lg: the live product has no large button.',
@@ -233,8 +307,8 @@ export const RULES = {
           title: 'Something to check',
           where: 'Change schedule conflict, SSL certificate applied to only some services, licence expiry on the dashboard',
           today: variants([['warning, class', alert({ type: 'warning', banner: true, closable: false, class: 'light-warning-alert' }, 'Change schedule conflict detected. Click here to view.')]]),
-          use: w(alert({ type: 'warning', banner: true, closable: false }, CONFLICT), 360),
-          code: '<MAlert type="warning" banner :closable="false">Change schedule conflict detected. <a :href="scheduleConflictHref" target="_blank">Click here to view.</a></MAlert>',
+          use: w(alert({ type: 'warning', banner: true, closable: false }, CONFLICT_DEV), 360),
+          code: '<MAlert type="warning" banner :closable="false">\n  Change schedule conflict detected.\n  <MButton variant="link" :href="scheduleConflictHref" target="_blank">Click here to view.</MButton>\n</MAlert>',
           avoid: 'light-warning-alert class',
           count: used('MAlert', 'type', ['warning']),
         },
@@ -269,7 +343,7 @@ export const RULES = {
         'Pick the type by meaning: error = something failed or is blocked, warning = something to check, info = a notice, success = a finished result that must stay visible.',
         'One line of text: banner, with the text in the default slot. No title (#message / #description): no live screen uses one.',
         'Always show the icon of the type. Never :show-icon="false".',
-        'At most one link in an alert, right after the text, in the text colour, bold and underlined (not blue, not in the tone colour: too light on the tint).',
+        'At most one link in an alert, right after the text: MButton variant="link" (not a plain <a>), in the text colour, semi-bold, with the link button underline (dotted, solid on hover). Not blue, not in the tone colour (too light on the tint).',
         'All four types look the same apart from colour: light tinted background, thin border, coloured icon and close control, normal text. No solid filled alerts (error included, see the library issue).',
         'error and warning alerts about a condition that is still true use :closable="false"; they disappear when the condition is fixed. info and success alerts may be closed.',
         'Do not replace the close control (#close-btn) or the type icon (#icon), and do not restyle with classes.',
@@ -285,10 +359,10 @@ export const RULES = {
       component: '<Alert>',
       useCases: [
         { title: 'Something failed or is blocked', where: 'Bulk update errors on 25 list screens, SSL certificate apply failed, sign-in errors', use: w(ds(DsAlert, { tone: 'danger' }, 'SSL certificate apply failed.'), 360), code: '<Alert tone="danger">SSL certificate apply failed.</Alert>', avoid: 'dismissible errors; warning for a real failure' },
-        { title: 'Needs attention, nothing has failed yet', where: 'SSL certificate applied to only some services, change schedule conflict, licence expiry on the dashboard', use: () => col([w(ds(DsAlert, { tone: 'warning' }, 'SSL certificate applied to some services.'), 390)(), w(ds(DsAlert, { tone: 'warning' }, CONFLICT), 390)()], 8), code: '<Alert tone="warning">SSL certificate applied to some services.</Alert>\n<Alert tone="warning">Change schedule conflict detected. <a :href="scheduleConflictHref" target="_blank">Click here to view.</a></Alert>', avoid: 'danger for a partial result or something only unusual; hiding the icon' },
+        { title: 'Needs attention, nothing has failed yet', where: 'SSL certificate applied to only some services, change schedule conflict, licence expiry on the dashboard', use: () => col([w(ds(DsAlert, { tone: 'warning' }, 'SSL certificate applied to some services.'), 390)(), w(ds(DsAlert, { tone: 'warning' }, CONFLICT), 390)()], 8), code: '<Alert tone="warning">SSL certificate applied to some services.</Alert>\n<Alert tone="warning">Change schedule conflict detected. <Button variant="link" :href="scheduleConflictHref" target="_blank">Click here to view.</Button></Alert>', avoid: 'danger for a partial result or something only unusual; hiding the icon' },
         { title: 'Notice the user may close', where: 'Dashboard: configure security questions', use: w(ds(DsAlert, { tone: 'info', dismissible: true }, 'Configure Security Questions?'), 360), code: '<Alert tone="info" dismissible>Configure Security Questions?</Alert>', avoid: 'a banner for a tip; info for a problem' },
         { title: 'A finished result', where: 'SSL certificate dialog: applied to all services. The only success alert the live product shows (the success banners on the sign-in pages are never filled)', use: w(ds(DsAlert, { tone: 'success' }, 'SSL certificate applied successfully.'), 390), code: '<Alert tone="success">SSL certificate applied successfully.</Alert>', avoid: 'a title (no live screen uses one); a success alert for a quick "Saved" (use Toast)' },
-        { title: 'Whole page or panel (banner)', where: 'Top of a page: bulk update errors above a list, change schedule conflict. Banner is the position; the tone still follows the meaning.', use: () => col([w(ds(DsAlert, { tone: 'danger', variant: 'banner' }, 'Requests bulk operation failed because of error.'), 360)(), w(ds(DsAlert, { tone: 'warning', variant: 'banner' }, CONFLICT), 360)()], 8), code: '<Alert tone="danger" variant="banner">Requests bulk operation failed because of error.</Alert>\n<Alert tone="warning" variant="banner">Change schedule conflict detected. <a :href="scheduleConflictHref" target="_blank">Click here to view.</a></Alert>', avoid: 'more than one banner per page; a banner inside the content' },
+        { title: 'Whole page or panel (banner)', where: 'Top of a page: bulk update errors above a list, change schedule conflict. Banner is the position; the tone still follows the meaning.', use: () => col([w(ds(DsAlert, { tone: 'danger', variant: 'banner' }, 'Requests bulk operation failed because of error.'), 360)(), w(ds(DsAlert, { tone: 'warning', variant: 'banner' }, CONFLICT), 360)()], 8), code: '<Alert tone="danger" variant="banner">Requests bulk operation failed because of error.</Alert>\n<Alert tone="warning" variant="banner">Change schedule conflict detected. <Button variant="link" :href="scheduleConflictHref" target="_blank">Click here to view.</Button></Alert>', avoid: 'more than one banner per page; a banner inside the content' },
       ],
       colors: [
         { tone: 'danger', meaning: 'Failed or blocked', token: '--secondary-red', light: '#EC5B5B', dark: '#EC5B5B', fillLight: '#FDEBEB', fillDark: '#221926', borderLight: '#FAD6D6', borderDark: '#40232E', icon: 'circle-x' },
@@ -296,13 +370,13 @@ export const RULES = {
         { tone: 'info', meaning: 'A notice', token: '--blue-600', light: '#155DFC', dark: '#155DFC', fillLight: '#E3ECFF', fillDark: '#09193A', borderLight: '#C4D6FE', borderDark: '#0A2356', icon: 'info' },
         { tone: 'success', meaning: 'A finished result', token: '--green-600', light: '#16A34A', dark: '#16A34A', fillLight: '#E3F4E9', fillDark: '#092224', borderLight: '#C5E8D2', borderDark: '#0B352A', icon: 'circle-check' },
       ],
-      colorsNote: 'One formula for every tone: background = the tone colour at 12% (color-mix(in srgb, var(--token) 12%, transparent)), border = the same colour at 25%, icon and close = the tone colour at 100%, text = --page-text-color (#1D2A3E light, #CAD3E2 dark). Hex values are the result on the page background (#FFFFFF light, #07101F dark). Always write the token in code, never the hex. Checked against the live build (172.20.21.18): the tokens are the same; today info and success already use 12% and 25%, warning uses 14% and 30%, and error is a solid #F17A73 (--secondary-red-light) block with its icon in the same colour, so the icon cannot be seen. Suggested: the one 12% / 25% formula for all four.',
+      colorsNote: 'One formula for every tone: background = a solid tint, the tone colour mixed 12% with the page background (--ds-<tone>-tint), border = the same at 25% (--ds-<tone>-border); no see-through colours, icon and close = the tone colour at 100%, text = --page-text-color (#1D2A3E light, #CAD3E2 dark). Hex values are the result on the page background (#FFFFFF light, #07101F dark). Always write the token in code, never the hex. Checked against the live build (172.20.21.18): the tokens are the same; today info and success already use 12% and 25%, warning uses 14% and 30%, and error is a solid #F17A73 (--secondary-red-light) block with its icon in the same colour, so the icon cannot be seen. Suggested: the one 12% / 25% formula for all four.',
       rules: [
         'tone by meaning only: danger = failed or blocked, warning = needs attention but nothing has failed, info = a notice, success = a finished result. Never pick a tone for its colour.',
         'variant is the position, not the meaning: inline next to the content it is about; banner only at the top of a page, drawer or dialog, one per page. A banner uses the same tone it would have inline.',
         'Colours come only from the tone (see "Colours per tone" at the bottom): tinted background, thin border, coloured icon, normal text. No solid filled alerts, no custom colours or classes.',
         'The icon is on by default, so colour never carries the meaning alone. Turn it off (:icon="false") only for a bulk-error banner directly above its list, where the words already say it; the text then starts at a 16 px inset, in line with the list below.',
-        'At most one action ("View error details", "Retry") in the #action slot: plain words with a small arrow (no box, no blue) at the end of the row, before the close control, in the text colour, semi-bold; underline on hover. Icon and text 8 px apart. A link that is part of the sentence ("Learn more") stays inline in the text.',
+        'At most one action ("View error details", "Retry") in the #action slot: plain words with a small arrow (no box, no blue) at the end of the row, before the close control, in the text colour, semi-bold; underline on hover. Icon and text 8 px apart. A link that is part of the sentence ("Click here to view.") stays inline in the text and is a Button variant="link" (with href when it opens a page): semi-bold, text colour, dotted underline that turns solid on hover.',
         'dismissible only for info. danger and warning stay until the condition is fixed; success stays until the user leaves the page.',
         'Not for field validation (show it under the field) or a quick "Saved" (use Toast).',
       ],
@@ -392,21 +466,24 @@ export const RULES = {
       ],
     },
     code: {
-      component: '<Select searchable>',
+      component: '<AutoComplete>',
       useCases: [
-        { title: 'Pick from a long list', where: 'More than 8 options', use: w(() => h(DsSelect, { options: ASSETS.map((o) => ({ value: o.value, label: o.value })), searchable: true, placeholder: 'Select asset' }), 240), code: '<Select searchable :options="assetOptions" placeholder="Select asset" />', avoid: 'a separate autocomplete component' },
-        { title: 'Pick from a short list', where: '8 options or fewer', use: w(() => h(DsSelect, { options: ASSETS.slice(0, 3).map((o) => ({ value: o.value, label: o.value })), placeholder: 'Select asset' }), 240), code: '<Select :options="options" placeholder="Select asset" />', avoid: 'searchable on short lists' },
-        { title: 'Suggestions from the server', where: 'Type-ahead search', use: w(() => h(DsSelect, { loadOptions: searchRequesters, searchable: true, placeholder: 'Search requester' }), 240), code: '<Select searchable :load-options="searchRequesters" />', avoid: 'loading all options at once' },
-        { title: 'Dense filter or table', where: 'Filter bars', use: w(() => h(DsSelect, { options: ASSETS.map((o) => ({ value: o.value, label: o.value })), size: 'sm', placeholder: 'Asset' }), 180), code: '<Select size="sm" :options="options" />', avoid: 'sm in normal forms' },
+        { title: 'Free text with suggestions', where: 'Any typed value is allowed; the list only helps ("Search assets…")', use: w(dac({}), 300), code: '<AutoComplete v-model="asset" :options="assetNames" placeholder="Search assets…" />', avoid: 'Select (it does not keep typed text)', count: usesOf('MAutoComplete') },
+        { title: 'Key or value from known fields', where: 'Integration plugin input and output mapping (2 uses)', use: w(dac({ options: PLUGIN_KEYS, placeholder: 'Key' }), 300), code: '<AutoComplete v-model="item.key" :options="pluginKeys" placeholder="Key" />', avoid: 'options in an #options slot' },
+        { title: 'Add a tag', where: 'Tags on a request, an asset or a knowledge article (2 uses)', use: () => h('div', { style: 'width:320px;max-width:100%' }, [h(TagAdder)]), code: '<Badge v-for="t in tags" :label="t" removable @remove="removeTag(t)" />\n<AutoComplete size="sm" :options="existingTags" placeholder="Add a tag" @select="addTag" @enter="addTag" />', avoid: 'a borderless input; a Select (new tags must be allowed)' },
+        { title: 'Suggestions from the server', where: 'SNMP table name while the user types (1 use)', use: w(() => h(DsAutoComplete, { loadOptions: searchSnmpTables, placeholder: 'Search table' }), 300), code: '<AutoComplete v-model="tableName" :load-options="searchTables" placeholder="Search table" />', avoid: 'an empty list or a spinner that does not stop while loading' },
+        { title: 'Prefilled value', where: 'Editing a saved key, tag or table name', use: w(dac({ modelValue: 'Laptop' }), 300), code: '<AutoComplete v-model="asset" :options="assetNames" />', avoid: 'default-value (v-model works)' },
+        { title: 'Only listed values are valid', where: 'Status, priority, technician, group', use: w(() => h(DsSelect, { options: ASSET_NAMES.map((v) => ({ value: v, label: v })), searchable: true, placeholder: 'Select asset' }), 300), code: '<Select searchable :options="assetOptions" placeholder="Select asset" />', avoid: 'AutoComplete: it accepts any typed text' },
       ],
       rules: [
-        'Every list uses Select; type-ahead is Select searchable (combobox mode where a new value is allowed, such as an email address).',
-        'Turn on searchable when there are more than 8 options.',
-        'Options come from a data adapter as [{ value, label }], never from a picker component per domain.',
-        'Options from the server: pass load-options (query → options). The list shows "Loading…" while it waits, then the results; never an empty list or a spinner that does not stop.',
-        'clearable only for optional fields.',
-        'size="sm" in filter bars and tables, md everywhere else.',
-        'The placeholder names the thing: "Select asset", "Search requester".',
+        'AutoComplete = a text field that suggests: the typed text is the value and text that matches nothing is kept. When the value must be one of a list, use Select (searchable for more than 8 options).',
+        'It is our TextField with the list of Select: same 32px field (28px with size="sm"), same rows, same floating panel that never gets cut off and closes any other open list.',
+        'Pass suggestions with :options (strings or { value, label }); they are filtered by what is typed (contains, any case). From the server: :load-options (text → suggestions); the list shows "Loading…" until the answer, the newest answer wins.',
+        'Keys: ↓ ↑ move through the list and put the suggestion in the field, Enter picks it (@select), Enter on free text fires @enter, Esc closes and puts back what was typed.',
+        'No list when nothing matches: the field just keeps the text (no "No results" row).',
+        'Two sizes: md in forms, sm only in the tag field and dense filters.',
+        'The placeholder names what to type: "Search assets…", "Key", "Add a tag", "Search table".',
+        'Always inside FormField (label) except the tag field, which has its own label.',
       ],
     },
   },
@@ -416,15 +493,15 @@ export const RULES = {
     dev: {
       component: '<MAvatar>',
       summary:
-        'The developers document circle and square shapes with initials, an icon or an image, in sizes 24 to 64 (default 50). Every avatar in the product is square. DEV SUGGESTED keeps MAvatar, square everywhere, with four sizes, each for one place.',
+        'The developers document circle and square shapes with initials, an icon or an image, in sizes 24 to 64 (default 50). Every avatar in the product is square. DEV SUGGESTED keeps MAvatar, square everywhere, with three sizes, each for one place (the live screens use 20 to 35 and 70; no live screen uses 40 or 50).',
       today: '2 shapes · 5 documented sizes (default 50) · initials, icon or image',
-      suggested: 'square only · 4 sizes: 24 · 32 · 40 · 64 · initials always given as the fallback',
+      suggested: 'square only · 3 sizes: 24 · 32 · 64 · initials always given as the fallback',
       useCases: [
         {
           title: 'Person with a photo',
           where: 'Requester, technician, approver',
-          today: variants([['circle 40', av({ shape: 'circle', size: 40, src: 'https://i.pravatar.cc/100?img=12' })], ['square 40', av({ shape: 'square', size: 40, src: 'https://i.pravatar.cc/100?img=12' })]]),
-          use: av({ shape: 'square', size: 32, src: 'https://i.pravatar.cc/100?img=12', alt: 'Aarav Shah' }),
+          today: variants([['circle 40', av({ shape: 'circle', size: 40, src: PEOPLE[0].src })], ['square 40', av({ shape: 'square', size: 40, src: PEOPLE[0].src })]]),
+          use: av({ shape: 'square', size: 32, src: PEOPLE[0].src, alt: 'Aarav Shah' }),
           code: '<MAvatar shape="square" :size="32" :src="user.avatar" :alt="user.name">\n  <template #icon>AS</template>\n</MAvatar>',
           avoid: 'shape="circle", no initials fallback',
           count: used('MAvatar', 'src', ['(dynamic)']),
@@ -446,42 +523,76 @@ export const RULES = {
           avoid: 'the icon prop (use the #icon slot)',
         },
         {
+          title: 'Online or offline',
+          where: 'Chat users list and chat window (2 uses)',
+          today: today('FlotoUserAvatar', { size: 32, avatar: PEOPLE[1].src, showOnlineStatus: true, isOnline: true }),
+          use: variants([['online', today('FlotoUserAvatar', { size: 32, avatar: PEOPLE[1].src, showOnlineStatus: true, isOnline: true })], ['offline', today('FlotoUserAvatar', { size: 32, avatar: PEOPLE[2].src, showOnlineStatus: true, isOnline: false })]]),
+          code: '<FlotoUserAvatar :size="32" :avatar="user.avatar" show-online-status :is-online="isOnline" />',
+          avoid: 'a coloured border or text for presence; a dot on avatars outside chat',
+          count: used('FlotoUserAvatar', 'showOnlineStatus', ['true']),
+        },
+        {
+          title: 'Group of people',
+          where: 'User group members, report run log, item selection; people viewing a request (4 uses)',
+          today: devGroup(7),
+          use: devGroup(7),
+          code: '<UsersAvatarList :users="userIds" :max-users="4" />   (4 avatars, then "N+"; each name in a tooltip)',
+          avoid: 'round, overlapping faces with shadows (current watching users); more than 4 before the count',
+        },
+        {
           title: 'Size by place',
-          where: '24 tables, lists, fields · 32 comments and cards · 40 drawer and detail headers · 64 profile page',
+          where: '24 lists, tables, pickers, header user button (replaces 20, 24, 25) · 32 chat, cards, user menu panel (replaces 30, 35) · 64 profile page and user drawer header (replaces 70)',
           today: variants([24, 32, 40, 50, 64].map((s) => [String(s), av({ size: s }, 'KP')])),
-          use: () => row([24, 32, 40, 64].map((s) => av({ shape: 'square', size: s }, 'KP')())),
-          code: '<MAvatar shape="square" :size="24">…</MAvatar>   (tables, lists, fields)\n:size="32" comments and cards · :size="40" headers · :size="64" profile',
-          avoid: 'the default 50, other pixel sizes (25, 30, 35, 70)',
+          use: () => row([24, 32, 64].map((s) => av({ shape: 'square', size: s }, 'KP')())),
+          code: '<MAvatar shape="square" :size="24">…</MAvatar>   (lists, tables, pickers)\n:size="32" chat, cards, user menu · :size="64" profile, user drawer header',
+          avoid: 'the default 50, 40 (no live screen), other pixel sizes (20, 25, 30, 35, 70)',
         },
       ],
       retire: [
         { from: 'shape="circle" (the default)', to: 'shape="square", as every avatar in the product' },
-        { from: 'size 50 (the default) and other pixel sizes', to: '24 · 32 · 40 · 64' },
+        { from: 'size 50 (the default) and other pixel sizes', to: '24 · 32 · 64' },
         { from: 'icon prop', to: '#icon slot' },
         { from: 'image without #icon fallback', to: 'initials in #icon' },
       ],
       rules: [
         'Always shape="square": every avatar in the product is square. Never mix shapes.',
-        'Always set the size from the scale: 24 in tables, lists and fields; 32 in comments and cards; 40 in drawer and detail headers; 64 on the profile page. Never rely on the default 50.',
+        'Always set the size from the scale: 24 in lists, tables, pickers and the header user button; 32 in chat, cards and the user menu panel; 64 on the profile page and the user drawer header. Never rely on the default 50; no live screen uses 40.',
         'Always give the initials in #icon, also when there is an image: they show if the image fails.',
         'Set alt to the person’s name.',
         'Use the person icon only when no name is known (automation, deleted user).',
         'An avatar does not react to clicks. Wrap it in a link or a dropdown for a profile or a menu.',
         'Use Badge for counts and status, not the avatar.',
+        'Presence only in chat: show-online-status with :is-online (green dot = online, grey = offline).',
+        'Several people: UsersAvatarList, at most 4 avatars then "N+", each name in a tooltip. Not the round, overlapping, shadowed faces of current-watching-users.',
       ],
     },
     code: {
       component: '<Avatar>',
       useCases: [
-        { title: 'Tables, lists, fields', where: 'Assignee column, requester field', use: () => h(DsAvatar, { name: 'Aarav Shah', size: 'sm' }), code: '<Avatar name="Aarav Shah" size="sm" :src="user.avatar" />', avoid: 'pixel sizes' },
-        { title: 'Conversation and cards', where: 'Comments, chat', use: () => h(DsAvatar, { name: 'Priya Nair', size: 'md' }), code: '<Avatar name="Priya Nair" size="md" />', avoid: 'pixel sizes' },
-        { title: 'Headers', where: 'Requester, header user menu', use: () => h(DsAvatar, { name: 'Priya Nair', size: 'md' }), code: '<Avatar name="Priya Nair" size="md" />', avoid: 'lg (40): no live screen uses it' },
-        { title: 'Profile page', where: 'User profile header', use: () => h(DsAvatar, { name: 'Priya Nair', size: 'xl' }), code: '<Avatar name="Priya Nair" size="xl" />', avoid: '' },
+        { title: 'Person with a photo', where: 'Requester, technician, approver who uploaded a picture', use: () => avRow(PEOPLE.slice(0, 4).map((p) => h(DsAvatar, { name: p.name, src: p.src, size: 'md' }))), code: '<Avatar :name="user.name" :src="user.avatar" size="md" />', avoid: 'a photo without name (no letter if it fails, no alt text)' },
+        { title: 'Person without a photo', where: 'Users who never uploaded a picture', use: () => avRow([PEOPLE[7], PEOPLE[8], { name: 'Neha Patel' }, { name: 'Vikram Singh' }, { name: 'Aarav Shah' }].map((p) => h(DsAvatar, { name: p.name, size: 'md' }))), code: '<Avatar name="Ravi Shah" size="md" />   (first letter, colour from the name)', avoid: 'the person icon when the name is known; a colour picked per row' },
+        { title: 'Unknown or system user', where: 'Automation, deleted user, email requester', use: () => h(DsAvatar, { size: 'md' }), code: '<Avatar size="md" />   (no name: person icon on slate)', avoid: 'the text "system" as a letter' },
+        { title: 'Team, group or service account', where: 'Support groups, user groups, automation bots, the organisation', use: () => avRow([['Network Team', 'lucide-users'], ['Change Advisory Board', 'shield'], ['Automation', 'bot'], ['Motadata', 'building-2']].map(([n, i]) => h(DsAvatar, { name: n, icon: i, size: 'md' }))), code: '<Avatar name="Network Team" icon="lucide-users" size="md" />', avoid: 'initials of a team (they look like a person)' },
+        { title: 'Online or offline', where: 'Chat users list and chat window (2 uses)', use: () => avRow([h(DsAvatar, { name: PEOPLE[0].name, src: PEOPLE[0].src, size: 'md', status: 'online' }), h(DsAvatar, { name: PEOPLE[4].name, src: PEOPLE[4].src, size: 'md', status: 'offline' }), h(DsAvatar, { name: PEOPLE[7].name, size: 'md', status: 'online' })], 14), code: '<Avatar :name="user.name" :src="user.avatar" size="md" :status="isOnline ? \'online\' : \'offline\'" />', avoid: 'away / busy (not used); a dot outside chat' },
+        { title: 'Group of people', where: 'User group members, report run log, item selection, people viewing a request (4 uses)', use: () => avRow([h(DsAvatarGroup, { people: PEOPLE.slice(0, 7) }), h(DsAvatarGroup, { people: PEOPLE.map((p) => ({ name: p.name, role: p.role })), size: 'md' })], 24), code: '<AvatarGroup :people="members" />   (4 shown, the rest in a "+N" chip that opens the list)', avoid: 'round or shadowed faces; more than 4 before the chip' },
+        { title: 'Change your own photo', where: 'My profile, user drawer in edit mode', use: () => h(DsAvatar, { name: PEOPLE[1].name, src: PEOPLE[1].src, size: 'xl', editable: true }), code: '<Avatar :name="me.name" :src="me.avatar" size="xl" editable @select="upload" />', avoid: 'the edit button on anyone else’s avatar' },
+        { title: 'Dense table cell', where: 'Assignee and requester columns in compact lists', use: () => avRow(PEOPLE.slice(0, 3).map((p) => h(DsAvatar, { name: p.name, src: p.src, size: 'xs' })), 6), code: '<Avatar :name="row.assignee" size="xs" />', avoid: 'pixel size 20 written by hand' },
+        { title: 'Lists, fields, pickers', where: 'Requester picker, approvers, audit, kanban card, header user button (30 uses)', use: () => avRow([h(DsAvatar, { name: PEOPLE[0].name, src: PEOPLE[0].src, size: 'sm' }), h(DsAvatar, { name: PEOPLE[7].name, size: 'sm' })]), code: '<Avatar :name="user.name" :src="user.avatar" size="sm" />', avoid: 'pixel sizes 24, 25, small' },
+        { title: 'Chat, cards and the user menu', where: 'Chat window, contact card, user menu panel (4 uses)', use: () => avRow([h(DsAvatar, { name: PEOPLE[2].name, src: PEOPLE[2].src, size: 'md' }), h(DsAvatar, { name: PEOPLE[8].name, size: 'md' })]), code: '<Avatar :name="user.name" :src="user.avatar" size="md" />', avoid: 'pixel sizes 30, 32, 35' },
+        { title: 'Hover card', where: 'Person preview on hover over a name', use: () => avRow([h(DsAvatar, { name: PEOPLE[5].name, src: PEOPLE[5].src, size: 'lg' }), h(DsAvatar, { name: PEOPLE[7].name, size: 'lg' })]), code: '<Avatar :name="user.name" :src="user.avatar" size="lg" />', avoid: 'xl in a small card' },
+        { title: 'Profile page and user drawer', where: 'User profile header, user drawer header, chat history (3 uses)', use: () => avRow([h(DsAvatar, { name: PEOPLE[1].name, src: PEOPLE[1].src, size: 'xl' }), h(DsAvatar, { name: PEOPLE[8].name, size: 'xl' })], 12), code: '<Avatar :name="user.name" :src="user.avatar" size="xl" />', avoid: 'pixel size 70' },
       ],
       rules: [
-        'Always pass name, even with an image: it gives the initials, alt text and tooltip.',
-        'Keep avatars square; circle only for non-person marks.',
-        'Three sizes, from the live product: sm (24) in lists, tables and fields (replaces 20, 24, 25 and small); md (32) in headers, cards and conversation; xl (64) on the profile page (replaces 70).',
+        'Always pass name, even with a photo: it gives the letter, the colour, the alt text and the tooltip.',
+        'Square with rounded corners for everything: 4px up to 32, 6px at 40, 8px at 64. Round is not used in our system.',
+        'Content order: photo → one letter of the name → person icon (only when no person is known). A broken photo shows the letter, never an empty box.',
+        'Colour comes from the name (blue, green, amber, rose, purple): the same person is the same colour on every screen. Never pick a colour per row. Slate only for "+N", things and no name.',
+        'Things (team, group, service account, organisation) use icon, on slate, so they never read as a person.',
+        'Five sizes by place: xs 20 dense table cells · sm 24 lists, fields, pickers, header user button · md 32 chat, cards, user menu · lg 40 hover card · xl 64 profile page and user drawer. Old pixel sizes snap to these.',
+        'Presence only in chat: status="online" (green) or "offline" (grey), a dot on the bottom-right corner ringed in the page colour. No other states.',
+        'Several people: AvatarGroup. Overlapping squares with a 2px ring in the page colour; 4 shown, the rest in a slate "+N" chip (a button that opens the list with photo, name and role); each name in a tooltip; nothing hidden → no chip.',
+        'Edit button only on your own avatar (profile, user drawer in edit mode): a minimal pencil tile on the corner, page colour with a thin border.',
+        'In a stack, neighbours never share a colour (a clash moves to the next tone).',
       ],
     },
   },
@@ -620,6 +731,8 @@ for (const [id, code] of Object.entries(CODE_C)) RULES[id] = { ...(RULES[id] || 
 // D components + Empty States: DEV SUGGESTED (rules-dev-d.js) and CODE SUGGESTED (rules-code-d.js).
 for (const [id, dev] of Object.entries(DEV_D)) RULES[id] = { ...(RULES[id] || {}), dev }
 for (const [id, code] of Object.entries(CODE_D)) RULES[id] = { ...(RULES[id] || {}), code }
+for (const [id, dev] of Object.entries(DEV_P)) RULES[id] = { ...(RULES[id] || {}), dev }
+for (const [id, code] of Object.entries(CODE_P)) RULES[id] = { ...(RULES[id] || {}), code }
 
 /** Rules for a component id ('Button'), or null. */
 export const rulesFor = (id) => RULES[id] || null

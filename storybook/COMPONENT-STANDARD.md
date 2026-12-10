@@ -71,3 +71,27 @@ In this order (Carbon, Base Web, Spectrum):
   for that data (e.g. `data-picker/_base-requester-picker.vue`: one line, avatar + name) and match it.
   People in lists: one line, our Avatar (xs) + name; no department or city unless the product shows it.
 - Options with a second line (description) get room for it (`ds-menu__item--two-line`).
+
+## 6. Names follow what a component does (as mature systems name it)
+- A component is named by its job, the way Carbon, Polaris, Atlassian, Base Web and Material name it,
+  even when the product calls it something else. The product name stays in "Replaces" and migration.
+- Skeleton = animated grey shapes while data loads (product `MPlaceholder`, `FlotoContentLoader`,
+  `Floto*Skeleton`). Empty state = nothing to show (product `FlotoNoData`). File upload dropzone =
+  a place to add a file. There is no separate "Placeholder" component: a static dashed slot is one
+  of those two, or a design-tool slot, not a product component.
+- A component the developers' site has no page for gets DEV SUGGESTED without a DEV mirror
+  (`dev: null` in `dev-library-map.js`).
+
+## 7. Colours are solid — no opacity (hard rule, 2026-12-10)
+- Never use an opacity-based colour anywhere in the library: no `color-mix(… transparent)`, `rgba()`/`hsla()` with
+  alpha, 8-digit hex, `rgb(… / .x)`, or `opacity` to make something look lighter or disabled.
+- Every colour is a solid token from `_proposed/tokens.css`. A lighter shade is the tone mixed with the page
+  background (`--ds-<tone>-tint` 12%, `--ds-<tone>-border` 25%), so it is opaque, one value per theme, works in dark.
+- Product theme variables that are see-through are NOT used directly: `--primary-faded-bg`, `--dropdown-active-bg`
+  → `--ds-brand-tint`; `--primary-button-hover-bg` → `--ds-brand-hover`; `--button-disabled-*` → `--ds-disabled-*`,
+  `--ds-text-disabled`; `--input-placeholder-color` → `--ds-text-placeholder`; `--tooltip-background-color` →
+  `--ds-tooltip-bg`; `--shadow-card` and rgba shadows → `--ds-shadow-sm` / `--ds-shadow-lg` (solid colour + blur).
+- Disabled = solid disabled colours, never `opacity`.
+- Allowed (not a colour): `opacity: 0` to hide a native input that our control draws over, and the tooltip fade.
+  The only see-through surface is the dialog/drawer backdrop (`--modal-backdrop-dim`): it must show the page behind.
+- Check before calling work done: the alpha scan (every `ds-*` element on all Suggested pages, light + dark) = 0.

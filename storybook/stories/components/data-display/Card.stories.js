@@ -1,4 +1,5 @@
 import { rulesStory } from '../../_proposed/RulesView'
+import { PEOPLE } from '../../_proposed/samples'
 import * as V from 'vue'
 import { allVariants, usage as vsUsage } from '../../_shared/VariantSheet'
 import { box, autoOpen, withTrigger } from '../../_shared/variant-helpers'
@@ -165,7 +166,8 @@ export const Grid = {
 export const TicketCard = {
   render: () => ({
     components: { MCard, MTag, MAvatar },
-    setup: () => ({ tickets: TICKETS.slice(0, 3), agents: AGENTS, STATUS_TAG }),
+    // Assignees as the product names them: two with a photo, one without (shows the letter).
+    setup: () => ({ tickets: TICKETS.slice(0, 3), agents: [PEOPLE[0], PEOPLE[7], PEOPLE[1]], STATUS_TAG }),
     template: `
       <div class="sb-row" style="align-items:stretch">
         <MCard v-for="(t, i) in tickets" :key="t.id" hoverable style="width:280px" :body-style="{ padding: '12px 16px' }">
@@ -176,7 +178,7 @@ export const TicketCard = {
           <div style="font-weight:500;margin-bottom:10px;min-height:40px">{{ t.subject }}</div>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px" class="text-neutral">
             <span><MIcon name="flag" size="sm" /> {{ t.priority }} · {{ t.createdAt }}</span>
-            <MAvatar :size="24" :src="agents[i].avatar" :alt="agents[i].name" :title="agents[i].name" />
+            <MAvatar :size="24" shape="square" :src="agents[i].src" :alt="agents[i].name" :title="'Assigned to ' + agents[i].name">{{ agents[i].src ? '' : agents[i].name[0] }}</MAvatar>
           </div>
         </MCard>
       </div>`,

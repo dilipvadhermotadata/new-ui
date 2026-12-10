@@ -12,13 +12,14 @@
 <template>
   <div class="ds-toast" :class="`ds-toast--${tone}`" :role="tone === 'danger' ? 'alert' : 'status'" aria-live="polite">
     <DsIcon class="ds-toast__icon" :name="ICONS[tone]" />
-    <div class="ds-toast__message">{{ message }}</div>
+    <DsText as="div" variant="body" tone="inherit" class="ds-toast__message">{{ message }}</DsText>
     <DsButton v-if="action" variant="link" size="sm" @click="$emit('action')">{{ action }}</DsButton>
     <DsButton variant="tertiary" size="sm" icon-only aria-label="Close" @click="$emit('close')"><DsIcon name="x" /></DsButton>
   </div>
 </template>
 
 <script setup>
+import DsText from './DsText.vue'
 import DsButton from './DsButton.vue'
 import DsIcon from './DsIcon.vue'
 defineOptions({ name: 'DsToast' })
@@ -48,7 +49,7 @@ const ICONS = { neutral: 'info', success: 'circle-check', warning: 'circle-alert
   border: 1px solid var(--border-color);
   border-left: 3px solid var(--ds-toast-fg);
   border-radius: 8px;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--ds-shadow-sm);
 }
 .ds-toast--success { --ds-toast-fg: var(--secondary-green); }
 .ds-toast--warning { --ds-toast-fg: var(--secondary-orange); }

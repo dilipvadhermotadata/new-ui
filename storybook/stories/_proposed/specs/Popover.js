@@ -8,13 +8,10 @@ import usage from '../../_shared/usage.json'
 import { used, usesOf, icon, col, usesOfAll, today } from '../helpers'
 import { autoOpen } from '../../_shared/variant-helpers'
 import DsTooltip from '../DsTooltip.vue'
+import { formField } from '../samples'
 
 const overlayClasses = Object.keys(usage.components.MPopover?.props?.overlayClassName || {}).filter((k) => !k.startsWith('(')).length
-const field = (label, value) =>
-  h('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--neutral-regular)' }, [
-    label,
-    h('span', { style: 'height:32px;display:flex;align-items:center;padding:0 10px;border:1px solid var(--border-color);border-radius:4px;color:var(--page-text-color);font-size:13px' }, value),
-  ])
+const field = (label, value) => formField(label, value)
 const footer = (primary = 'Apply') => () => [h(DsButton, { variant: 'secondary', size: 'sm' }, () => 'Cancel'), h(DsButton, { variant: 'primary', size: 'sm' }, () => primary)]
 const trigger = (label = 'Filters', ic = 'filter') => () => h(DsButton, { variant: 'secondary', 'aria-expanded': 'true' }, { default: () => label, leading: icon(ic) })
 const SLA_TEXT = 'Response due in 2h 14m. Resolution due in 1d 6h. Timers pause while the request is Pending.'

@@ -46,11 +46,11 @@ defineProps({
   text-underline-offset: 2px; border-radius: 2px;
 }
 .ds-link:visited { color: var(--page-link-color); }
-.ds-link--inline { display: inline; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.ds-link--inline { display: inline; text-decoration: underline; text-decoration-color: var(--neutral-light); }
 .ds-link--subtle, .ds-link--subtle:visited { color: var(--neutral-regular); }
 .ds-link:hover, .ds-link[data-state='hover'] { text-decoration: underline; text-decoration-color: currentColor; }
 .ds-link--subtle:hover, .ds-link--subtle[data-state='hover'] { color: var(--page-text-color); }
 .ds-link:focus-visible, .ds-link[data-state='focus'] { outline: 2px solid var(--primary); outline-offset: 2px; }
-.ds-link--disabled, .ds-link--disabled:hover { color: var(--neutral-regular); opacity: .55; text-decoration: none; cursor: not-allowed; }
+.ds-link--disabled, .ds-link--disabled:hover { color: var(--ds-text-disabled); text-decoration: none; cursor: not-allowed; }
 .ds-link--inline .ds-link__icon { margin-left: 2px; vertical-align: -1px; }
 </style>

@@ -14,7 +14,7 @@ const TONE = {
 /** A custom colour (hex, rgb, named) keeps its hue as a subtle tint. */
 const custom = (c) =>
   c && !TONE[c] && !['default', 'neutral-lighter', 'dropdown-trigger'].includes(c)
-    ? { '--ds-c': c, '--ds-c-bg': `color-mix(in srgb, ${c} 14%, transparent)`, '--ds-c-solid': c }
+    ? { '--ds-c': c, '--ds-c-bg': `color-mix(in srgb, ${c} 14%, var(--page-background-color))`, '--ds-c-solid': c }
     : null
 
 export default (p, slots, { bool }) => {

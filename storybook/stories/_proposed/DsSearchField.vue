@@ -53,7 +53,7 @@ watch(() => props.modelValue, (v) => (text.value = v))
 .ds-search { cursor: text; }
 .ds-search__icon { color: var(--neutral-regular); }
 .ds-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: inherit; padding: 0; height: calc(var(--ds-h) - 2px); }
-.ds-search input::placeholder { color: var(--input-placeholder-color); }
+.ds-search input::placeholder { color: var(--ds-text-placeholder); }
 .ds-search input::-webkit-search-cancel-button { display: none; }
 .ds-search__clear { display: inline-flex; padding: 2px; border: 0; background: transparent; color: var(--neutral-regular); cursor: pointer; border-radius: 2px; }
 .ds-search__clear:hover { color: var(--page-text-color); background: var(--neutral-lightest); }

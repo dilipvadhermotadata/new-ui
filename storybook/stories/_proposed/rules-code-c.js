@@ -4,8 +4,8 @@
  * variant per use case. Same shape as RULES[id].code in rules.js.
  *
  * Only use cases the product uses today (usage counts from the product code).
- * Comment and ConfirmBtn have no new component: they stay product components,
- * built from the suggested Avatar and Button.
+ * Comment has no new component: it stays a product component built from the
+ * suggested Avatar and Button. ConfirmBtn becomes ConfirmBubble (Icon + Text + Button).
  */
 import { h } from 'vue'
 import { used, usesOf, icon, row, col } from './helpers'
@@ -16,6 +16,7 @@ import DsFormField from './DsFormField.vue'
 import DsAccordion from './DsAccordion.vue'
 import DsAvatar from './DsAvatar.vue'
 import DsDivider from './DsDivider.vue'
+import DsConfirm from './DsConfirm.vue'
 
 const w = (render, width = 300) => () => h('div', { style: `width:${width}px;max-width:100%` }, [render()])
 const card = (props, title, body, slots = {}) => () => h(DsCard, { title, ...props }, { default: () => body, ...slots })
@@ -224,21 +225,21 @@ export const CODE_C = {
   },
 
   ConfirmBtn: {
-    component: '<FlotoDeleteBtn>',
+    component: '<ConfirmBubble>',
     useCases: [
       {
         title: 'Delete a row, card or list item',
         where: 'Trash icon in tables, lists, chips (221 delete buttons)',
-        use: () => iconBtn('trash-alt', 'Delete INC-1024', { tone: 'danger' }),
-        code: "<FlotoDeleteBtn only-icon :message=\"t('delete_confirm', { name: item.name })\"\n  :aria-label=\"`Delete ${item.name}`\" @confirm=\"remove(item.id)\" />",
+        use: () => h(DsConfirm, { title: 'Delete INC-1024?', description: 'Its notes and 2 attachments are deleted too.', confirmText: 'Delete', placement: 'bottom-end' }, { default: () => iconBtn('trash-alt', 'Delete INC-1024', { tone: 'danger' }) }),
+        code: "<ConfirmBubble :title=\"t('delete_confirm', { name: item.name })\" confirm-text=\"Delete\" @confirm=\"remove(item.id)\">\n  <Button variant=\"tertiary\" tone=\"danger\" size=\"sm\" icon-only :aria-label=\"`Delete ${item.name}`\"><Icon name=\"trash-alt\" /></Button>\n</ConfirmBubble>",
         avoid: 'the bordered trash button; MConfirmBtn built per screen',
         count: usesOf('FlotoDeleteBtn'),
       },
       {
         title: 'Delete is not allowed now',
         where: 'Item in use, no permission',
-        use: () => iconBtn('trash-alt', 'Delete', { tone: 'danger', disabled: true }),
-        code: '<FlotoDeleteBtn only-icon :disabled="item.inUse" title="In use by 3 requests" … />',
+        use: () => h(DsConfirm, { title: 'Delete?', disabled: true }, { default: () => iconBtn('trash-alt', 'Delete', { tone: 'danger', disabled: true, title: 'In use by 3 requests' }) }),
+        code: '<ConfirmBubble :disabled="item.inUse" …>\n  <Button … :disabled="item.inUse" title="In use by 3 requests" />\n</ConfirmBubble>',
         avoid: 'hiding the button without a reason',
       },
       {
@@ -250,10 +251,10 @@ export const CODE_C = {
       },
     ],
     rules: [
-      'Deletes in rows, cards and lists use FlotoDeleteBtn only-icon: a tertiary icon-only Button with tone="danger" and a confirm bubble.',
+      'Deletes in rows, cards and lists use ConfirmBubble around a tertiary icon-only trash Button with tone="danger". The bubble is built from our Icon, Text and Button only.',
       'Run the action only in @confirm, never on the click.',
-      'The question is translated, on one line, and names what is deleted.',
-      'The confirm button is red (danger); the bubble keeps its default placement and width.',
+      'The question is translated, on one line, and names what is deleted; at most one line of detail under it.',
+      'The red button names the action ("Delete"), Cancel comes first and gets the focus. One width (200–280px); it opens on the side it is given and flips when there is no room.',
       'Deleting a whole record from its page uses ConfirmDialog, not the bubble.',
       'A disabled delete says why (title).',
     ],

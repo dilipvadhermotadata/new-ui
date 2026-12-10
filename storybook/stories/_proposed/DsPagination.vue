@@ -100,6 +100,6 @@ const pages = computed(() => {
 .ds-pager__btn:hover:not(:disabled) { background: var(--neutral-lightest); }
 .ds-pager__btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ds-pager__btn--on, .ds-pager__btn--on:hover:not(:disabled) { color: var(--primary-button-text, #fff); background: var(--primary); font-weight: 500; } /* product: dark tile, minus the drop shadow */
-.ds-pager__btn:disabled { color: var(--button-disabled-text); cursor: not-allowed; }
+.ds-pager__btn:disabled { color: var(--ds-text-disabled); cursor: not-allowed; }
 .ds-pager__gap { min-width: 20px; text-align: center; }
 </style>

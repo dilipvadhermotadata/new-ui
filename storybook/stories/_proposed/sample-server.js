@@ -31,3 +31,11 @@ export const sampleServer = (rows, { delay = 600, limit = 8 } = {}) => async (qu
 }
 
 export const searchRequesters = sampleServer(REQUESTERS)
+
+// SNMP table names, as the asset SNMP "Search table" field gets them from the server (one line each).
+export const SNMP_TABLES = ['ifTable', 'ifXTable', 'ipAddrTable', 'ipRouteTable', 'hrStorageTable', 'hrDeviceTable', 'hrProcessorTable', 'hrSWRunTable', 'tcpConnTable', 'udpTable', 'entPhysicalTable', 'dot1dTpFdbTable'].map((t) => ({ value: t, label: t }))
+export const searchSnmpTables = sampleServer(SNMP_TABLES)
+// Suggestions that are just text (assets, plugin field keys, existing tags).
+export const ASSET_NAMES = ['Laptop', 'Laptop charger', 'Monitor', 'Mouse', 'Keyboard', 'Headset', 'Docking station']
+export const PLUGIN_KEYS = ['requester_email', 'requester_name', 'subject', 'description', 'priority', 'category', 'assigned_group']
+export const EXISTING_TAGS = ['vpn', 'network', 'laptop', 'hardware', 'access', 'email', 'printer']

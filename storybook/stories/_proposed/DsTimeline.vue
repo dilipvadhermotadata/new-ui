@@ -15,8 +15,8 @@
       <div v-if="it.day" class="ds-timeline__day">{{ it.day }}</div>
       <div class="ds-timeline__item" :class="i === items.length - 1 && !more && 'ds-timeline__item--last'">
         <div class="ds-timeline__rail" aria-hidden="true">
-          <DsAvatar v-if="it.marker === 'avatar'" :name="it.actor" size="xs" />
-          <span v-else-if="it.marker === 'icon'" class="ds-timeline__icon" :class="`ds-timeline__icon--${it.tone || 'neutral'}`"><DsIcon :name="lucide(it.icon)" size="xs" /></span>
+          <DsAvatar v-if="it.marker === 'avatar'" :name="it.actor" size="sm" />
+          <span v-else-if="it.marker === 'icon'" class="ds-timeline__icon" :class="`ds-timeline__icon--${it.tone || 'neutral'}`"><DsIcon :name="lucide(it.icon)" size="sm" /></span>
           <span v-else class="ds-timeline__dot" :class="`ds-timeline__dot--${it.tone || 'neutral'}`" />
         </div>
         <div class="ds-timeline__body">

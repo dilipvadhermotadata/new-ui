@@ -17,25 +17,19 @@ import DsEmptyState from './DsEmptyState.vue'
 import DsFormField from './DsFormField.vue'
 import DsIcon from './DsIcon.vue'
 import DsMenu from './DsMenu.vue'
+import { formField, details as detailList, text as bodyText } from './samples'
 
 const w = (render, width = 280) => () => h('div', { style: `width:${width}px;max-width:100%` }, [render()])
 const dp = (props, width = 240) => w(() => h(DsDatePicker, props), width)
 const field = (label, props, extra = {}) => w(() => h(DsFormField, { label, ...extra }, () => h(DsDatePicker, props)), 260)
 
 const between = (divider, width = 280) => () =>
-  h('div', { style: `width:${width}px;font-size:13px` }, [h('div', null, 'Request details'), divider(), h('div', null, 'Activity')])
+  h('div', { style: `width:${width}px` }, [bodyText('Request details', { as: 'div' }), divider(), bodyText('Activity', { as: 'div' })])
 
 const ST = { w: 1000, ht: 420, scale: 0.4 } // fits the 'Looks like' column
-const kv = (label, value) =>
-  h('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500' }, [
-    label,
-    h('span', { style: 'height:32px;display:flex;align-items:center;padding:0 10px;border:1px solid var(--border-color);border-radius:4px;font-weight:400' }, value),
-  ])
+const kv = (label, value) => formField(label, value)
 const form = () => col([kv('Subject', 'Unable to access VPN from Pune office'), kv('Requester', 'Rahul Mehta'), kv('Priority', 'High')], 16)
-const details = () =>
-  h('dl', { style: 'display:grid;grid-template-columns:140px 1fr;row-gap:8px;margin:0;font-size:13px' }, [
-    ['Requester', 'Rahul Mehta'], ['Status', 'In progress'], ['Priority', 'High'], ['Group', 'Network team'],
-  ].flatMap(([k, v]) => [h('dt', { style: 'color:var(--neutral-regular)' }, k), h('dd', { style: 'margin:0' }, v)]))
+const details = () => detailList([['Requester', 'Rahul Mehta'], ['Status', 'In progress'], ['Priority', 'High'], ['Group', 'Network team']])
 const drawer = (size, title, body = details, buttons = ['Close', 'Resolve'], subtitle = 'Open · High') =>
   stage(() => h(DsDrawer, { size, title, subtitle, frame: ST.w }, {
     default: body,

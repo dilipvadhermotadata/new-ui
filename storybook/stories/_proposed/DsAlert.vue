@@ -48,6 +48,9 @@ const ICONS = { info: 'info', success: 'circle-check', warning: 'circle-alert', 
    block with white text), and the icon sits on the title line. */
 .ds-alert {
   --ds-alert-fg: var(--blue-600);
+  --ds-alert-bg: var(--ds-info-tint);
+  --ds-alert-bd: var(--ds-info-border);
+  --ds-inherit-hover: var(--ds-alert-bd); /* close button hover/press: solid tone tint */
   display: flex;
   align-items: flex-start;
   /* Same box as the live product alert: 35 px high for one line, 12 px text on a 19 px line,
@@ -57,8 +60,8 @@ const ICONS = { info: 'info', success: 'circle-check', warning: 'circle-alert', 
   font-size: var(--ds-text-small);
   line-height: 19px;
   color: var(--page-text-color);
-  background: color-mix(in srgb, var(--ds-alert-fg) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ds-alert-fg) 25%, transparent);
+  background: var(--ds-alert-bg);
+  border: 1px solid var(--ds-alert-bd);
   border-radius: 8px;
 }
 .ds-alert--banner {
@@ -67,9 +70,9 @@ const ICONS = { info: 'info', success: 'circle-check', warning: 'circle-alert', 
   padding: 8px 12px 7px 12px;
   align-items: center;
 }
-.ds-alert--success { --ds-alert-fg: var(--green-600); }
-.ds-alert--warning { --ds-alert-fg: var(--secondary-orange); }
-.ds-alert--danger { --ds-alert-fg: var(--secondary-red); }
+.ds-alert--success { --ds-alert-fg: var(--green-600); --ds-alert-bg: var(--ds-success-tint); --ds-alert-bd: var(--ds-success-border); }
+.ds-alert--warning { --ds-alert-fg: var(--secondary-orange); --ds-alert-bg: var(--ds-warning-tint); --ds-alert-bd: var(--ds-warning-border); }
+.ds-alert--danger { --ds-alert-fg: var(--secondary-red); --ds-alert-bg: var(--ds-danger-tint); --ds-alert-bd: var(--ds-danger-border); }
 .ds-alert__icon { display: inline-flex; align-items: center; height: 19px; color: var(--ds-alert-fg); flex: none; }
 .ds-alert__body { flex: 0 1 auto; min-width: 0; }
 .ds-alert__title { font-weight: 600; }
@@ -94,10 +97,18 @@ const ICONS = { info: 'info', success: 'circle-check', warning: 'circle-alert', 
 .ds-alert__action > :is(a, button):hover { text-decoration: underline; text-underline-offset: 2px; }
 .ds-alert__action > :is(a, button):hover::after { transform: translateX(2px); }
 .ds-alert__action > :is(a, button):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 2px; }
-.ds-alert__message a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-.ds-alert__message a:hover { color: var(--ds-alert-fg); }
+/* A link inside the sentence is our link Button (molecule: Alert + Button variant="link"): same dotted → solid
+   underline as everywhere, but it flows with the sentence (alert text size, inline) and is semi-bold so it stands
+   out from the text. Dots: the same solid --neutral-light as every link button (no opacity: a see-through colour
+   changes with the background and cannot be checked for contrast). */
+.ds-alert__message .ds-btn--link {
+  display: inline; vertical-align: baseline; --ds-fs: inherit; line-height: inherit;
+  font-weight: var(--ds-weight-semibold, 600); color: var(--page-text-color);
+}
+/* Plain <a> (older samples) */
+.ds-alert__message a:not(.ds-btn) { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .ds-alert__close { margin: -4px -4px -4px 8px; flex: none; color: var(--ds-alert-fg); } /* our Button, tertiary, tone inherit */
-.ds-alert__close:active { background: color-mix(in srgb, var(--ds-alert-fg) 24%, transparent); }
+.ds-alert__close:active { background: var(--ds-alert-bd); }
 .ds-alert__close:focus-visible { outline: 2px solid var(--ds-alert-fg); outline-offset: 1px; }
 /* No icon: 16 px inset left and right. On the 4 px grid, the same inset as the list cells under a
    bulk-error banner (so the text lines up with the first column) and the spot where the icon would start. */

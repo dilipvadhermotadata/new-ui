@@ -316,7 +316,7 @@ const clear = () => {
 }
 .ds-cal__day:hover { background: var(--neutral-lightest); }
 .ds-cal__day:focus-visible { outline: 2px solid var(--border-color-input-hover); outline-offset: -2px; }
-.ds-cal__day--out { color: var(--input-placeholder-color); }
+.ds-cal__day--out { color: var(--ds-text-placeholder); }
 .ds-cal__day--today { box-shadow: inset 0 0 0 1px var(--primary); font-weight: 600; }
 .ds-cal__day--range { background: var(--neutral-lighter); border-radius: 0; }
 .ds-cal__day--sel,

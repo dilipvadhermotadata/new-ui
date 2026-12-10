@@ -81,7 +81,8 @@ button.ds-step__head:focus-visible { outline: 2px solid var(--primary); outline-
 .ds-step__title { font-weight: 500; line-height: 20px; }
 .ds-step--upcoming .ds-step__title { color: var(--neutral-regular); }
 .ds-step--error .ds-step__title, .ds-step--error .ds-step__desc { color: var(--secondary-red); }
-.ds-step--disabled { opacity: .55; }
+.ds-step--disabled .ds-step__title, .ds-step--disabled .ds-step__desc { color: var(--ds-text-disabled); }
+.ds-step--disabled .ds-step__marker { color: var(--ds-text-disabled); border-color: var(--ds-disabled-border); background: var(--ds-disabled-bg); }
 .ds-step__desc { font-size: var(--ds-text-body); color: var(--neutral-regular); line-height: 16px; }
 .ds-step__line { background: var(--border-color); }
 .ds-step:last-child .ds-step__line { display: none; }

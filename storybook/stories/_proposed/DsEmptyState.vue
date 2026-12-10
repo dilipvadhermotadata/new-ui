@@ -12,13 +12,14 @@
     <div class="ds-empty__icon" aria-hidden="true">
       <slot name="icon"><DsIcon :name="ICONS[variant]" :size="size === 'sm' ? 'sm' : 'lg'" /></slot>
     </div>
-    <div class="ds-empty__title">{{ title }}</div>
-    <div v-if="description" class="ds-empty__desc">{{ description }}</div>
+    <DsText as="div" :variant="size === 'sm' ? 'base' : 'heading'" weight="semibold" class="ds-empty__title">{{ title }}</DsText>
+    <DsText v-if="description" as="div" :variant="size === 'sm' ? 'small' : 'body'" tone="secondary" class="ds-empty__desc">{{ description }}</DsText>
     <div v-if="$slots.actions" class="ds-empty__actions"><slot name="actions" /></div>
   </div>
 </template>
 
 <script setup>
+import DsText from './DsText.vue'
 import DsIcon from './DsIcon.vue'
 defineOptions({ name: 'DsEmptyState' })
 defineProps({
@@ -54,12 +55,10 @@ const ICONS = { empty: 'inbox', 'no-results': 'search', error: 'triangle-alert',
 }
 .ds-empty--error .ds-empty__icon { background: var(--severity-critical-lightest); color: var(--secondary-red); }
 .ds-empty--no-access .ds-empty__icon { background: var(--secondary-orange-lighter); color: var(--secondary-orange); }
-.ds-empty__title { font-size: var(--ds-text-heading); font-weight: var(--ds-weight-semibold); line-height: var(--ds-text-heading-lh); }
-.ds-empty__desc { margin-top: 4px; font-size: var(--ds-text-body); line-height: 20px; color: var(--neutral-regular); }
+/* title: Text heading (sm: base) semibold · description: Text body (sm: small) secondary */
+.ds-empty .ds-empty__desc { margin-top: 4px; }
 .ds-empty__actions { display: flex; gap: 8px; margin-top: 16px; }
 .ds-empty--sm { padding: 16px; }
 .ds-empty--sm .ds-empty__icon { width: 36px; height: 36px; margin-bottom: 8px; }
-.ds-empty--sm .ds-empty__title { font-size: var(--ds-text-base); line-height: 20px; }
-.ds-empty--sm .ds-empty__desc { font-size: var(--ds-text-small); line-height: 18px; }
 .ds-empty--sm .ds-empty__actions { margin-top: 10px; }
 </style>

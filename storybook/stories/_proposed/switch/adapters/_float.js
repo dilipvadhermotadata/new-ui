@@ -27,7 +27,7 @@ export const FloatButtonS = defineComponent({
           'aria-label': typeof p.tooltip === 'string' ? p.tooltip : undefined,
           href: p.href,
           onClick: p.onClick,
-          style: 'box-shadow: var(--shadow-card)',
+          style: 'box-shadow: var(--ds-shadow-sm)',
         },
         label
           ? { leading: slots.icon, default: () => label }
@@ -51,10 +51,10 @@ export const FloatGroupS = defineComponent({
       const menu = !!p.trigger
       const backdrop = (p.backdrop === '' || p.backdrop === true) && open.value
       return h('div', { class: p.class, style: [PIN, p.style] }, [
-        backdrop ? h('div', { style: 'position:fixed;inset:0;background:rgba(7,16,31,.25);z-index:-1', onClick: () => set(false) }) : null,
+        backdrop ? h('div', { style: 'position:fixed;inset:0;background:var(--modal-backdrop-dim);z-index:-1', onClick: () => set(false) }) : null,
         !menu || open.value ? h('div', { style: 'display:flex;flex-direction:column;align-items:flex-end;gap:12px' }, slots.default?.()) : null,
         menu
-          ? h(DsButton, { variant: p.type === 'primary' ? 'primary' : 'secondary', size: 'lg', iconOnly: true, 'aria-expanded': open.value, 'aria-label': 'Open actions', style: 'box-shadow: var(--shadow-card)', onClick: () => set(!open.value) },
+          ? h(DsButton, { variant: p.type === 'primary' ? 'primary' : 'secondary', size: 'lg', iconOnly: true, 'aria-expanded': open.value, 'aria-label': 'Open actions', style: 'box-shadow: var(--ds-shadow-sm)', onClick: () => set(!open.value) },
               () => (open.value ? h(DsIcon, { name: 'x' }) : slots.icon ? slots.icon() : h(DsIcon, { name: 'lucide-plus' })))
           : null,
       ])

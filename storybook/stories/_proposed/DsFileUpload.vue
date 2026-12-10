@@ -119,9 +119,9 @@ const remove = (f) => { list.value = list.value.filter((x) => x !== f); emit('re
 }
 .ds-upload__zone:hover:not(.ds-upload__zone--disabled) { border-color: var(--border-color-input-hover); background: var(--neutral-lightest); }
 .ds-upload__zone:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.ds-upload__zone--over { border-style: solid; border-color: var(--primary); background: var(--primary-faded-bg); }
+.ds-upload__zone--over { border-style: solid; border-color: var(--primary); background: var(--ds-brand-tint); }
 .ds-upload__zone--invalid { border-color: var(--secondary-red); }
-.ds-upload__zone--disabled { background: var(--bg-disabled); color: var(--button-disabled-text); cursor: not-allowed; }
+.ds-upload__zone--disabled { background: var(--bg-disabled); color: var(--ds-text-disabled); cursor: not-allowed; }
 .ds-upload__zone-icon { color: var(--neutral-regular); }
 .ds-upload__zone--over .ds-upload__zone-icon { color: var(--primary); }
 .ds-upload__browse { color: var(--page-link-color); font-weight: 500; }

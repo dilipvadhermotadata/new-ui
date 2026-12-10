@@ -71,7 +71,12 @@ defineProps({
   box-sizing: border-box;
   height: var(--ds-h);
   padding: 0 var(--ds-px);
-  font: 500 var(--ds-fs) / 1 var(--font-family, inherit);
+  /* Longhands: a var() with an `inherit` fallback inside the font shorthand is invalid and the
+     whole line was dropped (buttons took their parent's size). Weight 400, as the product's buttons. */
+  font-family: inherit;
+  font-size: var(--ds-fs);
+  font-weight: var(--ds-weight-regular);
+  line-height: 1;
   color: var(--ds-fg);
   background: var(--ds-bg);
   border: 1px solid var(--ds-bd);
@@ -102,9 +107,9 @@ defineProps({
 .ds-btn:disabled,
 .ds-btn[aria-disabled='true'] {
   cursor: not-allowed;
-  background: var(--button-disabled-bg);
-  border-color: var(--button-disabled-border);
-  color: var(--button-disabled-text);
+  background: var(--ds-disabled-bg);
+  border-color: var(--ds-disabled-border);
+  color: var(--ds-text-disabled);
   box-shadow: none;
 }
 .ds-btn--link:disabled,
@@ -125,18 +130,18 @@ defineProps({
   --ds-bg: var(--primary-button-bg);
   --ds-fg: var(--primary-button-text);
   --ds-bd: var(--primary-button-bg);
-  --ds-bg-hover: var(--primary-button-hover-bg);
+  --ds-bg-hover: var(--ds-brand-hover);
   --ds-fg-hover: var(--primary-button-hover-text);
-  --ds-bd-hover: var(--primary-button-hover-bg);
+  --ds-bd-hover: var(--ds-brand-hover);
   --ds-shadow-hover: 0 0 8px -2px var(--primary-button-bg);
 }
 .ds-btn--secondary {
   --ds-bg: var(--default-button-bg);
   --ds-fg: var(--default-button-text);
-  --ds-bd: var(--default-button-border);
+  --ds-bd: var(--ds-control-border);
   --ds-bg-hover: var(--default-button-hover-bg);
   --ds-fg-hover: var(--default-button-hover-text);
-  --ds-bd-hover: var(--outline-button-hover-border);
+  --ds-bd-hover: var(--ds-control-border-hover);
 }
 .ds-btn--tertiary {
   --ds-fg: var(--button-transparent-text);
@@ -144,14 +149,22 @@ defineProps({
   --ds-fg-hover: var(--page-text-color);
 }
 .ds-btn--link {
-  --ds-fg: var(--page-link-color);
+  /* Text colour, not blue (design decision 2026-12-10): a link button reads as a quiet action; dotted underline, solid on hover. */
+  --ds-fg: var(--page-text-color);
   --ds-bg-hover: transparent;
   height: auto;
   padding: 0;
   border: 0;
+  /* At rest: light grey round dots (shows it can be clicked, stays quiet).
+     Hover / focus: a solid line in the text colour. Colour + style + weight all change, so the two read apart. */
+  text-decoration: underline dotted var(--ds-link-dot, var(--neutral-light)); /* --ds-link-dot: set by a parent on a tint (Alert) */
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 .ds-btn--link:hover:not(:disabled),
-.ds-btn--link[data-state='hover'] { text-decoration: underline; }
+.ds-btn--link:focus-visible,
+.ds-btn--link[data-state='hover'] { text-decoration: underline solid currentColor; text-decoration-thickness: 1.5px; }
+.ds-btn--link:disabled { text-decoration: none; }
 
 /* Danger tone: the product's error button colours */
 .ds-btn--primary.ds-btn--danger {
@@ -180,7 +193,7 @@ defineProps({
 .ds-btn--tertiary.ds-btn--inherit {
   --ds-fg: currentColor;
   --ds-fg-hover: currentColor;
-  --ds-bg-hover: color-mix(in srgb, currentColor 16%, transparent);
+  --ds-bg-hover: var(--ds-inherit-hover, var(--ds-neutral-tint)); /* solid tint set by the surface (Alert) */
 }
 
 /* Loading */

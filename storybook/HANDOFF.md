@@ -180,3 +180,54 @@ Design-system change log + skill + management report:
   outside click/Esc closes). DsSelect gained loadOptions (debounced, latest answer wins) and option.avatar.
   _proposed/sample-server.js = sample requesters with a server-like delay; the "Suggestions from the server"
   rows on AutoComplete (DEV SUGGESTED + CODE SUGGESTED) are live. Rules in COMPONENT-STANDARD.md §4–5.
+- Phase 3 part 1 (2026-12-10): DsConfirm.vue = ConfirmBubble molecule (DsIcon + DsText + DsButton, useFloating
+  with all 12 placements, one open at a time, Cancel focused, Esc/outside closes). Adapter switch/adapters/MConfirmBtn.js
+  makes MConfirmBtn and FlotoDeleteBtn use it on CODE SUGGESTED (Playground controls all map). New spec page
+  Suggested Design System/Overlays/ConfirmBubble; Button spec no longer replaces MConfirmBtn/FlotoDeleteBtn.
+- Placeholder (2026-12-10): MPlaceholder is a loading skeleton; suggested name Skeleton. DsSkeleton got preset "chart"
+  and `label`. Rules in _proposed/rules-placeholder.js (DEV SUGGESTED + CODE SUGGESTED, 6 real uses: 5 chart loads,
+  1 load-more). dev-library-map entries may have dev: null → DEV SUGGESTED only, no DEV tab (manager.js `mirror`).
+- Phase 3 done (2026-12-10): titles/bodies of Card, Dialog, Drawer, EmptyState, Toast, Popover, PageHeader are DsText
+  (1px line-height alignments only). _proposed/samples.js (formField, details, text, emptyField) replaces the
+  hand-made label+box fields and inline font sizes in rules-code-d.js and specs Dialog/Drawer/Popover/StackGrid/Divider;
+  product "today" samples keep a plain list (plainDetails in specs/Drawer.js).
+- DsButton font fix: `font: 500 var(--ds-fs) / 1 var(--font-family, inherit)` was invalid (whole line dropped, buttons
+  inherited 12 or 13px). Now longhands: sm 12 / md 13 / lg 14, weight 400 (as the product's buttons).
+- Button link variants: all 12 product link buttons = text only (5), icon before (5: plus, history, settings),
+  icon after (2: chevron). Rows in Button DEV SUGGESTED + CODE SUGGESTED rules and a "link" section on the Button spec,
+  each at rest and hover. Product MButton link uses Ant blue #1677ff (hover #69b1ff) + 15px padding (noted as library issue).
+- Rules "Looks like" cells (preview.css): `.rl-row .uc-cell > *` stretched every sample to 100%; fixed-size items
+  (button, avatar, badge, tag, switch, icon, spinner…) are now excluded and keep their own size (avatars were 417px wide).
+  Scan of all 16 rules pages × 2 suggested tabs: 0 stretched fixed-size items.
+- Avatar, from the live product (~45 uses): 20/24/25/small → sm 24; 30/32/35/medium → md 32; 70 → xl 64. size="large"
+  (40) exists only in commented-out code. DEV SUGGESTED no longer recommends 40; CODE rows now: photo, system user,
+  lists/tables/pickers, chat/cards/user menu, profile/user drawer. DsAvatar fallback icon now 60% of the avatar (was 36%).
+- Link buttons are BLACK (user decision 2026-12-10): DsButton variant="link" uses var(--page-text-color), underline on
+  hover; DEV SUGGESTED samples show MButton link in the text colour with no side padding (library change noted in the
+  DEV rule). "Today" samples keep the product's Ant blue. Danger link stays red. Inline links in sentences (Link) unchanged.
+- Link buttons: dotted underline at rest, solid on hover/focus (offset 3px, 1px); none when disabled.
+- Link underline made clearer: rest = grey round dots (--neutral-light, 2px, offset 4px); hover/focus = solid 1.5px in the text colour.
+- Alert link in the sentence ("Click here to view.") = molecule Alert + Button variant="link" (href → <a>). Inside
+  .ds-alert__message the link button is inline, alert text size, semi-bold, text colour; dots use
+  --ds-link-dot = currentColor 45% so they show on the tint. DEV SUGGESTED: MButton link with class sb-mlink
+  (+ --in-text / --hover), defined in preview.css (inline styles could not do hover). Alert DEV/CODE rules updated.
+- No opacity for lighter shades: alert link dots now the solid --neutral-light (was currentColor 45%). Still opacity-based: DsAlert background (12%) / border (25%) / close active, DsButton tertiary hover (16%) — candidates for solid tokens.
+- NO OPACITY COLOURS (hard rule): solid token layer in tokens.css (--ds-*-tint/-border, --ds-brand-hover, --ds-text-disabled,
+  --ds-text-placeholder, --ds-disabled-bg/-border, --ds-control-border(-hover), --ds-row-hover, --ds-tooltip-bg,
+  --ds-shadow-color/-sm/-lg). Replaced in Alert, Badge, Button, Link, Menu, Tabs, Accordion, Slider, Steps, Switch,
+  DataTable, AppShell, FileUpload, RichTextEditor, Confirm, Popover, Toast, Dialog, Drawer, forms.css, overlays.css,
+  MTag adapter, RulesView swatches. Scan: 38 Suggested pages × light/dark → 0 see-through colours. Exception: modal backdrop.
+  Pre-existing: Badge tone backgrounds use light-only --<tone>-50 (bright in dark theme).
+
+## Avatar v2, AvatarGroup, checkbox tick, ticket card (2026-12-10)
+- DsAvatar follows the reference library (nextgen-design-system Avatar) in our SQUARE shape: one letter, colour from
+  the name (slate/blue/green/amber/rose/purple, full solid fills, white text), photo → letter → icon, `icon` for things (team, bot…),
+  sizes xs20 sm24 md32 lg40 xl64 (corners 4/4/4/6/8), status online|offline ringed dot, `editable` pencil button (select(file)).
+  Icon names must exist in the product's lucide map (assets/icons/lucide.js): users, shield, bot, building-2, pencil (no camera).
+  `defineProps` validators cannot reference local consts (compile error) — inline arrays.
+- DsAvatarGroup (new): max 4 shown + slate "+N" chip button opening a floating list (photo, name, role); tooltips; all sizes.
+- Photos: real portraits stored locally in _proposed/assets/people/*.jpg (randomuser.me placeholders); names from the
+  product's sample data. `PEOPLE` in samples.js.
+- dev-library.js: scoped product styles stay on in DEV SUGGESTED (fixes the missing FlotoUserAvatar chat-status dot).
+- DsCheckbox: drawn SVG tick/dash, 2.25px round stroke (was the thin icon-font glyph).
+- Card TicketCard story: assignees from PEOPLE (photo or letter).

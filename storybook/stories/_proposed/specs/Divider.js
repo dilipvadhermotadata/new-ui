@@ -5,8 +5,9 @@ import { h } from 'vue'
 import DsDivider from '../DsDivider.vue'
 import DsButton from '../DsButton.vue'
 import { used, usesOf, row, today, variants } from '../helpers'
+import { text as bodyText } from '../samples'
 
-const text = (t) => h('span', { style: 'font-size:13px' }, t)
+const text = (t) => bodyText(t, { as: 'span' })
 const hbox = (child) => () => h('div', { style: 'width:280px;font-size:13px' }, [text('Details'), child(), text('Activity')])
 
 // Use cases: the real product divider today vs the suggested Divider.

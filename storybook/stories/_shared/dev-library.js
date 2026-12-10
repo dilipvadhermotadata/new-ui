@@ -44,7 +44,7 @@ export function registerAppSetup(configure, wrapper) {
 /** URL of the developers' page for our page id, or null. */
 function devUrl(id, viewMode) {
   const c = devComponentFor(id)
-  if (!c || !devIndex) return null
+  if (!c || !c.dev || !devIndex) return null
   const docsId = `${c.dev}--docs`
   const suffix = String(id).split('--')[1]
   if (viewMode !== 'docs' && suffix !== 'docs' && devIndex[`${c.dev}--${suffix}`]?.type === 'story')
@@ -151,7 +151,14 @@ let devCssHref = null
 // DEV SUGGESTED so only the developers' stylesheet styles the components; Storybook's
 // own styles and .storybook/preview.css (page layout) stay on.
 const OUR_STYLES = /motadata-itsm-frontend-vue3|motadata-ui-vue3|stories\/_shared\/(tailwind|after)\.css|stories\/_proposed\//
-const isOurs = (el) => el.id !== 'sb-dev-styles' && OUR_STYLES.test(el.getAttribute('data-vite-dev-id') || '')
+// Scoped styles of product components (<style scoped>, Vite id "…&scoped=<hash>…") stay on: the developers'
+// stylesheet carries the same rules under its own build's scope ids, which never match our components, so
+// switching ours off left those parts unstyled (e.g. the chat status dot of FlotoUserAvatar).
+const isScoped = (id) => /[?&]scoped=/.test(id) && /motadata-itsm-frontend-vue3/.test(id)
+const isOurs = (el) => {
+  const id = el.getAttribute('data-vite-dev-id') || ''
+  return el.id !== 'sb-dev-styles' && OUR_STYLES.test(id) && !isScoped(id)
+}
 let styleWatch = null
 function ourStyles(off) {
   for (const el of document.querySelectorAll('style[data-vite-dev-id]')) if (isOurs(el)) el.media = off ? 'not all' : ''

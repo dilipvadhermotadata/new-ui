@@ -374,7 +374,12 @@ html[data-design='dev-suggested'] :is(.uc-suggested, .ls-suggested) .ant-alert a
    The preview gets the room: the alert keeps its real one-line shape instead of wrapping. */
 .rl-row, .rl-standalone .rl-row, .pt-main .rl-row { grid-template-columns: minmax(160px, 220px) minmax(0, 2fr) minmax(160px, 1fr) !important; gap: 24px !important; }
 .rl-row .uc-cell { justify-content: stretch; }
-.rl-row .uc-cell > * { width: 100%; }
+/* Stretch wide samples (alerts, fields, tables) to the cell, but never items that have a fixed size in the
+   product: a button, avatar, badge, tag, switch or icon keeps its own size (avatars were 417px slabs). */
+.rl-row .uc-cell > :not(.ds-btn, .ant-btn, .ds-avatar, .ant-avatar, .ds-avatar-group, .ant-avatar-group, .ds-badge, .ant-badge,
+  .ant-tag, .ds-tag, .ds-chip, .ds-link, a, .ds-icon, .ds-switch, .ant-switch, .ds-choice, .ant-checkbox-wrapper, .ant-radio-wrapper,
+  .ds-spinner, .ant-spin, .ds-confirm, .ds-tip, .ds-seg, .uc-variants, button),
+.rl-row .uc-cell > :is(.ds-btn--block, .ant-btn-block) { width: 100%; }
 
 /* "All variants": an appendix after the rules, on a light grey band, no frame and no code buttons */
 .sb-anchor[id$='--all-variants'] { margin-top: 64px; padding: 32px 32px 40px; background: var(--neutral-lightest); border-radius: 8px; }
@@ -432,3 +437,12 @@ html, body, .sbdocs-wrapper { overflow-anchor: none; }
 /* Alert "Types": the real 520 px Apply Status dialog, drawn in place (no overlay), side by side when there is room */
 .sb-dialogs { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
 .sb-dialog .ant-modal-content { box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 0 0 1px var(--border-color); }
+
+/* DEV SUGGESTED: MButton variant="link" in the suggested look (until the library default changes): text colour,
+   no box, grey dotted underline at rest, solid in the text colour on hover. --in-text: inside a sentence (Alert). */
+.sb-mlink.ant-btn { height: auto !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: none !important;
+  color: var(--page-text-color) !important; text-decoration: underline dotted var(--neutral-light); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.sb-mlink.ant-btn:hover, .sb-mlink.ant-btn:focus-visible, .sb-mlink.sb-mlink--hover { text-decoration: underline solid currentColor; text-decoration-thickness: 1.5px; }
+.sb-mlink.sb-mlink--in-text { display: inline !important; vertical-align: baseline; font-size: inherit !important; line-height: inherit !important; font-weight: 600; }
+.sb-mlink.sb-mlink--in-text:hover, .sb-mlink.sb-mlink--in-text.sb-mlink--hover { text-decoration-color: currentColor; }
+.sb-mlink.sb-mlink--in-text > span { font-size: inherit !important; display: inline !important; }

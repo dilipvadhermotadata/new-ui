@@ -8,6 +8,7 @@ import DsButton from '../DsButton.vue'
 import usage from '../../_shared/usage.json'
 import { used, usesOf, icon, col, usesOfAll, today } from '../helpers'
 import { stage } from './Dialog'
+import { formField, details as detailList } from '../samples'
 
 const literal = (name) => Object.keys(usage.components[name]?.props?.width || {}).filter((k) => !k.startsWith('('))
 const allWidths = [...new Set([...literal('FlotoDrawer'), ...literal('FlotoDrawerForm')])]
@@ -15,11 +16,7 @@ const pct = (name, lo, hi) => literal(name).filter((w) => w.endsWith('%') && par
 const px = (name, lo, hi) => literal(name).filter((w) => !w.endsWith('%') && parseFloat(w) >= lo && parseFloat(w) < hi)
 const both = (fn, lo, hi) => used('FlotoDrawer', 'width', fn('FlotoDrawer', lo, hi)) + used('FlotoDrawerForm', 'width', fn('FlotoDrawerForm', lo, hi))
 
-const field = (label, value) =>
-  h('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500' }, [
-    label,
-    h('span', { style: 'height:32px;display:flex;align-items:center;padding:0 10px;border:1px solid var(--border-color);border-radius:4px;font-weight:400;color:var(--page-text-color)' }, value),
-  ])
+const field = (label, value) => formField(label, value)
 const form = () =>
   col([field('Subject', 'Unable to access VPN from Pune office'), field('Requester', 'Rahul Mehta'), field('Priority', 'High'), field('Assigned group', 'Network team')], 16)
 const footer = (label = 'Create request') => () => [h(DsButton, { variant: 'secondary' }, () => 'Cancel'), h(DsButton, { variant: 'primary' }, () => label)]
@@ -31,12 +28,14 @@ const scaled = (size, w) => () =>
 // Use-case rows: the product drawer and the suggested one, open in the same framed 1100px page.
 const ST = { w: 1000, ht: 420, scale: 0.45 }
 const mb = (label, props = {}) => h(resolveComponent('MButton'), props, () => label)
-const details = () =>
+const details = () => detailList([['Requester', 'Rahul Mehta'], ['Status', 'In progress'], ['Priority', 'High'], ['Group', 'Network team'], ['Due by', '14 Nov, 18:00']])
+// The product drawer (today column) keeps a plain list: today's look, not our FormField.
+const plainDetails = () =>
   h('dl', { style: 'display:grid;grid-template-columns:140px 1fr;row-gap:8px;margin:0' }, [
     ['Requester', 'Rahul Mehta'], ['Status', 'In progress'], ['Priority', 'High'], ['Group', 'Network team'], ['Due by', '14 Nov, 18:00'],
   ].flatMap(([k, v]) => [h('dt', { style: 'color:var(--neutral-regular)' }, k), h('dd', { style: 'margin:0' }, v)]))
 const productDrawer = (width, title = 'INC-1042 · Unable to access VPN', actions = ['Close', 'Resolve']) =>
-  stage(today('FlotoDrawer', { open: true, width }, details, {
+  stage(today('FlotoDrawer', { open: true, width }, plainDetails, {
     title: () => title,
     subtitle: () => 'Open · High',
     actions: () => h('div', { class: 'flex justify-end gap-2 w-full' }, [mb(actions[0], { variant: 'default' }), mb(actions[1])]),
@@ -102,7 +101,7 @@ export default {
       from: ['MDrawer'],
       title: 'Library drawer used directly',
       where: 'A few admin screens',
-      today: stage(today('MDrawer', { open: true, width: '500px' }, details, { trigger: () => h('span'), title: () => h('h4', { class: 'mb-0' }, 'INC-1042 · Unable to access VPN') }), ST),
+      today: stage(today('MDrawer', { open: true, width: '500px' }, plainDetails, { trigger: () => h('span'), title: () => h('h4', { class: 'mb-0' }, 'INC-1042 · Unable to access VPN') }), ST),
       todayNote: 'The library drawer without the product header and footer.',
       suggested: dsDrawer('sm'),
       change: 'The same Drawer as everywhere else.',

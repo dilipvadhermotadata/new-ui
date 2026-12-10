@@ -1,3 +1,4 @@
+import { rulesStory } from '../../_proposed/RulesView'
 import * as V from 'vue'
 import { allVariants, usage as vsUsage } from '../../_shared/VariantSheet'
 import { box, autoOpen, withTrigger } from '../../_shared/variant-helpers'
@@ -73,6 +74,8 @@ export const TicketRowSkeleton = {
 export const StaticColors = { args: { primaryColor: '#eef2f6', secondaryColor: '#dee5ed' } }
 
 /** Loader shapes and line counts, with product usage. */
+export const Rules = rulesStory('Placeholder')
+
 export const AllVariants = allVariants({
   component: MPlaceholder,
   name: 'MPlaceholder',

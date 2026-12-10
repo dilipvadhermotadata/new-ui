@@ -67,5 +67,5 @@ const set = (v) => {
 .ds-seg__item:focus-visible,
 .ds-seg__item[data-state='focus'] { outline: 2px solid var(--primary); outline-offset: 1px; }
 .ds-seg__item--on { background: var(--primary); color: var(--page-background-color); }
-.ds-seg__item:disabled { color: var(--button-disabled-text); cursor: not-allowed; }
+.ds-seg__item:disabled { color: var(--ds-text-disabled); cursor: not-allowed; }
 </style>

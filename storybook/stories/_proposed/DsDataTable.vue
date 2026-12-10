@@ -135,7 +135,7 @@ const toggleAll = () => (sel.value = allSelected.value ? [] : [...keys.value])
 }
 .ds-table tbody tr:last-child td { border-bottom: 0; }
 .ds-table tbody tr:hover td { background: var(--neutral-lightest); }
-.ds-table .ds-table__row--selected td { background: var(--primary-faded-bg); }
+.ds-table .ds-table__row--selected td { background: var(--ds-brand-tint); }
 .ds-table__end { text-align: right !important; }
 .ds-table__check { width: 40px; padding-right: 0 !important; }
 .ds-table__actions { width: 1%; white-space: nowrap; text-align: right; }
@@ -148,7 +148,7 @@ const toggleAll = () => (sel.value = allSelected.value ? [] : [...keys.value])
 .ds-table__sort-icon { width: 10px; height: 10px; fill: currentColor; }
 .ds-table__bulk {
   display: flex; align-items: center; gap: 8px; padding: 6px 12px;
-  background: var(--primary-faded-bg); border-bottom: 1px solid var(--border-color); min-height: 44px; box-sizing: border-box;
+  background: var(--ds-brand-tint); border-bottom: 1px solid var(--border-color); min-height: 44px; box-sizing: border-box;
 }
 .ds-table__bulk-count { font-weight: 600; font-size: var(--ds-text-body); margin-right: 8px; }
 .ds-table__bulk-clear { margin-left: auto; border: 0; background: none; color: var(--page-link-color); font-size: var(--ds-text-body); cursor: pointer; }

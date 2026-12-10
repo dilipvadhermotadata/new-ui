@@ -40,7 +40,7 @@
 }
 .ds-control--disabled {
   background: var(--bg-disabled);
-  color: var(--button-disabled-text);
+  color: var(--ds-text-disabled);
   cursor: not-allowed;
 }
 .ds-control--disabled * { cursor: not-allowed; }
@@ -61,7 +61,7 @@
 .ds-control textarea { height: auto; resize: vertical; }
 .ds-control input::placeholder,
 .ds-control textarea::placeholder,
-.ds-control__placeholder { color: var(--input-placeholder-color); }
+.ds-control__placeholder { color: var(--ds-text-placeholder); }
 .ds-control__affix { display: inline-flex; align-items: center; color: var(--neutral-regular); flex: none; font-size: var(--ds-text-body); }
 .ds-control__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-control__chips { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; overflow: hidden; gap: 4px; padding: 3px 0; }
@@ -95,7 +95,7 @@
   background: var(--page-background-color);
   border: 1px solid var(--border-color);
   border-radius: 4px;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--ds-shadow-sm);
   font-size: var(--ds-text-body);
   color: var(--page-text-color);
 }
@@ -110,7 +110,7 @@
 .ds-menu__item:hover,
 .ds-menu__item--active { background: var(--neutral-lightest); }
 .ds-menu__item--selected { color: var(--primary); font-weight: 500; }
-.ds-menu__item--disabled { color: var(--button-disabled-text); cursor: not-allowed; }
+.ds-menu__item--disabled { color: var(--ds-text-disabled); cursor: not-allowed; }
 .ds-menu__item-text { flex: 1; min-width: 0; }
 .ds-menu__item-desc { display: block; font-size: var(--ds-text-small); font-weight: 400; color: var(--neutral-regular); }
 .ds-menu__check { width: 16px; flex: none; color: var(--primary); }
@@ -123,7 +123,7 @@
 
 /* Shared selection-control label (checkbox, radio, switch) */
 .ds-choice { display: inline-flex; align-items: flex-start; gap: 8px; font-size: var(--ds-text-body); line-height: 20px; color: var(--page-text-color); cursor: pointer; }
-.ds-choice--disabled { color: var(--button-disabled-text); cursor: not-allowed; }
+.ds-choice--disabled { color: var(--ds-text-disabled); cursor: not-allowed; }
 .ds-choice__text { display: flex; flex-direction: column; }
 .ds-choice__desc { font-size: var(--ds-text-small); line-height: 16px; color: var(--neutral-regular); }
 .ds-choice input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
@@ -144,3 +144,8 @@
 .ds-input-group--compact > *:not(:first-child) .ds-control { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .ds-input-group--compact > *:not(:last-child) .ds-control { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .ds-input-group--compact > * .ds-control:focus-within { position: relative; z-index: 1; }
+
+/* Option lists (Select, AutoComplete): the keyboard / hover highlight is the product's light row colour,
+   not the action-menu "current item" tint (DsMenu), whatever order the styles load in. */
+.ds-select__menu .ds-menu__item--active,
+.ds-autocomplete__menu .ds-menu__item--active { background: var(--neutral-lightest); color: var(--page-text-color); }

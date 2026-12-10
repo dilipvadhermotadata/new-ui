@@ -67,7 +67,7 @@ const toggle = (k) => {
 .ds-acc--flush .ds-acc__trigger { padding: 0 4px; }
 .ds-acc__trigger:hover:not(:disabled) { background: var(--neutral-lightest); }
 .ds-acc__trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
-.ds-acc__trigger:disabled { color: var(--neutral-regular); opacity: .45; cursor: not-allowed; }
+.ds-acc__trigger:disabled { color: var(--ds-text-disabled); cursor: not-allowed; }
 .ds-acc__chevron { flex: none; color: var(--neutral-regular); transition: transform .15s; }
 .ds-acc__item--open .ds-acc__chevron { transform: rotate(90deg); }
 .ds-acc__title { flex: 1; }

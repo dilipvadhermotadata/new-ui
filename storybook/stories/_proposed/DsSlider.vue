@@ -144,8 +144,8 @@ function onKey(i, e) {
 .ds-slider__inputs { display: flex; gap: 8px; flex: none; }
 .ds-slider__value { flex: none; min-width: 48px; padding-top: 2px; text-align: right; font-variant-numeric: tabular-nums; }
 .ds-slider--disabled .ds-slider__track { cursor: not-allowed; }
-.ds-slider--disabled .ds-slider__fill { background: var(--neutral-regular); opacity: 0.5; }
-.ds-slider--disabled .ds-slider__thumb { border-color: var(--neutral-regular); cursor: not-allowed; opacity: 0.6; }
+.ds-slider--disabled .ds-slider__fill { background: var(--ds-disabled-border); }
+.ds-slider--disabled .ds-slider__thumb { border-color: var(--ds-disabled-border); cursor: not-allowed; }
 .ds-slider--disabled .ds-slider__thumb:hover { box-shadow: none; }
-.ds-slider--disabled .ds-slider__value { color: var(--button-disabled-text); }
+.ds-slider--disabled .ds-slider__value { color: var(--ds-text-disabled); }
 </style>

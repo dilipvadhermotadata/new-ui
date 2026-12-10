@@ -82,16 +82,16 @@ defineProps({
 .ds-badge--count { min-width: var(--ds-h); justify-content: center; border-radius: 999px; padding: 0 6px; font-variant-numeric: tabular-nums; }
 
 /* Tones: one colour pair each, from the product palette */
-.ds-badge--neutral { --ds-c: var(--neutral-dark); --ds-c-bg: var(--neutral-lightest); --ds-c-solid: var(--neutral-regular); }
-.ds-badge--brand { --ds-c: var(--primary); --ds-c-bg: var(--primary-faded-bg); --ds-c-solid: var(--primary); }
-.ds-badge--info { --ds-c: var(--blue-600); --ds-c-bg: var(--blue-50); --ds-c-solid: var(--blue-600); }
-.ds-badge--success { --ds-c: var(--green-600); --ds-c-bg: var(--green-50); --ds-c-solid: var(--secondary-green); }
-.ds-badge--warning { --ds-c: var(--orange-600); --ds-c-bg: var(--orange-50); --ds-c-solid: var(--secondary-orange); }
-.ds-badge--danger { --ds-c: var(--red-600); --ds-c-bg: var(--red-50); --ds-c-solid: var(--secondary-red); }
+.ds-badge--neutral { --ds-c: var(--neutral-dark); --ds-c-bg: var(--neutral-lightest); --ds-c-solid: var(--neutral-regular); --ds-c-bd: var(--ds-neutral-border); }
+.ds-badge--brand { --ds-c: var(--primary); --ds-c-bg: var(--ds-brand-tint); --ds-c-solid: var(--primary); --ds-c-bd: var(--ds-brand-border); }
+.ds-badge--info { --ds-c: var(--blue-600); --ds-c-bg: var(--blue-50); --ds-c-solid: var(--blue-600); --ds-c-bd: var(--ds-info-border); }
+.ds-badge--success { --ds-c: var(--green-600); --ds-c-bg: var(--green-50); --ds-c-solid: var(--secondary-green); --ds-c-bd: var(--ds-success-border); }
+.ds-badge--warning { --ds-c: var(--orange-600); --ds-c-bg: var(--orange-50); --ds-c-solid: var(--secondary-orange); --ds-c-bd: var(--ds-warning-border); }
+.ds-badge--danger { --ds-c: var(--red-600); --ds-c-bg: var(--red-50); --ds-c-solid: var(--secondary-red); --ds-c-bd: var(--ds-danger-border); }
 
 /* Appearances */
 /* subtle keeps the product tag's 1px border, tinted to the tone. */
-.ds-badge--subtle { color: var(--ds-c); background: var(--ds-c-bg); border-color: color-mix(in srgb, var(--ds-c) 18%, transparent); }
+.ds-badge--subtle { color: var(--ds-c); background: var(--ds-c-bg); border-color: var(--ds-c-bd, var(--ds-neutral-border)); }
 .ds-badge--neutral.ds-badge--subtle { color: var(--tag-neutral-ligher-color, var(--neutral-dark)); background: var(--tag-neutral-ligher-bg, var(--neutral-lighter)); border-color: var(--tag-neutral-ligher-border, var(--neutral-lighter)); }
 button.ds-badge { font-family: inherit; cursor: pointer; }
 button.ds-badge:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
@@ -105,10 +105,10 @@ button.ds-badge:focus-visible { outline: 2px solid var(--primary); outline-offse
 .ds-badge__remove {
   display: inline-flex; align-items: center; justify-content: center;
   width: 16px; height: 16px; margin-right: -4px; padding: 0;
-  border: 0; border-radius: 2px; background: transparent; color: inherit; cursor: pointer; opacity: .7;
+  border: 0; border-radius: 2px; background: transparent; color: inherit; cursor: pointer;
 }
-.ds-badge__remove:hover { opacity: 1; background: color-mix(in srgb, currentColor 14%, transparent); }
-.ds-badge__remove:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; opacity: 1; }
+.ds-badge__remove:hover { background: var(--ds-c-bd, var(--ds-neutral-border)); }
+.ds-badge__remove:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 
 .ds-badge-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ds-c-solid); vertical-align: middle; }
 .ds-badge-dot.ds-badge--neutral { --ds-c-solid: var(--neutral-regular); }

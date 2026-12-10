@@ -17,7 +17,7 @@
     :data-state="forceState"
   >
     <header v-if="title || $slots.header || $slots.actions" class="ds-card__header">
-      <div class="ds-card__title"><slot name="header">{{ title }}</slot></div>
+      <DsText as="div" variant="base" weight="semibold" class="ds-card__title"><slot name="header">{{ title }}</slot></DsText>
       <div v-if="$slots.actions" class="ds-card__actions"><slot name="actions" /></div>
     </header>
     <div class="ds-card__body" :style="bodyStyle"><slot /></div>
@@ -26,6 +26,7 @@
 </template>
 
 <script setup>
+import DsText from './DsText.vue'
 defineOptions({ name: 'DsCard' })
 defineProps({
   title: { type: String, default: undefined },
@@ -56,18 +57,18 @@ defineProps({
 }
 .ds-card--sm { --ds-p: 12px; }
 .ds-card__header { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px var(--ds-p); border-bottom: 1px solid var(--border-color); box-sizing: border-box; }
-.ds-card__title { flex: 1; min-width: 0; font-size: var(--ds-text-base); font-weight: 600; }
+.ds-card__title { flex: 1; min-width: 0; } /* type: Text base semibold */
 .ds-card__actions { display: flex; gap: 4px; margin: -4px 0; }
 .ds-card__body { padding: var(--ds-p); font-size: var(--ds-text-body); color: var(--neutral-dark); }
 .ds-card__footer { display: flex; align-items: center; gap: 8px; padding: 10px var(--ds-p); border-top: 1px solid var(--border-color); font-size: var(--ds-text-small); color: var(--neutral-regular); }
 .ds-card--interactive { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
 .ds-card--interactive:hover,
-.ds-card--interactive[data-state='hover'] { border-color: var(--neutral-regular); box-shadow: var(--shadow-card); }
+.ds-card--interactive[data-state='hover'] { border-color: var(--neutral-regular); box-shadow: var(--ds-shadow-sm); }
 .ds-card--interactive:focus-visible,
 .ds-card--interactive[data-state='focus'] { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ds-card--hoverable { transition: border-color .15s, box-shadow .15s; }
-.ds-card--hoverable:hover { border-color: var(--neutral-light); box-shadow: var(--shadow-card); }
+.ds-card--hoverable:hover { border-color: var(--neutral-light); box-shadow: var(--ds-shadow-sm); }
 .ds-card--flat { border-color: transparent; }
-.ds-card--raised { box-shadow: var(--shadow-card); }
+.ds-card--raised { box-shadow: var(--ds-shadow-sm); }
 .ds-card--selected { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
 </style>

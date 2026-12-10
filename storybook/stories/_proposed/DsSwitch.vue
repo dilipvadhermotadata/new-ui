@@ -55,7 +55,7 @@ const set = (v) => {
 .ds-switch--sm .ds-switch__track { width: 28px; height: 16px; margin-top: 2px; }
 .ds-switch__knob {
   position: absolute; top: 1px; left: 1px; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--neutral-light); box-shadow: 0 2px 4px rgba(0, 35, 11, 0.2); transition: transform 0.15s, background-color 0.15s;
+  background: var(--neutral-light); box-shadow: 0 1px 2px var(--ds-shadow-color); transition: transform 0.15s, background-color 0.15s;
   display: flex; align-items: center; justify-content: center; color: var(--page-background-color);
 }
 .ds-switch--sm .ds-switch__knob { width: 12px; height: 12px; }
@@ -66,6 +66,7 @@ const set = (v) => {
 .ds-switch[data-state='hover'] .ds-switch__track { border-color: var(--page-text-color); }
 .ds-switch input:focus-visible + .ds-switch__track,
 .ds-switch[data-state='focus'] .ds-switch__track { outline: 2px solid var(--border-color-input-hover); outline-offset: 2px; }
-.ds-choice--disabled .ds-switch__track { opacity: 0.5; }
+.ds-choice--disabled .ds-switch__track { border-color: var(--ds-disabled-border); background: var(--ds-disabled-bg); }
+.ds-choice--disabled .ds-switch__knob { background: var(--ds-disabled-border); }
 @media (prefers-reduced-motion: reduce) { .ds-switch__knob, .ds-switch__track { transition: none; } }
 </style>

@@ -80,16 +80,16 @@ const onKey = (e) => {
   height: var(--ds-h); padding: 0 8px; border: 0; background: transparent; border-radius: 4px 4px 0 0;
   font-family: inherit /* what renders today: the old shorthand was invalid, so only family/size applied */; color: var(--detail-text-secondary, var(--neutral-regular)); cursor: pointer; white-space: nowrap;
 }
-.ds-tab:hover:not(:disabled):not(.ds-tab--active), .ds-tab[data-state='hover'] { color: var(--page-text-color); background: var(--grid-header-hover-bg, var(--neutral-lightest)); }
+.ds-tab:hover:not(:disabled):not(.ds-tab--active), .ds-tab[data-state='hover'] { color: var(--page-text-color); background: var(--ds-row-hover); }
 .ds-tab:focus-visible, .ds-tab[data-state='focus'] { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 4px; }
-.ds-tab:disabled { color: var(--neutral-regular); opacity: .45; cursor: not-allowed; }
+.ds-tab:disabled { color: var(--ds-text-disabled); cursor: not-allowed; }
 .ds-tab--active { color: var(--primary); }
 .ds-tab__count {
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: 4px;
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: var(--ds-text-caption); font-weight: 600; background: var(--grid-header-hover-bg, var(--neutral-lightest)); color: var(--neutral-regular);
+  font-size: var(--ds-text-caption); font-weight: 600; background: var(--ds-row-hover); color: var(--neutral-regular);
 }
-.ds-tab--active .ds-tab__count { background: var(--primary-faded-bg); color: var(--primary); }
+.ds-tab--active .ds-tab__count { background: var(--ds-brand-tint); color: var(--primary); }
 
 /* line: underline indicator on a 1px rule */
 .ds-tabs--line.ds-tabs--horizontal { border-bottom: 1px solid var(--border-color); gap: 8px; }
@@ -108,7 +108,7 @@ const onKey = (e) => {
 .ds-tabs--vertical .ds-tab { justify-content: flex-start; width: 100%; border-radius: 4px; }
 .ds-tabs--vertical .ds-tab .ds-tab__label { flex: 1; text-align: left; }
 .ds-tabs--vertical .ds-tab:hover:not(:disabled) { background: var(--neutral-lightest); }
-.ds-tabs--line.ds-tabs--vertical .ds-tab--active { background: var(--primary-faded-bg); color: var(--primary); }
+.ds-tabs--line.ds-tabs--vertical .ds-tab--active { background: var(--ds-brand-tint); color: var(--primary); }
 .ds-tabs--line.ds-tabs--vertical .ds-tab--active::before {
   content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; background: var(--primary); border-radius: 2px;
 }

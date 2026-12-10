@@ -15,7 +15,7 @@
     <div class="ds-dialog" :class="[`ds-dialog--${size}`, tone === 'danger' && 'ds-dialog--danger']" role="dialog" aria-modal="true" :aria-labelledby="id">
       <div class="ds-dialog__head">
         <span v-if="tone === 'danger'" class="ds-dialog__icon" aria-hidden="true"><DsIcon name="triangle-alert" /></span>
-        <h2 :id="id" class="ds-dialog__title">{{ title }}</h2>
+        <DsText :id="id" as="h2" variant="heading" class="ds-dialog__title">{{ title }}</DsText>
         <DsButton variant="tertiary" icon-only aria-label="Close" @click="$emit('update:open', false)"><DsIcon name="x" /></DsButton>
       </div>
       <div class="ds-dialog__body"><slot /></div>
@@ -25,6 +25,7 @@
 </template>
 
 <script setup>
+import DsText from './DsText.vue'
 import DsButton from './DsButton.vue'
 import DsIcon from './DsIcon.vue'
 defineOptions({ name: 'DsDialog' })
@@ -50,7 +51,7 @@ const id = `ds-dialog-${Math.random().toString(36).slice(2, 8)}`
   background: var(--modal-background-color);
   /* The product dialog's shape (design/modal.less): 14px radius, soft large shadow. */
   border-radius: 14px;
-  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 10px 10px -5px rgb(0 0 0 / 0.04);
+  box-shadow: var(--ds-shadow-lg);
   font-size: var(--ds-text-base);
   line-height: 20px;
 }
@@ -58,7 +59,7 @@ const id = `ds-dialog-${Math.random().toString(36).slice(2, 8)}`
 .ds-dialog--md { width: 560px; }
 .ds-dialog--lg { width: 800px; }
 .ds-dialog__head { display: flex; align-items: center; gap: 10px; padding: 14px 12px 14px 20px; border-bottom: 1px solid var(--neutral-lighter); }
-.ds-dialog__title { flex: 1; margin: 0; font-size: var(--ds-text-heading); font-weight: var(--ds-weight-semibold); line-height: var(--ds-text-heading-lh); color: var(--page-text-color); }
+.ds-dialog__title { flex: 1; } /* type: Text heading */
 .ds-dialog__icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--severity-critical-lightest); color: var(--secondary-red); font-size: var(--ds-text-base); flex: none; }
 .ds-dialog__body { padding: 16px 20px 20px; overflow: auto; color: var(--page-text-color); }
 .ds-dialog__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--neutral-lighter); }

@@ -8,6 +8,7 @@ import DsDialog from '../DsDialog.vue'
 import DsButton from '../DsButton.vue'
 import usage from '../../_shared/usage.json'
 import { used, usesOf, col, today } from '../helpers'
+import { formField, text as bodyText } from '../samples'
 
 /**
  * A scaled "page" that holds a real overlay inside a use-case row, so product
@@ -47,12 +48,8 @@ export const Stage = defineComponent({
 export const stage = (render, opts = {}) => () => h(Stage, opts, { default: () => h('div', { style: 'display:grid;height:100%' }, [render()]) })
 
 const widths = Object.keys(usage.components.MModal?.props?.width || {}).filter((k) => !k.startsWith('(')).length
-const text = (t) => h('p', { style: 'margin:0;color:var(--neutral-regular);font-size:14px;line-height:20px' }, t)
-const field = (label, value, tall) =>
-  h('label', { style: 'display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500' }, [
-    label,
-    h('span', { style: `min-height:${tall ? 72 : 32}px;display:flex;align-items:${tall ? 'flex-start' : 'center'};padding:${tall ? '6px' : '0'} 10px;border:1px solid var(--border-color);border-radius:4px;font-weight:400;color:var(--page-text-color)` }, value),
-  ])
+const text = (t) => bodyText(t, { variant: 'base', tone: 'secondary' })
+const field = (label, value, tall) => formField(label, value, { tall })
 const actions = (primary, tone) => () => [h(DsButton, { variant: 'secondary' }, () => 'Cancel'), h(DsButton, { variant: 'primary', tone }, () => primary)]
 const dialog = (props, body, primary = 'Save', tone) => () => h(DsDialog, props, { default: () => body, footer: actions(primary, tone) })
 

@@ -17,8 +17,8 @@
     <aside class="ds-drawer" :class="`ds-drawer--${size}`" role="dialog" aria-modal="true" :aria-labelledby="id">
       <header class="ds-drawer__head">
         <div class="ds-drawer__titles">
-          <h2 :id="id" class="ds-drawer__title">{{ title }}</h2>
-          <div v-if="subtitle" class="ds-drawer__subtitle">{{ subtitle }}</div>
+          <DsText :id="id" as="h2" variant="heading" class="ds-drawer__title">{{ title }}</DsText>
+          <DsText v-if="subtitle" as="div" variant="small" tone="secondary" class="ds-drawer__subtitle">{{ subtitle }}</DsText>
         </div>
         <slot name="headerActions" />
         <DsButton variant="tertiary" icon-only aria-label="Close" @click="$emit('update:open', false)"><DsIcon name="x" /></DsButton>
@@ -30,6 +30,7 @@
 </template>
 
 <script setup>
+import DsText from './DsText.vue'
 import DsButton from './DsButton.vue'
 import DsIcon from './DsIcon.vue'
 defineOptions({ name: 'DsDrawer' })
@@ -55,7 +56,7 @@ const id = `ds-drawer-${Math.random().toString(36).slice(2, 8)}`
   max-width: 100%;
   color: var(--page-text-color);
   background: var(--drawer-background-color);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+  box-shadow: var(--ds-shadow-lg);
   font-size: var(--ds-text-base);
   line-height: 20px;
 }
@@ -64,8 +65,7 @@ const id = `ds-drawer-${Math.random().toString(36).slice(2, 8)}`
 .ds-drawer--lg { width: 960px; }
 .ds-drawer__head { display: flex; align-items: center; gap: 8px; padding: 14px 12px 14px 20px; border-bottom: 1px solid var(--border-color); }
 .ds-drawer__titles { flex: 1; min-width: 0; }
-.ds-drawer__title { margin: 0; font-size: var(--ds-text-heading); font-weight: var(--ds-weight-semibold); line-height: var(--ds-text-heading-lh); color: var(--page-text-color); }
-.ds-drawer__subtitle { font-size: var(--ds-text-small); color: var(--neutral-regular); }
+/* title: Text heading · subtitle: Text small secondary */
 .ds-drawer__body { flex: 1; overflow: auto; padding: 20px; }
 .ds-drawer__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border-color); background: var(--drawer-background-color); }
 @media (max-width: 760px) { .ds-drawer { width: 100%; } }

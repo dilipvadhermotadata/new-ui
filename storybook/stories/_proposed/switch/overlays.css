@@ -38,7 +38,7 @@
    adds the card border and shadow so every popover looks the same, no arrow. */
 .ds-sg-popover .ant-popover-inner {
   border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-card), 0 4px 12px rgb(0 0 0 / 0.08);
+  box-shadow: var(--ds-shadow-sm);
 }
 .ds-sg-popover .ant-popover-arrow { display: none; }
 .ds-sg-popover .ant-popover-title { padding: 0 0 6px; margin: 0; min-height: 0; font-size: var(--ds-text-base); font-weight: 600; border-bottom: 0; }
@@ -48,11 +48,11 @@
 .ds-sg-tooltip { max-width: 240px !important; }
 .ds-sg-tooltip .ant-tooltip-inner {
   max-width: 240px !important; min-height: 0; padding: 6px 8px; font-size: var(--ds-text-small); line-height: 16px;
-  border-radius: 4px; color: var(--tooltip-text-color) !important; background: var(--tooltip-background-color) !important;
+  border-radius: 4px; color: var(--tooltip-text-color) !important; background: var(--ds-tooltip-bg) !important;
 }
 
 /* Confirm button popup (MConfirmBtn sets its own overlay class). */
-html[data-design='suggested'] .confirm-btn-overlay .ant-popover-inner { border: 1px solid var(--border-color); box-shadow: var(--shadow-card), 0 4px 12px rgb(0 0 0 / 0.08); }
+html[data-design='suggested'] .confirm-btn-overlay .ant-popover-inner { border: 1px solid var(--border-color); box-shadow: var(--ds-shadow-sm); }
 html[data-design='suggested'] .confirm-btn-overlay .ant-popover-arrow { display: none; }
 html[data-design='suggested'] .confirm-btn-overlay .ant-popconfirm-message { gap: 8px; font-size: var(--ds-text-base); }
 html[data-design='suggested'] .confirm-btn-overlay .ant-popconfirm-buttons { display: flex; justify-content: flex-end; gap: 8px; }

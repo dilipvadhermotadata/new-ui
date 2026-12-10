@@ -28,3 +28,53 @@
   --ds-weight-medium: 500;
   --ds-weight-semibold: 600;
 }
+
+/*
+ * Solid colours (rule: NO opacity-based colours anywhere in our library — no color-mix(... transparent),
+ * rgba/hsla, 8-digit hex or `opacity` to make something lighter). A lighter shade is the tone colour mixed with
+ * the page background: the result is fully solid, one exact value per theme, the same on any surface, and it can
+ * be checked for contrast. Declared wherever a theme is set, so each theme computes its own values.
+ * Several product theme variables are see-through (--primary-faded-bg, --button-disabled-*, --primary-button-
+ * hover-bg, --input-placeholder-color …); components use these tokens instead of them.
+ */
+:root, [data-theme], .light-theme, .dark-theme {
+  --ds-surface: var(--page-background-color);
+
+  /* Tints per tone: background (12%) and border / pressed (25%) */
+  --ds-brand-tint: color-mix(in srgb, var(--primary) 12%, var(--page-background-color));
+  --ds-brand-border: color-mix(in srgb, var(--primary) 25%, var(--page-background-color));
+  --ds-brand-hover: color-mix(in srgb, var(--primary-button-bg) 70%, var(--page-background-color)); /* primary button hover */
+  --ds-neutral-tint: color-mix(in srgb, var(--neutral-light) 12%, var(--page-background-color));
+  --ds-neutral-border: color-mix(in srgb, var(--neutral-light) 25%, var(--page-background-color));
+  --ds-info-tint: color-mix(in srgb, var(--blue-600) 12%, var(--page-background-color));
+  --ds-info-border: color-mix(in srgb, var(--blue-600) 25%, var(--page-background-color));
+  --ds-success-tint: color-mix(in srgb, var(--green-600) 12%, var(--page-background-color));
+  --ds-success-border: color-mix(in srgb, var(--green-600) 25%, var(--page-background-color));
+  --ds-warning-tint: color-mix(in srgb, var(--secondary-orange) 12%, var(--page-background-color));
+  --ds-warning-border: color-mix(in srgb, var(--secondary-orange) 25%, var(--page-background-color));
+  --ds-danger-tint: color-mix(in srgb, var(--secondary-red) 12%, var(--page-background-color));
+  --ds-danger-border: color-mix(in srgb, var(--secondary-red) 25%, var(--page-background-color));
+
+  /* Text */
+  --ds-text-disabled: color-mix(in srgb, var(--page-text-color) 50%, var(--page-background-color));
+  --ds-text-placeholder: color-mix(in srgb, var(--page-text-color) 50%, var(--page-background-color));
+  --ds-text-on-fill: #fff; /* initials on a filled avatar */
+
+  /* Controls */
+  --ds-disabled-bg: color-mix(in srgb, var(--neutral-light) 12%, var(--page-background-color));
+  --ds-disabled-border: color-mix(in srgb, var(--neutral-light) 25%, var(--page-background-color));
+  --ds-control-border: var(--border-color);
+  --ds-control-border-hover: color-mix(in srgb, var(--page-text-color) 50%, var(--page-background-color));
+  --ds-row-hover: color-mix(in srgb, var(--neutral-lightest) 40%, var(--page-background-color)); /* grid header hover */
+  --ds-tooltip-bg: var(--neutral-darker);
+  /* Elevation: one solid shadow colour, softened only by blur (no see-through rgba) */
+  --ds-shadow-color: var(--border-color-hover);
+  --ds-shadow-sm: 0 2px 8px var(--ds-shadow-color);            /* menus, dropdowns, toast, popover, raised card */
+  --ds-shadow-lg: 0 12px 32px var(--ds-shadow-color);          /* dialog, drawer */
+}
+[data-theme='dark-theme'], .dark-theme {
+  --ds-shadow-color: #000;
+  --ds-control-border: color-mix(in srgb, var(--page-text-color) 80%, var(--page-background-color));
+  --ds-tooltip-bg: color-mix(in srgb, #2b394f 90%, var(--page-background-color)); /* product dark tooltip, made solid */
+}
+

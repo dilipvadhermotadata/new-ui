@@ -101,7 +101,7 @@ defineProps({
 .ds-shell__nav--collapsed .ds-shell__item { width: 36px; justify-content: center; padding: 0; }
 .ds-shell__item:hover { background: var(--nav-hover-bg); }
 .ds-shell__item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
-.ds-shell__item--active { background: var(--primary-faded-bg); color: var(--primary); font-weight: 500; }
+.ds-shell__item--active { background: var(--ds-brand-tint); color: var(--primary); font-weight: 500; }
 .ds-shell__item .ds-icon, .ds-shell__item svg { color: var(--neutral-regular); }
 .ds-shell__item--active .ds-icon, .ds-shell__item--active svg { color: var(--primary); }
 .ds-shell__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }

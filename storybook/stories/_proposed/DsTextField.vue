@@ -38,6 +38,7 @@
         :readonly="readonly"
         :maxlength="maxlength"
         :aria-invalid="invalid || undefined"
+        v-bind="inputAttrs"
         @input="onInput"
       />
       <button v-if="clearable && current && !disabled && !readonly" type="button" class="ds-control__clear" aria-label="Clear" @click="set('')">
@@ -67,6 +68,8 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   readonly: { type: Boolean, default: false },
   clearable: { type: Boolean, default: false },
+  /** Extra attributes for the inner <input> (e.g. role="combobox" when a molecule such as AutoComplete builds on it). */
+  inputAttrs: { type: Object, default: () => ({}) },
   /** Storybook only: draw hover or focus without interacting. */
   forceState: { type: String, default: undefined },
 })

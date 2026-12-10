@@ -51,7 +51,7 @@ const drawer = (props, title, body = details, buttons = ['Close', 'Resolve']) =>
 // ---- Dropdown ------------------------------------------------------------------
 const dots = () => h(C('MButton'), { variant: 'neutral-lightest', shape: 'circle', 'aria-label': 'More actions' }, () => h(C('MIcon'), { name: 'ellipsis-v' }))
 const menu = (items, props = {}) =>
-  h(C('MMenu'), { selectable: false, style: 'width:180px;box-shadow:0 3px 6px -4px rgba(0,0,0,.12),0 6px 16px rgba(0,0,0,.08);border-radius:4px', ...props }, () =>
+  h(C('MMenu'), { selectable: false, style: 'width:180px;box-shadow:0 4px 12px var(--ds-shadow-color);border-radius:4px', ...props }, () =>
     items.map((it) =>
       it === '-'
         ? h(C('MMenuDivider'), { key: 'd' })

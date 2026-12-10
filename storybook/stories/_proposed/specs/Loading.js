@@ -26,7 +26,7 @@ export default {
   summary:
     'Two ways to show waiting. A skeleton in the shape of the content for pages, lists, forms and tables (the page does not jump when data arrives). A spinner for short waits on a small area, such as a button or a widget refresh.',
   before: `FlotoContentLoader ${usesOf('FlotoContentLoader')} uses with ${skeletonNames.length} skeleton shapes · MLoader ${usesOf('MLoader')} · MSpin ${usesOf('MSpin')} · FlotoSkeleton ${usesOf('FlotoSkeleton')}`,
-  after: 'Spinner: 3 sizes · Skeleton: 6 presets · one shimmer, one colour',
+  after: 'Spinner: 3 sizes · Skeleton: 7 presets · one shimmer, one colour',
   useCases: [
     // <FlotoContentLoader> (main component): untagged rows.
     {
@@ -61,8 +61,8 @@ export default {
       where: 'Dashboards, KPI tiles, workflow canvas',
       today: clip(loader('chart')),
       todayNote: 'Chart, KPI, graph, card and workflow each have their own outline.',
-      suggested: clip(sk({ preset: 'card' })),
-      change: 'One card shape for every tile or chart.',
+      suggested: clip(sk({ preset: 'chart', label: 'Loading chart' })),
+      change: 'Charts get the chart shape (title + bars); tiles, KPIs and the workflow canvas the card shape.',
       count: used('FlotoContentLoader', 'skeleton', ['card', 'kpi', 'chart', 'graph', 'workflow']),
     },
     {
@@ -105,19 +105,31 @@ export default {
       change: 'One spinner in three sizes (16 / 24 / 32px).',
       count: usesOfAll(['MLoader', 'MSpin']),
     },
+    // MPlaceholder: the product name says "placeholder" but it is a loading skeleton
+    // (animated bars from vue-content-loader). Its 6 uses, in two situations:
     {
       from: ['MPlaceholder', 'FlotoChartWireframe'],
-      title: 'Placeholder block',
-      where: 'Charts and images before they load',
-      today: clip(today('MPlaceholder')),
-      todayNote: 'An animated placeholder with its own colours.',
-      suggested: clip(sk({ preset: 'card' })),
-      change: 'The shared card shape.',
-      count: usesOfAll(['MPlaceholder', 'FlotoChartWireframe']),
+      title: 'Chart still loading',
+      where: 'Dashboard widgets, report detail, chart / survey renderers (5 of 6 uses)',
+      today: clip(() => h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:4px;width:100%' }, [today('MPlaceholder', { lines: 5 })(), h('h5', { style: 'margin:0' }, 'Building Chart...')])),
+      todayNote: '20 text-like bars and a "Building Chart..." heading under them.',
+      suggested: clip(sk({ preset: 'chart', label: 'Building chart' })),
+      change: 'The chart shape (title bar + columns), no visible text: screen readers hear "Building chart".',
+      count: 5,
+    },
+    {
+      from: ['MPlaceholder'],
+      title: 'Loading more rows at the end of a list',
+      where: 'Lists with "Load more" (crud container, 1 use)',
+      today: clip(today('MPlaceholder', { width: '100%', height: 200 })),
+      todayNote: 'A 200px block of bars, whatever the rows look like.',
+      suggested: clip(sk({ preset: 'list', rows: 2, label: 'Loading more requests' })),
+      change: 'Two rows in the shape of the list rows, added under the last row.',
+      count: 1,
     },
   ],
   api: [
-    { prop: '<DsSkeleton preset>', values: 'text · avatar · form · list · table · card', default: 'text', note: 'Pick the shape closest to the content. rows sets lines / fields / rows.' },
+    { prop: '<DsSkeleton preset>', values: 'text · avatar · form · list · table · card · chart', default: 'text', note: 'Pick the shape closest to the content. rows sets lines / fields / rows.' },
     { prop: '<DsSpinner size>', values: 'sm 16 · md 24 · lg 32', default: 'md', note: 'sm in buttons and inputs, md in widgets, lg alone in an empty panel.' },
     { prop: 'label · showLabel', values: 'string · boolean', default: 'Loading', note: 'Always read by screen readers; shown only when the wait is long.' },
     { prop: 'Button loading', values: 'boolean', default: 'false', note: 'For an action in progress use the button’s own loading state, not a spinner next to it.' },
@@ -168,6 +180,7 @@ export default {
     { from: '<MLoader> · <MSpin>', to: '<DsSpinner size="lg">', count: usesOf('MLoader') + usesOf('MSpin') },
     { from: '<FlotoSkeleton>', to: '<DsSkeleton preset="text">', count: usesOf('FlotoSkeleton') },
     { from: 'Floto*Skeleton (15 page-specific skeletons: Table, Card, Overview, Detail, KPI, Graph, Form …)', to: 'one <Skeleton preset> (text · list · table · form · card)', count: usesOfAll(namesMatching(/^Floto\w+Skeleton$/)) },
-    { from: '<MPlaceholder> · <FlotoChartWireframe>', to: '<Skeleton preset="card"> / chart placeholder', count: usesOfAll(['MPlaceholder', 'FlotoChartWireframe']) },
+    { from: '<MPlaceholder> under a chart + "Building Chart..." heading', to: '<Skeleton preset="chart" label="Building chart">', count: 5 },
+    { from: '<MPlaceholder :height="200"> for "Load more"', to: '<Skeleton preset="list" :rows="2">', count: 1 },
   ],
 }

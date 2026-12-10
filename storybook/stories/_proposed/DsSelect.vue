@@ -36,19 +36,19 @@
           <span v-for="o in selected.slice(0, maxChips)" :key="o.value" class="ds-chip">
             <span class="ds-chip__label">{{ o.label }}</span>
             <button v-if="!disabled" type="button" :aria-label="`Remove ${o.label}`" @click.stop="pick(o)">
-              <DsIcon name="lucide-x" size="xs" />
+              <DsIcon name="lucide-x" size="sm" />
             </button>
           </span>
           <span v-if="selected.length > maxChips" class="ds-chip ds-chip--count">+{{ selected.length - maxChips }}</span>
         </span>
       </template>
       <span v-else-if="selected.length" class="ds-control__value ds-select__single">
-        <DsAvatar v-if="selected[0].avatar" :name="selected[0].label" :src="typeof selected[0].avatar === 'string' ? selected[0].avatar : undefined" size="xs" />{{ selected[0].label }}
+        <DsAvatar v-if="selected[0].avatar" :name="selected[0].label" :src="typeof selected[0].avatar === 'string' ? selected[0].avatar : undefined" size="sm" />{{ selected[0].label }}
       </span>
       <span v-else class="ds-control__value ds-control__placeholder">{{ placeholder }}</span>
       <span v-if="isLoading" class="ds-spinner ds-control__affix" aria-label="Loading" />
       <button v-else-if="clearable && selected.length && !disabled" type="button" class="ds-control__clear" aria-label="Clear" @click.stop="clear">
-        <DsIcon name="lucide-x" size="xs" />
+        <DsIcon name="lucide-x" size="sm" />
       </button>
       <DsIcon name="lucide-chevron-down" size="sm" class="ds-control__affix ds-select__chevron" />
     </div>
@@ -74,9 +74,9 @@
             @click.stop="!o.disabled && pick(o)"
           >
             <span v-if="multiple" class="ds-select__box" :class="isSel(o) && 'ds-select__box--on'">
-              <DsIcon v-if="isSel(o)" name="lucide-check" size="xs" />
+              <DsIcon v-if="isSel(o)" name="lucide-check" size="sm" />
             </span>
-            <DsAvatar v-if="o.avatar" :name="o.label" :src="typeof o.avatar === 'string' ? o.avatar : undefined" size="xs" />
+            <DsAvatar v-if="o.avatar" :name="o.label" :src="typeof o.avatar === 'string' ? o.avatar : undefined" size="sm" />
             <span class="ds-menu__item-text">{{ o.label }}<span v-if="o.description" class="ds-menu__item-desc">{{ o.description }}</span></span>
             <DsIcon v-if="!multiple && isSel(o)" name="lucide-check" size="sm" class="ds-menu__check" />
           </div>

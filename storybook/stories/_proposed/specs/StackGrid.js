@@ -5,21 +5,18 @@ import { h } from 'vue'
 import DsStack from '../DsStack.vue'
 import DsGrid from '../DsGrid.vue'
 import { used, usesOf } from '../helpers'
+import { emptyField } from '../samples'
 
 const GAPS = [4, 8, 12, 16, 24, 32]
 const block = (label, extra = '') =>
-  h('div', { style: `padding:8px 10px;border-radius:4px;background:var(--primary-faded-bg);font-size:12px;color:var(--page-text-color);${extra}` }, label)
-const field = (label, cls) =>
-  h('div', { class: cls, style: 'display:flex;flex-direction:column;gap:4px;font-size:12px' }, [
-    h('span', { style: 'color:var(--neutral-regular)' }, label),
-    h('div', { style: 'height:32px;border:1px solid var(--border-color);border-radius:4px' }),
-  ])
+  h('div', { style: `padding:8px 10px;border-radius:4px;background:var(--ds-brand-tint);font-size:12px;color:var(--page-text-color);${extra}` }, label)
+const field = (label, cls) => emptyField(label, { class: cls })
 const n = (x) => x.toLocaleString('en-US')
 
 // A product template rendered as-is (the real components, globally registered).
 const tpl = (template) => { const C = { template }; return () => h(C) }
 // Same sample block in both columns, so only the layout differs.
-const B = 'padding:8px 10px;border-radius:4px;background:var(--primary-faded-bg);font-size:12px;color:var(--page-text-color)'
+const B = 'padding:8px 10px;border-radius:4px;background:var(--ds-brand-tint);font-size:12px;color:var(--page-text-color)'
 const tb = (label) => `<div style="${B}">${label}</div>`
 const tfield = (label) => `<div style="display:flex;flex-direction:column;gap:4px;font-size:12px"><span style="color:var(--neutral-regular)">${label}</span><div style="height:32px;border:1px solid var(--border-color);border-radius:4px"></div></div>`
 const wrap = (w, render) => () => h('div', { style: `width:${w}px;max-width:100%` }, [render()])

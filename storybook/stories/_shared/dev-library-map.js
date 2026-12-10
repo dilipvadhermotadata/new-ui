@@ -34,6 +34,8 @@ export const DEV_COMPONENTS = [
   { key: 'Dropdown', ours: 'components-dropdown', devTitle: 'Navigation/Dropdown', dev: 'navigation-dropdown', code: true },
   // The developers' site has four D components; Empty States is the next one in their list.
   { key: 'EmptyState', ours: 'components-empty-states', devTitle: 'Data Display/Empty States', dev: 'data-display-empty-states', code: true },
+  // Not on the developers' site (no DEV mirror): DEV SUGGESTED only, from the product's own use.
+  { key: 'Placeholder', ours: 'components-placeholder', devTitle: null, dev: null, code: true },
 ]
 
 /** The DEV entry for one of our page ids ('components-alert--types'), or null. */

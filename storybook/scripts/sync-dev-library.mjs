@@ -27,7 +27,7 @@ const { chromium } = productRequire('@playwright/test')
 const { DEV_SOURCE, DEV_COMPONENTS } = await import(pathToFileURL(path.join(root, 'stories/_shared/dev-library-map.js')).href)
 
 const SRC = (process.argv[2] || DEV_SOURCE).replace(/\/$/, '')
-const devTitles = new Set(DEV_COMPONENTS.map((c) => c.devTitle))
+const devTitles = new Set(DEV_COMPONENTS.filter((c) => c.devTitle).map((c) => c.devTitle))
 
 const index = await (await fetch(`${SRC}/index.json`)).json()
 const entries = Object.fromEntries(Object.entries(index.entries).filter(([, e]) => devTitles.has(e.title)))

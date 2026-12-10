@@ -25,10 +25,10 @@
       </a>
       <div class="ds-ph__main">
         <div class="ds-ph__titlerow">
-          <h1 class="ds-ph__title">{{ title }}</h1>
+          <DsText as="h1" variant="page" truncate class="ds-ph__title">{{ title }}</DsText>
           <slot name="meta" />
         </div>
-        <p v-if="description" class="ds-ph__desc">{{ description }}</p>
+        <DsText v-if="description" as="p" variant="body" tone="secondary" class="ds-ph__desc">{{ description }}</DsText>
       </div>
       <div v-if="$slots.actions" class="ds-ph__actions"><slot name="actions" /></div>
     </div>
@@ -37,6 +37,7 @@
 </template>
 
 <script setup>
+import DsText from './DsText.vue'
 defineOptions({ name: 'DsPageHeader' })
 defineProps({
   title: { type: String, required: true },
@@ -63,8 +64,8 @@ defineProps({
 .ds-ph__back:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ds-ph__main { flex: 1; min-width: 0; }
 .ds-ph__titlerow { display: flex; align-items: center; gap: 8px; min-height: 32px; }
-.ds-ph__title { margin: 0; font-size: var(--ds-text-page); font-weight: var(--ds-weight-semibold); line-height: var(--ds-text-page-lh); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ds-ph__desc { margin: 2px 0 0; font-size: var(--ds-text-body); color: var(--neutral-regular); }
+/* title: Text page, one line */
+.ds-ph .ds-ph__desc { margin: 2px 0 0; } /* type: Text body secondary */
 .ds-ph__actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .ds-ph__tabs { margin-top: 8px; }
 </style>
