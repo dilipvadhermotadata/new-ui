@@ -12,20 +12,35 @@ const filled = (nodes = []) =>
     : true
   )
 
+/** Plain text of slot nodes ("PS"), or '' when the slot holds elements. */
+const textOf = (nodes = []) =>
+  nodes.map((n) => (n.type === Text ? String(n.children) : n.type === Fragment ? textOf(n.children) : typeof n.children === 'string' ? n.children : '')).join('').trim()
+
+/** Free background colours (style="background-color:#…") are dropped: the colour comes from the name (solid tones). */
+// A hand-set border (stacks use "2px solid page colour") becomes our ring, drawn on the rounded tile.
+const withoutBackground = (style) => {
+  if (!style) return style
+  if (typeof style === 'string') return style.replace(/(background(-color)?|color|border)\s*:[^;]+;?/gi, '')
+  const { background, backgroundColor, 'background-color': bc, color, border, ...rest } = style
+  return rest
+}
+const hasBorder = (style) => (typeof style === 'string' ? /border\s*:/i.test(style) : !!style?.border)
+
 export default (p, slots) => {
   const text = slots.default?.()
   const icon = slots.icon?.()
+  const letters = textOf(text)
+  const name = p.alt && p.alt !== 'Avatar' ? p.alt : letters
   return h(
     DsAvatar,
     {
       src: p.src || undefined,
-      name: p.alt && p.alt !== 'Avatar' ? p.alt : '',
+      name,
       size: p.size ?? 50,
-      class: p.class,
-      style: p.style,
+      class: [p.class, hasBorder(p.style) && 'ds-avatar--ring'],
+      style: withoutBackground(p.style),
     },
-    {
-      ...(filled(text) ? { default: () => text } : filled(icon) ? { icon: () => icon } : {}),
-    }
+    // Text initials become our one letter (from name); other slot content (and icons) pass through.
+    filled(text) && !letters ? { default: () => text } : filled(icon) ? { icon: () => icon } : {}
   )
 }

@@ -38,7 +38,7 @@ html body {
 .vs-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 96px; }
 .vs-sample { min-height: 32px; display: flex; align-items: center; }
 .vs-label {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: inherit;
   font-size: 12px; font-weight: 600; color: var(--neutral-regular);
 }
 .vs-chip {
@@ -65,7 +65,7 @@ html body {
 .ov-table td { padding: 10px; border-bottom: 1px solid var(--border-color); vertical-align: top; color: var(--page-text-color); }
 .ov-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ov-link { font-weight: 600; color: var(--primary); }
-.ov-tag { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--neutral-regular); }
+.ov-tag { font-family: inherit; font-size: 11px; color: var(--neutral-regular); }
 .ov-bar { width: 120px; height: 6px; border-radius: 3px; background: var(--neutral-lightest); overflow: hidden; }
 .ov-bar span { display: block; height: 100%; background: var(--primary); }
 .ov-small { margin-top: 4px; font-size: 12px; color: var(--neutral-regular); white-space: nowrap; }
@@ -100,7 +100,7 @@ html body {
 
 /* Suggested mode (stories/_proposed/SuggestedView.js) */
 .sg-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--primary); margin-bottom: 6px; }
-.sg-replaces { margin-left: 10px; font-size: 12px; color: var(--neutral-regular); font-family: ui-monospace, Consolas, monospace; }
+.sg-replaces { margin-left: 10px; font-size: 12px; color: var(--neutral-regular); font-family: inherit; }
 .sg-compare { display: flex; align-items: stretch; gap: 12px; margin-top: 16px; max-width: 900px; }
 .sg-compare-cell { flex: 1; border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px; font-size: 13px; color: var(--page-text-color); }
 .sg-compare-cell--before { border-left: 4px solid var(--secondary-orange); }
@@ -185,7 +185,7 @@ html body {
 .uc-count { text-align: right; font-variant-numeric: tabular-nums; color: var(--neutral-regular); }
 .uc-variants { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
 .uc-variant { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
-.uc-variant-caption { font-size: 11px; color: var(--neutral-regular); font-family: ui-monospace, Consolas, monospace; }
+.uc-variant-caption { font-size: 11px; color: var(--neutral-regular); font-family: inherit; }
 .ch-details { margin-top: 8px; }
 .ch-details summary { cursor: pointer; font-size: 12px; color: var(--page-link-color); }
 .uc-row { grid-template-columns: 200px minmax(260px, 1.4fr) minmax(260px, 1.4fr) 80px; min-height: 76px; }
@@ -288,7 +288,7 @@ html[data-design='dev-suggested'] :is(.uc-suggested, .ls-suggested) .ant-alert-e
 .ls-frame-wrap { margin-top: 10px; }
 .ls-frame-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--neutral-regular); margin-bottom: 6px; }
 .ls-frame-box { box-sizing: border-box; }
-.ls-size { margin-top: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--neutral-regular); }
+.ls-size { margin-top: 4px; font-family: inherit; font-size: 11px; color: var(--neutral-regular); }
 /* DEV SUGGESTED: a link inside an alert uses the text colour, bold and underlined (as the CODE SUGGESTED alert). */
 html[data-design='dev-suggested'] :is(.uc-suggested, .ls-suggested) .ant-alert a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
@@ -446,3 +446,41 @@ html, body, .sbdocs-wrapper { overflow-anchor: none; }
 .sb-mlink.sb-mlink--in-text { display: inline !important; vertical-align: baseline; font-size: inherit !important; line-height: inherit !important; font-weight: 600; }
 .sb-mlink.sb-mlink--in-text:hover, .sb-mlink.sb-mlink--in-text.sb-mlink--hover { text-decoration-color: currentColor; }
 .sb-mlink.sb-mlink--in-text > span { font-size: inherit !important; display: inline !important; }
+
+/* Whole Storybook in Inter (the product's font): docs text, headings, tables and captions.
+   Code (pre, code, .rl-code, component names) stays monospace. */
+.sbdocs, .sbdocs-wrapper, .sbdocs-content, .sbdocs h1, .sbdocs h2, .sbdocs h3, .sbdocs h4, .sbdocs p, .sbdocs li,
+.sbdocs table, .sbdocs-toc, .sbdocs-toc *, .docblock-argstable, .docblock-argstable * {
+  font-family: var(--app-font-family, 'Inter', sans-serif);
+}
+.sbdocs code, .sbdocs pre, .docblock-argstable code, .docblock-source * { font-family: ui-monospace, Consolas, monospace; }
+
+/* "On this page" list: no jump while scrolling. Every link has the same weight and spacing; the active one
+   changes only colour (and the bar), so no title re-wraps. Long titles wrap onto the next line like a paragraph. */
+.sbdocs-toc .toc-link, .toc-wrapper .toc-link {
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: break-word;
+  transition: color 0.15s ease !important;
+}
+.sbdocs-toc .toc-list-item, .toc-wrapper .toc-list-item { line-height: 1.4; }
+
+/* Paragraph rule for docs and rules text: wrap at word boundaries when there is no room, never overflow or overlap. */
+.sbdocs p, .sbdocs li, .rl-row, .rl-row *, .uc-cell, .uc-variant-caption, .vs-label {
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.rl-row > * { min-width: 0; }
+
+/* Paragraph wrapping: no single word left alone on the last line (orphans like "border." or "states."),
+   lines re-balanced when there is not enough room. Headings and short labels are balanced. */
+.sbdocs p, .sbdocs li, .rl-list li, .rl-row, .rl-row *, .uc-cell, .vs-section, .vs-section * { text-wrap: pretty; }
+.sbdocs h1, .sbdocs h2, .sbdocs h3, .sbdocs h4, .rl-row strong, .toc-link { text-wrap: balance; }
+
+/* Stop the "shaking" docs blocks. At fractional screen scaling (e.g. Windows 150%) a story box could be a
+   fraction of a pixel too small: a scrollbar appeared, the text re-wrapped narrower, the scrollbar went away,
+   the text re-wrapped wider … several times a second. Story boxes on docs pages grow with their content, so
+   they never need a vertical scrollbar; wide content can still scroll sideways. */
+.sbdocs .docs-story { overflow-y: hidden !important; overflow-x: auto; }

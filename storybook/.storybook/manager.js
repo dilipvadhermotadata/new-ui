@@ -19,10 +19,14 @@
 //    no suggested change, instead of a switch that does nothing.
 import React from 'react'
 import { addons, types, useGlobals, useChannel, useStorybookState } from 'storybook/manager-api'
+import { create } from 'storybook/theming'
 import { devComponentFor } from '../stories/_shared/dev-library-map.js'
 
+// One font everywhere: Inter (the product's font), not Storybook's Nunito Sans.
+const INTER = "'Inter', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
 addons.setConfig({
   sidebar: { showRoots: true },
+  theme: create({ base: 'light', fontBase: INTER, fontCode: "ui-monospace, Consolas, monospace" }),
 })
 
 const ADDON_ID = 'serviceops/design-mode'

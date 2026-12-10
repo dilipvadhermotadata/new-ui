@@ -231,3 +231,16 @@ Design-system change log + skill + management report:
 - dev-library.js: scoped product styles stay on in DEV SUGGESTED (fixes the missing FlotoUserAvatar chat-status dot).
 - DsCheckbox: drawn SVG tick/dash, 2.25px round stroke (was the thin icon-font glyph).
 - Card TicketCard story: assignees from PEOPLE (photo or letter).
+
+## One font: Inter everywhere (2026-12-10)
+- Storybook UI (side menu, toolbar): manager.js theme `create({ fontBase: Inter })` + .storybook/manager-head.html
+  @font-face from /fonts/inter (new staticDir in main.js → product src/assets/fonts/inter). Needs a restart after changes.
+- Docs pages: preview.js `parameters.docs.theme` (fontBase Inter) + preview.css rule on .sbdocs/argstable/toc using
+  var(--app-font-family, 'Inter'). Sample captions (.vs-label, .uc-variant-caption, .ls-size, .ov-tag, .sg-replaces) now inherit Inter.
+- Code stays monospace (pre, code, .rl-code, .sg-old, .rl-hex).
+- Scroll jerk fix: Storybook's "On this page" active link changed weight (600↔500) + letter-spacing, so titles re-wrapped
+  on every scroll (worse with Inter). preview.css: one weight 500, no letter-spacing, colour-only active. Paragraph
+  wrapping (overflow-wrap, min-width:0) on docs/rules text. MAvatar adapter: hand-set border → ring class (.ds-avatar--ring),
+  hand-set colours dropped. Avatar LongText story removed.
+- Orphan words in rules/docs ("border." alone on a line): text-wrap: pretty (balance for headings) in preview.css; RulesView ties " · " to the word before (no line starts with ·).
+- Docs 'shaking' (user video, Windows 150% scaling): .docs-story (overflow:auto) flipped a vertical scrollbar on/off from sub-pixel overflow → text re-wrapped in a loop. preview.css: .sbdocs .docs-story { overflow-y: hidden } (boxes grow with content). Verified stable at deviceScaleFactor 1.5.

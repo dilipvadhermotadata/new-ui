@@ -105,6 +105,7 @@ const onFile = (e) => {
   position: relative;
   display: inline-flex;
   flex: none;
+  border-radius: var(--ds-r); /* anything painted on the outer box follows the same corners */
   width: var(--ds-s);
   height: var(--ds-s);
   vertical-align: middle;
@@ -142,6 +143,9 @@ const onFile = (e) => {
 .ds-avatar--amber  { --ds-av-bg: var(--secondary-orange); --ds-av-fg: var(--ds-text-on-fill); }
 .ds-avatar--rose   { --ds-av-bg: var(--secondary-red); --ds-av-fg: var(--ds-text-on-fill); }
 .ds-avatar--purple { --ds-av-bg: var(--purple-600); --ds-av-fg: var(--ds-text-on-fill); }
+
+/* Ring in the page colour (stacks): keeps overlapping tiles apart, follows the rounded corners. */
+.ds-avatar--ring .ds-avatar__box { box-shadow: 0 0 0 2px var(--page-background-color); }
 
 /* Icons size themselves to the box: 12 · 14 · 16 · 20 · 28. A real length, not a % (DsIcon nests). */
 .ds-avatar .ds-avatar__icon { --ds-icon: 14px; }

@@ -10,6 +10,9 @@
  */
 import { h, defineComponent, ref, onMounted, onBeforeUnmount } from 'vue'
 import { rulesFor } from './rules'
+
+// A "·" separator never starts a line: tie it to the word before with a non-breaking space.
+const keepSeparators = (t) => (typeof t === 'string' ? t.replace(/ · /g, '\u00a0· ') : t)
 import { designMode, markSwitchable } from './switch/mode'
 
 const fmt = (n) => Number(n).toLocaleString('en-US')
@@ -100,7 +103,7 @@ export function rulesSection(doc, kind) {
 
     h('div', { class: 'rl-sub', id: id('list') }, [
       h('div', { class: 'rl-sub-title' }, `The ${doc.rules.length} rules`),
-      h('ol', { class: 'rl-list' }, doc.rules.map((r) => h('li', null, r))),
+      h('ol', { class: 'rl-list' }, doc.rules.map((r) => h('li', null, keepSeparators(r)))),
     ]),
 
     h('div', { class: 'rl-sub', id: id('table') }, [

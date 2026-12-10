@@ -16,6 +16,7 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import { ConfigProvider } from 'ant-design-vue'
 import { h } from 'vue'
 import { withThemeByDataAttribute } from '@storybook/addon-themes'
+import { create } from 'storybook/theming'
 import PortalVue from 'portal-vue'
 
 // Styles — same order as the product's main.js
@@ -227,7 +228,11 @@ const preview = {
       matchers: { color: /(background|color)$/i, date: /Date$/i },
     },
     a11y: { test: 'todo' },
-    docs: { toc: { headingSelector: 'h3', title: 'On this page' } },
+    // Docs pages in Inter too (Storybook's default is Nunito Sans).
+    docs: {
+      toc: { headingSelector: 'h3', title: 'On this page' },
+      theme: create({ base: 'light', fontBase: "'Inter', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif", fontCode: 'ui-monospace, Consolas, monospace' }),
+    },
     options: {
       // Sidebar order lives in .storybook/main.js (`storySorts`): this Storybook
       // version sorts on the server and ignores storySort here.

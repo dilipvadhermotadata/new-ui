@@ -1,4 +1,5 @@
 import { rulesStory } from '../../_proposed/RulesView'
+import { PEOPLE } from '../../_proposed/samples'
 import * as V from 'vue'
 import { allVariants, usage as vsUsage } from '../../_shared/VariantSheet'
 import { box, autoOpen, withTrigger } from '../../_shared/variant-helpers'
@@ -88,12 +89,12 @@ export const Shapes = {
 export const ContentTypes = {
   render: () => ({
     components: { MAvatar },
-    setup: () => ({ agents: AGENTS }),
+    setup: () => ({ agents: AGENTS, people: PEOPLE.slice(0, 6) }),
     template: `
       <div class="sb-col">
         <div class="sb-label">Image</div>
         <div class="sb-row">
-          <MAvatar v-for="a in agents" :key="a.id" :size="40" :src="a.avatar" :alt="a.name" />
+          <MAvatar v-for="a in people" :key="a.name" :size="40" :src="a.src" :alt="a.name" />
         </div>
         <div class="sb-label">Initials</div>
         <div class="sb-row">
@@ -127,7 +128,7 @@ export const ImageFallback = {
 export const StackedWithOverflow = {
   render: () => ({
     components: { MAvatar },
-    setup: () => ({ shown: AGENTS.slice(0, 4), extra: AGENTS.length - 4 }),
+    setup: () => ({ shown: PEOPLE.slice(0, 4).map((p) => ({ ...p, id: p.name, avatar: p.src })), extra: 2 }),
     template: `
       <div style="display:flex;align-items:center">
         <MAvatar
@@ -147,19 +148,6 @@ export const StackedWithOverflow = {
     await waitFor(() => expect(canvas.getByText('+2')).toBeVisible())
     await expect(canvasElement.querySelectorAll('.ant-avatar')).toHaveLength(5)
   },
-}
-
-/** Text content scales down to fit the avatar. */
-export const LongText = {
-  render: () => ({
-    components: { MAvatar },
-    template: `
-      <div class="sb-row">
-        <MAvatar :size="40">Admin</MAvatar>
-        <MAvatar :size="40">Service Desk</MAvatar>
-        <MAvatar :size="64">Service Desk</MAvatar>
-      </div>`,
-  }),
 }
 
 const vsAvatarIcon = V.defineComponent({

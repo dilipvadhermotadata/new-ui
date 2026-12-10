@@ -124,6 +124,8 @@ const config = {
     { from: '../../motadata-itsm-frontend-vue3/public', to: '/' },
     // DEV tab: copy of the developers' Storybook pages (scripts/sync-dev-library.mjs)
     { from: '../dev-library', to: '/dev-library' },
+    // Inter (the product's font) for the Storybook interface too: manager-head.html loads it from here.
+    { from: '../../motadata-itsm-frontend-vue3/src/assets/fonts/inter', to: '/fonts/inter' },
   ],
   docs: { defaultName: 'Docs' },
   core: { disableTelemetry: true },
