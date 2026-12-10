@@ -1,3 +1,4 @@
+import { rulesStory } from '../../_proposed/RulesView'
 import { h, resolveComponent } from 'vue'
 import { allVariants, usageOf } from '../../_shared/VariantSheet'
 import { itemsFor } from '../../_shared/variant-items'
@@ -172,6 +173,9 @@ export const PickOption = {
 
 // ---- All variants -----------------------------------------------------------
 const OPTIONS = [{ key: 'assign', text: 'Assign to Me' }, { key: 'close', text: 'Close Request' }]
+
+// CODE SUGGESTED rules (stories/_proposed/rules-code-d.js), before All variants.
+export const Rules = rulesStory('Dropdown')
 
 /** Every option, with how often the product uses each one (usage.json). Click a trigger to open it. */
 export const AllVariants = allVariants({

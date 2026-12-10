@@ -31,6 +31,8 @@ import DsBadge from './DsBadge.vue'
 import DsSelect from './DsSelect.vue'
 import { DEV_C } from './rules-dev-c'
 import { CODE_C } from './rules-code-c'
+import { DEV_D } from './rules-dev-d'
+import { CODE_D } from './rules-code-d'
 
 // ---- small render helpers ----------------------------------------------------
 const mb = (props, label = 'Save', slots = {}) => today('MButton', props, label, slots)
@@ -593,6 +595,10 @@ void LIVE_CONTEXTS, LIVE_TODAY, LIVE_DEV, LIVE_CODE
 // C components: DEV SUGGESTED (rules-dev-c.js) and CODE SUGGESTED (rules-code-c.js).
 for (const [id, dev] of Object.entries(DEV_C)) RULES[id] = { ...(RULES[id] || {}), dev }
 for (const [id, code] of Object.entries(CODE_C)) RULES[id] = { ...(RULES[id] || {}), code }
+
+// D components + Empty States: DEV SUGGESTED (rules-dev-d.js) and CODE SUGGESTED (rules-code-d.js).
+for (const [id, dev] of Object.entries(DEV_D)) RULES[id] = { ...(RULES[id] || {}), dev }
+for (const [id, code] of Object.entries(CODE_D)) RULES[id] = { ...(RULES[id] || {}), code }
 
 /** Rules for a component id ('Button'), or null. */
 export const rulesFor = (id) => RULES[id] || null

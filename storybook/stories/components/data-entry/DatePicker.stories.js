@@ -1,3 +1,4 @@
+import { rulesStory } from '../../_proposed/RulesView'
 import { ref } from 'vue'
 import { fn, expect, userEvent, within, waitFor } from 'storybook/test'
 import MDatePicker from '@ui/components/Datepicker/Datepicker.vue'
@@ -167,6 +168,9 @@ export const OpenDateTimePanel = {
     await waitFor(() => expect(body.getByRole('button', { name: 'Select Date' })).toBeVisible())
   },
 }
+
+// CODE SUGGESTED rules (stories/_proposed/rules-code-d.js), before All variants.
+export const Rules = rulesStory('DatePicker')
 
 export const AllVariants = allVariants({
   component: MDatePicker,

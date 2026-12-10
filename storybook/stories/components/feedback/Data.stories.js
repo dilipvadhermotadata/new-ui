@@ -1,3 +1,4 @@
+import { rulesStory } from '../../_proposed/RulesView'
 import * as V from 'vue'
 import { allVariants, usage as vsUsage } from '../../_shared/VariantSheet'
 import { box, autoOpen, withTrigger } from '../../_shared/variant-helpers'
@@ -90,6 +91,9 @@ export const RetryToEmpty = {
     await waitFor(async () => expect(await canvas.findByText('You have no pending approvals')).toBeVisible())
   },
 }
+
+// CODE SUGGESTED rules (stories/_proposed/rules-code-d.js), before All variants.
+export const Rules = rulesStory('EmptyState')
 
 /** Empty-state sizes for MNoData and MDataError, with product usage. */
 export const AllVariants = allVariants({

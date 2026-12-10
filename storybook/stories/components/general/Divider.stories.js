@@ -1,3 +1,4 @@
+import { rulesStory } from '../../_proposed/RulesView'
 import { h } from 'vue'
 import { allVariants } from '../../_shared/VariantSheet'
 import MDivider from '@ui/components/Divider/Divider.vue'
@@ -82,6 +83,9 @@ export const Vertical = {
 
 const dividerBox = (el) => h('div', { style: 'width:260px' }, [el])
 const verticalBox = (el) => h('div', { style: 'display:flex;align-items:center;height:24px' }, ['Edit', el, 'Delete'])
+
+// CODE SUGGESTED rules (stories/_proposed/rules-code-d.js), before All variants.
+export const Rules = rulesStory('Divider')
 
 /** Every option, with how often the product uses each one (usage.json). */
 export const AllVariants = allVariants({

@@ -145,3 +145,15 @@ Design-system change log + skill + management report:
   Without Icon = real full-width messages. DsAlert: optional `icon` (default on; off only for bulk-error banners above a list,
   text then at a 16 px inset), close button in the tone colour with a tone tint on hover (no grey box). Finding: product MAlert
   banner without icon has 0 left padding.
+
+## D components added (2026-12-10): DatePicker, Divider, Drawer, Dropdown + Empty States
+- The developers' site has only four D components; Empty States (next in their list) was added as the fifth.
+- Mirrored in dev-library-map.js (`npm run sync-dev`); keys DatePicker, Divider (ours: layout-divider), Drawer, Dropdown,
+  EmptyState (ours: components-empty-states; key matches the EmptyState spec so its spec page also gets the rules).
+- DEV SUGGESTED rules: stories/_proposed/rules-dev-d.js (FlotoDatePicker, MDivider, FlotoDrawer/FlotoDrawerForm, MDropdown,
+  FlotoNoData/FlotoLoadError). CODE SUGGESTED rules: stories/_proposed/rules-code-d.js (DatePicker, Divider, Drawer, Menu, EmptyState).
+- Each story file has `export const Rules = rulesStory(key)` just before AllVariants.
+- Drawer previews use the Dialog spec `stage` (scale 0.34 on DEV SUGGESTED, 0.4 on CODE SUGGESTED, so they fit the columns).
+- Product facts found: FlotoNoData ignores its message/description props (only the #message slot works) and size="sm" does nothing;
+  FlotoLoadError draws a large red h1 unless size="small"; MDivider has no light-variant prop; 148 of 329 MDividers carry one of 39 margin classes.
+- A new DEV component needs a Storybook restart: the toolbar (manager) reads dev-library-map.js only at startup.

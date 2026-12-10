@@ -28,6 +28,12 @@ export const DEV_COMPONENTS = [
   { key: 'Collapse', ours: 'components-collapse', devTitle: 'Data Display/Collapse', dev: 'data-display-collapse', code: true },
   { key: 'Comment', ours: 'components-comment', devTitle: 'Data Display/Comment', dev: 'data-display-comment', code: true },
   { key: 'ConfirmBtn', ours: 'components-confirmbtn', devTitle: 'Feedback/ConfirmBtn', dev: 'feedback-confirmbtn', code: true },
+  { key: 'DatePicker', ours: 'components-datepicker', devTitle: 'Data Entry/DatePicker', dev: 'data-entry-datepicker', code: true },
+  { key: 'Divider', ours: 'layout-divider', devTitle: 'Layout/Divider', dev: 'layout-divider', code: true },
+  { key: 'Drawer', ours: 'components-drawer', devTitle: 'Feedback/Drawer', dev: 'feedback-drawer', code: true },
+  { key: 'Dropdown', ours: 'components-dropdown', devTitle: 'Navigation/Dropdown', dev: 'navigation-dropdown', code: true },
+  // The developers' site has four D components; Empty States is the next one in their list.
+  { key: 'EmptyState', ours: 'components-empty-states', devTitle: 'Data Display/Empty States', dev: 'data-display-empty-states', code: true },
 ]
 
 /** The DEV entry for one of our page ids ('components-alert--types'), or null. */

@@ -1,3 +1,4 @@
+import { rulesStory } from '../../_proposed/RulesView'
 import * as V from 'vue'
 import { allVariants, usage as vsUsage } from '../../_shared/VariantSheet'
 import { box, autoOpen, withTrigger } from '../../_shared/variant-helpers'
@@ -193,6 +194,9 @@ const VsDrawer = V.defineComponent({
       })
   },
 })
+
+// CODE SUGGESTED rules (stories/_proposed/rules-code-d.js), before All variants.
+export const Rules = rulesStory('Drawer')
 
 /** Placement, width and options, with product usage. Click Open to see each one. */
 export const AllVariants = allVariants({
