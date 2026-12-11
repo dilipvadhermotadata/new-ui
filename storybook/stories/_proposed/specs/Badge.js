@@ -25,7 +25,7 @@ export default {
   summary:
     'One component for statuses, tags, counts and status dots. Six tones with a fixed meaning, three appearances, two sizes. Colour always comes with text, so status is never colour-only.',
   before: `5 components (MTag, MBadge, MCheckableTag, FlotoDot, FlotoPill) · ${usesOf('MTag') + usesOf('FlotoDot') + usesOf('MBadge') + usesOf('FlotoPill') + usesOf('MCheckableTag')} uses · 8+ tag colours · rounded on/off · dots in 6 sizes · free hex colours`,
-  after: '6 tones × 3 appearances · 2 sizes · dot · count · removable',
+  after: '6 tones × 4 appearances (subtle · solid · outline · plain) · 2 sizes · kinds: timer, key, money · dot · square count · removable',
   api: [
     { prop: 'tone', values: 'neutral · brand · info · success · warning · danger', default: 'neutral', note: 'Meaning, not decoration: success = done/healthy, warning = needs attention, danger = failed/overdue, info = in progress.' },
     { prop: 'appearance', values: 'subtle · solid · outline', default: 'subtle', note: 'subtle in tables and lists. solid for one high-signal status per view. outline for user-created tags.' },
@@ -35,6 +35,8 @@ export default {
     { prop: 'count', values: 'number', default: '—', note: 'Numeric pill. 100+ shows 99+.' },
     { prop: 'removable', values: 'boolean', default: 'false', note: 'Shows ×, emits remove. For filter chips and user tags.' },
     { prop: '#leading', values: 'slot', default: '—', note: '12px icon before the label.' },
+    { prop: 'kind', values: 'label · timer · key · money', default: 'label', note: 'timer = SLA time left with an hourglass (tone: success on track, warning due soon, danger breached, neutral Met). key = record ID. money = amount. 22px, semibold.' },
+    { prop: 'appearance="plain"', values: '—', default: '—', note: 'Status text: 6px dot + label in the text colour, no box. Status and priority in tables, headers and pickers.' },
   ],
   useCases: [
     {
@@ -115,6 +117,27 @@ export default {
     },
   ],
   sections: [
+    {
+      title: 'kind (approved prototype)',
+      hint: 'SLA timer, record key, money: 22px, semibold, figures line up',
+      items: [
+        { label: 'timer · on track', render: b({ kind: 'timer', tone: 'success' }, '2h') },
+        { label: 'timer · due soon', render: b({ kind: 'timer', tone: 'warning' }, '5h') },
+        { label: 'timer · breached', render: b({ kind: 'timer', tone: 'danger' }, '4d 6h') },
+        { label: 'timer · met', render: b({ kind: 'timer', tone: 'neutral' }, 'Met') },
+        { label: 'key', render: b({ kind: 'key' }, 'INC-30') },
+        { label: 'money', render: b({ kind: 'money', tone: 'danger' }, '$250.00') },
+        { label: 'count (square, neutral)', render: b({ count: 16 }) },
+      ],
+    },
+    {
+      title: 'appearance="plain" (status text)',
+      hint: 'dot + text, no box',
+      items: [
+        ['info', 'Open'], ['info', 'In Progress'], ['warning', 'Pending'], ['warning', 'On Hold'], ['success', 'Resolved'], ['neutral', 'Closed'], ['danger', 'Cancelled'],
+        ['success', 'Low'], ['warning', 'Medium'], ['danger', 'High'],
+      ].map(([t, l]) => ({ label: `${t} · ${l}`, render: b({ tone: t, appearance: 'plain' }, l) })),
+    },
     {
       title: 'tone × appearance',
       hint: 'six meanings, three weights',

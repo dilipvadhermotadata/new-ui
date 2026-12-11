@@ -18,6 +18,7 @@ const VIEW = [{ value: 'list', label: 'List' }, { value: 'board', label: 'Board'
 const radio = (props) => () => h(DsRadio, { options: IMPACT.map(({ value, label }) => ({ value, label })), modelValue: 'medium', ...props })
 const mrg = (props, width) => () => h('div', width ? { style: `width:${width}px` } : null, [today('MRadioGroup', props)()])
 const IMPACT_TODAY = IMPACT.map(({ value, label }) => ({ value, text: label }))
+const SUBFILTER = [{ value: 'all', label: 'All Activities' }, { value: 'tech', label: 'Technician' }, { value: 'req', label: 'Requester' }]
 const VIEW_TODAY = VIEW.map(({ value, label }) => ({ value, text: label }))
 const seg = (props) => () => h(DsSegmented, { options: VIEW, modelValue: 'list', ...props })
 
@@ -35,6 +36,7 @@ export default {
     { prop: 'options', values: '[{ value, label, description?, disabled? }]', default: '[]', note: 'Both components take the same options.' },
     { prop: 'orientation (Radio)', values: 'vertical · horizontal', default: 'vertical', note: 'Horizontal only for 2–3 short labels (Yes / No).' },
     { prop: 'size (Segmented)', values: 'sm 28px · md 32px', default: 'md', note: 'Outer height matches Button and TextField.' },
+    { prop: 'appearance (Segmented)', values: 'solid · subtle', default: 'solid', note: 'solid (dark fill) for view switches (List / Board). subtle (light fill, no track, 33px, 14px medium) for the sub-filter under tabs (approved prototype).' },
     { prop: 'block (Segmented)', values: 'boolean', default: 'false', note: 'Equal-width segments that fill the container.' },
     { prop: 'disabled / invalid', values: 'boolean', default: 'false', note: 'invalid on Radio only (a required question).' },
   ],
@@ -109,6 +111,15 @@ export default {
         cell('focus (second)', seg({ forceState: 'focus' })),
         cell('disabled', seg({ disabled: true })),
         cell('block', () => h('div', { style: 'width:320px' }, [h(DsSegmented, { options: [{ value: 'req', label: 'Requests' }, { value: 'chg', label: 'Changes' }], modelValue: 'req', block: true })])),
+      ],
+    },
+    {
+      title: 'SegmentedControl · subtle',
+      hint: 'approved prototype: sub-filter under tabs, no track, the chosen option gets a light fill',
+      items: [
+        cell('subtle · md (33px)', () => h(DsSegmented, { appearance: 'subtle', options: SUBFILTER, modelValue: 'all' })),
+        cell('subtle · sm', () => h(DsSegmented, { appearance: 'subtle', size: 'sm', options: SUBFILTER, modelValue: 'tech' })),
+        cell('subtle · disabled', () => h(DsSegmented, { appearance: 'subtle', disabled: true, options: SUBFILTER, modelValue: 'all' })),
       ],
     },
     {

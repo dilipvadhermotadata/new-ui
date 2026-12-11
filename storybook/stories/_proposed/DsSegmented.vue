@@ -5,9 +5,12 @@
   options   [{ value, label, icon?, disabled? }]
   size      sm 28px | md 32px
   block     fill the width, equal segments
+  appearance solid (default: dark fill on the chosen option, view switches: List / Board)
+             | subtle (sub-filters under tabs: no track, the chosen option gets a light fill;
+               33px, 6px 12px padding, 14px medium, approved prototype)
 -->
 <template>
-  <div class="ds-seg" :class="[`ds-seg--${size}`, block && 'ds-seg--block', disabled && 'ds-seg--disabled']" role="radiogroup">
+  <div class="ds-seg" :class="[`ds-seg--${size}`, `ds-seg--${appearance}`, block && 'ds-seg--block', disabled && 'ds-seg--disabled']" role="radiogroup">
     <button
       v-for="(o, i) in options"
       :key="o.value"
@@ -35,6 +38,7 @@ const props = defineProps({
   options: { type: Array, default: () => [] },
   size: { type: String, default: 'md', validator: (v) => ['sm', 'md'].includes(v) },
   block: { type: Boolean, default: false },
+  appearance: { type: String, default: 'solid', validator: (v) => ['solid', 'subtle'].includes(v) },
   disabled: { type: Boolean, default: false },
   /** Storybook only: hover | focus on the second segment */
   forceState: { type: String, default: undefined },
@@ -68,4 +72,12 @@ const set = (v) => {
 .ds-seg__item[data-state='focus'] { outline: 2px solid var(--primary); outline-offset: 1px; }
 .ds-seg__item--on { background: var(--primary); color: var(--page-background-color); }
 .ds-seg__item:disabled { color: var(--ds-text-disabled); cursor: not-allowed; }
+/* subtle: sub-filter row (All Activities | Technician | Requester) */
+.ds-seg--subtle { gap: 8px; }
+.ds-seg--subtle .ds-seg__item { height: 33px; padding: 6px 12px; border-radius: 4px; font-size: var(--ds-text-base); font-weight: var(--ds-weight-medium); }
+.ds-seg--subtle.ds-seg--sm .ds-seg__item { height: 28px; padding: 4px 10px; font-size: var(--ds-text-body); }
+.ds-seg--subtle .ds-seg__item:hover:not(:disabled):not(.ds-seg__item--on) { background: transparent; color: var(--page-text-color); }
+.ds-seg--subtle .ds-seg__item--on { background: var(--neutral-lightest); color: var(--page-text-color); }
+.ds-seg--subtle .ds-seg__item:disabled, .ds-seg--subtle .ds-seg__item--on:disabled { color: var(--ds-text-disabled); }
+.ds-seg--subtle .ds-seg__item--on:disabled { background: var(--ds-disabled-bg); }
 </style>

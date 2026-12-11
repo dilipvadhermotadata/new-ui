@@ -1,6 +1,6 @@
 {
   "source": "https://motadata-ui-storybook.surge.sh",
-  "syncedAt": "2026-12-10T05:59:56.575Z",
+  "syncedAt": "2026-12-11T05:49:15.993Z",
   "components": [
     "Feedback/Alert",
     "Data Entry/AutoComplete",
@@ -16,9 +16,14 @@
     "Layout/Divider",
     "Feedback/Drawer",
     "Navigation/Dropdown",
-    "Data Display/Empty States"
+    "Data Display/Empty States",
+    "Navigation/Affix",
+    "General/FloatButton",
+    "Layout/Grid",
+    "Layout/Layout",
+    "General/Icon"
   ],
-  "files": 57,
+  "files": 62,
   "missingOnSource": [
     "this-image-does-not-exist.png"
   ]

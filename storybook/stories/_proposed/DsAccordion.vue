@@ -65,6 +65,8 @@ const toggle = (k) => {
   font-family: inherit; font-size: var(--ds-text-body) /* what renders today: the old shorthand was invalid, so only family/size applied */; color: inherit; text-align: left; cursor: pointer;
 }
 .ds-acc--flush .ds-acc__trigger { padding: 0 4px; }
+/* Hover only on the header: it is the one clickable part. The open content is not highlighted (it is not a button). */
+.ds-acc__trigger { transition: background-color .12s; }
 .ds-acc__trigger:hover:not(:disabled) { background: var(--neutral-lightest); }
 .ds-acc__trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .ds-acc__trigger:disabled { color: var(--ds-text-disabled); cursor: not-allowed; }
@@ -74,5 +76,5 @@ const toggle = (k) => {
 .ds-acc__meta { font-weight: 400; font-size: var(--ds-text-small); color: var(--neutral-regular); }
 .ds-acc__panel { padding: 0 12px 14px 36px; color: var(--neutral-dark); line-height: 1.5; }
 .ds-acc--flush .ds-acc__panel { padding-left: 28px; }
-@media (prefers-reduced-motion: reduce) { .ds-acc__chevron { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ds-acc__chevron, .ds-acc__trigger { transition: none; } }
 </style>

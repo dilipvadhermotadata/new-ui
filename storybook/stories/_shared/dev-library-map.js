@@ -36,6 +36,12 @@ export const DEV_COMPONENTS = [
   { key: 'EmptyState', ours: 'components-empty-states', devTitle: 'Data Display/Empty States', dev: 'data-display-empty-states', code: true },
   // Not on the developers' site (no DEV mirror): DEV SUGGESTED only, from the product's own use.
   { key: 'Placeholder', ours: 'components-placeholder', devTitle: null, dev: null, code: true },
+  // Batch A (2026-12-11). DEV SUGGESTED rules: stories/_proposed/rules-dev-rest-a.js.
+  { key: 'Affix', ours: 'layout-affix', devTitle: 'Navigation/Affix', dev: 'navigation-affix', code: false },
+  { key: 'FloatButton', ours: 'components-floatbutton', devTitle: 'General/FloatButton', dev: 'general-floatbutton', code: false },
+  { key: 'Grid', ours: 'layout-grid', devTitle: 'Layout/Grid', dev: 'layout-grid', code: false },
+  { key: 'Layout', ours: 'layout-layout', devTitle: 'Layout/Layout', dev: 'layout-layout', code: false },
+  { key: 'Icon', ours: 'components-icon', devTitle: 'General/Icon', dev: 'general-icon', code: false },
 ]
 
 /** The DEV entry for one of our page ids ('components-alert--types'), or null. */

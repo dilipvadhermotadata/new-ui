@@ -2,11 +2,13 @@
   Proposed Button for the new design system ("Suggested" mode).
   Not used by the product yet: it is the target API shown to the team.
 
-  variant  primary | secondary | tertiary | link     (default: secondary)
+  variant  primary | secondary | tertiary | link | ai   (default: secondary)
+           ai: actions done by AI (Reply with AI): lilac fill and border, solid colours
   tone     default | danger | inherit                (default: default)
            inherit: tertiary only, takes the colour of what it sits on (close × in an alert)
   size     sm 28px | md 32px | lg 40px               (default: md)
   iconOnly square button; aria-label is required
+  pressed  a toggle (quick filters): true = on, drawn in ink; false = off; unset = a normal button
   loading, disabled, block
   slots    default (label), #leading, #trailing (icons)
 
@@ -18,10 +20,11 @@
     :href="href"
     :type="href ? undefined : type"
     class="ds-btn"
-    :class="[`ds-btn--${variant}`, `ds-btn--${size}`, tone === 'danger' && 'ds-btn--danger', tone === 'inherit' && 'ds-btn--inherit', iconOnly && 'ds-btn--icon', block && 'ds-btn--block', loading && 'ds-btn--loading']"
+    :class="[`ds-btn--${variant}`, `ds-btn--${size}`, pressed === true && 'ds-btn--pressed', tone === 'danger' && 'ds-btn--danger', tone === 'inherit' && 'ds-btn--inherit', iconOnly && 'ds-btn--icon', block && 'ds-btn--block', loading && 'ds-btn--loading']"
     :disabled="href ? undefined : disabled || loading"
     :aria-disabled="disabled || loading || undefined"
     :aria-busy="loading || undefined"
+    :aria-pressed="pressed === undefined ? undefined : pressed"
     :data-state="forceState"
   >
     <span v-if="loading" class="ds-btn__spinner" aria-hidden="true" />
@@ -35,7 +38,7 @@
 <script setup>
 defineOptions({ name: 'DsButton' })
 defineProps({
-  variant: { type: String, default: 'secondary', validator: (v) => ['primary', 'secondary', 'tertiary', 'link'].includes(v) },
+  variant: { type: String, default: 'secondary', validator: (v) => ['primary', 'secondary', 'tertiary', 'link', 'ai'].includes(v) },
   tone: { type: String, default: 'default', validator: (v) => ['default', 'danger', 'inherit'].includes(v) },
   size: { type: String, default: 'md', validator: (v) => ['sm', 'md', 'lg'].includes(v) },
   iconOnly: { type: Boolean, default: false },
@@ -44,6 +47,7 @@ defineProps({
   block: { type: Boolean, default: false },
   type: { type: String, default: 'button' },
   href: { type: String, default: undefined },
+  pressed: { type: Boolean, default: undefined },
   /** Storybook only: draw a state (hover, focus, active) without interacting. */
   forceState: { type: String, default: undefined },
 })
@@ -195,6 +199,26 @@ defineProps({
   --ds-fg-hover: currentColor;
   --ds-bg-hover: var(--ds-inherit-hover, var(--ds-neutral-tint)); /* solid tint set by the surface (Alert) */
 }
+
+/* Pressed toggle: ink fill, page-colour text (approved prototype: selected = ink) */
+.ds-btn--pressed {
+  --ds-bg: var(--ds-selected);
+  --ds-fg: var(--ds-selected-text);
+  --ds-bd: var(--ds-selected);
+  --ds-bg-hover: var(--ds-brand-hover);
+  --ds-fg-hover: var(--ds-selected-text);
+  --ds-bd-hover: var(--ds-brand-hover);
+}
+/* AI: lilac, solid tints only */
+.ds-btn--ai {
+  --ds-bg: var(--ds-ai-tint);
+  --ds-fg: var(--ds-ai-text);
+  --ds-bd: var(--ds-ai-border-strong);
+  --ds-bg-hover: var(--ds-ai-fill);
+  --ds-fg-hover: var(--ds-ai-text);
+  --ds-bd-hover: var(--ds-ai);
+}
+.ds-btn--ai .ds-btn__icon { color: var(--ds-ai); }
 
 /* Loading */
 .ds-btn--loading { cursor: progress; }

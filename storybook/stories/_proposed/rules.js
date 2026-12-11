@@ -39,6 +39,7 @@ import { CODE_C } from './rules-code-c'
 import { DEV_D } from './rules-dev-d'
 import { CODE_D } from './rules-code-d'
 import { DEV_P, CODE_P } from './rules-placeholder'
+import { DEV_REST_A } from './rules-dev-rest-a'
 
 // ---- small render helpers ----------------------------------------------------
 const mb = (props, label = 'Save', slots = {}) => today('MButton', props, label, slots)
@@ -52,7 +53,8 @@ const CONFLICT = () => ['Change schedule conflict detected. ', h(DsButton, { var
 const CONFLICT_DEV = () => ['Change schedule conflict detected. ', h(resolveComponent('MButton'), { variant: 'link', class: 'sb-mlink sb-mlink--in-text' }, () => 'Click here to view.')]
 const dsIcon = (props, name, label) => () => h(DsButton, { iconOnly: true, 'aria-label': label, ...props }, { default: icon(name) })
 const w = (render, width = 300) => () => h('div', { style: `width:${width}px;max-width:100%` }, [render()])
-const box = () => h('span', { style: 'display:inline-block;width:36px;height:36px;border-radius:4px;background:var(--neutral-lighter, #dee5ed)' })
+// Badge anchor: the header bell, where the product shows its counts (layout/header.vue).
+const box = () => h('span', { style: 'display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;color:var(--page-text-color)', 'aria-label': 'Notifications' }, [h(resolveComponent('MIcon'), { name: 'bell', size: 'lg' })])
 const ASSETS = ['Laptop', 'Laptop charger', 'Monitor', 'Mouse', 'Keyboard'].map((value) => ({ value }))
 const alert = (props, text, slots = {}) => today('MAlert', props, text, slots)
 const alertMD = (props, title, desc) => today('MAlert', props, undefined, { message: () => title, description: () => desc })
@@ -227,11 +229,14 @@ export const RULES = {
           title: 'Submit a form',
           where: 'The Save button of a form, while the request runs',
           today: variants([['type=submit', mb({ variant: 'primary', type: 'submit' })], ['loading', mb({ variant: 'primary', loading: true }, 'Saving')]]),
-          use: mb({ variant: 'primary', type: 'submit', loading: true }, 'Saving'),
+          use: variants([['at rest', mb({ variant: 'primary', type: 'submit' }, 'Save')], ['while saving', mb({ variant: 'primary', type: 'submit', loading: true }, 'Saving')]]),
           code: '<MButton variant="primary" type="submit" :loading="saving">Save</MButton>',
           avoid: 'type="primary" / "transparent" / "danger" (type is not a colour)',
           count: used('MButton', 'type', ['submit']),
         },
+      ],
+      issues: [
+        'Library bug, also on the developers’ page: the danger flag has no effect on variant="primary". The developers’ styles paint every primary button in the brand colour (black), so a Delete in a confirm dialog looks exactly like Save. danger on variant="default" works (red text and border). Fix to ask for: variant="primary" danger = red fill, white text. Until then the rule stays, so confirm dialogs turn red as soon as the library is fixed.',
       ],
       retire: [
         { from: 'variant: success · primary-alt', to: 'variant="primary"', count: used('MButton', 'variant', ['success', 'primary-alt']) },
@@ -333,10 +338,10 @@ export const RULES = {
       ],
       retire: [
         { from: ':show-icon="false"', to: 'leave the icon on', count: used('MAlert', 'showIcon', ['false']) },
-        { from: '#close-btn slot (own close icon) ×31', to: 'the default close control' },
-        { from: '#icon slot (own type icon) ×3', to: 'the icon of the type' },
-        { from: 'class="bulk-update-alert" ×25', to: 'type="error" banner :closable="false"' },
-        { from: 'class="light-warning-alert" ×1', to: 'type="warning" banner :closable="false"' },
+        { from: '#close-btn slot (own close icon)', to: 'the default close control', count: 31 },
+        { from: '#icon slot (own type icon)', to: 'the icon of the type', count: 3 },
+        { from: 'class="bulk-update-alert"', to: 'type="error" banner :closable="false"', count: 25 },
+        { from: 'class="light-warning-alert"', to: 'type="warning" banner :closable="false"', count: 1 },
         { from: 'closable error and warning alerts', to: ':closable="false" (they go away when the condition is fixed)' },
       ],
       rules: [
@@ -446,9 +451,12 @@ export const RULES = {
           avoid: 'MAutoComplete: it accepts any typed text',
         },
       ],
+      issues: [
+        'Library look, also on the developers’ page: at the default size MAutoComplete draws its border 11px inside the field on each side, so it looks 22px narrower than the width it is given and does not line up with the fields above and below (size="small" and size="large" fill the width). Fix to ask for: draw the border on the field edge at every size. The previews show it as the library draws it today.',
+      ],
       retire: [
-        { from: ':value ×2 · v-model ×2', to: 'default-value to prefill, @change to read' },
-        { from: '#options slot ×4 (the list stays empty)', to: ':options="[{ value, label }]"' },
+        { from: ':value · v-model', to: 'default-value to prefill, @change to read', count: 4 },
+        { from: '#options slot (the list stays empty)', to: ':options="[{ value, label }]"', count: 4 },
         { from: ':bordered="false"', to: 'keep the border', count: used('MAutoComplete', 'bordered', ['false']) },
         { from: ':allow-clear="false"', to: 'keep the clear icon', count: used('MAutoComplete', 'allowClear', ['false']) },
         { from: 'size="large" · "middle"', to: 'the default size' },
@@ -509,8 +517,8 @@ export const RULES = {
         {
           title: 'Person without a photo',
           where: 'Users with no picture',
-          today: variants([['circle initials', av({ shape: 'circle', size: 40 }, 'KP')], ['square initials', av({ shape: 'square', size: 40 }, 'KP')]]),
-          use: av({ shape: 'square', size: 32 }, 'KP'),
+          today: variants([['circle initials', av({ shape: 'circle', size: 40 }, 'RS')], ['square initials', av({ shape: 'square', size: 40 }, 'RS')]]),
+          use: av({ shape: 'square', size: 32 }, 'RS'),
           code: '<MAvatar shape="square" :size="32"><template #icon>KP</template></MAvatar>',
           avoid: 'a person icon when the name is known',
         },
@@ -542,8 +550,8 @@ export const RULES = {
         {
           title: 'Size by place',
           where: '24 lists, tables, pickers, header user button (replaces 20, 24, 25) · 32 chat, cards, user menu panel (replaces 30, 35) · 64 profile page and user drawer header (replaces 70)',
-          today: variants([24, 32, 40, 50, 64].map((s) => [String(s), av({ size: s }, 'KP')])),
-          use: () => row([24, 32, 64].map((s) => av({ shape: 'square', size: s }, 'KP')())),
+          today: variants([24, 32, 40, 50, 64].map((s) => [String(s), av({ size: s }, 'RS')])),
+          use: () => row([24, 32, 64].map((s) => av({ shape: 'square', size: s }, 'RS')())),
           code: '<MAvatar shape="square" :size="24">…</MAvatar>   (lists, tables, pickers)\n:size="32" chat, cards, user menu · :size="64" profile, user drawer header',
           avoid: 'the default 50, 40 (no live screen), other pixel sizes (20, 25, 30, 35, 70)',
         },
@@ -569,8 +577,8 @@ export const RULES = {
     code: {
       component: '<Avatar>',
       useCases: [
-        { title: 'Person with a photo', where: 'Requester, technician, approver who uploaded a picture', use: () => avRow(PEOPLE.slice(0, 4).map((p) => h(DsAvatar, { name: p.name, src: p.src, size: 'md' }))), code: '<Avatar :name="user.name" :src="user.avatar" size="md" />', avoid: 'a photo without name (no letter if it fails, no alt text)' },
-        { title: 'Person without a photo', where: 'Users who never uploaded a picture', use: () => avRow([PEOPLE[7], PEOPLE[8], { name: 'Neha Patel' }, { name: 'Vikram Singh' }, { name: 'Aarav Shah' }].map((p) => h(DsAvatar, { name: p.name, size: 'md' }))), code: '<Avatar name="Ravi Shah" size="md" />   (first letter, colour from the name)', avoid: 'the person icon when the name is known; a colour picked per row' },
+        { title: 'Person with a photo', where: 'Requester, technician, approver who uploaded a picture', use: () => avRow(PEOPLE.slice(0, 4).map((p) => h(DsAvatar, { name: p.name, src: p.src, size: 'md' }))), code: '<Avatar :name="user.name" :src="user.avatar" size="md" />', avoid: 'a photo without name (no letters if it fails, no alt text)' },
+        { title: 'Person without a photo', where: 'Users who never uploaded a picture', use: () => avRow([PEOPLE[7], PEOPLE[8], { name: 'Neha Patel' }, { name: 'Vikram Singh' }, { name: 'Aarav Shah' }].map((p) => h(DsAvatar, { name: p.name, size: 'md' }))), code: '<Avatar name="Ravi Shah" size="md" />   (two letters: first + last name, colour from the name)', avoid: 'the person icon when the name is known; a colour picked per row' },
         { title: 'Unknown or system user', where: 'Automation, deleted user, email requester', use: () => h(DsAvatar, { size: 'md' }), code: '<Avatar size="md" />   (no name: person icon on slate)', avoid: 'the text "system" as a letter' },
         { title: 'Team, group or service account', where: 'Support groups, user groups, automation bots, the organisation', use: () => avRow([['Network Team', 'lucide-users'], ['Change Advisory Board', 'shield'], ['Automation', 'bot'], ['Motadata', 'building-2']].map(([n, i]) => h(DsAvatar, { name: n, icon: i, size: 'md' }))), code: '<Avatar name="Network Team" icon="lucide-users" size="md" />', avoid: 'initials of a team (they look like a person)' },
         { title: 'Online or offline', where: 'Chat users list and chat window (2 uses)', use: () => avRow([h(DsAvatar, { name: PEOPLE[0].name, src: PEOPLE[0].src, size: 'md', status: 'online' }), h(DsAvatar, { name: PEOPLE[4].name, src: PEOPLE[4].src, size: 'md', status: 'offline' }), h(DsAvatar, { name: PEOPLE[7].name, size: 'md', status: 'online' })], 14), code: '<Avatar :name="user.name" :src="user.avatar" size="md" :status="isOnline ? \'online\' : \'offline\'" />', avoid: 'away / busy (not used); a dot outside chat' },
@@ -583,15 +591,15 @@ export const RULES = {
         { title: 'Profile page and user drawer', where: 'User profile header, user drawer header, chat history (3 uses)', use: () => avRow([h(DsAvatar, { name: PEOPLE[1].name, src: PEOPLE[1].src, size: 'xl' }), h(DsAvatar, { name: PEOPLE[8].name, size: 'xl' })], 12), code: '<Avatar :name="user.name" :src="user.avatar" size="xl" />', avoid: 'pixel size 70' },
       ],
       rules: [
-        'Always pass name, even with a photo: it gives the letter, the colour, the alt text and the tooltip.',
+        'Always pass name, even with a photo: it gives the two letters, the colour, the alt text and the tooltip.',
         'Square with rounded corners for everything: 4px up to 32, 6px at 40, 8px at 64. Round is not used in our system.',
-        'Content order: photo → one letter of the name → person icon (only when no person is known). A broken photo shows the letter, never an empty box.',
+        'Content order: photo → two letters (first + last name, "PS") → person icon (only when no person is known). A broken photo shows the letters, never an empty box.',
         'Colour comes from the name (blue, green, amber, rose, purple): the same person is the same colour on every screen. Never pick a colour per row. Slate only for "+N", things and no name.',
         'Things (team, group, service account, organisation) use icon, on slate, so they never read as a person.',
         'Five sizes by place: xs 20 dense table cells · sm 24 lists, fields, pickers, header user button · md 32 chat, cards, user menu · lg 40 hover card · xl 64 profile page and user drawer. Old pixel sizes snap to these.',
         'Presence only in chat: status="online" (green) or "offline" (grey), a dot on the bottom-right corner ringed in the page colour. No other states.',
         'Several people: AvatarGroup. Overlapping squares with a 2px ring in the page colour; 4 shown, the rest in a slate "+N" chip (a button that opens the list with photo, name and role); each name in a tooltip; nothing hidden → no chip.',
-        'Edit button only on your own avatar (profile, user drawer in edit mode): a minimal pencil tile on the corner, page colour with a thin border.',
+        'Edit button only on your own avatar (profile, user drawer in edit mode): a round dark badge on the corner with a thin white pencil, ringed in the page colour (like the status dot).',
         'In a stack, neighbours never share a colour (a clash moves to the next tone).',
       ],
     },
@@ -657,7 +665,7 @@ export const RULES = {
         { from: 'offset per screen · number-style', to: 'the default position and style' },
       ],
       rules: [
-        'count for a number the user acts on (unread, pending); dot when something is new and the number does not matter; status with text for a state next to a name or a row.',
+        'Use count for a number the user acts on (unread, pending); dot when something is new and the number does not matter; status with text for a state next to a name or a row.',
         'Never show a zero count: leave show-zero off unless zero itself is the information.',
         'Keep the library’s colours: red for counts and the five status colours. Never set color or number-style.',
         'Keep overflow-count at the default 99.',
@@ -733,6 +741,9 @@ for (const [id, dev] of Object.entries(DEV_D)) RULES[id] = { ...(RULES[id] || {}
 for (const [id, code] of Object.entries(CODE_D)) RULES[id] = { ...(RULES[id] || {}), code }
 for (const [id, dev] of Object.entries(DEV_P)) RULES[id] = { ...(RULES[id] || {}), dev }
 for (const [id, code] of Object.entries(CODE_P)) RULES[id] = { ...(RULES[id] || {}), code }
+// The rest of the components (2026-12-11): DEV SUGGESTED only (rules-dev-rest-a.js; more batches later).
+for (const batch of [DEV_REST_A])
+  for (const [id, dev] of Object.entries(batch)) RULES[id] = { ...(RULES[id] || {}), dev }
 
 /** Rules for a component id ('Button'), or null. */
 export const rulesFor = (id) => RULES[id] || null

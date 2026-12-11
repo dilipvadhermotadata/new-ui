@@ -11,6 +11,7 @@
 //     placement: 'bottom-start',   // top | bottom | left | right, each -start | -end | (center); or a getter
 //     matchWidth: true,            // select lists: as wide as the field
 //     onClose: () => (open.value = false),
+//     nested: true,                // a submenu: opening it does not close the panel it belongs to
 //   })
 //   <Teleport to="body" :disabled="static"><div ref="panelRef" :style="style">…</div></Teleport>
 import { ref, watch, nextTick, onBeforeUnmount } from 'vue'
@@ -29,7 +30,7 @@ export const fromAnt = (p = 'bottomLeft') => {
   return `${side}-${a === 'Left' || a === 'Top' ? 'start' : 'end'}`
 }
 
-export function useFloating(anchor, panel, open, { matchWidth = false, align, placement = 'bottom-start', onClose } = {}) {
+export function useFloating(anchor, panel, open, { matchWidth = false, align, placement = 'bottom-start', onClose, nested = false } = {}) {
   const style = ref({ position: 'fixed', top: '0px', left: '0px', zIndex: 2000, visibility: 'hidden' })
   const side = ref('bottom')
   let natural = { w: 0, h: 0 } // panel size at its own size, measured once per opening
@@ -92,9 +93,11 @@ export function useFloating(anchor, panel, open, { matchWidth = false, align, pl
 
   watch(open, async (v) => {
     listen(false)
-    if (!v) { if (closeCurrent === onClose) closeCurrent = null; return }
-    if (closeCurrent && closeCurrent !== onClose) closeCurrent()
-    closeCurrent = onClose || null
+    if (!v) { if (!nested && closeCurrent === onClose) closeCurrent = null; return }
+    if (!nested) {
+      if (closeCurrent && closeCurrent !== onClose) closeCurrent()
+      closeCurrent = onClose || null
+    }
     // measure at natural size first, out of sight
     style.value = { position: 'fixed', top: '0px', left: '-9999px', zIndex: 2000, visibility: 'hidden', ...(matchWidth && el(anchor) ? { width: `${el(anchor).getBoundingClientRect().width}px` } : {}) }
     await nextTick()
@@ -104,6 +107,6 @@ export function useFloating(anchor, panel, open, { matchWidth = false, align, pl
   }, { immediate: true })
   if (typeof placement === 'function') watch(placement, () => open.value && update())
 
-  onBeforeUnmount(() => { listen(false); if (closeCurrent === onClose) closeCurrent = null })
+  onBeforeUnmount(() => { listen(false); if (!nested && closeCurrent === onClose) closeCurrent = null })
   return { style, side, update }
 }

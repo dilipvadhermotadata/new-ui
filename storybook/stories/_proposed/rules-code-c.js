@@ -17,6 +17,7 @@ import DsAccordion from './DsAccordion.vue'
 import DsAvatar from './DsAvatar.vue'
 import DsDivider from './DsDivider.vue'
 import DsConfirm from './DsConfirm.vue'
+import DsIcon from './DsIcon.vue'
 
 const w = (render, width = 300) => () => h('div', { style: `width:${width}px;max-width:100%` }, [render()])
 const card = (props, title, body, slots = {}) => () => h(DsCard, { title, ...props }, { default: () => body, ...slots })
@@ -27,8 +28,13 @@ const SECTIONS = [
   { key: 'details', title: 'Request details', content: 'Category: Hardware · Impact: Low' },
   { key: 'sla', title: 'SLA', content: 'Resolution due today 17:30.' },
 ]
-const comment = (name, time, text, { reply, indent } = {}) =>
-  h('div', { style: `display:flex;gap:10px;align-items:flex-start;${indent ? 'margin-left:42px;' : ''}` }, [
+const comment = (name, time, text, { reply, indent, replyTo } = {}) =>
+  h('div', { style: `display:flex;flex-direction:column;gap:2px;${indent ? 'margin-left:42px;' : ''}` }, [
+    replyTo ? h('div', { style: 'display:flex;align-items:center;gap:6px;margin-left:42px;font-size:12px;color:var(--neutral-regular)' }, [h(DsIcon, { name: 'lucide-reply', size: 'sm' }), h('span', { class: 'ds-sr-only' }, 'Reply to '), replyTo]) : null,
+    commentBody(name, time, text, { reply }),
+  ])
+const commentBody = (name, time, text, { reply } = {}) =>
+  h('div', { style: 'display:flex;gap:10px;align-items:flex-start' }, [
     h(DsAvatar, { name, size: 'md' }),
     h('div', { style: 'min-width:0' }, [
       h('div', { style: 'font-size:12px;color:var(--neutral-regular)' }, [h('b', { style: 'color:var(--page-text-color);font-weight:600' }, name), ` · ${time}`]),
@@ -197,7 +203,7 @@ export const CODE_C = {
   },
 
   Comment: {
-    component: '<MComment>',
+    component: '<MComment> · <EmailThread>',
     useCases: [
       {
         title: 'A message in a conversation',
@@ -208,19 +214,25 @@ export const CODE_C = {
         count: usesOf('MComment'),
       },
       {
-        title: 'A reply',
-        where: 'Answer to one message',
-        use: w(() => col([comment('Jane Cooper', '2 hours ago', 'Restarted the mail service.'), comment('Ravi Patel', '1 hour ago', 'Thanks, confirmed.', { indent: true })], 12), 320),
-        code: '<MComment …>\n  <MComment v-for="r in c.replies" :key="r.id" … />\n</MComment>',
-        avoid: 'replies more than one level deep',
+        title: 'The ticket\'s email conversation',
+        where: 'Request conversation (new conversation view)',
+        use: w(() => col([comment('Sarah Chen', '3 days ago', 'Please also include the Payroll share.'), comment('Arnav Desai', '2 days ago', 'Done: the plan now covers Payroll too.', { replyTo: 'Sarah Chen' })], 12), 340),
+        code: '<EmailThread :items="conversation" @send="sendReply" />',
+        avoid: 'MComment inside MComment; thread lines or indents; Reply / Forward buttons that are always visible',
       },
     ],
     rules: [
       'MComment stays the product component; its avatar is the suggested Avatar, square, size md (32).',
       'Always pass the person\'s name: the avatar shows initials when there is no picture.',
       'Show relative time ("2 hours ago") with the exact date in a tooltip.',
-      'Replies go one level deep only.',
+      'One message per comment: never put a comment inside another. The product has no nested replies (checked in the code); a reply is the next message in the conversation list.',
+      'Nested threads and long reply chains are not part of the design system. The Ticket Conversation Thread and Long Thread examples are shown disabled as a record only.',
+      'A ticket\'s email conversation is EmailThread, not nested comments: one flat list in time order under date dividers, "Replied to … Cc: …" on one line (full list in a tooltip), older activity behind an "N activities" pill.',
+      'In EmailThread, Reply and Forward show on hover or keyboard focus of an email and open the composer under that email. A reply says which email it answers ("In reply to Name · time"); replying to your own email goes to its original recipients; a forward says "Forwarded to …" and its subject starts with "Fwd:".',
+      'Notes are marked Note and Internal and sit on a warm solid background; they are never sent to the requester.',
+      'Quoted earlier text is folded behind "•••"; attachments are cards under the message.',
       'The reply box is a TextField (textarea) and a Button, not an MComment.',
+      'Colours are solid tokens only (no see-through bubbles).',
     ],
   },
 

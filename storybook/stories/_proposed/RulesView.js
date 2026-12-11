@@ -246,10 +246,13 @@ const PageToc = defineComponent({
 })
 
 /** The whole DEV SUGGESTED page for a component. */
+// "Use instead": code (props, slots, tags) in code font; plain advice ("leave the icon on") as text.
+// Neither in red: it is the recommended value, not an error.
+const codeOrText = (t) => (/[=<>#:"]|^[a-z-]+$/.test(String(t)) && !/\s(to|the|a|on|or|as|only|for)\s/.test(' ' + t + ' ') ? h('code', { class: 'ov-use-code' }, t) : t)
+
 export function devSuggestedPage(id) {
   const doc = rulesFor(id)?.dev
   if (!doc) return h('div', { class: 'vs-page' }, 'No DEV SUGGESTED page for this component yet.')
-  const changed = doc.useCases.filter((u) => u.today).length
   const toc = [
     { id: 'dsg-overview', label: 'Overview' },
     { id: 'dsg-use-cases', label: 'Use cases' },
@@ -287,7 +290,7 @@ export function devSuggestedPage(id) {
       h('section', { class: 'vs-section uc-section', id: 'dsg-use-cases' }, [
         h('div', { class: 'vs-section-head' }, [
           h('span', { class: 'vs-section-title' }, 'Use cases'),
-          h('span', { class: 'vs-section-hint' }, `${changed} use cases: what the developers document today, and the one variant to use instead.`),
+          h('span', { class: 'vs-section-hint' }, `${doc.useCases.length} use case${doc.useCases.length === 1 ? '' : 's'}: what the developers document today, and the one variant to use instead.`),
         ]),
         h('div', { class: 'uc-table' }, [
           h('div', { class: 'uc-row rl-uc-row uc-row--head' }, ['Use case', 'DEV today', 'DEV suggested', 'Places'].map((c) => h('div', null, c))),
@@ -307,7 +310,7 @@ export function devSuggestedPage(id) {
             h('div', { class: 'vs-section-head' }, [h('span', { class: 'vs-section-title' }, 'Stop using'), h('span', { class: 'vs-section-hint' }, 'documented today, replaced by the rules below')]),
             h('table', { class: 'ov-table' }, [
               h('thead', null, h('tr', null, ['Today', 'Use instead', 'Uses in the product'].map((c) => h('th', null, c)))),
-              h('tbody', null, doc.retire.map((r) => h('tr', null, [h('td', null, r.from), h('td', null, h('code', null, r.to)), h('td', { class: 'ov-num' }, r.count ? fmt(r.count) : '—')]))),
+              h('tbody', null, doc.retire.map((r) => h('tr', null, [h('td', null, r.from), h('td', { class: 'ov-use' }, codeOrText(r.to)), h('td', { class: 'ov-num' }, r.count ? fmt(r.count) : '—')]))),
             ]),
           ])
         : null,

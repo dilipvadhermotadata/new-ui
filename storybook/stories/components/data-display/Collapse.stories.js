@@ -70,7 +70,6 @@ export const DisabledPanel = {
         <MCollapse default-active-key="notes">
           <MCollapsePanel key="notes" header="Resolution notes">Restarted the VPN service and updated the client to 7.4.2.</MCollapsePanel>
           <MCollapsePanel key="approval" header="Approvals (none required)" collapsible="disabled">Not shown</MCollapsePanel>
-          <MCollapsePanel key="icon" header="Only the arrow toggles this panel" collapsible="icon">Clicking the header text does nothing.</MCollapsePanel>
         </MCollapse>
       </div>`,
   }),

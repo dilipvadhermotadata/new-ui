@@ -484,3 +484,17 @@ html, body, .sbdocs-wrapper { overflow-anchor: none; }
    the text re-wrapped wider … several times a second. Story boxes on docs pages grow with their content, so
    they never need a vertical scrollbar; wide content can still scroll sideways. */
 .sbdocs .docs-story { overflow-y: hidden !important; overflow-x: auto; }
+
+/* Stop using → "Use instead": the recommended value, in the text colour (code font only for code). Not red. */
+.ov-table td.ov-use { color: var(--page-text-color); font-weight: 500; }
+.ov-table td.ov-use code.ov-use-code { color: var(--page-text-color); background: var(--neutral-lightest, #f3f6f9); border: 1px solid var(--border-color); border-radius: 4px; padding: 1px 6px; font-size: 12px; font-weight: 500; }
+
+/* A story that is NOT part of the design system (e.g. Comment / Long Thread, 2026-12-11): greyed out, not clickable.
+   Solid colours only: grey comes from a greyscale filter + the disabled text colour, never opacity. */
+.sb-not-in-ds__note {
+  display: flex; gap: 8px; margin: 0 0 16px; padding: 10px 12px; max-width: 680px;
+  border: 1px dashed var(--border-color-hover, #c3cddf); border-radius: 6px;
+  background: var(--neutral-lightest, #ecf1f9); color: var(--neutral-dark, #2b394f); font-size: 13px; line-height: 1.5;
+}
+.sb-not-in-ds__body { filter: grayscale(1) contrast(.55) brightness(1.12); pointer-events: none; user-select: none; cursor: not-allowed; }
+.dark-theme .sb-not-in-ds__body, [data-theme='dark-theme'] .sb-not-in-ds__body { filter: grayscale(1) contrast(.55) brightness(.8); }

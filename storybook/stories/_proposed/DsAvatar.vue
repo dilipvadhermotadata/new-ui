@@ -1,32 +1,37 @@
 <!--
-  Proposed Avatar (Suggested Design System). A person or a thing: a photo, one letter, or an icon.
+  Proposed Avatar (Suggested Design System). A person or a thing: a photo, two letters (initials), or an icon.
   Square with rounded corners everywhere (our approach; the product's avatars are square today).
 
   name      person or thing: gives the letter, the accessible name and the colour
   src       photo URL; if it is missing or fails, the letter shows (never an empty box)
-  initials  overrides the letter (one character; "+N" for a count)
+  initials  overrides the letters ("+N" for a count)
   icon      a thing rather than a person (team, group, service account): an icon on slate
   size      xs 20 | sm 24 | md 32 | lg 40 | xl 64       (default: sm)
             numbers and old names (25, 30, 35, 70, small, large…) snap to the nearest step
+  role      requester (orange) | technician (blue): the colour says the role (approved prototype);
+            other people keep the colour from their name
+  empty     nobody: a dashed empty square ("Unassigned")
   tone      slate | blue | green | amber | rose | purple
             left unset it comes from the name, so one person is always one colour on every screen;
             slate is kept for "+N", things (icon) and no name
   status    online | offline   a dot on the bottom-right corner, ringed in the page colour (chat)
   editable  a pencil button on the corner (own profile): opens the file picker, emits select(file)
 
-  Corners: 4px up to 32, 6px at 40, 8px at 64. One letter at every size, a step smaller than the box.
+  Corners: 4px up to 32, 6px at 40, 8px at 64. Two letters (first and last name, "AD") at every size
+  (approved prototype, 2026-12-11); one word gives its first two letters.
   All colours are full solid fills with white text, never light tints or see-through.
   Several people: <DsAvatarGroup>.
 -->
 <template>
   <span
     class="ds-avatar"
-    :class="[`ds-avatar--${step}`, `ds-avatar--${shape}`, `ds-avatar--${toneName}`]"
+    :class="[`ds-avatar--${step}`, `ds-avatar--${shape}`, `ds-avatar--${toneName}`, empty && 'ds-avatar--empty']"
     role="img"
     :aria-label="label"
   >
     <span class="ds-avatar__box">
-      <img v-if="showImage" :src="src" alt="" @error="failed = true" />
+      <span v-if="empty" class="ds-avatar__empty" aria-hidden="true" />
+      <img v-else-if="showImage" :src="src" alt="" @error="failed = true" />
       <span v-else-if="$slots.icon" class="ds-avatar__slot" aria-hidden="true"><slot name="icon" /></span>
       <DsIcon v-else-if="icon" :name="icon" class="ds-avatar__icon" />
       <span v-else-if="$slots.default || letter" class="ds-avatar__initials" aria-hidden="true"><slot>{{ letter }}</slot></span>
@@ -58,6 +63,8 @@ const props = defineProps({
   status: { type: String, default: undefined, validator: (v) => ['online', 'offline'].includes(v) },
   editable: { type: Boolean, default: false },
   editLabel: { type: String, default: 'Change photo' },
+  role: { type: String, default: undefined, validator: (v) => ['requester', 'technician'].includes(v) },
+  empty: { type: Boolean, default: false },
 })
 const emit = defineEmits(['select'])
 const failed = ref(false)
@@ -74,17 +81,22 @@ const step = computed(() => {
 const isCount = computed(() => /^\+\d+$/.test(props.initials || props.name))
 const letter = computed(() => {
   if (isCount.value) return props.initials || props.name
-  const t = (props.initials ?? props.name).trim()
-  return t ? t[0].toUpperCase() : ''
+  if (props.initials) return props.initials.trim().slice(0, 2).toUpperCase()
+  const words = props.name.trim().split(/\s+/).filter(Boolean)
+  if (!words.length) return ''
+  // always two letters: first + last name; one word ("Priya", "PS") gives its first two letters
+  return (words.length > 1 ? words[0][0] + words[words.length - 1][0] : words[0].slice(0, 2)).toUpperCase()
 })
 /** Same name → same colour, everywhere (see avatarTone.js). */
 const toneName = computed(() => {
   if (props.tone) return props.tone
   if (isCount.value || props.icon) return 'slate'
+  if (props.role) return props.role === 'requester' ? 'amber' : 'blue'
   return toneOf(props.name)
 })
 const label = computed(() => {
   if (isCount.value) return `${(props.initials || props.name).slice(1)} more`
+  if (props.empty) return props.name || 'Unassigned'
   const who = props.name || 'User'
   return props.status ? `${who}, ${props.status}` : who
 })
@@ -128,7 +140,7 @@ const onFile = (e) => {
 .ds-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ds-avatar__initials { display: block; white-space: nowrap; text-align: center; }
 
-/* Sizes: one letter, a step smaller than the box; corners grow with the box. */
+/* Sizes: two letters, a step smaller than the box; corners grow with the box. */
 .ds-avatar--xs { --ds-s: 20px; --ds-dot: 6px; font-size: 10px; }
 .ds-avatar--sm { --ds-s: 24px; --ds-dot: 8px; font-size: 11px; }
 .ds-avatar--md { --ds-s: 32px; --ds-dot: 10px; font-size: 13px; }
@@ -143,6 +155,10 @@ const onFile = (e) => {
 .ds-avatar--amber  { --ds-av-bg: var(--secondary-orange); --ds-av-fg: var(--ds-text-on-fill); }
 .ds-avatar--rose   { --ds-av-bg: var(--secondary-red); --ds-av-fg: var(--ds-text-on-fill); }
 .ds-avatar--purple { --ds-av-bg: var(--purple-600); --ds-av-fg: var(--ds-text-on-fill); }
+
+/* Empty (nobody assigned): a dashed empty square in the page colour */
+.ds-avatar--empty .ds-avatar__box { background: var(--page-background-color); border: 1.5px dashed var(--border-color-hover); }
+.ds-avatar__empty { display: block; }
 
 /* Ring in the page colour (stacks): keeps overlapping tiles apart, follows the rounded corners. */
 .ds-avatar--ring .ds-avatar__box { box-shadow: 0 0 0 2px var(--page-background-color); }
@@ -165,17 +181,19 @@ const onFile = (e) => {
 .ds-avatar__status--online { background: var(--secondary-green); }
 .ds-avatar__status--offline { background: var(--neutral-light); }
 
-/* Edit: a minimal pencil button on the corner (own profile only): page-colour tile, thin border, drawn pencil. */
+/* Edit (own profile only): a round dark badge on the corner, like the status dot — ringed in the page colour
+   so it reads as a cut-out, no gap; a thin white pencil inside. Size follows the avatar. */
 .ds-avatar__edit {
-  position: absolute; right: -4px; bottom: -4px;
+  --ds-edit: 22px;
+  position: absolute; right: calc(var(--ds-edit) / -4); bottom: calc(var(--ds-edit) / -4);
   display: inline-flex; align-items: center; justify-content: center;
-  width: 22px; height: 22px; padding: 0; cursor: pointer; box-sizing: border-box;
-  border-radius: 4px; border: 1px solid var(--ds-control-border);
-  background: var(--page-background-color); color: var(--page-text-color);
+  width: var(--ds-edit); height: var(--ds-edit); padding: 0; cursor: pointer; box-sizing: border-box;
+  border-radius: 50%; border: 2px solid var(--page-background-color);
+  background: var(--page-text-color); color: var(--page-background-color);
 }
-.ds-avatar__edit svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
-.ds-avatar--xs .ds-avatar__edit, .ds-avatar--sm .ds-avatar__edit, .ds-avatar--md .ds-avatar__edit { width: 18px; height: 18px; right: -5px; bottom: -5px; }
-.ds-avatar--xs .ds-avatar__edit svg, .ds-avatar--sm .ds-avatar__edit svg, .ds-avatar--md .ds-avatar__edit svg { width: 10px; height: 10px; }
-.ds-avatar__edit:hover { border-color: var(--primary); color: var(--primary); }
+.ds-avatar__edit svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
+.ds-avatar--lg .ds-avatar__edit { --ds-edit: 18px; }
+.ds-avatar--xs .ds-avatar__edit, .ds-avatar--sm .ds-avatar__edit, .ds-avatar--md .ds-avatar__edit { --ds-edit: 16px; }
+.ds-avatar__edit:hover { background: var(--primary); }
 .ds-avatar__edit:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 </style>

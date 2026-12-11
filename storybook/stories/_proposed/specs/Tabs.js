@@ -3,6 +3,7 @@
  */
 import { h } from 'vue'
 import DsTabs from '../DsTabs.vue'
+import DsSegmented from '../DsSegmented.vue'
 import { used, usesOf } from '../helpers'
 
 // A product template rendered as-is (the real components, globally registered).
@@ -15,6 +16,14 @@ const TICKET = [
   { key: 'tasks', label: 'Tasks', count: 3 },
   { key: 'approvals', label: 'Approvals' },
   { key: 'audit', label: 'Audit trail', disabled: true },
+]
+const RECORD = [
+  { key: 'conversation', label: 'Conversation', count: 16 },
+  { key: 'tasks', label: 'Tasks', count: 3 },
+  { key: 'approvals', label: 'Approvals', count: 2 },
+  { key: 'relations', label: 'Relations' },
+  { key: 'audit', label: 'Audit Trails' },
+  { key: 'resolution', label: 'Resolution' },
 ]
 const ICONED = [
   { key: 'list', label: 'List', icon: 'list' },
@@ -45,7 +54,7 @@ export default {
     { prop: 'items', values: '[{ key, label, icon?, count?, disabled? }]', default: '—', note: 'Or <Tab> children.' },
     { prop: 'v-model', values: 'key', default: 'first item', note: 'Sync with the URL (?tab=) on pages.' },
     { prop: 'variant', values: 'line · contained', default: 'line', note: 'line under page headers. contained to switch views inside a card or toolbar (List / Board).' },
-    { prop: 'size', values: 'sm 32 · md 40', default: 'md', note: 'sm inside cards, drawers and side panels.' },
+    { prop: 'size', values: 'sm 34 · md 48', default: 'md', note: 'sm inside cards, drawers and side panels.' },
     { prop: 'orientation', values: 'horizontal · vertical', default: 'horizontal', note: 'vertical for settings navigation (old position="left").' },
   ],
   useCases: [
@@ -125,6 +134,19 @@ export default {
   ],
   sections: [
     {
+      title: 'record tabs with counts',
+      hint: 'approved prototype: 48px, ink underline, square neutral count that does not change when active; sub-filter row underneath',
+      items: [
+        {
+          label: 'ticket detail: tabs + sub-filter',
+          render: () => h('div', { style: 'width:640px;max-width:100%' }, [
+            h(DsTabs, { items: RECORD, modelValue: 'conversation' }),
+            h('div', { style: 'padding-top:12px' }, [h(DsSegmented, { appearance: 'subtle', options: [{ value: 'all', label: 'All Activities' }, { value: 'tech', label: 'Technician' }, { value: 'req', label: 'Requester' }], modelValue: 'all' })]),
+          ]),
+        },
+      ],
+    },
+    {
       title: 'variant',
       items: [
         { label: 'line', render: t({ items: TICKET, modelValue: 'conversation' }) },
@@ -134,7 +156,7 @@ export default {
     {
       title: 'size',
       items: [
-        { label: 'md · 44px', render: t({ items: TICKET.slice(0, 3) }, 360) },
+        { label: 'md · 48px', render: t({ items: TICKET.slice(0, 3) }, 360) },
         { label: 'sm · 34px', render: t({ items: TICKET.slice(0, 3), size: 'sm' }, 360) },
         { label: 'contained · sm', render: t({ items: ICONED, variant: 'contained', size: 'sm' }, 320) },
       ],

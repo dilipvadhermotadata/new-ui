@@ -19,11 +19,11 @@ const EXTRA = ['FlotoValueInput', 'FlotoTagsInput', 'FlotoTagInput']
 const DOMAIN = [...PICKERS, ...EXTRA.filter((n) => usesOf(n) > 0)]
 
 const TECHS = [
-  { value: 1, label: 'Aarav Mehta', description: 'Service desk · L1', group: 'Service desk' },
-  { value: 2, label: 'Priya Shah', description: 'Service desk · L2', group: 'Service desk' },
-  { value: 3, label: 'Rohan Iyer', description: 'Network', group: 'Network team' },
-  { value: 4, label: 'Sara Khan', description: 'Network', group: 'Network team' },
-  { value: 5, label: 'Vikram Rao', description: 'On leave', group: 'Network team', disabled: true },
+  { value: 1, label: 'Aarav Mehta', group: 'Service desk' },
+  { value: 2, label: 'Priya Shah', group: 'Service desk' },
+  { value: 3, label: 'Rohan Iyer', group: 'Network team' },
+  { value: 4, label: 'Sara Khan', group: 'Network team' },
+  { value: 5, label: 'Vikram Rao', group: 'Network team', disabled: true },
 ]
 const STATUS = [{ value: 'open', label: 'Open' }, { value: 'progress', label: 'In progress' }, { value: 'pending', label: 'Pending' }, { value: 'resolved', label: 'Resolved' }, { value: 'closed', label: 'Closed' }]
 const PRIORITY = [{ value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }, { value: 'urgent', label: 'Urgent' }]

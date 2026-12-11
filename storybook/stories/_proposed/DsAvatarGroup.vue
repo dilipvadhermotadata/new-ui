@@ -5,6 +5,8 @@
   of Select (the "+N" opens the rest with avatar and name).
 
   people   [{ name, src? }]   (name is required: initials, tooltip, alt text)
+           The "+N" list shows avatar + name only, one line per person (the product's style: no role
+           or team line under the name).
   max      avatars shown before the "+N" chip           (default: 4, as the product's users list)
   size     xs 20 | sm 24 | md 32 | lg 40 | xl 64       (default: sm)
   Overlap a quarter of the size; each avatar ringed 2px in the page colour; the chip is slate.
@@ -33,7 +35,7 @@
       <div v-if="isOpen" ref="panel" class="ds-menu ds-avatar-group__menu" :class="staticMenu ? 'ds-avatar-group__menu--static' : 'ds-avatar-group__menu--float'" :style="staticMenu ? undefined : float.style.value" role="list">
         <div v-for="p in rest" :key="p.name" class="ds-menu__item ds-avatar-group__row" role="listitem">
           <DsAvatar :name="p.name" :src="p.src" :tone="p.tone" size="sm" />
-          <span class="ds-menu__item-text">{{ p.name }}<span v-if="p.role" class="ds-avatar-group__role">{{ p.role }}</span></span>
+          <span class="ds-menu__item-text">{{ p.name }}</span>
         </div>
       </div>
     </Teleport>
@@ -89,6 +91,5 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDoc))
 .ds-avatar-group__menu--float { position: fixed; z-index: 2000; }
 .ds-avatar-group__menu--static { position: absolute; top: calc(100% + 4px); left: 0; z-index: 1; }
 .ds-avatar-group__row { gap: 8px; cursor: default; }
-.ds-avatar-group__row .ds-menu__item-text { display: flex; flex-direction: column; line-height: 1.3; }
-.ds-avatar-group__role { font-size: var(--ds-text-micro, 11px); color: var(--neutral-regular); }
+.ds-avatar-group__row .ds-menu__item-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

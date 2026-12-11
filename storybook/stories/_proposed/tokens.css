@@ -67,6 +67,21 @@
   --ds-control-border-hover: color-mix(in srgb, var(--page-text-color) 50%, var(--page-background-color));
   --ds-row-hover: color-mix(in srgb, var(--neutral-lightest) 40%, var(--page-background-color)); /* grid header hover */
   --ds-tooltip-bg: var(--neutral-darker);
+  /* Approved prototype (2026-12-11): a row that needs attention (SLA breached) gets a very light warm tint;
+     the prototype draws it with 5% see-through orange, this is the same look as a solid colour. */
+  --ds-attention-tint: color-mix(in srgb, var(--secondary-orange) 5%, var(--page-background-color));
+  /* AI surfaces: lilac, solid */
+  --ds-ai: var(--purple-600);
+  --ds-ai-tint: color-mix(in srgb, var(--purple-600) 4%, var(--page-background-color));
+  --ds-ai-fill: color-mix(in srgb, var(--purple-600) 8%, var(--page-background-color));
+  --ds-ai-border: color-mix(in srgb, var(--purple-600) 22%, var(--page-background-color));
+  --ds-ai-border-strong: color-mix(in srgb, var(--purple-600) 40%, var(--page-background-color));
+  --ds-ai-text: color-mix(in srgb, var(--purple-600) 75%, var(--page-text-color));
+  /* Selected = ink (approved prototype): pressed toggles, current page, chosen tile and chip */
+  --ds-selected: var(--primary);
+  --ds-selected-text: var(--page-background-color);
+  /* Floating panels and cards: 10px corners (controls and badges stay 4px) */
+  --ds-radius-panel: 10px;
   /* Elevation: one solid shadow colour, softened only by blur (no see-through rgba) */
   --ds-shadow-color: var(--border-color-hover);
   --ds-shadow-sm: 0 2px 8px var(--ds-shadow-color);            /* menus, dropdowns, toast, popover, raised card */

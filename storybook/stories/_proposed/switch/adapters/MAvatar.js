@@ -36,11 +36,13 @@ export default (p, slots) => {
     {
       src: p.src || undefined,
       name,
+      // Initials written in the slot ("PS") stay two letters (approved prototype: two letters everywhere).
+      initials: letters && !/\s/.test(letters) && letters.length <= 3 ? letters : undefined,
       size: p.size ?? 50,
       class: [p.class, hasBorder(p.style) && 'ds-avatar--ring'],
       style: withoutBackground(p.style),
     },
-    // Text initials become our one letter (from name); other slot content (and icons) pass through.
+    // Text initials become our two letters; other slot content (and icons) pass through.
     filled(text) && !letters ? { default: () => text } : filled(icon) ? { icon: () => icon } : {}
   )
 }

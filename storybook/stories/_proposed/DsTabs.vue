@@ -4,7 +4,8 @@
   items        [{ key, label, icon?, count?, disabled?, render? }]   render: () => vnodes for a rich label
   modelValue   active key (v-model)
   variant      line (page sections, default) | contained (switch views inside a card)
-  size         sm 34px | md 44px                         (default: md)
+  size         sm 34px | md 48px                         (default: md)
+               md follows the approved prototype: 48px, 12px 8px padding, 10px apart, 14px medium
   orientation  horizontal | vertical (settings pages)    (default: horizontal)
 
   role="tablist" + arrow-key navigation (roving tabindex). Overflow scrolls
@@ -34,7 +35,7 @@
     >
       <DsIcon v-if="it.icon" :name="it.icon" size="sm" />
       <span class="ds-tab__label"><component :is="it.render" v-if="it.render" /><template v-else>{{ it.label }}</template></span>
-      <span v-if="it.count !== undefined" class="ds-tab__count">{{ it.count }}</span>
+      <DsBadge v-if="it.count !== undefined" class="ds-tab__count" :count="it.count" />
     </button>
   </div>
 </template>
@@ -42,6 +43,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import DsIcon from './DsIcon.vue'
+import DsBadge from './DsBadge.vue'
 defineOptions({ name: 'DsTabs' })
 const props = defineProps({
   items: { type: Array, default: () => [] },
@@ -73,26 +75,22 @@ const onKey = (e) => {
 /* Re-based on the product's tabs (design/tabs.less): 8px side padding, text-base,
    500 weight, muted inactive text, primary active text and 2px ink bar, light
    hover fill. Only change: one look everywhere (no white "card" active tab). */
-.ds-tabs { --ds-h: 44px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; font-size: var(--text-base, 14px); }
+.ds-tabs { --ds-h: 48px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; font-size: var(--text-base, 14px); }
 .ds-tabs--sm { --ds-h: 34px; font-size: var(--text-sm, 13px); }
 .ds-tab {
   position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none;
-  height: var(--ds-h); padding: 0 8px; border: 0; background: transparent; border-radius: 4px 4px 0 0;
-  font-family: inherit /* what renders today: the old shorthand was invalid, so only family/size applied */; color: var(--detail-text-secondary, var(--neutral-regular)); cursor: pointer; white-space: nowrap;
+  height: var(--ds-h); padding: 0 8px; border: 0; font-weight: var(--ds-weight-medium); background: transparent; border-radius: 4px 4px 0 0;
+  font-family: inherit /* what renders today: the old shorthand was invalid, so only family/size applied */; color: var(--neutral-regular); cursor: pointer; white-space: nowrap;
 }
 .ds-tab:hover:not(:disabled):not(.ds-tab--active), .ds-tab[data-state='hover'] { color: var(--page-text-color); background: var(--ds-row-hover); }
 .ds-tab:focus-visible, .ds-tab[data-state='focus'] { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 4px; }
 .ds-tab:disabled { color: var(--ds-text-disabled); cursor: not-allowed; }
 .ds-tab--active { color: var(--primary); }
-.ds-tab__count {
-  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 4px;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: var(--ds-text-caption); font-weight: 600; background: var(--ds-row-hover); color: var(--neutral-regular);
-}
-.ds-tab--active .ds-tab__count { background: var(--ds-brand-tint); color: var(--primary); }
+/* Count: the square neutral Badge count, unchanged when the tab is active (approved prototype) */
+.ds-tabs--sm .ds-tab__count { --ds-h: 18px; }
 
 /* line: underline indicator on a 1px rule */
-.ds-tabs--line.ds-tabs--horizontal { border-bottom: 1px solid var(--border-color); gap: 8px; }
+.ds-tabs--line.ds-tabs--horizontal { border-bottom: 1px solid var(--neutral-lightest); gap: 10px; }
 .ds-tabs--line.ds-tabs--horizontal .ds-tab { padding: 0 8px; }
 .ds-tabs--line.ds-tabs--horizontal .ds-tab--active::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--primary); border-radius: 2px 2px 0 0;

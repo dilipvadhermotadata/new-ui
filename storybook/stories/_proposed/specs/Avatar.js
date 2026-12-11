@@ -28,13 +28,15 @@ export default {
   replaces: ['FlotoUserAvatar', 'MAvatar', 'FlotoAvatarName'],
   title: 'Avatar',
   summary:
-    'A person or a thing as a photo, one letter or an icon, in a square with rounded corners. The colour comes from the name, so one person is always one colour on every screen. Photo falls back to the letter. Optional online/offline dot, an edit button for your own photo, and AvatarGroup for several people.',
+    'A person or a thing as a photo, two letters (initials) or an icon, in a square with rounded corners. The colour comes from the name, so one person is always one colour on every screen. Photo falls back to the letter. Optional online/offline dot, an edit button for your own photo, and AvatarGroup for several people.',
   before: `3 components · ${usesOf('FlotoUserAvatar') + usesOf('MAvatar') + usesOf('FlotoAvatarName')} uses · 11 size values (20, 24, 25, 30, 32, 35, 70, small, medium, large …)`,
-  after: 'Square · 5 sizes (20 · 24 · 32 · 40 · 64) · photo → letter → icon · colour from the name · online/offline dot · edit button · AvatarGroup (4 + "+N")',
+  after: 'Square · 5 sizes (20 · 24 · 32 · 40 · 64) · photo → two letters → icon · colour from the name (or role: requester orange, technician blue) · online/offline dot · edit button · AvatarGroup (4 + "+N")',
   api: [
-    { prop: 'name', values: 'string', default: '—', note: 'The person or thing. Gives the one letter, the accessible name and the colour.' },
-    { prop: 'src', values: 'URL', default: '—', note: 'Photo. Falls back to the letter if missing or broken — never an empty box.' },
-    { prop: 'initials', values: 'string', default: 'first letter of name', note: 'Overrides the letter. One character at every size; "+N" for a count.' },
+    { prop: 'name', values: 'string', default: '—', note: 'The person or thing. Gives the two letters (first + last name), the accessible name and the colour.' },
+    { prop: 'src', values: 'URL', default: '—', note: 'Photo. Falls back to the letters if missing or broken — never an empty box.' },
+    { prop: 'initials', values: 'string', default: 'first + last letter of name', note: 'Overrides the letters (two at most); "+N" for a count.' },
+    { prop: 'role', values: 'requester · technician', default: '—', note: 'The colour says the role (approved prototype): requester orange, technician blue. Others keep the colour from the name.' },
+    { prop: 'empty', values: 'boolean', default: 'false', note: 'Nobody assigned: a dashed empty square ("Unassigned").' },
     { prop: 'icon', values: 'icon name', default: '—', note: 'A thing rather than a person (team, group, service account). Icon on slate, sized to the box: 12 · 14 · 16 · 20 · 28.' },
     { prop: 'size', values: 'xs 20 · sm 24 · md 32 · lg 40 · xl 64', default: 'sm', note: 'xs dense table cells · sm lists, fields, pickers · md chat, cards, user menu · lg hover card, contact card · xl profile page and drawer. Old pixel sizes snap to the nearest step.' },
     { prop: 'tone', values: 'slate · blue · green · amber · rose · purple', default: 'from the name', note: 'Leave it unset: the name picks the colour, so the same person is the same colour everywhere. slate is kept for "+N", things and no name.' },
@@ -76,7 +78,7 @@ export default {
       today: fua({ avatar: undefined, icon: 'user', size: 32 }),
       todayNote: 'The same grey person icon for everyone.',
       suggested: () => row(FACES.slice(7).map((p) => h(DsAvatar, { name: p.name, size: 'md' })), 8),
-      change: 'The first letter of the name on a colour that comes from the name, instead of the same grey icon for everyone; the icon stays only for unknown users.',
+      change: 'The initials (first + last name) on a colour that comes from the name, instead of the same grey icon for everyone; the icon stays only for unknown users.',
       count: used('FlotoUserAvatar', 'avatar', ['(not set)']),
     },
     {
@@ -112,8 +114,18 @@ export default {
   ],
   sections: [
     {
+      title: 'role and nobody (approved prototype)',
+      hint: 'two letters; colour says the role; dashed square for "Unassigned"',
+      items: [
+        { label: 'requester · orange', render: () => row([h(DsAvatar, { name: 'Jainam Shah', role: 'requester', size: 'xs' }), h('span', { style: 'font-size:13px;font-weight:500' }, 'Jainam Shah')], 8) },
+        { label: 'technician · blue', render: () => row([h(DsAvatar, { name: 'Amou Desai', role: 'technician', size: 'xs' }), h('span', { style: 'font-size:13px;font-weight:500' }, 'Amou Desai')], 8) },
+        { label: '20 · 32 · 40', render: () => row(['xs', 'md', 'lg'].map((sz) => h(DsAvatar, { name: 'Arnav Desai', role: 'requester', size: sz })), 10) },
+        { label: 'empty (Unassigned)', render: () => row([h(DsAvatar, { empty: true, size: 'xs' }), h('span', { style: 'font-size:13px;font-weight:500' }, 'Unassigned')], 8) },
+      ],
+    },
+    {
       title: 'size',
-      hint: 'one letter at every size; corners 4 · 4 · 4 · 6 · 8',
+      hint: 'two letters at every size; corners 4 · 4 · 4 · 6 · 8',
       items: Object.entries(SIZES).map(([k, px]) => ({ label: `${k} · ${px}px`, render: () => row([h(DsAvatar, { name: NAMES[1], size: k }), h(DsAvatar, { name: NAMES[1], src: FACES[1].src, size: k })], 8) })),
     },
     {
@@ -127,11 +139,11 @@ export default {
     },
     {
       title: 'content',
-      hint: 'photo → letter → icon',
+      hint: 'photo → two letters → icon',
       items: [
         { label: 'photo', render: () => row(FACES.slice(0, 4).map((p) => h(DsAvatar, { name: p.name, src: p.src, size: 'md' })), 6) },
-        { label: 'no photo → letter', render: () => row(FACES.slice(7).map((p) => h(DsAvatar, { name: p.name, size: 'md' })), 6) },
-        { label: 'broken photo → letter', render: a({ name: NAMES[3], size: 'md', src: '/not-found.png' }) },
+        { label: 'no photo → letters', render: () => row(FACES.slice(7).map((p) => h(DsAvatar, { name: p.name, size: 'md' })), 6) },
+        { label: 'broken photo → letters', render: a({ name: NAMES[3], size: 'md', src: '/not-found.png' }) },
         { label: 'thing (team · group · service account)', render: () => row(['lucide-users', 'shield', 'bot', 'building-2'].map((i, n) => h(DsAvatar, { name: ['Network Team', 'Change Advisory Board', 'Automation', 'Motadata'][n], icon: i, size: 'md' })), 6) },
         { label: 'unknown / system → person icon', render: a({ size: 'md' }) },
       ],
@@ -142,7 +154,7 @@ export default {
       items: [
         { label: 'online', render: a({ name: NAMES[0], src: FACES[0].src, size: 'md', status: 'online' }) },
         { label: 'offline', render: a({ name: NAMES[4], src: FACES[4].src, size: 'md', status: 'offline' }) },
-        { label: 'letter · online', render: a({ name: NAMES[7], size: 'md', status: 'online' }) },
+        { label: 'letters · online', render: a({ name: NAMES[7], size: 'md', status: 'online' }) },
         { label: 'every size', render: () => row(Object.keys(SIZES).map((k) => h(DsAvatar, { name: NAMES[5], src: FACES[5].src, size: k, status: 'online' })), 12) },
       ],
     },
@@ -151,7 +163,7 @@ export default {
       hint: 'own profile only: the pencil button opens the file picker',
       items: [
         { label: 'xl · photo', render: a({ name: NAMES[1], src: FACES[1].src, size: 'xl', editable: true }) },
-        { label: 'xl · letter', render: a({ name: NAMES[8], size: 'xl', editable: true }) },
+        { label: 'xl · letters', render: a({ name: NAMES[8], size: 'xl', editable: true }) },
         { label: 'lg', render: a({ name: NAMES[0], src: FACES[0].src, size: 'lg', editable: true }) },
       ],
     },
@@ -184,7 +196,7 @@ export default {
   ],
   guidance: {
     do: [
-      'Always pass the name, even with a photo: it is the letter, the colour, the alt text and the tooltip.',
+      'Always pass the name, even with a photo: it gives the letters, the colour, the alt text and the tooltip.',
       'Leave tone unset for people, so the same person is the same colour on every screen.',
       'Use icon for things (team, group, service account) so they never look like a person.',
       'Show several people with AvatarGroup: 4, then a "+N" chip that opens the rest.',

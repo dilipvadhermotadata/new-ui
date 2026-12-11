@@ -244,3 +244,50 @@ Design-system change log + skill + management report:
   hand-set colours dropped. Avatar LongText story removed.
 - Orphan words in rules/docs ("border." alone on a line): text-wrap: pretty (balance for headings) in preview.css; RulesView ties " · " to the word before (no line starts with ·).
 - Docs 'shaking' (user video, Windows 150% scaling): .docs-story (overflow:auto) flipped a vertical scrollbar on/off from sub-pixel overflow → text re-wrapped in a loop. preview.css: .sbdocs .docs-story { overflow-y: hidden } (boxes grow with content). Verified stable at deviceScaleFactor 1.5.
+- Badge descenders clipped (g/p/y in "Pending", "In progress"): .ds-badge__label had overflow:hidden (ellipsis) with the parent's line-height:1 → set line-height 1.4 on the label. Clip scan over 86 pages: only intentional screen-reader text.
+
+## Paused 2026-12-11: import of the remaining components (resume in the night session)
+- 31 of our pages still have no DEV mirror. Batch A (do first): Affix (layout-affix → Navigation/Affix), FloatButton (General/FloatButton),
+  Grid (layout-grid → Layout/Grid), Layout (layout-layout → Layout/Layout), Icon (components-icon → General/Icon).
+  Then B: Form, Input, Input Group, Input Number, Input Search (all three share Data Entry/Input) · C: List, Menu, Pagination, Steps, Tabs ·
+  D: Modal, Confirm Dialog (App components/Overlays/FlotoConfirmModal), Popover, Tooltip, Toast (Feedback/Services) ·
+  E: Progress, Radio, Rate, Select, Slider, Switch · F: Tag, TimePicker (App components/Forms/FlotoTimePicker), Timeline, TreeSelect, Upload.
+- State: dev-library-map.js unchanged (entries removed again); dev-library/ unchanged. Ready: stories/_proposed/rules-dev-rest-a.js
+  (empty DEV_REST_A, already merged in rules.js) for batch A's DEV SUGGESTED rules.
+- To resume: add the batch lines to dev-library-map.js (code: false), `npm run sync-dev`, fill rules-dev-rest-a.js, restart Storybook.
+- 2026-12-11 DEV SUGGESTED review of the first 5 (Alert, AutoComplete, Avatar, Badge, Button):
+  Badge anchor = header bell (MIcon bell) instead of grey squares; rule 1 capitalised · Avatar initials RS (Ravi Shah) instead of KP ·
+  Button "Submit a form" shows Save + Saving; known issue: danger has no effect on variant="primary" (Delete looks like Save) ·
+  AutoComplete known issue: default size draws its border 11px inside (looks 22px narrower) · Alert/AutoComplete Stop-using counts moved
+  from the text (×31 …) into the count column · RulesView Stop-using "Use instead" no longer red code: plain advice as text, code in a
+  neutral chip (codeOrText, .ov-use). lucide-history/-settings/-chevron-down ARE registered (lucide.js ~l.440); console warnings are load timing.
+- 2026-12-11 Batch A done: Affix, FloatButton, Grid, Layout, Icon mirrored (dev-library-map.js, sync-dev) + DEV SUGGESTED in
+  rules-dev-rest-a.js. Use-case count in the header now counts every row (was only rows with a "today"). FloatButton: the open
+  group (labels cut by the library) shown under DEV TODAY only. Icon "plain name, not lucide-" rule verified: 198 of 220 static
+  lucide- uses map to the same glyph; the others keep their lucide- name. Next: batch B (Form, Input, Input Group/Number/Search).
+- 2026-12-11 Comment thread (CODE SUGGESTED, MComment adapter + DsTimeline.vue styles): replies hang off the parent with a
+  thread line down the avatar column and a curved arrow (SVG mask, solid --neutral-light) into each reply's avatar; the line
+  ends at the last reply (page-colour cover). RTL mirrored. Reply/Edit actions are black link buttons (dotted, solid on hover).
+  Ticket thread story uses PEOPLE photos for Priya/Rahul. Collapse: header-only hover kept (+ .12s fade); Disabled Panel story
+  lost the unused collapsible="icon" row (0 product uses).
+  Thread v2: line --border-color-hover 1.5px, solid arrowhead stopping 4px before the avatar, no line when there are no replies (empty v-for), no stub below the last curve.
+  Thread v3 (2026-12-11, user's Gmail-style reference): replies start with a quiet '↩ Name' line (lucide-reply + parent's name, sr 'Reply to'), avatar aligned with the author name, no lines. Revert to lines: THREAD = 'lines' in switch/adapters/MComment.js.
+  Thread v4 (2026-12-11): replies flattened to one level (any depth), each with '↩ Name'; >3 replies fold to the last 2 behind 'Show N earlier replies'. New story Comment/LongThread (10 messages; CODE shows today's staircase). Constants FOLD_AFTER / KEEP_LAST in switch/adapters/MComment.js.
+  EmailThread (2026-12-11, user's screenshot of conversation v2): _proposed/DsEmailThread.vue + story Comment/EmailThread. Flat list, date dividers, 'N activities' pill (AvatarGroup), Note/Internal badges, recipients line + tooltip, ••• quoted text, attachments, hover Reply/Forward opening a composer under that email; sent reply shows 'In reply to <name> · <time>'. Solid tokens only (product's rgba bubbles replaced by --detail-surface / --secondary-orange-lighter).
+- 2026-12-11 Long Thread switched OFF (user: the product conversation has no long reply chains): story renamed
+  "Long Thread (not in the design system)", wrapped in .sb-not-in-ds (preview.css): dashed "Not part of the design system"
+  note + greyed body (grayscale filter, no opacity), inert + aria-hidden. Pattern for any future "not in the DS" story.
+  Comment CODE SUGGESTED rules rewritten (rules-code-c.js): 12 rules + 3 use cases (message, reply with "↩ Name", EmailThread).
+- 2026-12-11 Checked in the product code: no screen nests MComment (ticket conversation = flat v2 list,
+  components/conversation/v2/conversation-container-v2.vue; MComment only for single messages: asset-history conversation
+  drawer, reply box, email notification). So Ticket Conversation Thread is also switched off (notInDs helper in
+  Comment.stories.js), Post Reply now adds the reply as the next message (not inside), All variants lost "nested reply",
+  default slot documented as not used. Story order: Playground, Minimal, Initials Avatar, Email Thread, Post Reply,
+  then the two disabled threads, Rules, All variants. Comment rules: one message per comment, no nesting.
+
+### Avatar: two letters everywhere (2026-12-11)
+- DsAvatar shows two letters at every size: first + last name ("Priya Shah" → PS); a one-word name gives its first two letters ("Priya" → PR); `initials` is capped at two.
+- The MAvatar adapter passes the product's slot initials ("PS") straight through, so CODE SUGGESTED docs show PS / RM / AD … instead of P / R / A.
+- New props: `role` (requester = orange, technician = blue) and `empty` (dashed square, "Unassigned").
+- Spec, api rows and rules text changed from "one letter" to "two letters". Checked: Avatar docs (81 avatars) and Avatar spec (64): 0 single letters, no errors.
+- People in drop-down lists show avatar + name only, one line (the product's style). The AvatarGroup "+N" list no longer shows the role/team line; DsSelect hides `description` on avatar (people) options; the Select spec's technician samples lost their descriptions. Checked: 5 rows, all 40px, no errors.
