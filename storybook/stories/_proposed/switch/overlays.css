@@ -13,7 +13,7 @@
   top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 4px;
   display: inline-flex; align-items: center; justify-content: center; color: var(--neutral-regular);
 }
-.ds-sg-modal .ant-modal-close:hover { background: var(--neutral-lightest); color: var(--page-text-color); }
+.ds-sg-modal .ant-modal-close:hover { background: var(--ds-state-hover); color: var(--page-text-color); }
 .ds-sg-modal .ant-modal-close-x { line-height: 32px; font-size: var(--ds-text-base); }
 .ds-sg-modal .ant-modal-body { padding: 16px 20px 20px; font-size: var(--ds-text-base); line-height: 20px; }
 .ds-sg-modal .ant-modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; }
@@ -27,7 +27,7 @@
   width: 32px !important; height: 32px !important; right: 12px !important; inset-inline-end: 12px !important;
   border-radius: 4px; color: var(--neutral-regular);
 }
-.ds-sg-drawer .ant-drawer-close:hover { background: var(--neutral-lightest); color: var(--page-text-color); }
+.ds-sg-drawer .ant-drawer-close:hover { background: var(--ds-state-hover); color: var(--page-text-color); }
 .ds-sg-drawer .ant-drawer-body { padding: 20px !important; font-size: var(--ds-text-base) !important; line-height: 20px; }
 .ds-sg-drawer .ant-drawer-footer {
   position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px;
@@ -57,3 +57,4 @@ html[data-design='suggested'] .confirm-btn-overlay .ant-popover-arrow { display:
 html[data-design='suggested'] .confirm-btn-overlay .ant-popconfirm-message { gap: 8px; font-size: var(--ds-text-base); }
 html[data-design='suggested'] .confirm-btn-overlay .ant-popconfirm-buttons { display: flex; justify-content: flex-end; gap: 8px; }
 html[data-design='suggested'] .confirm-btn-overlay .ant-popconfirm-buttons .ant-btn { margin-inline-start: 0; }
+

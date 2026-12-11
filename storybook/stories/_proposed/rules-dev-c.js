@@ -1,5 +1,5 @@
 /**
- * DEV SUGGESTED for the C components (Card, Checkbox, Collapse, Comment, ConfirmBtn):
+ * DEV SUGGESTED for the C components (Card, Checkbox, Collapse, Comment, ConfirmBtn, Confirm Dialog):
  * the developers' library as documented on their site (motadata-ui-storybook), made
  * consistent. Same M* components, no new code; only which props and slots to use.
  * Same shape as RULES[id].dev in rules.js (merged there).
@@ -11,6 +11,7 @@
  */
 import { h, resolveComponent } from 'vue'
 import { used, usesOf, today, variants, row } from './helpers'
+import { stage } from './specs/Dialog'
 
 const C = (name) => resolveComponent(name)
 const box = (w, children) => () => h('div', { style: `width:${w}px;max-width:100%` }, [children()])
@@ -355,6 +356,94 @@ export const DEV_C = {
       'Keep the default placement; change it only when the bubble would leave the screen.',
       'A disabled delete says why (title).',
       'If the user has to type or choose something first, use MModal instead.',
+    ],
+  },
+
+  // Confirm Dialog: the developers document FlotoConfirmModal (App components/Overlays). The confirm()
+  // service from @ui/services is never called in the product. Counts: grep of the 160 FlotoConfirmModal
+  // blocks in motadata-itsm-frontend-vue3/src (2026-12-11).
+  ConfirmDialog: {
+    component: '<FlotoConfirmModal>',
+    summary:
+      'The developers document FlotoConfirmModal: a centred box with a large icon, the question and Yes / No buttons. The product uses it 160 times in 157 files, almost always with a 2x icon (154) and a message. The icon colour changes per screen (primary 76, red 44, orange 15, green 14) and 5 screens write their own buttons. DEV SUGGESTED keeps FlotoConfirmModal with one icon size, the colour by meaning, a question that names the item, and the default buttons with processing.',
+    today: 'icon slot (2x, colour per screen) · message slot · Yes / No (Yes first, not red) · processing · prevent-auto-close-on-confirm · no-icon-shadow · own #actions on 5 screens · confirm() service never called',
+    suggested: 'FlotoConfirmModal for every whole-record confirm · 2x icon coloured by meaning (red delete, orange warning, primary other) · the message names the item · default buttons · processing while the server works',
+    useCases: [
+      {
+        title: 'Confirm a delete',
+        where: 'Delete a request, user, rule or attachment (trash icon, red)',
+        today: variants([
+          ['trash · red', stage(today('FlotoConfirmModal', { modelValue: true }, undefined, {
+            icon: () => h(C('MIcon'), { name: 'trash-alt', class: 'w-full text-secondary-red', size: '2x' }),
+            message: () => 'Are you sure you want to delete INC-1042?',
+          }), { scale: 0.4 })],
+          ['trash · primary', stage(today('FlotoConfirmModal', { modelValue: true }, undefined, {
+            icon: () => h(C('MIcon'), { name: 'trash-alt', class: 'w-full text-primary', size: '2x' }),
+            message: () => 'Are you sure you want to delete INC-1042?',
+          }), { scale: 0.4 })],
+        ]),
+        use: stage(today('FlotoConfirmModal', { modelValue: true }, undefined, {
+          icon: () => h(C('MIcon'), { name: 'trash-alt', class: 'w-full text-secondary-red', size: '2x' }),
+          message: () => 'Delete INC-1042? Its notes and 2 attachments are deleted too.',
+        })),
+        code: "<FlotoConfirmModal v-model=\"showDelete\" :processing=\"deleting\" prevent-auto-close-on-confirm @confirm=\"remove\">\n  <template #icon><MIcon name=\"trash-alt\" class=\"w-full text-secondary-red\" size=\"2x\" /></template>\n  <template #message>{{ t('delete_confirm', { name: request.name }) }}</template>\n</FlotoConfirmModal>",
+        avoid: 'a primary-coloured trash icon; a message that does not name the item; deleting before @confirm',
+        count: 44,
+      },
+      {
+        title: 'Confirm another action',
+        where: 'Archive, restore, enable or disable, send (icon of the action)',
+        today: variants([
+          ['archive · primary', stage(today('FlotoConfirmModal', { modelValue: true }, undefined, {
+            icon: () => h(C('MIcon'), { name: 'file-archive', class: 'w-full text-primary', size: '2x' }),
+            message: () => 'Archive INC-1042?',
+          }), { scale: 0.4 })],
+          ['warning · orange', stage(today('FlotoConfirmModal', { modelValue: true }, undefined, {
+            icon: () => h(C('MIcon'), { name: 'exclamation-triangle', class: 'w-full text-secondary-orange', size: '2x' }),
+            message: () => 'Disable the SLA for all P1 requests?',
+          }), { scale: 0.4 })],
+        ]),
+        use: stage(today('FlotoConfirmModal', { modelValue: true }, undefined, {
+          icon: () => h(C('MIcon'), { name: 'file-archive', class: 'w-full text-primary', size: '2x' }),
+          message: () => 'Archive INC-1042? It moves out of the open list.',
+        })),
+        code: "<FlotoConfirmModal v-model=\"showArchive\" @confirm=\"archive\">\n  <template #icon><MIcon name=\"file-archive\" class=\"w-full text-primary\" size=\"2x\" /></template>\n  <template #message>{{ t('archive_confirm', { name: request.name }) }}</template>\n</FlotoConfirmModal>",
+        avoid: 'orange or green for an action that is not a warning or a success',
+        count: 76,
+      },
+      {
+        title: 'While it is working',
+        where: 'After Yes, until the server answers',
+        today: stage(today('FlotoConfirmModal', { modelValue: true, processing: true }, undefined, {
+          icon: () => h(C('MIcon'), { name: 'trash-alt', class: 'w-full text-secondary-red', size: '2x' }),
+          message: () => 'Delete INC-1042?',
+        })),
+        use: stage(today('FlotoConfirmModal', { modelValue: true, processing: true }, undefined, {
+          icon: () => h(C('MIcon'), { name: 'trash-alt', class: 'w-full text-secondary-red', size: '2x' }),
+          message: () => 'Delete INC-1042?',
+        })),
+        code: '<FlotoConfirmModal v-model="showDelete" :processing="deleting" prevent-auto-close-on-confirm @confirm="remove">',
+        avoid: 'closing the box before the server answers; a second click on Yes',
+        count: used('FlotoConfirmModal', 'processing', ['(dynamic)']),
+      },
+    ],
+    retire: [
+      { from: 'own #actions buttons', to: 'the default Yes / No with processing', count: 5 },
+      { from: 'icon colour that does not match the meaning (primary trash, green warning)', to: 'red for deletes, orange for warnings, primary for other actions' },
+      { from: 'icon sizes other than 2x', to: 'size="2x"', count: 160 - 154 },
+      { from: 'confirm() from @ui/services', to: 'FlotoConfirmModal (confirm() is never called in the product)', count: 0 },
+    ],
+    rules: [
+      'Confirm deleting or changing a whole record with FlotoConfirmModal. A delete in a row or list uses FlotoDeleteBtn (ConfirmBtn) instead.',
+      'Always fill #icon and #message. The icon is size="2x" with class="w-full"; red (text-secondary-red) for deletes, orange for warnings, primary for every other action.',
+      'The message is a translated question that names the item ("Delete INC-1042?"); one more sentence at most for what else happens.',
+      'Use the default Yes / No buttons. Do not write #actions.',
+      'When the action calls the server, pass :processing and prevent-auto-close-on-confirm, and close the box when the call ends.',
+      'Run the action only in @confirm.',
+    ],
+    issues: [
+      'Yes comes before No and is not red, even for a delete. Fix to ask for: Cancel first and a red (danger) action button named with a verb.',
+      'No disappears while processing, so the buttons jump.',
     ],
   },
 }

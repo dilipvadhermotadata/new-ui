@@ -64,7 +64,7 @@ defineProps({
   --ds-bg: transparent;
   --ds-fg: var(--page-text-color);
   --ds-bd: transparent;
-  --ds-bg-hover: var(--neutral-lightest);
+  --ds-bg-hover: var(--ds-state-hover);
   --ds-fg-hover: var(--ds-fg);
   --ds-bd-hover: var(--ds-bd);
   --ds-shadow-hover: none;
@@ -143,13 +143,13 @@ defineProps({
   --ds-bg: var(--default-button-bg);
   --ds-fg: var(--default-button-text);
   --ds-bd: var(--ds-control-border);
-  --ds-bg-hover: var(--default-button-hover-bg);
+  --ds-bg-hover: var(--ds-state-hover); /* the one hover colour (tokens.css: STATE COLOURS) */
   --ds-fg-hover: var(--default-button-hover-text);
   --ds-bd-hover: var(--ds-control-border-hover);
 }
 .ds-btn--tertiary {
   --ds-fg: var(--button-transparent-text);
-  --ds-bg-hover: var(--neutral-lightest);
+  --ds-bg-hover: var(--ds-state-hover);
   --ds-fg-hover: var(--page-text-color);
 }
 .ds-btn--link {
@@ -180,10 +180,13 @@ defineProps({
   --ds-bd-hover: var(--error-button-hover-bg);
   --ds-shadow-hover: 0 0 8px -2px var(--error-button-bg);
 }
+/* Secondary danger = a light red button (Delete in a confirm dialog): solid light red fill,
+   light red border, dark red text (4.6:1 on the fill); hover a step stronger. Solid colours only. */
 .ds-btn--secondary.ds-btn--danger {
-  --ds-fg: var(--secondary-red);
-  --ds-bd: var(--secondary-red);
-  --ds-bg-hover: var(--red-50);
+  --ds-bg: color-mix(in srgb, var(--secondary-red) 6%, var(--page-background-color));
+  --ds-fg: var(--secondary-red-dark);
+  --ds-bd: var(--ds-danger-border);
+  --ds-bg-hover: var(--ds-danger-tint);
   --ds-fg-hover: var(--secondary-red-dark);
   --ds-bd-hover: var(--secondary-red-dark);
 }
@@ -219,6 +222,9 @@ defineProps({
   --ds-bd-hover: var(--ds-ai);
 }
 .ds-btn--ai .ds-btn__icon { color: var(--ds-ai); }
+
+/* Dashed edge (product variant="dashed"): secondary colours, dashed 1px border */
+.ds-btn--secondary.ds-btn--dashed { border-style: dashed; }
 
 /* Loading */
 .ds-btn--loading { cursor: progress; }

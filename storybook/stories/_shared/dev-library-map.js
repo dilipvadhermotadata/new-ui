@@ -27,6 +27,8 @@ export const DEV_COMPONENTS = [
   { key: 'Checkbox', ours: 'components-checkbox', devTitle: 'Data Entry/Checkbox', dev: 'data-entry-checkbox', code: true },
   { key: 'Collapse', ours: 'components-collapse', devTitle: 'Data Display/Collapse', dev: 'data-display-collapse', code: true },
   { key: 'Comment', ours: 'components-comment', devTitle: 'Data Display/Comment', dev: 'data-display-comment', code: true },
+  // Confirm Dialog (2026-12-11): the developers document the product's FlotoConfirmModal; confirm() itself is never called.
+  { key: 'ConfirmDialog', ours: 'components-confirm-dialog', devTitle: 'App components/Overlays/FlotoConfirmModal', dev: 'app-components-overlays-flotoconfirmmodal', code: true },
   { key: 'ConfirmBtn', ours: 'components-confirmbtn', devTitle: 'Feedback/ConfirmBtn', dev: 'feedback-confirmbtn', code: true },
   { key: 'DatePicker', ours: 'components-datepicker', devTitle: 'Data Entry/DatePicker', dev: 'data-entry-datepicker', code: true },
   { key: 'Divider', ours: 'layout-divider', devTitle: 'Layout/Divider', dev: 'layout-divider', code: true },

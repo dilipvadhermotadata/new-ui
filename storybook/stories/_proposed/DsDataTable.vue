@@ -134,8 +134,8 @@ const toggleAll = () => (sel.value = allSelected.value ? [] : [...keys.value])
   vertical-align: middle;
 }
 .ds-table tbody tr:last-child td { border-bottom: 0; }
-.ds-table tbody tr:hover td { background: var(--neutral-lightest); }
-.ds-table .ds-table__row--selected td { background: var(--ds-brand-tint); }
+.ds-table tbody tr:hover td { background: var(--ds-state-hover); }
+.ds-table .ds-table__row--selected td { background: var(--ds-state-selected); }
 .ds-table__end { text-align: right !important; }
 .ds-table__check { width: 40px; padding-right: 0 !important; }
 .ds-table__actions { width: 1%; white-space: nowrap; text-align: right; }

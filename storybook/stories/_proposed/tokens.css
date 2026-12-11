@@ -65,7 +65,7 @@
   --ds-disabled-border: color-mix(in srgb, var(--neutral-light) 25%, var(--page-background-color));
   --ds-control-border: var(--border-color);
   --ds-control-border-hover: color-mix(in srgb, var(--page-text-color) 50%, var(--page-background-color));
-  --ds-row-hover: color-mix(in srgb, var(--neutral-lightest) 40%, var(--page-background-color)); /* grid header hover */
+  --ds-row-hover: var(--ds-state-hover); /* older name: use --ds-state-hover */
   --ds-tooltip-bg: var(--neutral-darker);
   /* Approved prototype (2026-12-11): a row that needs attention (SLA breached) gets a very light warm tint;
      the prototype draws it with 5% see-through orange, this is the same look as a solid colour. */
@@ -80,6 +80,20 @@
   /* Selected = ink (approved prototype): pressed toggles, current page, chosen tile and chip */
   --ds-selected: var(--primary);
   --ds-selected-text: var(--page-background-color);
+  /* STATE COLOURS: the only hover / selected backgrounds in the design system (2026-12-11).
+     Solid mixes of our ink with the page colour, so they work in light and dark themes.
+       --ds-state-hover     hover and keyboard highlight on anything clickable (rows, menu items, tabs,
+                            tertiary buttons, chips, days, close buttons)
+       --ds-state-selected  a LIGHT chosen state (current menu row, selected table row, active nav item,
+                            vertical tab, range band, subtle segmented choice)
+       --ds-selected        a STRONG chosen state: ink fill + --ds-selected-text (pressed button, chosen
+                            day, current page, solid segmented choice)
+     Do not use --neutral-lightest, --ds-brand-tint or product hover variables for these states. */
+  --ds-state-hover: color-mix(in srgb, var(--primary) 6%, var(--page-background-color));
+  --ds-state-selected: color-mix(in srgb, var(--primary) 10%, var(--page-background-color));
+  /* older names, kept so nothing breaks; they point at the state colours */
+  --ds-selected-tint: var(--ds-state-selected);
+  --ds-selected-hover: var(--ds-state-hover);
   /* Floating panels and cards: 10px corners (controls and badges stay 4px) */
   --ds-radius-panel: 10px;
   /* Elevation: one solid shadow colour, softened only by blur (no see-through rgba) */

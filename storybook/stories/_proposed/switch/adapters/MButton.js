@@ -28,6 +28,8 @@ export default (p, slots, { bool }) => {
     DsButton,
     {
       ...rest,
+      // dashed keeps its dashed edge (same colours as secondary), so the name matches what is drawn
+      class: [rest.class, v === 'dashed' && 'ds-btn--dashed'],
       variant,
       tone: danger ? 'danger' : 'default',
       size: SIZE[p.size] || 'md',

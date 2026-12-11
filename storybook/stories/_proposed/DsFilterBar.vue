@@ -72,7 +72,7 @@ defineProps({
   display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px;
   border: 0; border-radius: 4px; background: transparent; font-family: inherit; font-size: var(--ds-text-body) /* what renders today: the old shorthand was invalid, so only family/size applied */; color: var(--page-text-color); cursor: pointer;
 }
-.ds-filterbar__view:hover { background: var(--neutral-lightest); }
+.ds-filterbar__view:hover { background: var(--ds-state-hover); }
 .ds-filterbar__view:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ds-filterbar__query { width: 520px; gap: 8px; }
 .ds-filterbar__query code { flex: 1; min-width: 0; font: var(--ds-text-small)/20px ui-monospace, Consolas, monospace; color: var(--page-text-color); background: none; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -83,7 +83,7 @@ defineProps({
 }
 .ds-filterbar__field { color: var(--neutral-regular); }
 .ds-filterbar__chip button { display: inline-flex; padding: 2px; border: 0; background: transparent; color: var(--neutral-regular); cursor: pointer; border-radius: 2px; }
-.ds-filterbar__chip button:hover { color: var(--page-text-color); background: var(--neutral-lightest); }
+.ds-filterbar__chip button:hover { color: var(--page-text-color); background: var(--ds-state-hover); }
 .ds-filterbar__add-wrap { position: relative; display: inline-flex; flex-direction: column; }
 .ds-filterbar__menu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 3; }
 </style>

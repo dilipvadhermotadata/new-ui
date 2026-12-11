@@ -82,7 +82,7 @@ const onKey = (e) => {
   height: var(--ds-h); padding: 0 8px; border: 0; font-weight: var(--ds-weight-medium); background: transparent; border-radius: 4px 4px 0 0;
   font-family: inherit /* what renders today: the old shorthand was invalid, so only family/size applied */; color: var(--neutral-regular); cursor: pointer; white-space: nowrap;
 }
-.ds-tab:hover:not(:disabled):not(.ds-tab--active), .ds-tab[data-state='hover'] { color: var(--page-text-color); background: var(--ds-row-hover); }
+.ds-tab:hover:not(:disabled):not(.ds-tab--active), .ds-tab[data-state='hover'] { color: var(--page-text-color); background: var(--ds-state-hover); }
 .ds-tab:focus-visible, .ds-tab[data-state='focus'] { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 4px; }
 .ds-tab:disabled { color: var(--ds-text-disabled); cursor: not-allowed; }
 .ds-tab--active { color: var(--primary); }
@@ -105,8 +105,8 @@ const onKey = (e) => {
 .ds-tabs--vertical { flex-direction: column; gap: 2px; width: 220px; overflow: visible; }
 .ds-tabs--vertical .ds-tab { justify-content: flex-start; width: 100%; border-radius: 4px; }
 .ds-tabs--vertical .ds-tab .ds-tab__label { flex: 1; text-align: left; }
-.ds-tabs--vertical .ds-tab:hover:not(:disabled) { background: var(--neutral-lightest); }
-.ds-tabs--line.ds-tabs--vertical .ds-tab--active { background: var(--ds-brand-tint); color: var(--primary); }
+.ds-tabs--vertical .ds-tab:hover:not(:disabled) { background: var(--ds-state-hover); }
+.ds-tabs--line.ds-tabs--vertical .ds-tab--active { background: var(--ds-state-selected); color: var(--primary); }
 .ds-tabs--line.ds-tabs--vertical .ds-tab--active::before {
   content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; background: var(--primary); border-radius: 2px;
 }

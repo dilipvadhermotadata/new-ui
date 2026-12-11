@@ -67,7 +67,7 @@ const set = (v) => {
 }
 .ds-seg--sm .ds-seg__item { height: 24px; padding: 0 10px; }
 .ds-seg__item:hover:not(:disabled):not(.ds-seg__item--on),
-.ds-seg__item[data-state='hover']:not(.ds-seg__item--on) { color: var(--page-text-color); background: var(--neutral-lightest); }
+.ds-seg__item[data-state='hover']:not(.ds-seg__item--on) { color: var(--page-text-color); background: var(--ds-state-hover); }
 .ds-seg__item:focus-visible,
 .ds-seg__item[data-state='focus'] { outline: 2px solid var(--primary); outline-offset: 1px; }
 .ds-seg__item--on { background: var(--primary); color: var(--page-background-color); }
@@ -77,7 +77,7 @@ const set = (v) => {
 .ds-seg--subtle .ds-seg__item { height: 33px; padding: 6px 12px; border-radius: 4px; font-size: var(--ds-text-base); font-weight: var(--ds-weight-medium); }
 .ds-seg--subtle.ds-seg--sm .ds-seg__item { height: 28px; padding: 4px 10px; font-size: var(--ds-text-body); }
 .ds-seg--subtle .ds-seg__item:hover:not(:disabled):not(.ds-seg__item--on) { background: transparent; color: var(--page-text-color); }
-.ds-seg--subtle .ds-seg__item--on { background: var(--neutral-lightest); color: var(--page-text-color); }
+.ds-seg--subtle .ds-seg__item--on { background: var(--ds-state-selected); color: var(--page-text-color); }
 .ds-seg--subtle .ds-seg__item:disabled, .ds-seg--subtle .ds-seg__item--on:disabled { color: var(--ds-text-disabled); }
 .ds-seg--subtle .ds-seg__item--on:disabled { background: var(--ds-disabled-bg); }
 </style>

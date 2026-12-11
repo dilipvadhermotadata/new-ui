@@ -117,7 +117,7 @@ const remove = (f) => { list.value = list.value.filter((x) => x !== f); emit('re
   background: var(--page-background-color); text-align: center; cursor: pointer;
   transition: border-color 0.15s, background-color 0.15s;
 }
-.ds-upload__zone:hover:not(.ds-upload__zone--disabled) { border-color: var(--border-color-input-hover); background: var(--neutral-lightest); }
+.ds-upload__zone:hover:not(.ds-upload__zone--disabled) { border-color: var(--border-color-input-hover); background: var(--ds-state-hover); }
 .ds-upload__zone:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ds-upload__zone--over { border-style: solid; border-color: var(--primary); background: var(--ds-brand-tint); }
 .ds-upload__zone--invalid { border-color: var(--secondary-red); }

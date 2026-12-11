@@ -52,6 +52,16 @@ const text = (t) => bodyText(t, { variant: 'base', tone: 'secondary' })
 const field = (label, value, tall) => formField(label, value, { tall })
 const actions = (primary, tone) => () => [h(DsButton, { variant: 'secondary' }, () => 'Cancel'), h(DsButton, { variant: 'primary', tone }, () => primary)]
 const dialog = (props, body, primary = 'Save', tone) => () => h(DsDialog, props, { default: () => body, footer: actions(primary, tone) })
+// ConfirmDialog: Dialog variant="confirm" = our Icon + Text (title, message) + Button (Cancel, action).
+// A destructive action is the light red Button (secondary + danger); a safe one the primary Button.
+const ask = (title, msg, ok, { icon = 'circle-alert', iconTone = 'warning', danger = false, loading = false } = {}) => () =>
+  h(DsDialog, { variant: 'confirm', size: 'sm', title, icon, iconTone }, {
+    default: () => text(msg),
+    footer: () => [
+      h(DsButton, { variant: 'secondary', disabled: loading }, () => 'Cancel'),
+      h(DsButton, danger ? { variant: 'secondary', tone: 'danger', loading } : { variant: 'primary', loading }, () => ok),
+    ],
+  })
 
 export default {
   id: 'Dialog',
@@ -111,8 +121,8 @@ export default {
         message: () => 'Are you sure you want to delete 3 requests? This cannot be undone.',
       })),
       todayNote: 'A centred box with an icon, the question and Yes / No buttons; the Yes button is not red.',
-      suggested: stage(dialog({ size: 'sm', tone: 'danger', title: 'Delete 3 requests?' }, text('This cannot be undone. Attachments and notes will also be deleted.'), 'Delete requests', 'danger')),
-      change: 'The title asks the question, the red button says what happens ("Delete requests") instead of Yes / No.',
+      suggested: stage(ask('Delete 3 requests?', 'This cannot be undone. Attachments and notes will also be deleted.', 'Delete requests', { icon: 'trash-alt', iconTone: 'danger', danger: true })),
+      change: 'The title asks the question, the light red button says what happens ("Delete requests") instead of Yes / No; Cancel comes first.',
       count: usesOf('FlotoConfirmModal'),
     },
     {
@@ -124,8 +134,8 @@ export default {
         message: () => 'Restore workflow “Auto-assign P1 incidents” to version 4? The current draft will be replaced.',
       })),
       todayNote: 'Same Yes / No box as for deletes, only the icon changes.',
-      suggested: stage(dialog({ size: 'sm', title: 'Restore version 4?' }, text('The current draft of “Auto-assign P1 incidents” will be replaced.'), 'Restore')),
-      change: 'Same dialog without the warning icon; the dark button names the action ("Restore").',
+      suggested: stage(ask('Restore version 4?', 'The current draft of “Auto-assign P1 incidents” will be replaced.', 'Restore', { icon: 'undo-alt', iconTone: 'primary' })),
+      change: 'Same dialog, a quiet icon; the dark button names the action ("Restore").',
       count: usesOf('FlotoConfirmModal') - used('FlotoConfirmModal', 'danger', ['true']),
     },
     {
@@ -137,10 +147,7 @@ export default {
         message: () => 'Are you sure you want to delete 3 requests? This cannot be undone.',
       })),
       todayNote: 'Yes shows a spinner and No disappears, so the buttons jump.',
-      suggested: stage(() => h(DsDialog, { size: 'sm', tone: 'danger', title: 'Delete 3 requests?' }, {
-        default: () => text('This cannot be undone. Attachments and notes will also be deleted.'),
-        footer: () => [h(DsButton, { variant: 'secondary', disabled: true }, () => 'Cancel'), h(DsButton, { variant: 'primary', tone: 'danger', loading: true }, () => 'Deleting')],
-      })),
+      suggested: stage(ask('Delete 3 requests?', 'This cannot be undone. Attachments and notes will also be deleted.', 'Deleting', { icon: 'trash-alt', iconTone: 'danger', danger: true, loading: true })),
       change: 'Cancel stays in place (disabled) and the red button shows the spinner, so nothing jumps.',
       count: used('FlotoConfirmModal', 'processing', ['(dynamic)']),
     },
@@ -149,10 +156,12 @@ export default {
     { prop: 'title', values: 'string', default: '—', note: 'Required. A question for confirms: "Delete 3 requests?"' },
     { prop: 'size', values: 'sm 400 · md 560 · lg 800', default: 'md', note: 'sm for confirms, md for short forms, lg for previews and pickers.' },
     { prop: 'tone', values: 'default · danger', default: 'default', note: 'danger adds the warning icon and makes the primary action red.' },
+    { prop: 'variant', values: 'default · confirm', default: 'default', note: 'confirm: a yes/no question. Icon, title and message in one column, no lines, no ×; Esc or Cancel close it (role=alertdialog).' },
+    { prop: 'icon · iconTone', values: 'Icon name · warning · danger · success · primary', default: '— · warning', note: 'confirm only: our Icon beside the title (trash-alt danger for deletes, circle-alert warning by default).' },
     { prop: 'v-model:open', values: 'boolean', default: 'false', note: 'Esc and × close it. Focus is trapped and returned to the trigger.' },
     { prop: 'dismissible', values: 'boolean', default: 'true', note: 'Backdrop click closes it; false when the body has unsaved input.' },
     { prop: '#footer', values: 'slot', default: '—', note: 'Right-aligned: Cancel (secondary) then the primary action, named with a verb.' },
-    { prop: '<ConfirmDialog>', values: 'preset', default: '—', note: 'title + message + confirmLabel + tone. Replaces FlotoConfirmModal.' },
+    { prop: '<ConfirmDialog>', values: 'preset', default: '—', note: 'Dialog variant="confirm" + Text + Buttons (Cancel, then the action: light red for destructive, primary for safe). Replaces FlotoConfirmModal and confirm().' },
   ],
   sections: [
     {

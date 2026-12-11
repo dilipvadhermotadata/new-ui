@@ -17,12 +17,25 @@ import DsAccordion from './DsAccordion.vue'
 import DsAvatar from './DsAvatar.vue'
 import DsDivider from './DsDivider.vue'
 import DsConfirm from './DsConfirm.vue'
+import DsDialog from './DsDialog.vue'
+import DsText from './DsText.vue'
 import DsIcon from './DsIcon.vue'
 
 const w = (render, width = 300) => () => h('div', { style: `width:${width}px;max-width:100%` }, [render()])
 const card = (props, title, body, slots = {}) => () => h(DsCard, { title, ...props }, { default: () => body, ...slots })
 const iconBtn = (name, label, props = {}) => h(DsButton, { variant: 'tertiary', size: 'sm', iconOnly: true, 'aria-label': label, ...props }, { default: icon(name) })
 const cb = (props) => () => h(DsCheckbox, props)
+// ConfirmDialog sample: Dialog variant="confirm" + Text + Buttons (light red for destructive)
+const askDlg = (title, msg, ok, { icon, iconTone = 'warning', danger = false, loading = false } = {}) => () =>
+  h('div', { style: 'width:420px;max-width:100%' }, [
+    h(DsDialog, { variant: 'confirm', size: 'sm', title, icon, iconTone }, {
+      default: () => h(DsText, { as: 'p', variant: 'base' }, () => msg),
+      footer: () => [
+        h(DsButton, { variant: 'secondary', disabled: loading }, () => 'Cancel'),
+        h(DsButton, danger ? { variant: 'secondary', tone: 'danger', loading } : { variant: 'primary', loading }, () => ok),
+      ],
+    }),
+  ])
 const acc = (items, props = {}) => () => h(DsAccordion, { items, modelValue: [items[0].key], ...props })
 const SECTIONS = [
   { key: 'details', title: 'Request details', content: 'Category: Hardware · Impact: Low' },
@@ -269,6 +282,46 @@ export const CODE_C = {
       'The red button names the action ("Delete"), Cancel comes first and gets the focus. One width (200–280px); it opens on the side it is given and flips when there is no room.',
       'Deleting a whole record from its page uses ConfirmDialog, not the bubble.',
       'A disabled delete says why (title).',
+    ],
+  },
+
+  // Confirm Dialog: Dialog variant="confirm" + Icon + Text + Button (dsConfirm.js for the confirm() service).
+  ConfirmDialog: {
+    component: '<Dialog variant="confirm">',
+    useCases: [
+      {
+        title: 'Confirm a delete',
+        where: 'Delete a request, user, rule or attachment from its page',
+        use: askDlg('Delete INC-1042?', 'Its notes and 2 attachments are deleted too.', 'Delete', { icon: 'trash-alt', iconTone: 'danger', danger: true }),
+        code: "<Dialog v-model:open=\"showDelete\" variant=\"confirm\" size=\"sm\" icon=\"trash-alt\" icon-tone=\"danger\"\n  :title=\"t('delete_confirm', { name: request.name })\">\n  <Text as=\"p\" variant=\"base\">Its notes and 2 attachments are deleted too.</Text>\n  <template #footer>\n    <Button variant=\"secondary\" @click=\"showDelete = false\">Cancel</Button>\n    <Button variant=\"secondary\" tone=\"danger\" :loading=\"deleting\" @click=\"remove\">Delete</Button>\n  </template>\n</Dialog>",
+        avoid: 'Yes / No buttons; a solid red button that shouts; a message that does not name the item',
+        count: 44,
+      },
+      {
+        title: 'Confirm another action',
+        where: 'Archive, restore, enable or disable, send',
+        use: askDlg('Archive INC-1042?', 'It moves out of the open list.', 'Archive', { icon: 'file-archive', iconTone: 'primary' }),
+        code: "<Dialog v-model:open=\"showArchive\" variant=\"confirm\" size=\"sm\" icon=\"file-archive\" icon-tone=\"primary\" title=\"Archive INC-1042?\">\n  <Text as=\"p\" variant=\"base\">It moves out of the open list.</Text>\n  <template #footer>\n    <Button variant=\"secondary\" @click=\"showArchive = false\">Cancel</Button>\n    <Button variant=\"primary\" @click=\"archive\">Archive</Button>\n  </template>\n</Dialog>",
+        avoid: 'a warning colour for an action that is not risky',
+        count: 76,
+      },
+      {
+        title: 'While it is working',
+        where: 'After the action button, until the server answers',
+        use: askDlg('Delete INC-1042?', 'Its notes and 2 attachments are deleted too.', 'Deleting', { icon: 'trash-alt', iconTone: 'danger', danger: true, loading: true }),
+        code: '<Button variant="secondary" :disabled="deleting">Cancel</Button>\n<Button variant="secondary" tone="danger" :loading="deleting" @click="remove">Delete</Button>',
+        avoid: 'hiding Cancel so the buttons jump; closing before the server answers',
+        count: used('FlotoConfirmModal', 'processing', ['(dynamic)']),
+      },
+    ],
+    rules: [
+      'A whole-record confirm is Dialog variant="confirm", built only from our Icon, Text and Button: icon beside the title, the message under it, Cancel then the action. No lines, no ×; Esc and Cancel close it.',
+      'The title is the question and names the item ("Delete INC-1042?"); the message says what else happens, in one sentence.',
+      'The action button names the action ("Delete", "Archive"), never Yes / No. Destructive: the light red Button (secondary, tone="danger"). Anything else: the primary Button.',
+      'Icon by meaning: trash-alt danger for deletes, circle-alert warning for risky changes, the action’s icon in primary for the rest.',
+      'On open the dialog takes the focus, so neither button looks pressed; Tab reaches Cancel, then the action.',
+      'While the server works, the action button spins and Cancel stays in place, disabled.',
+      'A delete in a row or list uses ConfirmBubble, not this dialog.',
     ],
   },
 }

@@ -41,31 +41,43 @@
     <div v-if="isOpen" ref="panel" class="ds-menu ds-date__panel" :class="!staticPanel && 'ds-date__panel--float'" :style="staticPanel ? undefined : float.style.value" @click.stop>
       <div v-if="mode !== 'time'" class="ds-cal">
         <div class="ds-cal__head">
+          <span class="ds-cal__title" aria-live="polite">{{ MONTHS_LONG[view.m] }} {{ view.y }}</span>
           <button type="button" class="ds-cal__nav" aria-label="Previous month" @click="shift(-1)"><DsIcon name="lucide-chevron-left" size="sm" /></button>
-          <span class="ds-cal__title">{{ MONTHS_LONG[view.m] }} {{ view.y }}</span>
           <button type="button" class="ds-cal__nav" aria-label="Next month" @click="shift(1)"><DsIcon name="lucide-chevron-right" size="sm" /></button>
         </div>
-        <div class="ds-cal__grid" role="grid">
+        <div ref="grid" class="ds-cal__grid" role="grid" @keydown="onGridKey">
           <span v-for="d in ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']" :key="d" class="ds-cal__wd">{{ d }}</span>
-          <button
+          <span
             v-for="c in cells"
             :key="c.key"
-            type="button"
-            class="ds-cal__day"
-            :class="[c.out && 'ds-cal__day--out', c.today && 'ds-cal__day--today', c.sel && 'ds-cal__day--sel', c.range && 'ds-cal__day--range']"
-            :aria-pressed="c.sel"
-            @click="pickDay(c.date)"
-          >{{ c.date.getDate() }}</button>
+            class="ds-cal__cell"
+            :class="[c.band && 'ds-cal__cell--band', c.from && 'ds-cal__cell--from', c.to && 'ds-cal__cell--to', c.preview && 'ds-cal__cell--preview']"
+            @mouseenter="hover = c.date"
+            @mouseleave="hover = null"
+          >
+            <button
+              type="button"
+              class="ds-cal__day"
+              :class="[c.out && 'ds-cal__day--out', c.today && 'ds-cal__day--today', c.sel && 'ds-cal__day--sel']"
+              :aria-pressed="c.sel"
+              :aria-label="c.label"
+              @click="pickDay(c.date)"
+            >{{ c.date.getDate() }}</button>
+          </span>
         </div>
+      </div>
+      <!-- range: quick ranges in a list on the right (our tertiary Buttons, grouped by thin lines; the chosen one is pressed) -->
+      <div v-if="mode === 'range'" class="ds-date__quick" role="group" aria-label="Quick ranges">
+        <template v-for="(p, i) in PRESETS" :key="p.key">
+          <span v-if="i && p.group !== PRESETS[i - 1].group" class="ds-date__quick-sep" role="separator" />
+          <DsButton variant="tertiary" size="sm" block class="ds-date__quick-item" :pressed="isPreset(p)" @click="preset(p)">{{ p.label }}</DsButton>
+        </template>
       </div>
       <div v-if="mode === 'datetime' || mode === 'time'" ref="timeList" class="ds-time" :class="mode === 'time' && 'ds-time--only'">
         <button v-for="t in TIMES" :key="t" type="button" class="ds-menu__item ds-time__item" :class="t === timeOf(draftStart) && 'ds-menu__item--selected ds-menu__item--active'" @click="pickTime(t)">{{ t }}</button>
       </div>
-      <div class="ds-date__foot">
+      <div v-if="mode !== 'range'" class="ds-date__foot">
         <button type="button" class="ds-date__link" @click="pickNow">{{ mode === 'time' ? 'Now' : 'Today' }}</button>
-        <span v-if="mode === 'range'" class="ds-date__presets">
-          <button v-for="p in PRESETS" :key="p.label" type="button" class="ds-date__link" @click="preset(p)">{{ p.label }}</button>
-        </span>
       </div>
     </div>
     </Teleport>
@@ -77,6 +89,7 @@ import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useFloating } from './useFloating'
 import './forms.css'
 import DsIcon from './DsIcon.vue'
+import DsButton from './DsButton.vue'
 
 defineOptions({ name: 'DsDatePicker' })
 const props = defineProps({
@@ -135,9 +148,41 @@ const kind = computed(() => {
   const v = Array.isArray(props.modelValue) ? props.modelValue[0] : props.modelValue
   return v instanceof Date ? 'date' : typeof v === 'number' ? 'number' : 'string'
 })
+// Quick ranges, from the last 15 minutes to this quarter. Weeks start on Monday.
+const ago = (ms) => () => { const e = new Date(); return [new Date(e.getTime() - ms), e] }
+const daysBack = (n) => () => { const e = dayOnly(new Date()); const st = new Date(e); st.setDate(e.getDate() - (n - 1)); return [st, e] }
+const monday = (d) => { const r = dayOnly(d); r.setDate(r.getDate() - ((r.getDay() + 6) % 7)); return r }
+const MIN = 60000, HOUR = 3600000
+const PRESETS = [
+  { key: '15m', group: 'recent', label: 'Last 15 minutes', range: ago(15 * MIN) },
+  { key: '30m', group: 'recent', label: 'Last 30 minutes', range: ago(30 * MIN) },
+  { key: '1h', group: 'recent', label: 'Last 1 hour', range: ago(HOUR) },
+  { key: '6h', group: 'recent', label: 'Last 6 hours', range: ago(6 * HOUR) },
+  { key: '12h', group: 'recent', label: 'Last 12 hours', range: ago(12 * HOUR) },
+  { key: '24h', group: 'recent', label: 'Last 24 hours', range: ago(24 * HOUR) },
+  { key: 'today', group: 'days', label: 'Today', days: true, range: daysBack(1) },
+  { key: 'yesterday', group: 'days', label: 'Yesterday', days: true, range: () => { const d = dayOnly(new Date()); d.setDate(d.getDate() - 1); return [d, new Date(d)] } },
+  { key: '7d', group: 'days', label: 'Last 7 days', days: true, range: daysBack(7) },
+  { key: '30d', group: 'days', label: 'Last 30 days', days: true, range: daysBack(30) },
+  { key: '90d', group: 'days', label: 'Last 90 days', days: true, range: daysBack(90) },
+  { key: 'tw', group: 'calendar', label: 'This week', days: true, range: () => { const st = monday(new Date()); const e = new Date(st); e.setDate(st.getDate() + 6); return [st, e] } },
+  { key: 'lw', group: 'calendar', label: 'Last week', days: true, range: () => { const st = monday(new Date()); st.setDate(st.getDate() - 7); const e = new Date(st); e.setDate(st.getDate() + 6); return [st, e] } },
+  { key: 'tm', group: 'calendar', label: 'This month', days: true, range: () => { const n = new Date(); return [new Date(n.getFullYear(), n.getMonth(), 1), new Date(n.getFullYear(), n.getMonth() + 1, 0)] } },
+  { key: 'lm', group: 'calendar', label: 'Last month', days: true, range: () => { const n = new Date(); return [new Date(n.getFullYear(), n.getMonth() - 1, 1), new Date(n.getFullYear(), n.getMonth(), 0)] } },
+  { key: 'tq', group: 'calendar', label: 'This quarter', days: true, range: () => { const n = new Date(); const q = Math.floor(n.getMonth() / 3) * 3; return [new Date(n.getFullYear(), q, 1), new Date(n.getFullYear(), q + 3, 0)] } },
+]
+/* The chosen quick range (its name shows in the field); picking days by hand clears it. */
+const presetKey = ref(null)
+let emitted
 const start = ref(null)
 const end = ref(null)
-const sync = () => { [start.value, end.value] = parse(props.modelValue) }
+const sync = () => {
+  const named = props.mode === 'range' && typeof props.modelValue === 'string' && PRESETS.find((p) => p.label === props.modelValue)
+  if (named) { presetKey.value = named.key; [start.value, end.value] = named.range(); return }
+  if (presetKey.value && props.modelValue === emitted) return // our own emit of a preset
+  presetKey.value = null
+  ;[start.value, end.value] = parse(props.modelValue)
+}
 sync()
 watch(() => props.modelValue, sync)
 
@@ -146,6 +191,7 @@ const display = computed(() => {
   if (!s) return ''
   if (props.mode === 'time') return timeOf(s)
   if (props.mode === 'datetime') return `${fmtDate(s)}, ${timeOf(s)}`
+  if (props.mode === 'range' && presetKey.value) return PRESETS.find((p) => p.key === presetKey.value)?.label || ''
   if (props.mode === 'range') return end.value ? `${fmtDate(s)} – ${fmtDate(end.value)}` : fmtDate(s)
   return fmtDate(s)
 })
@@ -159,6 +205,7 @@ function commit(s, e) {
   else if (kind.value === 'string') v = display.value
   else v = props.mode === 'range' ? [out(s), e ? out(e) : null] : out(s)
   if (kind.value === 'string' && props.mode === 'range' && !s) v = undefined
+  emitted = v
   emit('update:modelValue', v)
   emit('change', v)
 }
@@ -176,6 +223,7 @@ const today = new Date()
 const view = ref({ y: (start.value || today).getFullYear(), m: (start.value || today).getMonth() })
 const draftStart = ref(start.value)
 const draftEnd = ref(end.value)
+const hover = ref(null)
 const resetDraft = () => {
   draftStart.value = start.value
   draftEnd.value = end.value
@@ -193,6 +241,9 @@ watch(isOpen, async (v) => {
   if (!v) return
   await nextTick()
   timeList.value?.querySelector('.ds-menu__item--selected')?.scrollIntoView({ block: 'center' })
+  // the chosen quick range is in view (scroll the list only, never the page)
+  const q = panel.value?.querySelector('.ds-date__quick'), on = q?.querySelector('.ds-btn--pressed')
+  if (q && on) q.scrollTop = on.offsetTop - q.offsetTop - q.clientHeight / 2 + on.offsetHeight / 2
 })
 const onDoc = (e) => { if (open.value && root.value && !root.value.contains(e.target) && !panel.value?.contains(e.target)) close() }
 const onKey = (e) => { if (e.key === 'Escape') close() }
@@ -207,16 +258,27 @@ const cells = computed(() => {
   const first = new Date(view.value.y, view.value.m, 1)
   const lead = (first.getDay() + 6) % 7 // Monday-first
   const s = draftStart.value, e = draftEnd.value
-  return Array.from({ length: 42 }, (_, i) => {
+  // Range band: the chosen start and end, or (while the second day is being chosen) the start and the hovered day.
+  let a = s && dayOnly(s), b = e && dayOnly(e), preview = false
+  if (props.mode === 'range' && a && !b && hover.value && !same(hover.value, a)) { b = dayOnly(hover.value); preview = true }
+  if (a && b && b < a) [a, b] = [b, a]
+  const isRange = props.mode === 'range' && a && b
+  // only the weeks this month needs (4–6 rows), no spare row of next month
+  const weeks = Math.ceil((lead + new Date(view.value.y, view.value.m + 1, 0).getDate()) / 7)
+  return Array.from({ length: weeks * 7 }, (_, i) => {
     const date = new Date(view.value.y, view.value.m, 1 - lead + i)
     const t = date.getTime()
+    const from = isRange && t === a.getTime()
+    const to = isRange && t === b.getTime()
     return {
       key: t,
       date,
+      label: `${date.getDate()} ${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`,
       out: date.getMonth() !== view.value.m,
       today: same(date, today),
       sel: same(date, s) || same(date, e),
-      range: props.mode === 'range' && s && e && t > dayOnly(s).getTime() && t < dayOnly(e).getTime(),
+      band: isRange && t >= a.getTime() && t <= b.getTime() && !same(a, b),
+      from, to, preview,
     }
   })
 })
@@ -227,6 +289,7 @@ function withTime(d, from) {
   return r
 }
 function pickDay(d) {
+  presetKey.value = null
   if (props.mode === 'range') {
     if (!draftStart.value || draftEnd.value) {
       draftStart.value = dayOnly(d)
@@ -276,19 +339,32 @@ function pickNow() {
   view.value = { y: now.getFullYear(), m: now.getMonth() }
   close()
 }
-const PRESETS = [
-  { label: 'Last 7 days', range: () => { const e = dayOnly(new Date()); const s = new Date(e); s.setDate(e.getDate() - 6); return [s, e] } },
-  { label: 'Last 30 days', range: () => { const e = dayOnly(new Date()); const s = new Date(e); s.setDate(e.getDate() - 29); return [s, e] } },
-  { label: 'This month', range: () => { const n = new Date(); return [new Date(n.getFullYear(), n.getMonth(), 1), new Date(n.getFullYear(), n.getMonth() + 1, 0)] } },
-]
+/* Arrow keys move between days (← → one day, ↑ ↓ one week); Home / End to the row ends. */
+const grid = ref(null)
+function onGridKey(e) {
+  const days = [...(grid.value?.querySelectorAll('.ds-cal__day') || [])]
+  const i = days.indexOf(document.activeElement)
+  if (i < 0) return
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]
+  let j = step != null ? i + step : e.key === 'Home' ? i - (i % 7) : e.key === 'End' ? i - (i % 7) + 6 : null
+  if (j == null) return
+  e.preventDefault()
+  if (j < 0) { shift(-1); nextTick(() => { const d = [...grid.value.querySelectorAll('.ds-cal__day')]; d[d.length + j]?.focus() }); return }
+  if (j >= days.length) { const k = j - days.length; shift(1); nextTick(() => grid.value.querySelectorAll('.ds-cal__day')[k]?.focus()); return }
+  days[j].focus()
+}
+const isPreset = (p) => (presetKey.value ? presetKey.value === p.key : !!p.days && !!draftEnd.value && (() => { const [a, b] = p.range(); return same(a, draftStart.value) && same(b, draftEnd.value) })())
 function preset(p) {
   const [s, e] = p.range()
+  presetKey.value = p.key
+  view.value = { y: e.getFullYear(), m: e.getMonth() }
   draftStart.value = s
   draftEnd.value = e
   commit(s, e)
   close()
 }
 const clear = () => {
+  presetKey.value = null
   draftStart.value = null
   draftEnd.value = null
   commit(null, null)
@@ -304,28 +380,52 @@ const clear = () => {
    staticPanel samples it stays in the page flow, so nothing overlaps it. */
 .ds-date__panel--float { position: fixed; z-index: 2000; margin-top: 0; }
 .ds-cal { width: 252px; }
-.ds-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-.ds-cal__title { font-size: var(--ds-text-body); font-weight: 600; }
-.ds-cal__nav { display: inline-flex; padding: 6px; border: 0; border-radius: 4px; background: transparent; color: var(--neutral-regular); cursor: pointer; }
-.ds-cal__nav:hover { background: var(--neutral-lightest); color: var(--page-text-color); }
-.ds-cal__grid { display: grid; grid-template-columns: repeat(7, 36px); row-gap: 2px; }
-.ds-cal__wd { height: 28px; line-height: 28px; text-align: center; font-size: var(--ds-text-small); color: var(--neutral-regular); }
+.ds-cal__head { display: flex; align-items: center; gap: 4px; padding: 4px 4px 8px 8px; }
+.ds-cal__title { flex: 1; font-size: var(--ds-text-base); font-weight: var(--ds-weight-semibold); color: var(--page-text-color); }
+.ds-cal__nav { display: inline-flex; padding: 6px; border: 0; border-radius: 8px; background: transparent; color: var(--page-text-color); cursor: pointer; }
+.ds-cal__nav:hover { background: var(--ds-state-hover); } /* same hover as days and quick ranges */
+.ds-cal__nav:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+/* Approved look (2026-12-11): days are rounded squares (8px corners); chosen day = ink square, white
+   number; a range is a light ink band with 8px corners at its ends and row edges; hover = a lighter
+   ink square. Solid colours. */
+.ds-cal__grid { display: grid; grid-template-columns: repeat(7, 36px); row-gap: 4px; }
+.ds-cal__wd { height: 28px; line-height: 28px; text-align: center; font-size: var(--ds-text-small); font-weight: var(--ds-weight-medium); color: var(--neutral-regular); }
+.ds-cal__cell { position: relative; display: flex; justify-content: center; height: 36px; }
+.ds-cal__cell--band { background: var(--ds-state-selected); }
+.ds-cal__cell--from,
+.ds-cal__cell--band:nth-child(7n + 8) { border-start-start-radius: 8px; border-end-start-radius: 8px; }
+.ds-cal__cell--to,
+.ds-cal__cell--band:nth-child(7n + 14) { border-start-end-radius: 8px; border-end-end-radius: 8px; }
 .ds-cal__day {
-  height: 32px; padding: 0; border: 0; border-radius: 4px; background: transparent;
-  font: inherit; font-size: var(--ds-text-body); line-height: 32px; text-align: center; color: var(--page-text-color); cursor: pointer;
+  width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: transparent;
+  font: inherit; font-size: var(--ds-text-body); font-weight: var(--ds-weight-medium); line-height: 36px; text-align: center; color: var(--page-text-color); cursor: pointer;
 }
-.ds-cal__day:hover { background: var(--neutral-lightest); }
-.ds-cal__day:focus-visible { outline: 2px solid var(--border-color-input-hover); outline-offset: -2px; }
-.ds-cal__day--out { color: var(--ds-text-placeholder); }
-.ds-cal__day--today { box-shadow: inset 0 0 0 1px var(--primary); font-weight: 600; }
-.ds-cal__day--range { background: var(--neutral-lighter); border-radius: 0; }
+.ds-cal__day:hover { background: var(--ds-state-hover); }
+/* inside the range band (already the selected shade) a hovered day shows a thin ink outline instead */
+.ds-cal__cell--band .ds-cal__day:hover:not(.ds-cal__day--sel) { background: transparent; box-shadow: inset 0 0 0 1px var(--ds-selected); }
+.ds-cal__day:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.ds-cal__day--out { color: var(--neutral-regular); font-weight: var(--ds-weight-regular); }
+.ds-cal__day { position: relative; }
+/* today: a small dot under the number (white on a chosen day) */
+.ds-cal__day--today { font-weight: var(--ds-weight-semibold); }
+.ds-cal__day--today::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.ds-cal__cell--preview .ds-cal__day:hover,
 .ds-cal__day--sel,
-.ds-cal__day--sel:hover { background: var(--primary); color: var(--page-background-color); font-weight: 600; }
-.ds-time { display: flex; flex-direction: column; width: 96px; max-height: 248px; overflow: auto; padding-left: 8px; border-left: 1px solid var(--border-color); }
+.ds-cal__day--sel:hover { background: var(--ds-selected); color: var(--ds-selected-text); font-weight: var(--ds-weight-semibold); }
+.ds-time { display: flex; flex-direction: column; width: 96px; max-height: 300px; overflow: auto; padding-left: 8px; border-left: 1px solid var(--border-color); }
 .ds-time--only { border-left: 0; padding-left: 0; }
 .ds-time__item { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; color: inherit; }
-.ds-date__foot { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border-color); }
-.ds-date__presets { display: flex; gap: 12px; }
-.ds-date__link { white-space: nowrap; padding: 0; border: 0; background: transparent; color: var(--page-link-color, var(--primary)); font-family: inherit; font-size: var(--ds-text-body); font-weight: 500; line-height: 1.4; cursor: pointer; }
-.ds-date__link:hover { text-decoration: underline; }
+.ds-date__foot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--neutral-lightest); }
+.ds-date__quick { grid-row: 1; grid-column: 2; display: flex; flex-direction: column; gap: 1px; width: 148px; height: 0; min-height: 100%; overflow-y: auto; padding-inline-start: 12px; margin-inline-start: 4px; border-inline-start: 1px solid var(--neutral-lightest); }
+.ds-date__quick-item.ds-btn { justify-content: flex-start; flex: none; font-weight: var(--ds-weight-regular); color: var(--page-text-color); }
+/* one hover colour in the whole panel: the light shade of our ink, as on the calendar days (not the blue-grey --neutral-lightest) */
+.ds-date__quick-item.ds-btn:not(.ds-btn--pressed) { --ds-bg-hover: var(--ds-state-hover); --ds-fg-hover: var(--page-text-color); }
+.ds-date__quick-item.ds-btn--pressed { font-weight: var(--ds-weight-medium); color: var(--ds-selected-text); }
+.ds-date__quick-sep { flex: none; height: 1px; margin: 4px 8px; background: var(--neutral-lightest); }
+/* Footer actions are link buttons: page text, dotted underline, solid on hover (DS link rule). */
+.ds-date__link { white-space: nowrap; padding: 0; border: 0; background: transparent; color: var(--page-text-color); font-family: inherit; font-size: var(--ds-text-body); font-weight: var(--ds-weight-medium); line-height: 1.4; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.ds-date__link:hover { text-decoration-style: solid; }
+.ds-date__link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 2px; }
+/* the shared menu surface sets padding 4px 0; the calendar panel needs room on every side */
+.ds-menu.ds-date__panel { display: inline-grid; flex-direction: initial; padding: 12px; }
 </style>

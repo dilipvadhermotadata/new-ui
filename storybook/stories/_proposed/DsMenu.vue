@@ -166,9 +166,9 @@ defineExpose({ focusFirst: () => (searchEl.value || root.value?.querySelector('.
   border: 0; border-radius: 0; background: transparent; color: var(--page-text-color);
   font: inherit; font-weight: var(--ds-weight-medium); text-align: left; cursor: pointer;
 }
-.ds-menu__item:hover:not(:disabled):not(.ds-menu__item--disabled), .ds-menu__item--open { background: var(--dropdown-hover-bg, var(--neutral-lightest)); }
-.ds-menu__item--active { background: var(--ds-brand-tint); color: var(--dropdown-selected-text, var(--primary)); }
-.ds-menu__item--checked, .ds-menu__item--selected { background: var(--neutral-lightest); }
+.ds-menu__item:hover:not(:disabled):not(.ds-menu__item--disabled), .ds-menu__item--open { background: var(--ds-state-hover); }
+.ds-menu__item--active { background: var(--ds-state-selected); color: var(--dropdown-selected-text, var(--primary)); }
+.ds-menu__item--checked, .ds-menu__item--selected { background: var(--ds-state-selected); }
 .ds-menu__item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .ds-menu__item:disabled, .ds-menu__item--disabled { color: var(--ds-text-disabled); cursor: not-allowed; }
 .ds-menu__item a { color: inherit; text-decoration: none; }
@@ -192,10 +192,10 @@ defineExpose({ focusFirst: () => (searchEl.value || root.value?.querySelector('.
 .ds-menu__tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 12px 8px; }
 .ds-menu__tile {
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px;
-  border: 1px solid var(--neutral-lightest); border-radius: 8px; background: var(--ds-row-hover);
+  border: 1px solid var(--neutral-lightest); border-radius: 8px; background: var(--page-background-color);
   font: inherit; font-size: var(--ds-text-small); font-weight: var(--ds-weight-medium); color: var(--neutral-regular); cursor: pointer;
 }
-.ds-menu__tile:hover { color: var(--page-text-color); }
+.ds-menu__tile:hover { color: var(--page-text-color); background: var(--ds-state-hover); }
 .ds-menu__tile[aria-checked='true'] { border-color: var(--ds-selected); box-shadow: inset 0 0 0 .5px var(--ds-selected); background: var(--page-background-color); color: var(--page-text-color); }
 .ds-menu__tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ds-menu__sub-title .ds-menu__chev { margin-left: auto; color: var(--neutral-regular); display: inline-flex; }

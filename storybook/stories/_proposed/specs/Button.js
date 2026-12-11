@@ -209,7 +209,7 @@ export default {
   },
   migration: [
     { from: 'variant: primary · (none) · primary-alt · success', to: 'variant="primary"', count: used('MButton', 'variant', ['primary', '(not set)', 'primary-alt', 'success']) },
-    { from: 'variant: default · outline · dashed · warning · info · secondary, and outline flag', to: 'variant="secondary"', count: used('MButton', 'variant', ['default', 'outline', 'dashed', 'warning', 'info', 'secondary']) },
+    { from: 'variant: default · outline · dashed · warning · info · secondary, and outline flag', to: 'variant="secondary" (dashed keeps a dashed border)', count: used('MButton', 'variant', ['default', 'outline', 'dashed', 'warning', 'info', 'secondary']) },
     { from: 'variant: transparent · text · ghost · neutral · neutral-light · neutral-lighter · neutral-lightest · icon · card-action', to: 'variant="tertiary"', count: used('MButton', 'variant', ['transparent', 'text', 'ghost', 'neutral', 'neutral-light', 'neutral-lighter', 'neutral-lightest', 'icon', 'card-action']) },
     { from: 'variant: error · danger prop', to: 'tone="danger" (+ the variant above)', count: used('MButton', 'variant', ['error']) + used('MButton', 'danger', ['true']) },
     { from: 'variant: link', to: 'variant="link"', count: used('MButton', 'variant', ['link']) },

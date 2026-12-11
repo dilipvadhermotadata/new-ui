@@ -125,7 +125,7 @@ export default {
       today: W(today('FlotoTimeRangePicker', { modelValue: { timeType: 'custom', startDate: NOW - 4 * 24 * HOUR, endDate: NOW + 7 * 24 * HOUR } }), 300),
       todayNote: 'A separate range picker with its own preset menu.',
       suggested: dp({ mode: 'range', modelValue: '08 Dec 2026 – 19 Dec 2026' }, 300),
-      change: 'The same picker in range mode, with presets (Last 7 days, This month) in the calendar.',
+      change: 'The same picker in range mode, with a list of quick ranges on the right (Last 15 minutes … This quarter); the chosen one shows its name in the field.',
       count: usesOf('FlotoTimeRangePicker'),
     },
     {
@@ -185,7 +185,7 @@ export default {
       items: [
         cell('date · today outlined, selected filled', dp({ staticPanel: true, modelValue: '12 Dec 2026' })),
         cell('datetime · time column', dp({ mode: 'datetime', staticPanel: true, modelValue: '12 Dec 2026, 10:30' }, 380)),
-        cell('range · presets', dp({ mode: 'range', staticPanel: true, modelValue: '08 Dec 2026 – 19 Dec 2026' }, 360)),
+        cell('range · quick ranges', dp({ mode: 'range', staticPanel: true, modelValue: '08 Dec 2026 – 19 Dec 2026' }, 460)),
       ],
     },
     {
@@ -217,7 +217,7 @@ export default {
   guidance: {
     do: [
       'Use one date format everywhere, from the user’s settings.',
-      'Offer presets (Last 7 days, This month) on range pickers used in reports and filters.',
+      'Range pickers in reports and filters show the quick ranges on the right: Last 15 / 30 minutes, 1 / 6 / 12 / 24 hours · Today, Yesterday, Last 7 / 30 / 90 days · This / Last week, This / Last month, This quarter. A chosen quick range shows its name in the field ("Last 7 days"); picking days by hand shows the dates.',
       'Say the allowed range in the error: "Due date must be after …".',
     ],
     dont: [

@@ -97,7 +97,7 @@ const pages = computed(() => {
   min-width: var(--ds-h); height: var(--ds-h); padding: 0 6px; display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--page-text-color); font: inherit; cursor: pointer;
 }
-.ds-pager__btn:hover:not(:disabled) { background: var(--neutral-lightest); }
+.ds-pager__btn:hover:not(:disabled) { background: var(--ds-state-hover); }
 .ds-pager__btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ds-pager__btn--on, .ds-pager__btn--on:hover:not(:disabled) { color: var(--primary-button-text, #fff); background: var(--primary); font-weight: 500; } /* product: dark tile, minus the drop shadow */
 .ds-pager__btn:disabled { color: var(--ds-text-disabled); cursor: not-allowed; }

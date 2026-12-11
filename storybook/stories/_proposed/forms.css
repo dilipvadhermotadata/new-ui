@@ -70,7 +70,7 @@
   width: 16px; height: 16px; padding: 0; border: 0; border-radius: 50%;
   background: transparent; color: var(--neutral-regular); cursor: pointer; flex: none;
 }
-.ds-control__clear:hover { background: var(--neutral-lighter); color: var(--page-text-color); }
+.ds-control__clear:hover { background: var(--ds-state-hover); color: var(--page-text-color); }
 .ds-control__clear:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .ds-svg { width: 16px; height: 16px; flex: none; }
 .ds-svg--sm { width: 12px; height: 12px; }
@@ -85,7 +85,7 @@
 }
 .ds-chip--count { padding: 0 6px; }
 .ds-chip button { display: inline-flex; padding: 2px; border: 0; background: transparent; color: var(--neutral-regular); cursor: pointer; border-radius: 2px; }
-.ds-chip button:hover { color: var(--page-text-color); background: var(--neutral-lightest); }
+.ds-chip button:hover { color: var(--page-text-color); background: var(--ds-state-hover); }
 
 /* Menu surface (select list, calendar). Same panel as DsMenu, approved prototype (2026-12-11):
    10px corners, 1px light border, 36px rows with 16px side padding, chosen row = light fill + ink check. */
@@ -109,8 +109,8 @@
 }
 .ds-menu__item--two-line { padding-block: 6px; } /* room for the second line */
 .ds-menu__item:hover,
-.ds-menu__item--active { background: var(--neutral-lightest); }
-.ds-menu__item--selected { background: var(--neutral-lightest); color: var(--page-text-color); }
+.ds-menu__item--active { background: var(--ds-state-hover); }
+.ds-menu__item--selected { background: var(--ds-state-selected); color: var(--page-text-color); }
 .ds-menu__item--disabled { color: var(--ds-text-disabled); cursor: not-allowed; }
 .ds-menu__item-text { flex: 1; min-width: 0; }
 .ds-menu__item-desc { display: block; font-size: var(--ds-text-small); font-weight: 400; color: var(--neutral-regular); }
@@ -149,4 +149,4 @@
 /* Option lists (Select, AutoComplete): the keyboard / hover highlight is the product's light row colour,
    not the action-menu "current item" tint (DsMenu), whatever order the styles load in. */
 .ds-select__menu .ds-menu__item--active,
-.ds-autocomplete__menu .ds-menu__item--active { background: var(--neutral-lightest); color: var(--page-text-color); }
+.ds-autocomplete__menu .ds-menu__item--active { background: var(--ds-state-hover); color: var(--page-text-color); }

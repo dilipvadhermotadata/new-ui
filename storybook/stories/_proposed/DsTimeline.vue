@@ -136,7 +136,7 @@ defineProps({
   font: inherit; font-size: 12px; font-weight: 500; color: var(--page-text-color);
 }
 .ds-comment__more svg { width: 14px; height: 14px; color: var(--neutral-regular); }
-.ds-comment__more:hover { background: var(--neutral-lightest); border-color: var(--border-color-hover, #c3cddf); }
+.ds-comment__more:hover { background: var(--ds-state-hover); border-color: var(--border-color-hover, #c3cddf); }
 .ds-comment__more:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ds-comment__actions { display: flex; gap: 16px; margin-top: 6px; font-size: 12px; }
 .ds-comment__actions a, .ds-comment__actions button {

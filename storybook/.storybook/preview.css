@@ -498,3 +498,9 @@ html, body, .sbdocs-wrapper { overflow-anchor: none; }
 }
 .sb-not-in-ds__body { filter: grayscale(1) contrast(.55) brightness(1.12); pointer-events: none; user-select: none; cursor: not-allowed; }
 .dark-theme .sb-not-in-ds__body, [data-theme='dark-theme'] .sb-not-in-ds__body { filter: grayscale(1) contrast(.55) brightness(.8); }
+
+/* DatePicker clock (DEV SUGGESTED column only): the developers' published CSS has
+   `.mx-datepicker svg { fill: currentColor }`, which floods Lucide's outline clock into a solid
+   disc when show-time is on. The product already restores it (design/input.less); do the same
+   here. DEV TODAY keeps the library as published. */
+html[data-design='dev-suggested'] :is(.uc-suggested, .ls-suggested) .mx-datepicker svg[fill='none'] { fill: none; }

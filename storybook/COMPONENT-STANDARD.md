@@ -95,3 +95,26 @@ In this order (Carbon, Base Web, Spectrum):
 - Allowed (not a colour): `opacity: 0` to hide a native input that our control draws over, and the tooltip fade.
   The only see-through surface is the dialog/drawer backdrop (`--modal-backdrop-dim`): it must show the page behind.
 - Check before calling work done: the alpha scan (every `ds-*` element on all Suggested pages, light + dark) = 0.
+
+## 8. One set of state colours (hard rule, 2026-12-11)
+Every interactive state uses the same colour in every component, so the design language reads as one system.
+Defined once in `_proposed/tokens.css` (block "STATE COLOURS"); solid mixes of our ink (`--primary`) with the page
+colour, so they follow light and dark themes.
+
+| State | Token | Light theme | Used for |
+|---|---|---|---|
+| Hover / keyboard highlight | `--ds-state-hover` | ink 6% ≈ #f0f1f2 | table rows, menu & select items, tabs, accordion headers, tertiary & secondary buttons, chips, pagination, close/clear buttons, calendar days, quick ranges, nav items |
+| Selected (light) | `--ds-state-selected` | ink 10% ≈ #e6e7e9 | current menu/select item, selected table row, active nav item, vertical tab, subtle segmented choice, date range band |
+| Selected (strong) | `--ds-selected` + `--ds-selected-text` | ink #07101f, white text | pressed button, chosen calendar day, current page, solid segmented choice |
+
+- Never use `--neutral-lightest`, `--ds-brand-tint`, `--dropdown-hover-bg`, `--nav-hover-bg`,
+  `--default-button-hover-bg` or a one-off grey for these states. `--neutral-lightest` stays a BORDER/divider colour.
+- Hover on something already in the light selected shade (e.g. a day inside the range band) = a 1px ink outline,
+  not a third grey.
+- Form fields (text field, select field, date field) show hover with the border colour, not a fill.
+- Strong selected is one per group (the chosen day, the pressed preset); everything around it stays quiet.
+- Older names point at these and must not be used in new code: `--ds-selected-hover` → `--ds-state-hover`,
+  `--ds-selected-tint` / `--ds-row-hover` → state tokens.
+- Check before calling work done: hover the main item of DataTable, Menu, Tabs, Accordion, Button (tertiary +
+  secondary) and DatePicker — the computed background must equal `--ds-state-hover`; re-run the state audit
+  (hover/selected/active/current backgrounds in `_proposed/**`) — 0 left on old colours.

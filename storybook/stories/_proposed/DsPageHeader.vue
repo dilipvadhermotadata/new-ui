@@ -60,7 +60,7 @@ defineProps({
   display: inline-flex; align-items: center; justify-content: center; flex: none;
   width: 32px; height: 32px; border-radius: 4px; color: var(--neutral-regular);
 }
-.ds-ph__back:hover { background: var(--neutral-lightest); color: var(--page-text-color); }
+.ds-ph__back:hover { background: var(--ds-state-hover); color: var(--page-text-color); }
 .ds-ph__back:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ds-ph__main { flex: 1; min-width: 0; }
 .ds-ph__titlerow { display: flex; align-items: center; gap: 8px; min-height: 32px; }

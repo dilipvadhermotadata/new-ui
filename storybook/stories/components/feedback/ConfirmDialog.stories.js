@@ -1,10 +1,18 @@
 import * as V from 'vue'
+import { rulesStory } from '../../_proposed/RulesView'
 import { allVariants, usage as vsUsage } from '../../_shared/VariantSheet'
 import { box, autoOpen, withTrigger } from '../../_shared/variant-helpers'
 import { ref } from 'vue'
 import { expect, userEvent, within, waitFor } from 'storybook/test'
 import { Modal } from 'ant-design-vue'
-import { confirm, successToast } from '@ui/services'
+import { confirm as productConfirm, successToast } from '@ui/services'
+import { designMode, markSwitchable } from '../../_proposed/switch/mode'
+import { dsConfirm, destroyAllDsConfirm } from '../../_proposed/dsConfirm'
+
+// CODE shows the product's confirm(); CODE SUGGESTED shows our ConfirmDialog, built from
+// our Dialog, Text and Button (same options, same Promise).
+const confirm = (options, type) => (designMode.value === 'suggested' ? dsConfirm(options, type) : productConfirm(options, type))
+const closeAll = () => { Modal.destroyAll(); destroyAllDsConfirm() }
 
 /**
  * `confirm(options, type = 'confirm')` from `@ui/services` opens a centred
@@ -39,7 +47,8 @@ const meta = {
   },
   loaders: [
     async () => {
-      Modal.destroyAll()
+      closeAll()
+      markSwitchable()
       return {}
     },
   ],
@@ -71,7 +80,8 @@ export const Playground = {}
 
 const openDialog = async (canvasElement, name = 'Delete Request') => {
   await userEvent.click(within(canvasElement).getByRole('button', { name }))
-  await waitFor(() => expect(within(document.body).getByRole('dialog')).toBeVisible())
+  // product: role=dialog · our ConfirmDialog: role=alertdialog (a yes/no question)
+  await waitFor(() => expect(within(document.body).queryByRole('dialog') || within(document.body).getByRole('alertdialog')).toBeVisible())
 }
 
 /** The dialog open, for the screenshot. */
@@ -164,11 +174,13 @@ export const Callbacks = {
 }
 
 const vsAsk = (type, okType = 'danger') => () => {
-  Modal.destroyAll()
+  closeAll()
   confirm({ title: `confirm(…, '${type}')`, message: `okType: ${okType}`, okType }, type).catch(() => {})
 }
 
 /** The confirm() service: one button per dialog type. */
+export const Rules = rulesStory('ConfirmDialog')
+
 export const AllVariants = allVariants({
   component: 'MButton',
   name: 'confirm()',

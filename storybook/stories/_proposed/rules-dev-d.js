@@ -166,6 +166,9 @@ export const DEV_D = {
       'The value is a timestamp in milliseconds; the choice is committed with OK, not on the day click.',
       'A disabled date picker says why (title or a hint next to it).',
     ],
+    issues: [
+      'With show-time the clock icon is a solid black disc: the library CSS sets .mx-datepicker svg { fill: currentColor }, which fills Lucide’s outline icons. The product fixes it in design/input.less (svg[fill="none"] { fill: none }); fix to ask for: the same rule in the library. DEV SUGGESTED shows the outline clock.',
+    ],
   },
 
   // ==========================================================================

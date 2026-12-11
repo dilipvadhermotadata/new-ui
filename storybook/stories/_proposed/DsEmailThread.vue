@@ -186,7 +186,7 @@ const send = (m) => {
   border: 1px solid var(--ds-et-border); border-radius: 4px; background: var(--page-background-color);
   font: inherit; font-size: 13px; color: var(--page-text-color);
 }
-.ds-et__pill:hover { background: var(--detail-surface, #f9fafb); }
+.ds-et__pill:hover { background: var(--ds-state-hover); }
 .ds-et__pill:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 .ds-et__item { margin-bottom: 24px; }
@@ -226,7 +226,7 @@ const send = (m) => {
 .ds-et__file .ds-icon { grid-row: 1 / 3; }
 .ds-et__file-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 500; }
 .ds-et__file-size { font-size: 12px; color: var(--ds-et-muted); }
-.ds-et__file:hover { border-color: var(--border-color-hover, #c3cddf); background: var(--detail-surface, #f9fafb); }
+.ds-et__file:hover { border-color: var(--border-color-hover, #c3cddf); background: var(--ds-state-hover); }
 .ds-et__file:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* hover / keyboard actions: hidden with visibility (no opacity), shown while the email is hovered or focused */
